@@ -1,0 +1,1 @@
+{"type":"tfc:anvil","input":{"item":"minecraft:copper_ingot"},"result":{"item":"afc:tree_tap","count":2},"tier":1,"rules":["hit_last","upset_second_last","upset_third_last"]}

@@ -1,0 +1,7043 @@
+{
+"actinium": {
+"c": 12833279,
+"s": 3764368,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"aluminium": {
+"c": 8239576,
+"s": 123120796,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "cubic_shiny"
+},
+"americium": {
+"c": 2652265,
+"s": null,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"antimony": {
+"c": 15395583,
+"s": 8487357,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"argon": {
+"c": 65280,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"arsenic": {
+"c": 10263693,
+"s": 6776662,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"astatine": {
+"c": 6627407,
+"s": 1515819,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"barium": {
+"c": 15589778,
+"s": 10988877,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"berkelium": {
+"c": 6576776,
+"s": null,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"beryllium": {
+"c": 7591741,
+"s": 1590583,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "monoclinic_bright"
+},
+"bismuth": {
+"c": 6282717,
+"s": 5337989,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "tfc_bismuth"
+},
+"bohrium": {
+"c": 14575615,
+"s": 14440447,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"boron": {
+"c": 12582335,
+"s": 7172184,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"bromine": {
+"c": 9511424,
+"s": 524545,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"caesium": {
+"c": 13730332,
+"s": 2301716,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"calcium": {
+"c": 16774622,
+"s": 10790052,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"californium": {
+"c": 11033106,
+"s": null,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"carbon": {
+"c": 3354672,
+"s": 2235420,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"cadmium": {
+"c": 6513527,
+"s": 4397620,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"cerium": {
+"c": 8884605,
+"s": 6186072,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"chlorine": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"chromium": {
+"c": 15982826,
+"s": 4464430,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"cobalt": {
+"c": 5263610,
+"s": 2960762,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "monoclinic_dull"
+},
+"copernicium": {
+"c": 5659741,
+"s": 16765771,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"copper": {
+"c": 15170646,
+"s": 14968638,
+"icon": "bright",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "tfc_copper"
+},
+"curium": {
+"c": 8082510,
+"s": null,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"darmstadtium": {
+"c": 5734498,
+"s": null,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"deuterium": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"dubnium": {
+"c": 13098462,
+"s": 62463,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"dysprosium": {
+"c": 6973003,
+"s": 4338439,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"einsteinium": {
+"c": 13541120,
+"s": null,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"erbium": {
+"c": 15518683,
+"s": 6120026,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"europium": {
+"c": 2162687,
+"s": 4363155,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"fermium": {
+"c": 13213671,
+"s": 8978565,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"flerovium": {
+"c": 2766926,
+"s": 13827840,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"fluorine": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"francium": {
+"c": 11184810,
+"s": 255,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"gadolinium": {
+"c": 8555130,
+"s": 3552288,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"gallium": {
+"c": 8029386,
+"s": 1250094,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"germanium": {
+"c": 4868682,
+"s": 2958866,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"gold": {
+"c": 16643423,
+"s": 15882291,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "tfc_gold"
+},
+"hafnium": {
+"c": 10066330,
+"s": 2837050,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"hassium": {
+"c": 7571334,
+"s": 6488021,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"holmium": {
+"c": 16186524,
+"s": 10724259,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"hydrogen": {
+"c": 181,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"helium": {
+"c": 16580496,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"helium_3": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"indium": {
+"c": 6043016,
+"s": 2820938,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"iodine": {
+"c": 4080743,
+"s": 138816,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"iridium": {
+"c": 10092254,
+"s": 7131599,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"iron": {
+"c": 15658734,
+"s": 9934743,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"krypton": {
+"c": 8454016,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lanthanum": {
+"c": 13729104,
+"s": 4863328,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lawrencium": {
+"c": 6124917,
+"s": null,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lead": {
+"c": 8286082,
+"s": 2688563,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "cubic_dull"
+},
+"lithium": {
+"c": 14149614,
+"s": 12437467,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "cubic_dull"
+},
+"livermorium": {
+"c": 9671571,
+"s": 16735838,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lutetium": {
+"c": 52479,
+"s": 5007482,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"magnesium": {
+"c": 14083071,
+"s": 5852441,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"mendelevium": {
+"c": 1919695,
+"s": null,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"manganese": {
+"c": 8955497,
+"s": 13492665,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"meitnerium": {
+"c": 5192834,
+"s": 7246079,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"mercury": {
+"c": 15129820,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"molybdenum": {
+"c": 12698062,
+"s": 4210792,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "cubic_dull"
+},
+"moscovium": {
+"c": 2759488,
+"s": 12423679,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"neodymium": {
+"c": 7100515,
+"s": 2890009,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "sheet_metallic"
+},
+"neon": {
+"c": 16430260,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"neptunium": {
+"c": 2641275,
+"s": null,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"nickel": {
+"c": 13426677,
+"s": 5854778,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "cubic_bright"
+},
+"nihonium": {
+"c": 3291479,
+"s": 12561407,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"niobium": {
+"c": 11834548,
+"s": 4931405,
+"icon": "bright",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"nitrogen": {
+"c": 49089,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"nobelium": {
+"c": 4081496,
+"s": 4447999,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"oganesson": {
+"c": 4471094,
+"s": 16719293,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"osmium": {
+"c": 5550079,
+"s": 7237375,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "dull"
+},
+"oxygen": {
+"c": 6719709,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"palladium": {
+"c": 12423861,
+"s": 5462804,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "cubic_shiny"
+},
+"phosphorus": {
+"c": 7811884,
+"s": 2228738,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"polonium": {
+"c": 1456935,
+"s": 65400,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"platinum": {
+"c": 16774330,
+"s": 9276785,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "cubic_shiny"
+},
+"plutonium": {
+"c": 12199719,
+"s": 2238256,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"plutonium_241": {
+"c": 16731212,
+"s": 2238256,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"potassium": {
+"c": 13820402,
+"s": 6392248,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"praseodymium": {
+"c": 7438432,
+"s": 4142151,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"promethium": {
+"c": 8472903,
+"s": 13696881,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"protactinium": {
+"c": 10980205,
+"s": null,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"radon": {
+"c": 16726527,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"radium": {
+"c": 8618849,
+"s": 9043745,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"rhenium": {
+"c": 13357015,
+"s": 3619133,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"rhodium": {
+"c": 16598705,
+"s": 14421080,
+"icon": "bright",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"roentgenium": {
+"c": 3705928,
+"s": 1673874,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"rubidium": {
+"c": 14552847,
+"s": 3809055,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"ruthenium": {
+"c": 10669536,
+"s": 3961477,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"rutherfordium": {
+"c": 7037271,
+"s": 16774817,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"samarium": {
+"c": 12763785,
+"s": 2314836,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"scandium": {
+"c": 11645612,
+"s": 1848371,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"seaborgium": {
+"c": 1689087,
+"s": 16718258,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"selenium": {
+"c": 16768887,
+"s": 351528,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"silicon": {
+"c": 7368824,
+"s": 1059131,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"silver": {
+"c": 14474495,
+"s": 5916421,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "tfc_silver"
+},
+"sodium": {
+"c": 8159487,
+"s": 2830499,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"strontium": {
+"c": 8026451,
+"s": 4983558,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"sulfur": {
+"c": 16645937,
+"s": 16757760,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "tfc_sulfur"
+},
+"tantalum": {
+"c": 11052998,
+"s": 2042656,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"technetium": {
+"c": 7614689,
+"s": 7614689,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"tellurium": {
+"c": 9431654,
+"s": 49151,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"tennessine": {
+"c": 7888068,
+"s": 7952852,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"terbium": {
+"c": 13556404,
+"s": 2504256,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"thorium": {
+"c": 2441499,
+"s": 335365,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "cubic_metallic"
+},
+"thallium": {
+"c": 6122382,
+"s": 8477539,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"thulium": {
+"c": 4617857,
+"s": 6827052,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"tin": {
+"c": 16449279,
+"s": 5138284,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "cubic_bright"
+},
+"titanium": {
+"c": 15568618,
+"s": 16737468,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"tritium": {
+"c": 16724331,
+"s": 13631488,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"tungsten": {
+"c": 3881522,
+"s": 2762752,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"uranium": {
+"c": 1935645,
+"s": 3355692,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"uranium_235": {
+"c": 4651590,
+"s": 3355692,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"vanadium": {
+"c": 6909302,
+"s": 2361352,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "noodle"
+},
+"xenon": {
+"c": 65535,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"ytterbium": {
+"c": 10987431,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"yttrium": {
+"c": 8224882,
+"s": 1381914,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"zinc": {
+"c": 15461370,
+"s": 2305072,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"zirconium": {
+"c": 12163966,
+"s": 2562067,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "chonky"
+},
+"naquadah": {
+"c": 3289650,
+"s": 1975579,
+"icon": "metallic",
+"src": "gt",
+"avg": false,
+"comp": "",
+"icon_override": "chonky"
+},
+"enriched_naquadah": {
+"c": 3947580,
+"s": 1191686,
+"icon": "metallic",
+"src": "gt",
+"avg": false,
+"comp": ""
+},
+"naquadria": {
+"c": 1973790,
+"s": 5878783,
+"icon": "radioactive",
+"src": "gt",
+"avg": false,
+"comp": "",
+"icon_override": "chonky"
+},
+"neutronium": {
+"c": 16777215,
+"s": 0,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "chonky"
+},
+"tritanium": {
+"c": 12801897,
+"s": 2164800,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"duranium": {
+"c": 15984553,
+"s": 10261639,
+"icon": "bright",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"trinium": {
+"c": 8487050,
+"s": 3480907,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"almandine": {
+"c": 10622743,
+"s": 4922892,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 2, GTMaterials.Iron, 3, GTMaterials.Silicon, 3, GTMaterials.Oxygen, 12}",
+"icon_override": "cubic_shiny"
+},
+"andradite": {
+"c": 16764454,
+"s": 6585689,
+"icon": "ruby",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 3, GTMaterials.Iron, 2, GTMaterials.Silicon, 3, GTMaterials.Oxygen, 12}"
+},
+"annealed_copper": {
+"c": 15908985,
+"s": 14964020,
+"icon": "bright",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 1}"
+},
+"asbestos": {
+"c": 15132390,
+"s": 14407615,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 3, GTMaterials.Silicon, 2, GTMaterials.Hydrogen, 4, GTMaterials.Oxygen, 9}",
+"icon_override": "granular_fine"
+},
+"ash": {
+"c": 13750737,
+"s": 9144713,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1}"
+},
+"hematite": {
+"c": 16740705,
+"s": 3344407,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 2, GTMaterials.Oxygen, 3}",
+"icon_override": "tfc_hematite"
+},
+"battery_alloy": {
+"c": 13287679,
+"s": 5963808,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Lead, 4, GTMaterials.Antimony, 1}"
+},
+"blue_topaz": {
+"c": 14417663,
+"s": 10536151,
+"icon": "gem_horizontal",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 2, GTMaterials.Silicon, 1, GTMaterials.Oxygen, 4, GTMaterials.Fluorine, 2}",
+"icon_override": "tfc_topaz"
+},
+"bone": {
+"c": 16579565,
+"s": 10527627,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 3}"
+},
+"brass": {
+"c": 16769902,
+"s": 9656360,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Zinc, 1, GTMaterials.Copper, 3}"
+},
+"bronze": {
+"c": 16761712,
+"s": 8415058,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Tin, 1, GTMaterials.Copper, 3}"
+},
+"goethite": {
+"c": 9930554,
+"s": 3223857,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1, GTMaterials.Hydrogen, 1, GTMaterials.Oxygen, 2}",
+"icon_override": "bladed"
+},
+"calcite": {
+"c": 16776952,
+"s": 12300130,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 1, GTMaterials.Carbon, 1, GTMaterials.Oxygen, 3}",
+"icon_override": "botryoidal"
+},
+"cassiterite": {
+"c": 9012350,
+"s": 3881781,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Tin, 1, GTMaterials.Oxygen, 2}",
+"icon_override": "tfc_cassiterite"
+},
+"cassiterite_sand": {
+"c": 9012350,
+"s": 3881781,
+"icon": "sand",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Tin, 1, GTMaterials.Oxygen, 2}",
+"icon_override": "sand"
+},
+"chalcopyrite": {
+"c": 9879941,
+"s": 14921498,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 1, GTMaterials.Iron, 1, GTMaterials.Sulfur, 2}",
+"icon_override": "bladed"
+},
+"charcoal": {
+"c": 8220504,
+"s": 1249549,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1}"
+},
+"chromite": {
+"c": 12960168,
+"s": 4987497,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1, GTMaterials.Chromium, 2, GTMaterials.Oxygen, 4}",
+"icon_override": "tfc_chromite"
+},
+"cinnabar": {
+"c": 16724831,
+"s": 4129040,
+"icon": "emerald",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Mercury, 1, GTMaterials.Sulfur, 1}",
+"icon_override": "prismatic_gem_vertical"
+},
+"water": {
+"c": 255,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 2, GTMaterials.Oxygen, 1}"
+},
+"coal": {
+"c": 3751489,
+"s": 1052693,
+"icon": "lignite",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1}",
+"icon_override": "lignite"
+},
+"cobaltite": {
+"c": 1668607,
+"s": 5637919,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Cobalt, 1, GTMaterials.Arsenic, 1, GTMaterials.Sulfur, 1}",
+"icon_override": "granular_fine"
+},
+"cooperite": {
+"c": 15335335,
+"s": 6709039,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Platinum, 3, GTMaterials.Nickel, 1, GTMaterials.Sulfur, 1, GTMaterials.Palladium, 1}",
+"icon_override": "botryoidal"
+},
+"cupronickel": {
+"c": 16767626,
+"s": 13445888,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 1, GTMaterials.Nickel, 1}",
+"icon_override": "shiny"
+},
+"dark_ash": {
+"c": 9144713,
+"s": 5591891,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1}"
+},
+"diamond": {
+"c": 13172735,
+"s": null,
+"icon": "diamond",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1}",
+"icon_override": "tfc_diamond"
+},
+"electrum": {
+"c": 16777099,
+"s": 16745779,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Silver, 1, GTMaterials.Gold, 1}"
+},
+"emerald": {
+"c": 1572716,
+"s": 16128,
+"icon": "emerald",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Beryllium, 3, GTMaterials.Aluminium, 2, GTMaterials.Silicon, 6, GTMaterials.Oxygen, 18}",
+"icon_override": "tfc_emerald"
+},
+"galena": {
+"c": 15984890,
+"s": 3349826,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Lead, 1, GTMaterials.Sulfur, 1}",
+"icon_override": "cubic_shiny"
+},
+"garnierite": {
+"c": 3328128,
+"s": 3424296,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nickel, 1, GTMaterials.Oxygen, 1}",
+"icon_override": "tfc_garnierite"
+},
+"green_sapphire": {
+"c": 10151600,
+"s": 6604930,
+"icon": "gem_horizontal",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 2, GTMaterials.Oxygen, 3}",
+"icon_override": "monoclinic_gem_horizontal"
+},
+"grossular": {
+"c": 16758647,
+"s": 8744776,
+"icon": "ruby",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 3, GTMaterials.Aluminium, 2, GTMaterials.Silicon, 3, GTMaterials.Oxygen, 12}",
+"icon_override": "monoclinic_ruby"
+},
+"ice": {
+"c": 15660799,
+"s": 6523337,
+"icon": "shiny",
+"src": "gt",
+"avg": false,
+"comp": "new Object[]{GTMaterials.Hydrogen, 2, GTMaterials.Oxygen, 1}"
+},
+"ilmenite": {
+"c": 2828836,
+"s": 2823936,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1, GTMaterials.Titanium, 1, GTMaterials.Oxygen, 3}",
+"icon_override": "monoclinic_gem_horizontal"
+},
+"rutile": {
+"c": 8987910,
+"s": 3342593,
+"icon": "gem_horizontal",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Titanium, 1, GTMaterials.Oxygen, 2}"
+},
+"bauxite": {
+"c": 13613139,
+"s": 15081996,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 2, GTMaterials.Oxygen, 3}",
+"icon_override": "granular_fine"
+},
+"invar": {
+"c": 14870753,
+"s": 4808023,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 2, GTMaterials.Nickel, 1}",
+"icon_override": "dull"
+},
+"kanthal": {
+"c": 12767967,
+"s": 4997688,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1, GTMaterials.Aluminium, 1, GTMaterials.Chromium, 1}"
+},
+"lazurite": {
+"c": 2635505,
+"s": 1588387,
+"icon": "lapis",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 6, GTMaterials.Silicon, 6, GTMaterials.Calcium, 8, GTMaterials.Sodium, 8}",
+"icon_override": "cubic_ruby"
+},
+"magnalium": {
+"c": 10009065,
+"s": 3083089,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 1, GTMaterials.Aluminium, 2}"
+},
+"magnesite": {
+"c": 16514038,
+"s": 8417374,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 1, GTMaterials.Carbon, 1, GTMaterials.Oxygen, 3}",
+"icon_override": "cubic_dull"
+},
+"magnetite": {
+"c": 10329501,
+"s": 395022,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 3, GTMaterials.Oxygen, 4}",
+"icon_override": "tfc_magnetite"
+},
+"molybdenite": {
+"c": 14933443,
+"s": 1644825,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Molybdenum, 1, GTMaterials.Sulfur, 2}",
+"icon_override": "cubic_dull"
+},
+"nichrome": {
+"c": 11506866,
+"s": 5983338,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nickel, 4, GTMaterials.Chromium, 1}"
+},
+"niobium_nitride": {
+"c": 5719127,
+"s": 3354172,
+"icon": "bright",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Niobium, 1, GTMaterials.Nitrogen, 1}"
+},
+"niobium_titanium": {
+"c": 13818361,
+"s": 2499880,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Niobium, 1, GTMaterials.Titanium, 1}"
+},
+"obsidian": {
+"c": 3876692,
+"s": 1,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 1, GTMaterials.Iron, 1, GTMaterials.Silicon, 2, GTMaterials.Oxygen, 4}"
+},
+"phosphate": {
+"c": 15260349,
+"s": 10783574,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Phosphorus, 1, GTMaterials.Oxygen, 4}"
+},
+"platinum_raw": {
+"c": 10525307,
+"s": 5131845,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Platinum, 1, GTMaterials.Chlorine, 2}"
+},
+"sterling_silver": {
+"c": 16446684,
+"s": 4736052,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 1, GTMaterials.Silver, 4}"
+},
+"rose_gold": {
+"c": 15521208,
+"s": 14180141,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 1, GTMaterials.Gold, 4}"
+},
+"black_bronze": {
+"c": 9141360,
+"s": 4930866,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Gold, 1, GTMaterials.Silver, 1, GTMaterials.Copper, 3}",
+"icon_override": "shiny"
+},
+"bismuth_bronze": {
+"c": 16765551,
+"s": 9002813,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Bismuth, 1, GTMaterials.Zinc, 1, GTMaterials.Copper, 3}",
+"icon_override": "bright"
+},
+"biotite": {
+"c": 3423028,
+"s": 1184256,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "\n            new Object[]{\n               GTMaterials.Potassium,\n               1,\n               GTMaterials.Magnesium,\n               3,\n               GTMaterials.Aluminium,\n               3,\n               GTMaterials.Fluorine,\n               2,\n               GTMaterials.Silicon,\n               3,\n               GTMaterials.Oxygen,\n               10\n            }\n         "
+},
+"powellite": {
+"c": 14208940,
+"s": 12352044,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 1, GTMaterials.Molybdenum, 1, GTMaterials.Oxygen, 4}",
+"icon_override": "sheet_metallic"
+},
+"pyrite": {
+"c": 16776934,
+"s": 11968334,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1, GTMaterials.Sulfur, 2}",
+"icon_override": "tfc_pyrite"
+},
+"pyrolusite": {
+"c": 13088171,
+"s": 5855062,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Manganese, 1, GTMaterials.Oxygen, 2}",
+"icon_override": "botryoidal"
+},
+"pyrope": {
+"c": 15210840,
+"s": 8461824,
+"icon": "ruby",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 2, GTMaterials.Magnesium, 3, GTMaterials.Silicon, 3, GTMaterials.Oxygen, 12}",
+"icon_override": "monoclinic_ruby"
+},
+"rock_salt": {
+"c": 16771809,
+"s": 15780040,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 1, GTMaterials.Chlorine, 1}",
+"icon_override": "cubic_gem_horizontal"
+},
+"rtm_alloy": {
+"c": 3158123,
+"s": null,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Ruthenium, 4, GTMaterials.Tungsten, 2, GTMaterials.Molybdenum, 1}"
+},
+"ruridit": {
+"c": 8959417,
+"s": 5146716,
+"icon": "bright",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Ruthenium, 2, GTMaterials.Iridium, 1}"
+},
+"ruby": {
+"c": 14099216,
+"s": 9833325,
+"icon": "ruby",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Chromium, 1, GTMaterials.Aluminium, 2, GTMaterials.Oxygen, 3}",
+"icon_override": "tfc_ruby"
+},
+"salt": {
+"c": 16448250,
+"s": null,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 1, GTMaterials.Chlorine, 1}",
+"icon_override": "cubic_gem_horizontal"
+},
+"saltpeter": {
+"c": 15132390,
+"s": 15131087,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 1, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 3}",
+"icon_override": "tfc_saltpeter"
+},
+"sapphire": {
+"c": 3290595,
+"s": 2167893,
+"icon": "emerald",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 2, GTMaterials.Oxygen, 3}",
+"icon_override": "tfc_sapphire"
+},
+"scheelite": {
+"c": 14149811,
+"s": 1326254,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 1, GTMaterials.Tungsten, 1, GTMaterials.Oxygen, 4}",
+"icon_override": "bladed"
+},
+"sodalite": {
+"c": 4019455,
+"s": 2166136,
+"icon": "lapis",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 3, GTMaterials.Silicon, 3, GTMaterials.Sodium, 4, GTMaterials.Chlorine, 1}",
+"icon_override": "granular_lapis"
+},
+"aluminium_sulfite": {
+"c": 13954297,
+"s": 10926518,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 2, GTMaterials.Sulfur, 3, GTMaterials.Oxygen, 9}"
+},
+"tantalite": {
+"c": 5139348,
+"s": 6497024,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Manganese, 1, GTMaterials.Tantalum, 2, GTMaterials.Oxygen, 6}",
+"icon_override": "sheet_metallic"
+},
+"coke": {
+"c": 5725787,
+"s": 2039593,
+"icon": "lignite",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1}"
+},
+"soldering_alloy": {
+"c": 9211047,
+"s": 8811943,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Tin, 6, GTMaterials.Lead, 3, GTMaterials.Antimony, 1}"
+},
+"spessartine": {
+"c": 16754718,
+"s": 11745024,
+"icon": "ruby",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 2, GTMaterials.Manganese, 3, GTMaterials.Silicon, 3, GTMaterials.Oxygen, 12}",
+"icon_override": "prismatic_ruby"
+},
+"sphalerite": {
+"c": 16768136,
+"s": 988677,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Zinc, 1, GTMaterials.Sulfur, 1}",
+"icon_override": "tfc_sphalerite"
+},
+"stainless_steel": {
+"c": 15592957,
+"s": 1644829,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 6, GTMaterials.Chromium, 1, GTMaterials.Manganese, 1, GTMaterials.Nickel, 1}"
+},
+"steel": {
+"c": 10987431,
+"s": 1186871,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1}"
+},
+"stibnite": {
+"c": 6645093,
+"s": 660530,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Antimony, 2, GTMaterials.Sulfur, 3}",
+"icon_override": "bladed"
+},
+"tetrahedrite": {
+"c": 10723483,
+"s": 1323795,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 2, GTMaterials.Iron, 1, GTMaterials.Antimony, 1, GTMaterials.Sulfur, 3}",
+"icon_override": "tfc_tetrahedrite"
+},
+"tin_alloy": {
+"c": 13158600,
+"s": 9145227,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Tin, 1, GTMaterials.Iron, 1}",
+"icon_override": "shiny"
+},
+"topaz": {
+"c": 15259450,
+"s": 16017423,
+"icon": "gem_horizontal",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 2, GTMaterials.Silicon, 1, GTMaterials.Oxygen, 5, GTMaterials.Fluorine, 1, GTMaterials.Hydrogen, 1}",
+"icon_override": "tfc_topaz"
+},
+"tungstate": {
+"c": 14745540,
+"s": 11224064,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Tungsten, 1, GTMaterials.Lithium, 2, GTMaterials.Oxygen, 4}",
+"icon_override": "bladed"
+},
+"ultimet": {
+"c": 10461105,
+"s": 3690630,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Cobalt, 5, GTMaterials.Chromium, 2, GTMaterials.Nickel, 1, GTMaterials.Molybdenum, 1}"
+},
+"uraninite": {
+"c": 16766254,
+"s": 1515819,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Uranium238, 1, GTMaterials.Oxygen, 2}",
+"icon_override": "botryoidal"
+},
+"uvarovite": {
+"c": 3009868,
+"s": 27004,
+"icon": "ruby",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 3, GTMaterials.Chromium, 2, GTMaterials.Silicon, 3, GTMaterials.Oxygen, 12}"
+},
+"vanadium_gallium": {
+"c": 9023212,
+"s": 14237,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Vanadium, 3, GTMaterials.Gallium, 1}"
+},
+"wrought_iron": {
+"c": 12369084,
+"s": 5381131,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1}"
+},
+"wulfenite": {
+"c": 16748544,
+"s": 16711680,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Lead, 1, GTMaterials.Molybdenum, 1, GTMaterials.Oxygen, 4}",
+"icon_override": "sheet_metallic"
+},
+"yellow_limonite": {
+"c": 16114453,
+"s": 12611379,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1, GTMaterials.Hydrogen, 1, GTMaterials.Oxygen, 2}"
+},
+"yttrium_barium_cuprate": {
+"c": 7957874,
+"s": 2492986,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Yttrium, 1, GTMaterials.Barium, 2, GTMaterials.Copper, 3, GTMaterials.Oxygen, 7}"
+},
+"nether_quartz": {
+"c": 16314339,
+"s": 15122875,
+"icon": "quartz",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Silicon, 1, GTMaterials.Oxygen, 2}",
+"icon_override": "nether_quartz"
+},
+"certus_quartz": {
+"c": 12769023,
+"s": 8829647,
+"icon": "certus",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Silicon, 1, GTMaterials.Oxygen, 2}",
+"icon_override": "certus"
+},
+"quartzite": {
+"c": 15922669,
+"s": 12116664,
+"icon": "quartz",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Silicon, 1, GTMaterials.Oxygen, 2}",
+"icon_override": "quartz"
+},
+"graphite": {
+"c": 11053214,
+"s": 1517058,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1}",
+"icon_override": "tfc_graphite"
+},
+"graphene": {
+"c": 8421504,
+"s": 4012088,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1}"
+},
+"tungstic_acid": {
+"c": 16776195,
+"s": 8938007,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 2, GTMaterials.Tungsten, 1, GTMaterials.Oxygen, 4}"
+},
+"osmiridium": {
+"c": 4697526,
+"s": 2366020,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iridium, 3, GTMaterials.Osmium, 1}"
+},
+"lithium_chloride": {
+"c": 14606074,
+"s": null,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Lithium, 1, GTMaterials.Chlorine, 1}"
+},
+"calcium_chloride": {
+"c": 16777215,
+"s": 15198167,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 1, GTMaterials.Chlorine, 2}"
+},
+"bornite": {
+"c": 16769114,
+"s": 4466178,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 5, GTMaterials.Iron, 1, GTMaterials.Sulfur, 4}",
+"icon_override": "cubic_shiny"
+},
+"chalcocite": {
+"c": 6649986,
+"s": 3354670,
+"icon": "emerald",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 2, GTMaterials.Sulfur, 1}",
+"icon_override": "monoclinic_dull"
+},
+"gallium_arsenide": {
+"c": 9670655,
+"s": 9196684,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Arsenic, 1, GTMaterials.Gallium, 1}"
+},
+"potash": {
+"c": 16754546,
+"s": 9580315,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 2, GTMaterials.Oxygen, 1}"
+},
+"soda_ash": {
+"c": 16777215,
+"s": 14474495,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 2, GTMaterials.Carbon, 1, GTMaterials.Oxygen, 3}"
+},
+"indium_gallium_phosphide": {
+"c": 10976215,
+"s": 5133419,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Indium, 1, GTMaterials.Gallium, 1, GTMaterials.Phosphorus, 1}"
+},
+"nickel_zinc_ferrite": {
+"c": 4139041,
+"s": 2893605,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nickel, 1, GTMaterials.Zinc, 1, GTMaterials.Iron, 4, GTMaterials.Oxygen, 8}"
+},
+"silicon_dioxide": {
+"c": 15921906,
+"s": 11715783,
+"icon": "quartz",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Silicon, 1, GTMaterials.Oxygen, 2}"
+},
+"magnesium_chloride": {
+"c": 15656169,
+"s": 13897052,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 1, GTMaterials.Chlorine, 2}"
+},
+"sodium_sulfide": {
+"c": 16767037,
+"s": 12929536,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 2, GTMaterials.Sulfur, 1}"
+},
+"phosphorus_pentoxide": {
+"c": 15241608,
+"s": 2228738,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Phosphorus, 4, GTMaterials.Oxygen, 10}"
+},
+"quicklime": {
+"c": 15532019,
+"s": 8228483,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 1, GTMaterials.Oxygen, 1}"
+},
+"sodium_bisulfate": {
+"c": 16711661,
+"s": 15855779,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 1, GTMaterials.Hydrogen, 1, GTMaterials.Sulfur, 1, GTMaterials.Oxygen, 4}"
+},
+"ferrite_mixture": {
+"c": 11842740,
+"s": 7746048,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nickel, 1, GTMaterials.Zinc, 1, GTMaterials.Iron, 4}"
+},
+"magnesia": {
+"c": 10060418,
+"s": 5852441,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 1, GTMaterials.Oxygen, 1}"
+},
+"platinum_group_sludge": {
+"c": 3420712,
+"s": 7680,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"realgar": {
+"c": 16727347,
+"s": 4129040,
+"icon": "emerald",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Arsenic, 4, GTMaterials.Sulfur, 4}",
+"icon_override": "prismatic_ruby"
+},
+"sodium_bicarbonate": {
+"c": 16777215,
+"s": 10998495,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 1, GTMaterials.Hydrogen, 1, GTMaterials.Carbon, 1, GTMaterials.Oxygen, 3}"
+},
+"potassium_dichromate": {
+"c": 16736256,
+"s": 16711680,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 2, GTMaterials.Chromium, 2, GTMaterials.Oxygen, 7}"
+},
+"chromium_trioxide": {
+"c": 16770273,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Chromium, 1, GTMaterials.Oxygen, 3}"
+},
+"antimony_trioxide": {
+"c": 16119295,
+"s": 12895446,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Antimony, 2, GTMaterials.Oxygen, 3}"
+},
+"zincite": {
+"c": 16752457,
+"s": 16711680,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Zinc, 1, GTMaterials.Oxygen, 1}"
+},
+"cupric_oxide": {
+"c": 9304015,
+"s": 5728622,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 1, GTMaterials.Oxygen, 1}"
+},
+"cobalt_oxide": {
+"c": 3977369,
+"s": 3890278,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Cobalt, 1, GTMaterials.Oxygen, 1}"
+},
+"arsenic_trioxide": {
+"c": 16380915,
+"s": 3890278,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Arsenic, 2, GTMaterials.Oxygen, 3}"
+},
+"massicot": {
+"c": 16768341,
+"s": 0,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Lead, 1, GTMaterials.Oxygen, 1}"
+},
+"ferrosilite": {
+"c": 9866368,
+"s": 9925418,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1, GTMaterials.Silicon, 1, GTMaterials.Oxygen, 3}"
+},
+"metal_mixture": {
+"c": 6910071,
+"s": 5254422,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"sodium_hydroxide": {
+"c": 16121599,
+"s": 10808305,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 1, GTMaterials.Oxygen, 1, GTMaterials.Hydrogen, 1}"
+},
+"sodium_persulfate": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 2, GTMaterials.Sulfur, 2, GTMaterials.Oxygen, 8}"
+},
+"bastnasite": {
+"c": 13282144,
+"s": 13127725,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Cerium, 1, GTMaterials.Carbon, 1, GTMaterials.Fluorine, 1, GTMaterials.Oxygen, 3}",
+"icon_override": "prismatic_ruby"
+},
+"pentlandite": {
+"c": 14929683,
+"s": 2699611,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nickel, 9, GTMaterials.Sulfur, 8}",
+"icon_override": "granular_lapis"
+},
+"spodumene": {
+"c": 16759996,
+"s": 12882175,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Lithium, 1, GTMaterials.Aluminium, 1, GTMaterials.Silicon, 2, GTMaterials.Oxygen, 6}",
+"icon_override": "sheet_rough"
+},
+"lepidolite": {
+"c": 16767716,
+"s": 7681903,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 1, GTMaterials.Lithium, 3, GTMaterials.Aluminium, 4, GTMaterials.Fluorine, 2, GTMaterials.Oxygen, 10}",
+"icon_override": "sheet_rough"
+},
+"glauconite_sand": {
+"c": 1942353,
+"s": 1732239,
+"icon": "sand",
+"src": "gt",
+"avg": true,
+"comp": "\n            new Object[]{\n               GTMaterials.Potassium,\n               1,\n               GTMaterials.Magnesium,\n               2,\n               GTMaterials.Aluminium,\n               2,\n               GTMaterials.Silicon,\n               3,\n               GTMaterials.Oxygen,\n               12,\n               GTMaterials.Hydrogen,\n               2,\n               GTMaterials.Water,\n               1\n            }\n         ",
+"icon_override": "sand"
+},
+"malachite": {
+"c": 61872,
+"s": 1079879,
+"icon": "lapis",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 2, GTMaterials.Carbon, 1, GTMaterials.Hydrogen, 2, GTMaterials.Oxygen, 5}",
+"icon_override": "tfc_malachite"
+},
+"mica": {
+"c": 15531775,
+"s": 12755004,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 1, GTMaterials.Aluminium, 3, GTMaterials.Silicon, 3, GTMaterials.Fluorine, 2, GTMaterials.Oxygen, 10}",
+"icon_override": "sheet_rough"
+},
+"barite": {
+"c": 15262417,
+"s": 16037707,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Barium, 1, GTMaterials.Sulfur, 1, GTMaterials.Oxygen, 4}",
+"icon_override": "bladed"
+},
+"alunite": {
+"c": 16504439,
+"s": 14753290,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 1, GTMaterials.Aluminium, 2, GTMaterials.Silicon, 2, GTMaterials.Hydrogen, 6, GTMaterials.Oxygen, 14}",
+"icon_override": "granular_fine"
+},
+"talc": {
+"c": 15466473,
+"s": 7332251,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 3, GTMaterials.Silicon, 4, GTMaterials.Hydrogen, 2, GTMaterials.Oxygen, 12}",
+"icon_override": "monoclinic_dull"
+},
+"soapstone": {
+"c": 5927521,
+"s": 4607051,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 3, GTMaterials.Silicon, 4, GTMaterials.Hydrogen, 2, GTMaterials.Oxygen, 12}",
+"icon_override": "monoclinic_gem_horizontal"
+},
+"kyanite": {
+"c": 14024703,
+"s": 5925334,
+"icon": "flint",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 2, GTMaterials.Silicon, 1, GTMaterials.Oxygen, 5}",
+"icon_override": "bladed"
+},
+"magnetic_iron": {
+"c": 15658734,
+"s": 9934743,
+"icon": "magnetic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1}"
+},
+"tungsten_carbide": {
+"c": 6509696,
+"s": 3747396,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Tungsten, 1, GTMaterials.Carbon, 1}"
+},
+"carbon_dioxide": {
+"c": 11129077,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1, GTMaterials.Oxygen, 2}"
+},
+"titanium_tetrachloride": {
+"c": 13897052,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Titanium, 1, GTMaterials.Chlorine, 4}"
+},
+"nitrogen_dioxide": {
+"c": 8781055,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 2}"
+},
+"hydrogen_sulfide": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 2, GTMaterials.Sulfur, 1}"
+},
+"nitric_acid": {
+"c": 13421568,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 1, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 3}"
+},
+"sulfuric_acid": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 2, GTMaterials.Sulfur, 1, GTMaterials.Oxygen, 4}"
+},
+"phosphoric_acid": {
+"c": 14474241,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 3, GTMaterials.Phosphorus, 1, GTMaterials.Oxygen, 4}"
+},
+"sulfur_trioxide": {
+"c": 10526740,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sulfur, 1, GTMaterials.Oxygen, 3}"
+},
+"sulfur_dioxide": {
+"c": 936064,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sulfur, 1, GTMaterials.Oxygen, 2}"
+},
+"carbon_monoxide": {
+"c": 936064,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1, GTMaterials.Oxygen, 1}"
+},
+"hypochlorous_acid": {
+"c": 7309969,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 1, GTMaterials.Chlorine, 1, GTMaterials.Oxygen, 1}"
+},
+"ammonia": {
+"c": 4482466,
+"s": 4142208,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nitrogen, 1, GTMaterials.Hydrogen, 3}"
+},
+"hydrofluoric_acid": {
+"c": 34986,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 1, GTMaterials.Fluorine, 1}"
+},
+"nitric_oxide": {
+"c": 8243440,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 1}"
+},
+"iron_iii_chloride": {
+"c": 396043,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1, GTMaterials.Chlorine, 3}"
+},
+"iron_ii_chloride": {
+"c": 15261886,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 1, GTMaterials.Chlorine, 2}"
+},
+"uranium_hexafluoride": {
+"c": 4378918,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Uranium238, 1, GTMaterials.Fluorine, 6}"
+},
+"enriched_uranium_hexafluoride": {
+"c": 4977962,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Uranium235, 1, GTMaterials.Fluorine, 6}"
+},
+"depleted_uranium_hexafluoride": {
+"c": 7649894,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Uranium238, 1, GTMaterials.Fluorine, 6}"
+},
+"nitrous_oxide": {
+"c": 8243455,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nitrogen, 2, GTMaterials.Oxygen, 1}"
+},
+"ender_pearl": {
+"c": 9237730,
+"s": 206368,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Beryllium, 1, GTMaterials.Potassium, 4, GTMaterials.Nitrogen, 5}"
+},
+"potassium_feldspar": {
+"c": 16769980,
+"s": 13930890,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 1, GTMaterials.Aluminium, 1, GTMaterials.Silicon, 3, GTMaterials.Oxygen, 8}"
+},
+"magnetic_neodymium": {
+"c": 10128276,
+"s": 2894892,
+"icon": "magnetic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Neodymium, 1}"
+},
+"hydrochloric_acid": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 1, GTMaterials.Chlorine, 1}"
+},
+"steam": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 2, GTMaterials.Oxygen, 1}"
+},
+"distilled_water": {
+"c": 4887807,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 2, GTMaterials.Oxygen, 1}"
+},
+"sodium_potassium": {
+"c": 6618292,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 1, GTMaterials.Potassium, 1}"
+},
+"magnetic_samarium": {
+"c": 12961203,
+"s": 1588799,
+"icon": "magnetic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Samarium, 1}"
+},
+"manganese_phosphide": {
+"c": 14791764,
+"s": 2240563,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Manganese, 1, GTMaterials.Phosphorus, 1}",
+"icon_override": "noodle"
+},
+"magnesium_diboride": {
+"c": 6306842,
+"s": 4341305,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 1, GTMaterials.Boron, 2}",
+"icon_override": "noodle"
+},
+"mercury_barium_calcium_cuprate": {
+"c": 9602375,
+"s": 4140590,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Mercury, 1, GTMaterials.Barium, 2, GTMaterials.Calcium, 2, GTMaterials.Copper, 3, GTMaterials.Oxygen, 8}",
+"icon_override": "noodle"
+},
+"uranium_triplatinum": {
+"c": 4550725,
+"s": 6749952,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Uranium238, 1, GTMaterials.Platinum, 3}",
+"icon_override": "noodle"
+},
+"samarium_iron_arsenic_oxide": {
+"c": 8720005,
+"s": 3354419,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Samarium, 1, GTMaterials.Iron, 1, GTMaterials.Arsenic, 1, GTMaterials.Oxygen, 1}",
+"icon_override": "noodle"
+},
+"indium_tin_barium_titanium_cuprate": {
+"c": 6842208,
+"s": 6763264,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "\n            new Object[]{\n               GTMaterials.Indium, 4, GTMaterials.Tin, 2, GTMaterials.Barium, 2, GTMaterials.Titanium, 1, GTMaterials.Copper, 7, GTMaterials.Oxygen, 14\n            }\n         ",
+"icon_override": "noodle"
+},
+"uranium_rhodium_dinaquadide": {
+"c": 2301984,
+"s": 16711836,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Uranium238, 1, GTMaterials.Rhodium, 1, GTMaterials.Naquadah, 2}",
+"icon_override": "chonky"
+},
+"enriched_naquadah_trinium_europium_duranide": {
+"c": 13021315,
+"s": 4523581,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.NaquadahEnriched, 4, GTMaterials.Trinium, 3, GTMaterials.Europium, 2, GTMaterials.Duranium, 1}",
+"icon_override": "noodle"
+},
+"ruthenium_trinium_americium_neutronate": {
+"c": 9010038,
+"s": 49407,
+"icon": "radioactive",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Ruthenium, 1, GTMaterials.Trinium, 2, GTMaterials.Americium, 1, GTMaterials.Neutronium, 2, GTMaterials.Oxygen, 8}",
+"icon_override": "noodle"
+},
+"inert_metal_mixture": {
+"c": 2819653,
+"s": 6952448,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Rhodium, 1, GTMaterials.Ruthenium, 1, GTMaterials.Oxygen, 4}"
+},
+"rhodium_sulfate": {
+"c": 15641173,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Rhodium, 2, GTMaterials.Sulfur, 3, GTMaterials.Oxygen, 12}"
+},
+"ruthenium_tetroxide": {
+"c": 12498953,
+"s": 5131853,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Ruthenium, 1, GTMaterials.Oxygen, 4}"
+},
+"osmium_tetroxide": {
+"c": 5737887,
+"s": 3752215,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Osmium, 1, GTMaterials.Oxygen, 4}"
+},
+"iridium_chloride": {
+"c": 4277772,
+"s": 21550,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iridium, 1, GTMaterials.Chlorine, 3}"
+},
+"fluoroantimonic_acid": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 2, GTMaterials.Antimony, 1, GTMaterials.Fluorine, 7}"
+},
+"titanium_trifluoride": {
+"c": 9371903,
+"s": 3413093,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Titanium, 1, GTMaterials.Fluorine, 3}"
+},
+"calcium_phosphide": {
+"c": 16774622,
+"s": 16169658,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 1, GTMaterials.Phosphorus, 1}"
+},
+"indium_phosphide": {
+"c": 7556471,
+"s": 2893613,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Indium, 1, GTMaterials.Phosphorus, 1}"
+},
+"barium_sulfide": {
+"c": 8419402,
+"s": 2896699,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Barium, 1, GTMaterials.Sulfur, 1}"
+},
+"trinium_sulfide": {
+"c": 15106150,
+"s": 7279674,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Trinium, 1, GTMaterials.Sulfur, 1}"
+},
+"zinc_sulfide": {
+"c": 16774357,
+"s": 14342874,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Zinc, 1, GTMaterials.Sulfur, 1}"
+},
+"gallium_sulfide": {
+"c": 16772701,
+"s": 15593480,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Gallium, 1, GTMaterials.Sulfur, 1}"
+},
+"antimony_trifluoride": {
+"c": 16776175,
+"s": 16247484,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Antimony, 1, GTMaterials.Fluorine, 3}"
+},
+"enriched_naquadah_sulfate": {
+"c": 16744483,
+"s": 280080,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.NaquadahEnriched, 1, GTMaterials.Sulfur, 1, GTMaterials.Oxygen, 4}"
+},
+"naquadria_sulfate": {
+"c": 8781658,
+"s": 26163,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Naquadria, 1, GTMaterials.Sulfur, 1, GTMaterials.Oxygen, 4}"
+},
+"pyrochlore": {
+"c": 5982264,
+"s": 3347456,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 2, GTMaterials.Niobium, 2, GTMaterials.Oxygen, 6, GTMaterials.Fluorine, 1}",
+"icon_override": "monoclinic_quartz"
+},
+"potassium_hydroxide": {
+"c": 13746841,
+"s": 8741434,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 1, GTMaterials.Oxygen, 1, GTMaterials.Hydrogen, 1}"
+},
+"potassium_iodide": {
+"c": 10906737,
+"s": 8400231,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 1, GTMaterials.Iodine, 1}"
+},
+"potassium_carbonate": {
+"c": 10906737,
+"s": 8400231,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 2, GTMaterials.Carbon, 1, GTMaterials.Oxygen, 3}"
+},
+"potassium_ferrocyanide": {
+"c": 13215810,
+"s": 9728272,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 4, GTMaterials.Iron, 1, GTMaterials.Carbon, 6, GTMaterials.Nitrogen, 6}"
+},
+"calcium_ferrocyanide": {
+"c": 13215810,
+"s": 9728272,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 2, GTMaterials.Iron, 1, GTMaterials.Carbon, 6, GTMaterials.Nitrogen, 6}"
+},
+"calcium_hydroxide": {
+"c": 7527380,
+"s": 1280640,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 1, GTMaterials.Oxygen, 2, GTMaterials.Hydrogen, 2}"
+},
+"calcium_carbonate": {
+"c": 14273180,
+"s": 11374907,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 1, GTMaterials.Carbon, 1, GTMaterials.Oxygen, 3}"
+},
+"potassium_cyanide": {
+"c": 9681627,
+"s": 808598,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 1, GTMaterials.Carbon, 1, GTMaterials.Nitrogen, 1}"
+},
+"hydrogen_cyanide": {
+"c": 7527380,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 1, GTMaterials.Carbon, 1, GTMaterials.Nitrogen, 1}"
+},
+"formic_acid": {
+"c": 10921638,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1, GTMaterials.Hydrogen, 2, GTMaterials.Oxygen, 2}"
+},
+"potassium_sulfate": {
+"c": 15444788,
+"s": 11884302,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Potassium, 2, GTMaterials.Sulfur, 1, GTMaterials.Oxygen, 4}"
+},
+"prussian_blue": {
+"c": 1060446,
+"s": 68674,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 7, GTMaterials.Carbon, 18, GTMaterials.Nitrogen, 18}"
+},
+"formaldehyde": {
+"c": 14544109,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1, GTMaterials.Hydrogen, 2, GTMaterials.Oxygen, 1}"
+},
+"glycolonitrile": {
+"c": 5999759,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 3, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 1}"
+},
+"diethylenetriamine_pentaacetonitrile": {
+"c": 13352918,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 14, GTMaterials.Hydrogen, 18, GTMaterials.Nitrogen, 8}"
+},
+"diethylenetriaminepentaacetic_acid": {
+"c": 15255868,
+"s": 13209880,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 14, GTMaterials.Hydrogen, 23, GTMaterials.Nitrogen, 3, GTMaterials.Oxygen, 10}"
+},
+"sodium_nitrite": {
+"c": 13614949,
+"s": 8740875,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 1, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 2}"
+},
+"hydrogen_peroxide": {
+"c": 835031,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Hydrogen, 2, GTMaterials.Oxygen, 2}"
+},
+"ilmenite_slag": {
+"c": 9109504,
+"s": null,
+"icon": "sand",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"tantalum_carbide": {
+"c": 10066176,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Tantalum, 1, GTMaterials.Carbon, 1}"
+},
+"hsla_steel": {
+"c": 6842472,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Invar, 2, GTMaterials.Vanadium, 1, GTMaterials.Titanium, 1, GTMaterials.Molybdenum, 1}"
+},
+"molybdenum_disilicide": {
+"c": 5655172,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Molybdenum, 1, GTMaterials.Silicon, 2}"
+},
+"zeron_100": {
+"c": 2705778,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 10, GTMaterials.Nickel, 2, GTMaterials.Tungsten, 2, GTMaterials.Niobium, 1, GTMaterials.Cobalt, 1}"
+},
+"watertight_steel": {
+"c": 2837334,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 7, GTMaterials.Aluminium, 4, GTMaterials.Nickel, 2, GTMaterials.Chromium, 1, GTMaterials.Sulfur, 1}"
+},
+"incoloy_ma_956": {
+"c": 2988902,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.VanadiumSteel, 4, GTMaterials.Manganese, 2, GTMaterials.Aluminium, 5, GTMaterials.Yttrium, 2}"
+},
+"maraging_steel_300": {
+"c": 5266286,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 16, GTMaterials.Titanium, 1, GTMaterials.Aluminium, 1, GTMaterials.Nickel, 4, GTMaterials.Cobalt, 2}"
+},
+"hastelloy_x": {
+"c": 5735608,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "\n            new Object[]{\n               GTMaterials.Nickel, 8, GTMaterials.Iron, 3, GTMaterials.Tungsten, 4, GTMaterials.Molybdenum, 2, GTMaterials.Chromium, 1, GTMaterials.Niobium, 1\n            }\n         "
+},
+"stellite_100": {
+"c": 13619182,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iron, 4, GTMaterials.Chromium, 3, GTMaterials.Tungsten, 2, GTMaterials.Molybdenum, 1}"
+},
+"titanium_carbide": {
+"c": 9439535,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Titanium, 1, GTMaterials.Carbon, 1}"
+},
+"titanium_tungsten_carbide": {
+"c": 6818571,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.TitaniumCarbide, 2, GTMaterials.TungstenCarbide, 1}"
+},
+"hastelloy_c_276": {
+"c": 11218735,
+"s": null,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "\n            new Object[]{\n               GTMaterials.Nickel,\n               12,\n               GTMaterials.Molybdenum,\n               8,\n               GTMaterials.Chromium,\n               7,\n               GTMaterials.Tungsten,\n               1,\n               GTMaterials.Cobalt,\n               1,\n               GTMaterials.Copper,\n               1\n            }\n         "
+},
+"electrotine": {
+"c": 8637429,
+"s": 17797,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Redstone, 1, GTMaterials.Electrum, 1}",
+"icon_override": "certus"
+},
+"ender_eye": {
+"c": 11920474,
+"s": 5168,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.EnderPearl, 1, GTMaterials.Blaze, 1}"
+},
+"diatomite": {
+"c": 16775930,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Flint, 8, GTMaterials.Hematite, 1, GTMaterials.Sapphire, 1}",
+"icon_override": "sheet_rough"
+},
+"red_steel": {
+"c": 10523025,
+"s": 5243908,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.RoseGold, 1, GTMaterials.Brass, 1, GTMaterials.Steel, 2, GTMaterials.BlackSteel, 4}"
+},
+"blue_steel": {
+"c": 7838406,
+"s": 1644872,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.SterlingSilver, 1, GTMaterials.BismuthBronze, 1, GTMaterials.Steel, 2, GTMaterials.BlackSteel, 4}"
+},
+"basalt": {
+"c": 6052956,
+"s": 1779250,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Olivine, 1, GTMaterials.Calcite, 3, GTMaterials.Flint, 8, GTMaterials.DarkAsh, 4}"
+},
+"granitic_mineral_sand": {
+"c": 14061687,
+"s": 7419180,
+"icon": "sand",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnetite, 1, GTMaterials.Deepslate, 1}",
+"icon_override": "sand"
+},
+"redrock": {
+"c": 16753822,
+"s": 5387818,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcite, 2, GTMaterials.Flint, 1}"
+},
+"garnet_sand": {
+"c": 13388837,
+"s": 5311236,
+"icon": "sand",
+"src": "gt",
+"avg": true,
+"comp": "\n            new Object[]{\n               GTMaterials.Almandine,\n               1,\n               GTMaterials.Andradite,\n               1,\n               GTMaterials.Grossular,\n               1,\n               GTMaterials.Pyrope,\n               1,\n               GTMaterials.Spessartine,\n               1,\n               GTMaterials.Uvarovite,\n               1\n            }\n         ",
+"icon_override": "sand"
+},
+"hssg": {
+"c": 10271422,
+"s": 206160,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.TungstenSteel, 5, GTMaterials.Chromium, 1, GTMaterials.Molybdenum, 2, GTMaterials.Vanadium, 1}"
+},
+"red_alloy": {
+"c": 12931666,
+"s": 13107200,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 1, GTMaterials.Redstone, 4}",
+"icon_override": "shiny"
+},
+"basaltic_mineral_sand": {
+"c": 6052956,
+"s": 2634280,
+"icon": "sand",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnetite, 1, GTMaterials.Basalt, 1}",
+"icon_override": "sand"
+},
+"hsse": {
+"c": 10329278,
+"s": 2818896,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.HSSG, 6, GTMaterials.Cobalt, 1, GTMaterials.Manganese, 1, GTMaterials.Silicon, 1}"
+},
+"hsss": {
+"c": 10781375,
+"s": 6684686,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.HSSG, 6, GTMaterials.Iridium, 2, GTMaterials.Osmium, 1}"
+},
+"iridium_metal_residue": {
+"c": 4737630,
+"s": 4070456,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iridium, 1, GTMaterials.Chlorine, 3, GTMaterials.PlatinumSludgeResidue, 1}"
+},
+"granite": {
+"c": 14061687,
+"s": 7419180,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.SiliconDioxide, 4, GTMaterials.Redrock, 1}"
+},
+"brick": {
+"c": 13066821,
+"s": 2954768,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Clay, 1}"
+},
+"fireclay": {
+"c": 16771766,
+"s": 8673308,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Clay, 1, GTMaterials.Brick, 1}"
+},
+"diorite": {
+"c": 15329769,
+"s": 8092539,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Mirabilite, 2, GTMaterials.Clay, 7}"
+},
+"blue_alloy": {
+"c": 6599935,
+"s": 3964346,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Electrotine, 4, GTMaterials.Silver, 1}"
+},
+"rad_away": {
+"c": 14918103,
+"s": 9979299,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.PotassiumIodide, 5, GTMaterials.PrussianBlue, 3, GTMaterials.DiethylenetriaminepentaaceticAcid, 5}"
+},
+"blackstone": {
+"c": 3946823,
+"s": 1445648,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.DarkAsh, 2, GTMaterials.Basalt, 1, GTMaterials.Stone, 5}"
+},
+"silicone_rubber": {
+"c": 15790320,
+"s": 15263968,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 6, GTMaterials.Oxygen, 1, GTMaterials.Silicon, 1}"
+},
+"nitrobenzene": {
+"c": 7358774,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 5, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 2}"
+},
+"raw_rubber": {
+"c": 5525565,
+"s": 5521469,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 5, GTMaterials.Hydrogen, 8}"
+},
+"raw_styrene_butadiene_rubber": {
+"c": 5521469,
+"s": 2364704,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 20, GTMaterials.Hydrogen, 26}"
+},
+"styrene_butadiene_rubber": {
+"c": 3420459,
+"s": 1116937,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 20, GTMaterials.Hydrogen, 26}"
+},
+"polyvinyl_acetate": {
+"c": 16750933,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 4, GTMaterials.Hydrogen, 6, GTMaterials.Oxygen, 2}"
+},
+"reinforced_epoxy_resin": {
+"c": 10406573,
+"s": 11645601,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 4, GTMaterials.Oxygen, 1}"
+},
+"polyvinyl_chloride": {
+"c": 16750933,
+"s": 7120319,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 3, GTMaterials.Chlorine, 1}"
+},
+"polyphenylene_sulfide": {
+"c": 6184456,
+"s": 2897724,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 4, GTMaterials.Sulfur, 1}"
+},
+"glyceryl_trinitrate": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 3, GTMaterials.Hydrogen, 5, GTMaterials.Nitrogen, 3, GTMaterials.Oxygen, 9}"
+},
+"polybenzimidazole": {
+"c": 4604993,
+"s": 3681819,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 20, GTMaterials.Hydrogen, 12, GTMaterials.Nitrogen, 4}"
+},
+"polydimethylsiloxane": {
+"c": 16119285,
+"s": 10330017,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 6, GTMaterials.Oxygen, 1, GTMaterials.Silicon, 1}"
+},
+"polyethylene": {
+"c": 13158600,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 4}"
+},
+"epoxy": {
+"c": 16186045,
+"s": 13143060,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 21, GTMaterials.Hydrogen, 25, GTMaterials.Chlorine, 1, GTMaterials.Oxygen, 5}"
+},
+"polycaprolactam": {
+"c": 4144429,
+"s": 4408110,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 11, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 1}"
+},
+"polytetrafluoroethylene": {
+"c": 7237230,
+"s": 2105376,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Fluorine, 4}"
+},
+"sugar": {
+"c": 16777215,
+"s": 5526632,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 12, GTMaterials.Oxygen, 6}"
+},
+"methane": {
+"c": 16711800,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1, GTMaterials.Hydrogen, 4}"
+},
+"epichlorohydrin": {
+"c": 7414784,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 3, GTMaterials.Hydrogen, 5, GTMaterials.Chlorine, 1, GTMaterials.Oxygen, 1}"
+},
+"monochloramine": {
+"c": 4169600,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nitrogen, 1, GTMaterials.Hydrogen, 2, GTMaterials.Chlorine, 1}"
+},
+"chloroform": {
+"c": 8989856,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1, GTMaterials.Hydrogen, 1, GTMaterials.Chlorine, 3}"
+},
+"cumene": {
+"c": 5579264,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 9, GTMaterials.Hydrogen, 12}"
+},
+"tetrafluoroethylene": {
+"c": 8224125,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Fluorine, 4}"
+},
+"chloromethane": {
+"c": 13118624,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1, GTMaterials.Hydrogen, 3, GTMaterials.Chlorine, 1}"
+},
+"allyl_chloride": {
+"c": 8904362,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Methane, 1, GTMaterials.HydrochloricAcid, 1}"
+},
+"isoprene": {
+"c": 1315860,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 5, GTMaterials.Hydrogen, 8}"
+},
+"propane": {
+"c": 16441936,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 3, GTMaterials.Hydrogen, 8}"
+},
+"propene": {
+"c": 16768341,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 3, GTMaterials.Hydrogen, 6}"
+},
+"ethane": {
+"c": 13158655,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 6}"
+},
+"butene": {
+"c": 13586437,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 4, GTMaterials.Hydrogen, 8}"
+},
+"butane": {
+"c": 11941662,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 4, GTMaterials.Hydrogen, 10}"
+},
+"dissolved_calcium_acetate": {
+"c": 14469300,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 1, GTMaterials.Carbon, 4, GTMaterials.Oxygen, 4, GTMaterials.Hydrogen, 6, GTMaterials.Water, 1}"
+},
+"vinyl_acetate": {
+"c": 14791552,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 4, GTMaterials.Hydrogen, 6, GTMaterials.Oxygen, 2}"
+},
+"methyl_acetate": {
+"c": 15648431,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 3, GTMaterials.Hydrogen, 6, GTMaterials.Oxygen, 2}"
+},
+"ethenone": {
+"c": 1315910,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 2, GTMaterials.Oxygen, 1}"
+},
+"tetranitromethane": {
+"c": 993320,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1, GTMaterials.Nitrogen, 4, GTMaterials.Oxygen, 8}"
+},
+"dimethylamine": {
+"c": 5588073,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 7, GTMaterials.Nitrogen, 1}"
+},
+"dimethylhydrazine": {
+"c": 85,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 8, GTMaterials.Nitrogen, 2}"
+},
+"dinitrogen_tetroxide": {
+"c": 16772,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nitrogen, 2, GTMaterials.Oxygen, 4}"
+},
+"dimethyldichlorosilane": {
+"c": 4462160,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 6, GTMaterials.Chlorine, 2, GTMaterials.Silicon, 1}"
+},
+"styrene": {
+"c": 13813950,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 8, GTMaterials.Hydrogen, 8}"
+},
+"butadiene": {
+"c": 11885072,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 4, GTMaterials.Hydrogen, 6}"
+},
+"dichlorobenzene": {
+"c": 17493,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 4, GTMaterials.Chlorine, 2}"
+},
+"acetic_acid": {
+"c": 13153440,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 4, GTMaterials.Oxygen, 2}"
+},
+"phenol": {
+"c": 7881761,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 6, GTMaterials.Oxygen, 1}"
+},
+"bisphenol_a": {
+"c": 13937152,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 15, GTMaterials.Hydrogen, 16, GTMaterials.Oxygen, 2}"
+},
+"vinyl_chloride": {
+"c": 14807280,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 3, GTMaterials.Chlorine, 1}"
+},
+"ethylene": {
+"c": 14803425,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 4}"
+},
+"benzene": {
+"c": 1710618,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 6}"
+},
+"acetone": {
+"c": 11513775,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 3, GTMaterials.Hydrogen, 6, GTMaterials.Oxygen, 1}"
+},
+"glycerol": {
+"c": 8904327,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 3, GTMaterials.Hydrogen, 8, GTMaterials.Oxygen, 3}"
+},
+"methanol": {
+"c": 11175936,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1, GTMaterials.Hydrogen, 4, GTMaterials.Oxygen, 1}"
+},
+"ethanol": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 6, GTMaterials.Oxygen, 1}"
+},
+"toluene": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 7, GTMaterials.Hydrogen, 8}"
+},
+"diphenyl_isophthalate": {
+"c": 2387543,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 20, GTMaterials.Hydrogen, 14, GTMaterials.Oxygen, 4}"
+},
+"phthalic_acid": {
+"c": 13750737,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 8, GTMaterials.Hydrogen, 6, GTMaterials.Oxygen, 4}"
+},
+"dimethylbenzene": {
+"c": 6724672,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 8, GTMaterials.Hydrogen, 10}"
+},
+"diaminobenzidine": {
+"c": 3374425,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 12, GTMaterials.Hydrogen, 14, GTMaterials.Nitrogen, 4}"
+},
+"dichlorobenzidine": {
+"c": 10608294,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 12, GTMaterials.Hydrogen, 10, GTMaterials.Chlorine, 2, GTMaterials.Nitrogen, 2}"
+},
+"nitrochlorobenzene": {
+"c": 9418010,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 4, GTMaterials.Chlorine, 1, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 2}"
+},
+"chlorobenzene": {
+"c": 3303998,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 5, GTMaterials.Chlorine, 1}"
+},
+"octane": {
+"c": 9046537,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 8, GTMaterials.Hydrogen, 18}"
+},
+"ethyl_tertbutyl_ether": {
+"c": 11623430,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 14, GTMaterials.Oxygen, 1}"
+},
+"ethylbenzene": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 8, GTMaterials.Hydrogen, 10}"
+},
+"naphthalene": {
+"c": 16053463,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 10, GTMaterials.Hydrogen, 8}"
+},
+"rubber": {
+"c": 3487017,
+"s": 526344,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 5, GTMaterials.Hydrogen, 8}"
+},
+"cyclohexane": {
+"c": 15249683,
+"s": 6302224,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 12}"
+},
+"nitrosyl_chloride": {
+"c": 15986944,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 1, GTMaterials.Chlorine, 1}"
+},
+"cyclohexanone_oxime": {
+"c": 15461360,
+"s": null,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 11, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 1}"
+},
+"caprolactam": {
+"c": 16776952,
+"s": 12236706,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 11, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 1}"
+},
+"butyraldehyde": {
+"c": 5589567,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 4, GTMaterials.Hydrogen, 8, GTMaterials.Oxygen, 1}"
+},
+"polyvinyl_butyral": {
+"c": 4091985,
+"s": 5461576,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Butyraldehyde, 1, GTMaterials.PolyvinylAcetate, 1}"
+},
+"biphenyl": {
+"c": 9145423,
+"s": null,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 12, GTMaterials.Hydrogen, 10}"
+},
+"polychlorinated_biphenyl": {
+"c": 13290510,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 12, GTMaterials.Hydrogen, 8, GTMaterials.Chlorine, 2}"
+},
+"acetic_anhydride": {
+"c": 14733698,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 4, GTMaterials.Hydrogen, 6, GTMaterials.Oxygen, 3}"
+},
+"aminophenol": {
+"c": 7881761,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 6, GTMaterials.Hydrogen, 7, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 1}"
+},
+"paracetamol": {
+"c": 15920587,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 8, GTMaterials.Hydrogen, 9, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 2}"
+},
+"ammonium_formate": {
+"c": 9681627,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1, GTMaterials.Hydrogen, 5, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 2}"
+},
+"formamide": {
+"c": 6081718,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1, GTMaterials.Hydrogen, 3, GTMaterials.Nitrogen, 1, GTMaterials.Oxygen, 1}"
+},
+"glass": {
+"c": 16777215,
+"s": null,
+"icon": "glass",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.SiliconDioxide, 1}"
+},
+"perlite": {
+"c": 15655136,
+"s": 12695977,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Obsidian, 2, GTMaterials.Water, 1}"
+},
+"activated_carbon": {
+"c": 2171173,
+"s": 1381658,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 1}"
+},
+"borax": {
+"c": 16448250,
+"s": 14149607,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 2, GTMaterials.Boron, 4, GTMaterials.Water, 10, GTMaterials.Oxygen, 7}",
+"icon_override": "tfc_borax"
+},
+"salt_water": {
+"c": 200,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Salt, 1, GTMaterials.Water, 1}"
+},
+"olivine": {
+"c": 11002884,
+"s": 1467449,
+"icon": "ruby",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 1, GTMaterials.Iron, 1, GTMaterials.SiliconDioxide, 2}",
+"icon_override": "monoclinic_ruby"
+},
+"opal": {
+"c": 16376810,
+"s": 1489888,
+"icon": "opal",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.SiliconDioxide, 1}",
+"icon_override": "tfc_opal"
+},
+"amethyst": {
+"c": 13607155,
+"s": 7557052,
+"icon": "ruby",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.SiliconDioxide, 4, GTMaterials.Iron, 1}",
+"icon_override": "tfc_amethyst"
+},
+"echo_shard": {
+"c": 11053,
+"s": null,
+"icon": "ruby",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.SiliconDioxide, 3, GTMaterials.Sculk, 2}"
+},
+"lapis": {
+"c": 8759807,
+"s": 2785279,
+"icon": "lapis",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Lazurite, 12, GTMaterials.Sodalite, 2, GTMaterials.Pyrite, 1, GTMaterials.Calcite, 1}",
+"icon_override": "tfc_lapis"
+},
+"blaze": {
+"c": 16775501,
+"s": 16724748,
+"icon": "fine",
+"src": "gt",
+"avg": false,
+"comp": "new Object[]{GTMaterials.DarkAsh, 1, GTMaterials.Sulfur, 1}"
+},
+"apatite": {
+"c": 445937,
+"s": 7347207,
+"icon": "diamond",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 5, GTMaterials.Phosphate, 3, GTMaterials.Chlorine, 1}",
+"icon_override": "prismatic_ruby"
+},
+"black_steel": {
+"c": 6710886,
+"s": 1708558,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nickel, 1, GTMaterials.BlackBronze, 1, GTMaterials.Steel, 3}"
+},
+"damascus_steel": {
+"c": 7237230,
+"s": 3154466,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Steel, 1}"
+},
+"tungsten_steel": {
+"c": 6848206,
+"s": 203055,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Steel, 1, GTMaterials.Tungsten, 1}"
+},
+"cobalt_brass": {
+"c": 12231525,
+"s": 5858104,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Brass, 7, GTMaterials.Aluminium, 1, GTMaterials.Cobalt, 1}"
+},
+"tricalcium_phosphate": {
+"c": 16776667,
+"s": 16776960,
+"icon": "flint",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 3, GTMaterials.Phosphate, 2}",
+"icon_override": "sheet_rough"
+},
+"red_garnet": {
+"c": 9767957,
+"s": 5311236,
+"icon": "ruby",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Pyrope, 3, GTMaterials.Almandine, 5, GTMaterials.Spessartine, 8}"
+},
+"yellow_garnet": {
+"c": 16187145,
+"s": 15181824,
+"icon": "ruby",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Andradite, 5, GTMaterials.Grossular, 8, GTMaterials.Uvarovite, 3}"
+},
+"marble": {
+"c": 15791604,
+"s": 11776947,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 1, GTMaterials.Calcite, 7}"
+},
+"deepslate": {
+"c": 7960953,
+"s": 3092279,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.SiliconDioxide, 4, GTMaterials.Biotite, 1}"
+},
+"granite_red": {
+"c": 16711808,
+"s": null,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Aluminium, 2, GTMaterials.PotassiumFeldspar, 1, GTMaterials.Oxygen, 3}"
+},
+"vanadium_magnetite": {
+"c": 5266800,
+"s": 1508130,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnetite, 1, GTMaterials.Vanadium, 1}",
+"icon_override": "cubic_dull"
+},
+"quartz_sand": {
+"c": 16314339,
+"s": 15122875,
+"icon": "sand",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.CertusQuartz, 1, GTMaterials.Quartzite, 1}"
+},
+"pollucite": {
+"c": 15653345,
+"s": 7513767,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Caesium, 2, GTMaterials.Aluminium, 2, GTMaterials.Silicon, 4, GTMaterials.Water, 2, GTMaterials.Oxygen, 12}",
+"icon_override": "monoclinic_dull"
+},
+"bentonite": {
+"c": 15591587,
+"s": 13481036,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "\n            new Object[]{\n               GTMaterials.Sodium, 1, GTMaterials.Magnesium, 6, GTMaterials.Silicon, 12, GTMaterials.Hydrogen, 6, GTMaterials.Water, 5, GTMaterials.Oxygen, 36\n            }\n         ",
+"icon_override": "granular_fine"
+},
+"fullers_earth": {
+"c": 15986619,
+"s": 12111974,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Magnesium, 2, GTMaterials.Silicon, 4, GTMaterials.Oxygen, 14, GTMaterials.Hydrogen, 4, GTMaterials.Water, 1}",
+"icon_override": "fine"
+},
+"pitchblende": {
+"c": 16766535,
+"s": 859695,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Uraninite, 3, GTMaterials.Thorium, 1, GTMaterials.Lead, 1}",
+"icon_override": "botryoidal"
+},
+"monazite": {
+"c": 13692568,
+"s": 5375237,
+"icon": "diamond",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.RareEarth, 1, GTMaterials.Phosphate, 1}",
+"icon_override": "monoclinic_diamond"
+},
+"mirabilite": {
+"c": 16377831,
+"s": 11893370,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 2, GTMaterials.Sulfur, 1, GTMaterials.Water, 10, GTMaterials.Oxygen, 4}"
+},
+"trona": {
+"c": 15132325,
+"s": 8882015,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 3, GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 1, GTMaterials.Water, 2, GTMaterials.Oxygen, 6}",
+"icon_override": "bladed"
+},
+"gypsum": {
+"c": 16775916,
+"s": 7427850,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Calcium, 1, GTMaterials.Sulfur, 1, GTMaterials.Water, 2, GTMaterials.Oxygen, 4}",
+"icon_override": "tfc_gypsum"
+},
+"zeolite": {
+"c": 15918048,
+"s": 15384244,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 2, GTMaterials.Aluminium, 2, GTMaterials.Silicon, 3, GTMaterials.Oxygen, 10, GTMaterials.Water, 2}",
+"icon_override": "granular_fine"
+},
+"concrete": {
+"c": 16446440,
+"s": 12303034,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Stone, 1}"
+},
+"magnetic_steel": {
+"c": 10987431,
+"s": 1186871,
+"icon": "magnetic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Steel, 1}"
+},
+"vanadium_steel": {
+"c": 11902924,
+"s": 1643533,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Vanadium, 1, GTMaterials.Chromium, 1, GTMaterials.Steel, 7}"
+},
+"potin": {
+"c": 11185571,
+"s": 6173472,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 6, GTMaterials.Tin, 2, GTMaterials.Lead, 1}",
+"icon_override": "shiny"
+},
+"borosilicate_glass": {
+"c": 16448250,
+"s": 16446912,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Boron, 1, GTMaterials.SiliconDioxide, 7}"
+},
+"andesite": {
+"c": 11053722,
+"s": null,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Asbestos, 4, GTMaterials.Saltpeter, 1}"
+},
+"naquadah_alloy": {
+"c": 3289650,
+"s": 3150129,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Naquadah, 2, GTMaterials.Osmiridium, 1, GTMaterials.Trinium, 1}",
+"icon_override": "chonky"
+},
+"sulfuric_nickel_solution": {
+"c": 4109888,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nickel, 1, GTMaterials.Oxygen, 1, GTMaterials.SulfuricAcid, 1}"
+},
+"sulfuric_copper_solution": {
+"c": 4761024,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Copper, 1, GTMaterials.Oxygen, 1, GTMaterials.SulfuricAcid, 1}"
+},
+"lead_zinc_solution": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Lead, 1, GTMaterials.Silver, 1, GTMaterials.Zinc, 1, GTMaterials.Sulfur, 3, GTMaterials.Water, 1}"
+},
+"nitration_mixture": {
+"c": 15131307,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.NitricAcid, 1, GTMaterials.SulfuricAcid, 1}"
+},
+"diluted_sulfuric_acid": {
+"c": 12613664,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.SulfuricAcid, 2, GTMaterials.Water, 1}"
+},
+"diluted_hydrochloric_acid": {
+"c": 10069923,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.HydrochloricAcid, 1, GTMaterials.Water, 1}"
+},
+"flint": {
+"c": 13092807,
+"s": 2171169,
+"icon": "flint",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.SiliconDioxide, 1}"
+},
+"air": {
+"c": 11129077,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Nitrogen, 78, GTMaterials.Oxygen, 21, GTMaterials.Argon, 9}"
+},
+"liquid_air": {
+"c": 11129077,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "\n            new Object[]{\n               GTMaterials.Nitrogen, 70, GTMaterials.Oxygen, 22, GTMaterials.CarbonDioxide, 5, GTMaterials.Helium, 2, GTMaterials.Argon, 1, GTMaterials.Ice, 1\n            }\n         "
+},
+"nether_air": {
+"c": 4994100,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.CarbonMonoxide, 78, GTMaterials.HydrogenSulfide, 21, GTMaterials.Neon, 9}"
+},
+"liquid_nether_air": {
+"c": 4994100,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "\n            new Object[]{\n               GTMaterials.CarbonMonoxide,\n               144,\n               GTMaterials.CoalGas,\n               20,\n               GTMaterials.HydrogenSulfide,\n               15,\n               GTMaterials.SulfurDioxide,\n               15,\n               GTMaterials.Helium3,\n               5,\n               GTMaterials.Neon,\n               1,\n               GTMaterials.Ash,\n               1\n            }\n         "
+},
+"ender_air": {
+"c": 2634836,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.NitrogenDioxide, 78, GTMaterials.Deuterium, 21, GTMaterials.Xenon, 9}"
+},
+"liquid_ender_air": {
+"c": 2634836,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "\n            new Object[]{\n               GTMaterials.NitrogenDioxide,\n               122,\n               GTMaterials.Deuterium,\n               50,\n               GTMaterials.Helium,\n               15,\n               GTMaterials.Tritium,\n               10,\n               GTMaterials.Krypton,\n               1,\n               GTMaterials.Xenon,\n               1,\n               GTMaterials.Radon,\n               1,\n               GTMaterials.EnderPearl,\n               1\n            }\n         "
+},
+"aqua_regia": {
+"c": 16757042,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.NitricAcid, 1, GTMaterials.HydrochloricAcid, 2}"
+},
+"platinum_sludge_residue": {
+"c": 6179648,
+"s": 4931645,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.SiliconDioxide, 2, GTMaterials.Gold, 3}"
+},
+"palladium_raw": {
+"c": 6114842,
+"s": 3355949,
+"icon": "metallic",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Palladium, 1, GTMaterials.Ammonia, 1}"
+},
+"rarest_metal_mixture": {
+"c": 13273138,
+"s": 11671808,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Iridium, 1, GTMaterials.Osmium, 1, GTMaterials.Oxygen, 4, GTMaterials.Water, 1}"
+},
+"ammonium_chloride": {
+"c": 6332869,
+"s": 4743580,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Ammonia, 1, GTMaterials.HydrochloricAcid, 1}"
+},
+"acidic_osmium_solution": {
+"c": 14337477,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Osmium, 1, GTMaterials.Oxygen, 4, GTMaterials.Water, 1, GTMaterials.HydrochloricAcid, 1}"
+},
+"rhodium_plated_palladium": {
+"c": 13750737,
+"s": 0,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Palladium, 3, GTMaterials.Rhodium, 1}"
+},
+"clay": {
+"c": 12503528,
+"s": 3619140,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Sodium, 2, GTMaterials.Lithium, 1, GTMaterials.Aluminium, 2, GTMaterials.Silicon, 2, GTMaterials.Water, 6}"
+},
+"redstone": {
+"c": 16711680,
+"s": 3409413,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Silicon, 1, GTMaterials.Pyrite, 5, GTMaterials.Ruby, 1, GTMaterials.Mercury, 3}",
+"icon_override": "tfc_redstone"
+},
+"dichloroethane": {
+"c": 11520377,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 2, GTMaterials.Hydrogen, 4, GTMaterials.Chlorine, 2}"
+},
+"diethylenetriamine": {
+"c": 11131303,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Carbon, 4, GTMaterials.Hydrogen, 13, GTMaterials.Nitrogen, 3}"
+},
+"tuff": {
+"c": 7697770,
+"s": 9079424,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Ash, 2, GTMaterials.PotassiumFeldspar, 1}"
+},
+"wood_gas": {
+"c": 14601607,
+"s": 14594695,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"wood_vinegar": {
+"c": 13915392,
+"s": 9459712,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"wood_tar": {
+"c": 3811098,
+"s": 2627339,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"charcoal_byproducts": {
+"c": 7881761,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"biomass": {
+"c": 65280,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"bio_diesel": {
+"c": 16744448,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"fermented_biomass": {
+"c": 4478208,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"creosote": {
+"c": 8404992,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"diesel": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"rocket_fuel": {
+"c": 12433292,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"glue": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lubricant": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"mc_guffium_239": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"indium_concentrate": {
+"c": 928080,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"seed_oil": {
+"c": 16777215,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"drilling_fluid": {
+"c": 16777130,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"construction_foam": {
+"c": 8421504,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"sulfuric_heavy_fuel": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"heavy_fuel": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lightly_hydro_cracked_heavy_fuel": {
+"c": 16776960,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"severely_hydro_cracked_heavy_fuel": {
+"c": 16776960,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lightly_steam_cracked_heavy_fuel": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"severely_steam_cracked_heavy_fuel": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"sulfuric_light_fuel": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"light_fuel": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lightly_hydro_cracked_light_fuel": {
+"c": 12037896,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"severely_hydro_cracked_light_fuel": {
+"c": 12037896,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lightly_steam_cracked_light_fuel": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"severely_steam_cracked_light_fuel": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"sulfuric_naphtha": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"naphtha": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lightly_hydro_cracked_naphtha": {
+"c": 12563976,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"severely_hydro_cracked_naphtha": {
+"c": 12563976,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lightly_steam_cracked_naphtha": {
+"c": 12563976,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"severely_steam_cracked_naphtha": {
+"c": 12563976,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"sulfuric_gas": {
+"c": 15523020,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"refinery_gas": {
+"c": 11842740,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lightly_hydro_cracked_gas": {
+"c": 10526880,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"severely_hydro_cracked_gas": {
+"c": 13158600,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lightly_steam_cracked_gas": {
+"c": 14737632,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"severely_steam_cracked_gas": {
+"c": 14737632,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"hydro_cracked_ethane": {
+"c": 9868988,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"hydro_cracked_ethylene": {
+"c": 10724256,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"hydro_cracked_propene": {
+"c": 12494144,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"hydro_cracked_propane": {
+"c": 12494144,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"hydro_cracked_butane": {
+"c": 8727576,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"hydro_cracked_butene": {
+"c": 10042885,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"hydro_cracked_butadiene": {
+"c": 11358723,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"steam_cracked_ethane": {
+"c": 9868988,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"steam_cracked_ethylene": {
+"c": 10724256,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"steam_cracked_propene": {
+"c": 12494144,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"steam_cracked_propane": {
+"c": 12494144,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"steam_cracked_butane": {
+"c": 8727576,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"steam_cracked_butene": {
+"c": 10042885,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"steam_cracked_butadiene": {
+"c": 11358723,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lpg": {
+"c": 16579756,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"raw_growth_medium": {
+"c": 10777425,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"sterilized_growth_medium": {
+"c": 11306862,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"oil": {
+"c": 657930,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"oil_heavy": {
+"c": 657930,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"oil_medium": {
+"c": 657930,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"oil_light": {
+"c": 657930,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"natural_gas": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"bacteria": {
+"c": 8421376,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"bacterial_sludge": {
+"c": 3497531,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"enriched_bacterial_sludge": {
+"c": 8388352,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"mutagen": {
+"c": 65407,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"gelatin_mixture": {
+"c": 5802926,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"raw_gasoline": {
+"c": 16737280,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"gasoline": {
+"c": 16426240,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"high_octane_gasoline": {
+"c": 16753920,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"coal_gas": {
+"c": 3355443,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"coal_tar": {
+"c": 1710618,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"gunpowder": {
+"c": 10790052,
+"s": 7763574,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": "new Object[]{GTMaterials.Saltpeter, 2, GTMaterials.Sulfur, 1, GTMaterials.Carbon, 3}"
+},
+"oilsands": {
+"c": 14927754,
+"s": 1449506,
+"icon": "sand",
+"src": "gt",
+"avg": true,
+"comp": "",
+"icon_override": "sand"
+},
+"rare_earth": {
+"c": 16768136,
+"s": 15308403,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"stone": {
+"c": 9408399,
+"s": 9013641,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lava": {
+"c": 16728064,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"netherite": {
+"c": 4931650,
+"s": 4670535,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"glowstone": {
+"c": 16560972,
+"s": 13530419,
+"icon": "shiny",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"nether_star": {
+"c": 16711622,
+"s": 8378338,
+"icon": "netherstar",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"endstone": {
+"c": 16186045,
+"s": 12959371,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"netherrack": {
+"c": 8143433,
+"s": 4197131,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"cetane_boosted_diesel": {
+"c": 13172480,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"collagen": {
+"c": 16756151,
+"s": 8406812,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"gelatin": {
+"c": 16447435,
+"s": 6896896,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"agar": {
+"c": 12439912,
+"s": 4207128,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"milk": {
+"c": 16776176,
+"s": 16181960,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"cocoa": {
+"c": 9922374,
+"s": 3152394,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"wheat": {
+"c": 14465893,
+"s": 5656888,
+"icon": "fine",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"meat": {
+"c": 15224904,
+"s": 4655622,
+"icon": "sand",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"wood": {
+"c": 12754797,
+"s": 6566400,
+"icon": "wood",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"paper": {
+"c": 16382457,
+"s": 15527148,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"fish_oil": {
+"c": 14467421,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"ruby_slurry": {
+"c": 16737380,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"sapphire_slurry": {
+"c": 6579400,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"green_sapphire_slurry": {
+"c": 6604930,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"black_dye": {
+"c": 2105376,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"red_dye": {
+"c": 16711680,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"green_dye": {
+"c": 65280,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"brown_dye": {
+"c": 6307840,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"blue_dye": {
+"c": 8447,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"purple_dye": {
+"c": 8388736,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"cyan_dye": {
+"c": 65535,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"light_gray_dye": {
+"c": 12632256,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"gray_dye": {
+"c": 8421504,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"pink_dye": {
+"c": 16761024,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lime_dye": {
+"c": 8454016,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"yellow_dye": {
+"c": 16776960,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"light_blue_dye": {
+"c": 6324479,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"magenta_dye": {
+"c": 16711935,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"orange_dye": {
+"c": 16744448,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"white_dye": {
+"c": 16777215,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"impure_enriched_naquadah_solution": {
+"c": 3703864,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"enriched_naquadah_solution": {
+"c": 3845434,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"acidic_enriched_naquadah_solution": {
+"c": 4052541,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"enriched_naquadah_waste": {
+"c": 3496757,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"impure_naquadria_solution": {
+"c": 5342289,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"naquadria_solution": {
+"c": 6401377,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"acidic_naquadria_solution": {
+"c": 7394928,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"naquadria_waste": {
+"c": 4348738,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"lapotron": {
+"c": 7641066,
+"s": 1837881,
+"icon": "diamond",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"treated_wood": {
+"c": 6570520,
+"s": 5114624,
+"icon": "wood",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"uu_matter": {
+"c": null,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"pcb_coolant": {
+"c": 14014108,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"sculk": {
+"c": 88668,
+"s": 5654,
+"icon": "rough",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"wax": {
+"c": 16432937,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"bauxite_slurry": {
+"c": 333392,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"cracked_bauxite_slurry": {
+"c": 339024,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"bauxite_sludge": {
+"c": 5651757,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"decalcified_bauxite_sludge": {
+"c": 7286184,
+"s": null,
+"icon": "dull",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"bauxite_slag": {
+"c": 7286184,
+"s": null,
+"icon": "sand",
+"src": "gt",
+"avg": true,
+"comp": ""
+},
+"limonite": {
+"icon_override": "tfc_limonite"
+},
+"garnet_red": {
+"icon_override": "monoclinic_gem_horizontal"
+},
+"garnet_yellow": {
+"icon_override": "monoclinic_gem_horizontal"
+},
+"naquadah_enriched": {
+"icon_override": "chonky"
+},
+"unknown": {
+"c": 16777215,
+"s": null,
+"icon": "dull",
+"src": "materials.js"
+},
+"vitrified_pearl": {
+"c": 16777215,
+"s": 6815718,
+"icon": "dull",
+"src": "materials.js"
+},
+"nitrocellulose": {
+"c": 16777215,
+"s": null,
+"icon": "dull",
+"src": "materials.js"
+},
+"cellulose_matrix": {
+"c": 16777215,
+"s": null,
+"icon": "dull",
+"src": "materials.js"
+},
+"tfg_polycaprolactam": {
+"c": 0,
+"s": null,
+"icon": "dull",
+"src": "materials.js"
+},
+"chloryl_fluoride": {
+"c": 9108212,
+"s": null,
+"icon": "dull",
+"src": "materials.moon.js"
+},
+"chlorine_pentafluoride": {
+"c": 5371840,
+"s": null,
+"icon": "dull",
+"src": "materials.moon.js"
+},
+"solar_coolant": {
+"c": 15597491,
+"s": null,
+"icon": "dull",
+"src": "materials.moon.js"
+},
+"solar_coolant_tier2": {
+"c": 16711517,
+"s": null,
+"icon": "dull",
+"src": "materials.moon.js"
+},
+"certus_regolith": {
+"c": 12707556,
+"s": 8016421,
+"icon": "certus",
+"src": "materials.moon.js"
+},
+"goethe_regolith": {
+"c": 11579227,
+"s": 8016421,
+"icon": "metallic",
+"src": "materials.moon.js"
+},
+"bright_regolith": {
+"c": 15790057,
+"s": 16777215,
+"icon": "shiny",
+"src": "materials.moon.js"
+},
+"cassiterite_regolith": {
+"c": 12236471,
+"s": 8016421,
+"icon": "metallic",
+"src": "materials.moon.js"
+},
+"regolith_mush": {
+"c": 10669536,
+"s": 8016421,
+"icon": "wood",
+"src": "materials.moon.js"
+},
+"armalcolite": {
+"c": 4469555,
+"s": 6171681,
+"icon": "tfc_emerald",
+"src": "materials.beneath.js"
+},
+"desh": {
+"c": 15964748,
+"s": 15948396,
+"icon": "botryoidal",
+"src": "materials.moon.js"
+},
+"mysterious_ooze": {
+"c": 5245887,
+"s": null,
+"icon": "lignite",
+"src": "materials.nuclear.js"
+},
+"hardwood": {
+"c": 8016421,
+"s": 8016421,
+"icon": "wood",
+"src": "materials.primitive.js"
+},
+"thermochemically_treated_hardwood": {
+"c": 5392428,
+"s": 5392428,
+"icon": "wood",
+"src": "materials.primitive.js"
+},
+"latex": {
+"c": 16497026,
+"s": null,
+"icon": "dull",
+"src": "materials.primitive.js"
+},
+"vulcanized_latex": {
+"c": 13080947,
+"s": null,
+"icon": "dull",
+"src": "materials.primitive.js"
+},
+"conifer_pitch": {
+"c": 16506754,
+"s": 16751918,
+"icon": "dull",
+"src": "materials.primitive.js"
+},
+"tarkianite": {
+"c": 9154644,
+"s": 4030497,
+"icon": "monoclinic_gem_horizontal",
+"src": "materials.primitive.js"
+},
+"aluminium_silicate": {
+"c": 11981823,
+"s": 7293619,
+"icon": "dull",
+"src": "materials.primitive.js"
+},
+"kaolinite": {
+"c": 15645101,
+"s": 16164759,
+"icon": "dull",
+"src": "materials.primitive.js"
+},
+"gilsonite": {
+"c": 3421236,
+"s": 2039583,
+"icon": "dull",
+"src": "materials.primitive.js"
+},
+"lignite": {
+"c": 3550497,
+"s": 1382170,
+"icon": "lignite",
+"src": "materials.primitive.js"
+},
+"anthracite": {
+"c": 2696742,
+"s": 4659734,
+"icon": "dull",
+"src": "materials.primitive.js"
+},
+"pyrogallol": {
+"c": 15781044,
+"s": null,
+"icon": "rough",
+"src": "materials.primitive.js"
+},
+"refractory_clay": {
+"c": 11836066,
+"s": 6313055,
+"icon": "rough",
+"src": "materials.primitive.js"
+},
+"weak_steel": {
+"c": null,
+"s": null,
+"icon": "metallic",
+"src": "materials.primitive.js"
+},
+"weak_blue_steel": {
+"c": 6913981,
+"s": 3689346,
+"icon": "metallic",
+"src": "materials.primitive.js"
+},
+"weak_red_steel": {
+"c": 11885660,
+"s": 8204850,
+"icon": "metallic",
+"src": "materials.primitive.js"
+},
+"lauryl_alcohol": {
+"c": 10253134,
+"s": 10561319,
+"icon": "fine",
+"src": "materials.bioline.js"
+},
+"chlorosulfuric_acid": {
+"c": 11175794,
+"s": 15783374,
+"icon": "fine",
+"src": "materials.bioline.js"
+},
+"sodium_dodecyl_sulfate": {
+"c": 13277265,
+"s": 15783374,
+"icon": "fine",
+"src": "materials.bioline.js"
+},
+"sodium_hypochlorite": {
+"c": 6592859,
+"s": 15068846,
+"icon": "fine",
+"src": "materials.bioline.js"
+},
+"n_n_dimethylaniline": {
+"c": 5395559,
+"s": 7045537,
+"icon": "fine",
+"src": "materials.bioline.js"
+},
+"cholesterol": {
+"c": 8357570,
+"s": 14804976,
+"icon": "fine",
+"src": "materials.bioline.js"
+},
+"butyric_acid": {
+"c": 4144702,
+"s": 9324873,
+"icon": "fine",
+"src": "materials.bioline.js"
+},
+"rocket_alloy_t1": {
+"c": 3358279,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"rocket_alloy_t2": {
+"c": 3941693,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"rocket_alloy_t3": {
+"c": 7104395,
+"s": 10854342,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"vitrified_asbestos": {
+"c": 13421772,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"aes_mix": {
+"c": 14739940,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"molten_aes": {
+"c": 15095305,
+"s": 15095305,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"sodium_hydride": {
+"c": 15594995,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"sodium_oxide": {
+"c": 15265279,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"boric_acid": {
+"c": 14675423,
+"s": 14675423,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"trimethyl_borate": {
+"c": 16250871,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"sodium_borohydride": {
+"c": 15266303,
+"s": 15266303,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"sodium_methoxide": {
+"c": 15263199,
+"s": 15263199,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"ammonia_borane": {
+"c": 13427683,
+"s": 13427683,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"aniline": {
+"c": 12237209,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"dimethyl_carbonate": {
+"c": 16777202,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"methyl_phenylcarbamate": {
+"c": 11857332,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"methylene_diphenyl_dicarbamate": {
+"c": 6931137,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"methylene_diphenyl_diisocyanate": {
+"c": 16777146,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"tmos": {
+"c": 12764876,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"silica_gel": {
+"c": 6339263,
+"s": 16765836,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"soaked_silica_gel": {
+"c": 10409433,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"compressed_nitrox": {
+"c": 11466223,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"compressed_heliox": {
+"c": 16117427,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"compressed_heliox_3": {
+"c": 16116368,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"compressed_trimix": {
+"c": 12843705,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"compressed_trimix_3": {
+"c": 10743189,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"basalt_fiber": {
+"c": 5397867,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"dichloropropane": {
+"c": 12764876,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"3_chloropropylamine": {
+"c": 16775366,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"aminopropyl_chlorosilane": {
+"c": 13034239,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"3_aminopropyltriethoxysilane": {
+"c": 16771266,
+"s": null,
+"icon": "dull",
+"src": "materials.rockets.js"
+},
+"etrium": {
+"c": 8125655,
+"s": 3506898,
+"icon": "tfc_silver",
+"src": "materials.europa.js"
+},
+"ozone": {
+"c": 64511,
+"s": null,
+"icon": "dull",
+"src": "materials.smr_additives.js"
+},
+"tin_chloride": {
+"c": 7851879,
+"s": null,
+"icon": "rough",
+"src": "materials.smr_additives.js"
+},
+"cyclohexanone": {
+"c": 16560495,
+"s": null,
+"icon": "dull",
+"src": "materials.smr_additives.js"
+},
+"cyclohex_diperoxide": {
+"c": 12357219,
+"s": null,
+"icon": "dull",
+"src": "materials.smr_additives.js"
+},
+"warm_water": {
+"c": 9298940,
+"s": 8519673,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"heavy_water": {
+"c": 11909631,
+"s": 8519673,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"semiheavy_water": {
+"c": 11927551,
+"s": 8519673,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"uranium_waste": {
+"c": 11909631,
+"s": 8519673,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"dirty_hexafluorosilicic_acid": {
+"c": 15137531,
+"s": 11927039,
+"icon": "thick_fluid",
+"src": "materials.nuclear.js"
+},
+"martian_sludge": {
+"c": 14184231,
+"s": 15521737,
+"icon": "bullshit",
+"src": "materials.nuclear.js"
+},
+"dioxygen_difluoride": {
+"c": 16561667,
+"s": 16539139,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"tritiated_water": {
+"c": 11715559,
+"s": null,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"tetrafluoroethane": {
+"c": 4616238,
+"s": null,
+"icon": "quartz",
+"src": "materials.nuclear.js"
+},
+"booster_t3": {
+"c": 11715559,
+"s": null,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"polyalkylene_lubricant": {
+"c": 11715559,
+"s": null,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"raw_rich_brine": {
+"c": 15905367,
+"s": 13471164,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"hot_iodine_brine": {
+"c": 15887447,
+"s": 13471164,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"brominated_iodine_vapor": {
+"c": 16118197,
+"s": 13471164,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"basic_bromine_exhaust": {
+"c": 16104373,
+"s": 13471164,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"dirty_flibe": {
+"c": 14352342,
+"s": 13471164,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"boron_10": {
+"c": 12582335,
+"s": 7172184,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"caesium_137": {
+"c": 16561756,
+"s": 5588507,
+"icon": "shiny",
+"src": "materials.nuclear.js"
+},
+"boron_thrichloride": {
+"c": 11795641,
+"s": 10465202,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"enriched_boron_thrichloride": {
+"c": 6675311,
+"s": 10465202,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"nuclear_residue": {
+"c": 3352598,
+"s": 6769700,
+"icon": "shiny",
+"src": "materials.nuclear.js"
+},
+"oxidized_nuclear_residue": {
+"c": 2647337,
+"s": 75522,
+"icon": "shiny",
+"src": "materials.nuclear.js"
+},
+"refined_nuclear_residue": {
+"c": 8569731,
+"s": 16777215,
+"icon": "radioactive",
+"src": "materials.nuclear.js"
+},
+"boron_10_hydroxide": {
+"c": 9365670,
+"s": 16777215,
+"icon": "radioactive",
+"src": "materials.nuclear.js"
+},
+"sodium_deuteroxide": {
+"c": 16709878,
+"s": 16777215,
+"icon": "netherstar",
+"src": "materials.nuclear.js"
+},
+"lithium_carbonate": {
+"c": 16777215,
+"s": 12040637,
+"icon": "glass",
+"src": "materials.nuclear.js"
+},
+"lithium_fluoride": {
+"c": 16777215,
+"s": 12040637,
+"icon": "flint",
+"src": "materials.nuclear.js"
+},
+"tetrafluoroberyllate": {
+"c": 14474977,
+"s": 12040637,
+"icon": "opal",
+"src": "materials.nuclear.js"
+},
+"thorium_230": {
+"c": 16296128,
+"s": 13471164,
+"icon": "radioactive",
+"src": "materials.nuclear.js"
+},
+"thorium_232": {
+"c": 6900838,
+"s": null,
+"icon": "radioactive",
+"src": "materials.nuclear.js"
+},
+"americium_241": {
+"c": 6589114,
+"s": 10066176,
+"icon": "radioactive",
+"src": "materials.nuclear.js"
+},
+"neptunium_237": {
+"c": 57240,
+"s": 6749952,
+"icon": "radioactive",
+"src": "materials.nuclear.js"
+},
+"californium_252": {
+"c": 16759296,
+"s": 11033106,
+"icon": "radioactive",
+"src": "materials.nuclear.js"
+},
+"glucose": {
+"c": 16771555,
+"s": null,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"galactose": {
+"c": 15459327,
+"s": null,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"fructose": {
+"c": 15138787,
+"s": null,
+"icon": "shiny",
+"src": "materials.nuclear.js"
+},
+"sorbitol": {
+"c": 14614271,
+"s": null,
+"icon": "fine",
+"src": "materials.nuclear.js"
+},
+"14_sorbitan": {
+"c": 11661810,
+"s": null,
+"icon": "fine",
+"src": "materials.nuclear.js"
+},
+"isosorbide": {
+"c": 8705755,
+"s": null,
+"icon": "fine",
+"src": "materials.nuclear.js"
+},
+"linolenic_acid": {
+"c": 16110712,
+"s": null,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"isosorbide_ln": {
+"c": 14373240,
+"s": null,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"epox_isosorbide_ln": {
+"c": 11216712,
+"s": null,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"organic_stabilizer": {
+"c": 14207413,
+"s": 12101782,
+"icon": "bright",
+"src": "materials.nuclear.js"
+},
+"trace_catalyst_salt_e": {
+"c": 13292751,
+"s": 10400169,
+"icon": "emerald",
+"src": "materials.nuclear.js"
+},
+"sodium_fluoride": {
+"c": 16777215,
+"s": 12040637,
+"icon": "rough",
+"src": "materials.nuclear.js"
+},
+"copper_trace_catalyst": {
+"c": 4861466,
+"s": 8019015,
+"icon": "fine",
+"src": "materials.nuclear.js"
+},
+"isotopic_solvent": {
+"c": 13939812,
+"s": 11046485,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"degraded_solvent_stream": {
+"c": 9127187,
+"s": 13808780,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"inert_dust_fraction": {
+"c": 11184810,
+"s": 5592405,
+"icon": "radioactive",
+"src": "materials.nuclear.js"
+},
+"residual_sludge": {
+"c": 4915330,
+"s": 9055202,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"gas_fraction": {
+"c": 13421772,
+"s": 10066329,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"organic_degradation_slurry": {
+"c": 5597999,
+"s": 9419919,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"recovered_ionic_complex": {
+"c": 16776960,
+"s": 16753920,
+"icon": "sand",
+"src": "materials.nuclear.js"
+},
+"mixed_radioactive_fluid": {
+"c": 16729344,
+"s": 16737095,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"high_grade_isotopic_solvent": {
+"c": 16544515,
+"s": 16577539,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"degraded_high_grade_isotopic_solvent": {
+"c": 16544515,
+"s": 16577539,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"thermally_conductive_fluid": {
+"c": 3461099,
+"s": null,
+"icon": "dull",
+"src": "materials.nuclear.js"
+},
+"calorite": {
+"c": 13192526,
+"s": 10103146,
+"icon": "botryoidal",
+"src": "materials.venus.js"
+},
+"raw_brine": {
+"c": 9730577,
+"s": 8519673,
+"icon": "dull",
+"src": "materials.venus.js"
+},
+"hot_brine": {
+"c": 9717265,
+"s": null,
+"icon": "dull",
+"src": "materials.venus.js"
+},
+"hot_chlorinated_brominated_brine": {
+"c": 12553562,
+"s": null,
+"icon": "dull",
+"src": "materials.venus.js"
+},
+"brominated_chlorine_vapor": {
+"c": 12553562,
+"s": null,
+"icon": "dull",
+"src": "materials.venus.js"
+},
+"acidic_bromine_solution": {
+"c": 15186313,
+"s": null,
+"icon": "dull",
+"src": "materials.venus.js"
+},
+"concentrated_bromine_solution": {
+"c": 9461033,
+"s": null,
+"icon": "dull",
+"src": "materials.venus.js"
+},
+"debrominated_brine": {
+"c": 12814154,
+"s": null,
+"icon": "dull",
+"src": "materials.venus.js"
+},
+"acidic_bromine_exhaust": {
+"c": 15506506,
+"s": null,
+"icon": "dull",
+"src": "materials.venus.js"
+},
+"hot_alkaline_debrominated_brine": {
+"c": 13396486,
+"s": null,
+"icon": "dull",
+"src": "materials.venus.js"
+},
+"hot_debrominated_brine": {
+"c": 11570795,
+"s": null,
+"icon": "dull",
+"src": "materials.venus.js"
+},
+"hydrogen_iodide": {
+"c": 8562382,
+"s": null,
+"icon": "dull",
+"src": "materials.venus.js"
+},
+"sodium_tungstate": {
+"c": 14481143,
+"s": null,
+"icon": "bright",
+"src": "materials.tungsten.js"
+},
+"ammonium_tungstate": {
+"c": 16448250,
+"s": null,
+"icon": "dull",
+"src": "materials.tungsten.js"
+},
+"apt": {
+"c": 11189744,
+"s": null,
+"icon": "flint",
+"src": "materials.tungsten.js"
+},
+"tungsten_oxide": {
+"c": 15779921,
+"s": null,
+"icon": "flint",
+"src": "materials.tungsten.js"
+},
+"garnet_leach_liquor": {
+"c": 10905405,
+"s": 14266508,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"enriched_garnet_leach_liquor": {
+"c": 9195310,
+"s": 13079145,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"garnet_residual_slag": {
+"c": 9209207,
+"s": 12893872,
+"icon": "rough",
+"src": "materials.garnet_sand.js"
+},
+"garnet_secondary_liquor": {
+"c": 12178390,
+"s": 14741487,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"inert_slag": {
+"c": 7829367,
+"s": 11579568,
+"icon": "rough",
+"src": "materials.garnet_sand.js"
+},
+"depleted_garnet_liquor_a": {
+"c": 13215881,
+"s": 15127744,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"sodium_aluminate_liquor": {
+"c": 15265248,
+"s": 13096124,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"depleted_garnet_liquor_b": {
+"c": 13943470,
+"s": 15590357,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"cr_y_residue": {
+"c": 8366202,
+"s": 12836032,
+"icon": "opal",
+"src": "materials.garnet_sand.js"
+},
+"enriched_cr_y_residue": {
+"c": 6190172,
+"s": 10807453,
+"icon": "opal",
+"src": "materials.garnet_sand.js"
+},
+"cr_y_pregnant_liquor": {
+"c": 7048794,
+"s": 12177832,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"organic_extractant": {
+"c": 14266987,
+"s": 15785392,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"lean_organic": {
+"c": 13214247,
+"s": 15258762,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"loaded_mixture": {
+"c": 9079898,
+"s": 13750952,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"loaded_organic": {
+"c": 11051581,
+"s": 14275210,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"raffinate": {
+"c": 7242327,
+"s": 12044192,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"ethylhexenal": {
+"c": 15917472,
+"s": 15587722,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"ethylhexanol": {
+"c": 16248790,
+"s": 15392696,
+"icon": "dull",
+"src": "materials.garnet_sand.js"
+},
+"arsenic_bronze": {
+"c": 15165512,
+"s": null,
+"icon": "dull",
+"src": "materials.misc_alloys.js"
+},
+"tungsten_bismuth_oxide_composite": {
+"c": 16239432,
+"s": 16776944,
+"icon": "tfc_cassiterite",
+"src": "materials.misc_alloys.js"
+},
+"boron_carbide": {
+"c": 4354141,
+"s": null,
+"icon": "dull",
+"src": "materials.misc_alloys.js"
+},
+"rene_41": {
+"c": 6974835,
+"s": 5919048,
+"icon": "shiny",
+"src": "materials.misc_alloys.js"
+},
+"mo_50_re": {
+"c": 5934200,
+"s": 9759647,
+"icon": "chonky",
+"src": "materials.misc_alloys.js"
+},
+"diamond_tipped_mo_50_re": {
+"c": 6204315,
+"s": 8642252,
+"icon": "dull",
+"src": "materials.misc_alloys.js"
+},
+"zircon": {
+"c": 15840944,
+"s": 4959174,
+"icon": "dull",
+"src": "materials.zirconium.js"
+},
+"zirconium_tetrachloride": {
+"c": 15840944,
+"s": 1337670,
+"icon": "dull",
+"src": "materials.zirconium.js"
+},
+"silicon_tetrachloride": {
+"c": 7368824,
+"s": 1337670,
+"icon": "dull",
+"src": "materials.zirconium.js"
+},
+"zirconium_bromide": {
+"c": 12220271,
+"s": 1337733,
+"icon": "dull",
+"src": "materials.zirconium.js"
+},
+"zirconium_diboride": {
+"c": 16441042,
+"s": 5220483,
+"icon": "dull",
+"src": "materials.zirconium.js"
+},
+"inconel_718": {
+"c": 16775280,
+"s": 13159927,
+"icon": "metallic",
+"src": "materials.rotors.js"
+},
+"weak_inconel_718": {
+"c": 9407575,
+"s": 13159927,
+"icon": "rough",
+"src": "materials.rotors.js"
+},
+"homogenized_inconel_718": {
+"c": 14407008,
+"s": 13159927,
+"icon": "dull",
+"src": "materials.rotors.js"
+},
+"inert_furnace_atmosphere": {
+"c": 12105389,
+"s": 10128482,
+"icon": "dull",
+"src": "materials.rotors.js"
+},
+"metal_desorption_gas": {
+"c": 8024674,
+"s": 6179634,
+"icon": "dull",
+"src": "materials.rotors.js"
+},
+"reducing_process_gas": {
+"c": 10133670,
+"s": 7041141,
+"icon": "dull",
+"src": "materials.rotors.js"
+},
+"argon_enriched_atmosphere": {
+"c": 8363199,
+"s": null,
+"icon": "dull",
+"src": "materials.rotors.js"
+},
+"furnace_exhaust_gas": {
+"c": 11184810,
+"s": null,
+"icon": "dull",
+"src": "materials.rotors.js"
+},
+"mo_si_b_off_gas": {
+"c": 12628611,
+"s": null,
+"icon": "dull",
+"src": "materials.rotors.js"
+},
+"medium_temperature_off_gas": {
+"c": 14729344,
+"s": null,
+"icon": "dull",
+"src": "materials.rotors.js"
+},
+"hydroxide_decomposition_off_gas": {
+"c": 10535167,
+"s": null,
+"icon": "dull",
+"src": "materials.rotors.js"
+},
+"linac_activated_gas": {
+"c": 16729156,
+"s": null,
+"icon": "dull",
+"src": "materials.rotors.js"
+},
+"highly_active_off_gas": {
+"c": 16755200,
+"s": null,
+"icon": "dull",
+"src": "materials.rotors.js"
+},
+"dirty_mo_si_b": {
+"c": 7864183,
+"s": 7842559,
+"icon": "rough",
+"src": "materials.rotors.js"
+},
+"weak_mo_si_b": {
+"c": 11184810,
+"s": 7842559,
+"icon": "rough",
+"src": "materials.rotors.js"
+},
+"worked_mo_si_b": {
+"c": 7842559,
+"s": 7864183,
+"icon": "opal",
+"src": "materials.rotors.js"
+},
+"homogenized_mo_si_b": {
+"c": 8965375,
+"s": 10092424,
+"icon": "fine",
+"src": "materials.rotors.js"
+},
+"activated_mo_si_b": {
+"c": 16729156,
+"s": 8965375,
+"icon": "radioactive",
+"src": "materials.rotors.js"
+},
+"mo_si_b": {
+"c": 7842559,
+"s": 13421772,
+"icon": "metallic",
+"src": "materials.rotors.js"
+},
+"silicon_carbide_silicon_carbide": {
+"c": 6380623,
+"s": 4210751,
+"icon": "netherstar",
+"src": "materials.rotors.js"
+},
+"raw_aromatic_mix": {
+"c": 9063229,
+"s": 14202540,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"aromatic_feedstock": {
+"c": 9526319,
+"s": 14861467,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"reformed_aromatic_feedstock": {
+"c": 5139331,
+"s": 12242398,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"cracker_off_gas": {
+"c": 10710826,
+"s": 15521966,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"crude_mixed_gas": {
+"c": 10204873,
+"s": 14149615,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"sodium_silicate": {
+"c": 13426928,
+"s": 11126491,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"sodium_aluminium": {
+"c": 15787660,
+"s": 14604200,
+"icon": "flint",
+"src": "materials.power_rework.js"
+},
+"tpaoh": {
+"c": 16767153,
+"s": 15120527,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"zsm5_gel": {
+"c": 15919318,
+"s": 13681840,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"catalyser_powder": {
+"c": 8355711,
+"s": 13619151,
+"icon": "flint",
+"src": "materials.power_rework.js"
+},
+"clean_powder": {
+"c": 16777215,
+"s": 14673638,
+"icon": "flint",
+"src": "materials.power_rework.js"
+},
+"leachate": {
+"c": 12572368,
+"s": 9420208,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"metal_rich_solution": {
+"c": 11890522,
+"s": 14266531,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"aciditic_waste": {
+"c": 10351284,
+"s": null,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"ethylhexyl_nitrate": {
+"c": 14733976,
+"s": 14074223,
+"icon": "dull",
+"src": "materials.power_rework.js"
+},
+"bakelite": {
+"c": 15896836,
+"s": 14245893,
+"icon": "dull",
+"src": "materials.bakelite.js"
+},
+"phenolic_resin": {
+"c": 16570275,
+"s": null,
+"icon": "dull",
+"src": "materials.bakelite.js"
+},
+"woods_metal": {
+"c": 6648700,
+"s": null,
+"icon": "dull",
+"src": "materials.solders.js"
+},
+"bi_pb_sn_cd_in_tl": {
+"c": 3948123,
+"s": null,
+"icon": "dull",
+"src": "materials.solders.js"
+},
+"lorandite": {
+"c": 13202723,
+"s": 13571355,
+"icon": "dull",
+"src": "materials.solders.js"
+},
+"thallium_sulfate": {
+"c": 6721965,
+"s": null,
+"icon": "dull",
+"src": "materials.solders.js"
+},
+"zinc_sulfate": {
+"c": 9614239,
+"s": null,
+"icon": "dull",
+"src": "materials.solders.js"
+},
+"aluminium_sulfate": {
+"c": 16447939,
+"s": 16446201,
+"icon": "fine",
+"src": "materials.alumina.js"
+},
+"aluminium_hydroxide": {
+"c": 13890549,
+"s": 15596026,
+"icon": "fine",
+"src": "materials.alumina.js"
+},
+"sodium_sulfate": {
+"c": 16448247,
+"s": 16250866,
+"icon": "bright",
+"src": "materials.alumina.js"
+},
+"alumina": {
+"c": 16250866,
+"s": 15264506,
+"icon": "opal",
+"src": "materials.alumina.js"
+},
+"chromium_3_oxide": {
+"c": 13734616,
+"s": 13749713,
+"icon": "fine",
+"src": "materials.alumina.js"
+},
+"ferrochrome": {
+"c": 9215642,
+"s": 14073563,
+"icon": "metallic",
+"src": "materials.alumina.js"
+},
+"sodium_chromate": {
+"c": 13816402,
+"s": 15262937,
+"icon": "metallic",
+"src": "materials.alumina.js"
+},
+"wollastonite": {
+"c": 13882316,
+"s": 15262937,
+"icon": "metallic",
+"src": "materials.alumina.js"
+},
+"sodium_dichromate": {
+"c": 15223562,
+"s": 15910064,
+"icon": "dull",
+"src": "materials.alumina.js"
+},
+"mixed_garnet": {
+"c": 6564112,
+"s": 15766637,
+"icon": "flint",
+"src": "materials.alumina.js"
+},
+"chlorodifluoromethane": {
+"c": 6750115,
+"s": null,
+"icon": "dull",
+"src": "materials.refrigerants.js"
+},
+"acetylene": {
+"c": 1708562,
+"s": null,
+"icon": "dull",
+"src": "materials.refrigerants.js"
+},
+"isobutane": {
+"c": 8195840,
+"s": null,
+"icon": "dull",
+"src": "materials.refrigerants.js"
+},
+"1_1_1_2_tetrafluoroethane": {
+"c": 4616238,
+"s": null,
+"icon": "dull",
+"src": "materials.refrigerants.js"
+},
+"magnesium_hydroxide": {
+"c": 13034751,
+"s": null,
+"icon": "dull",
+"src": "materials.coils.js"
+},
+"magnesia_refractory_brick": {
+"c": 10919318,
+"s": null,
+"icon": "rough",
+"src": "materials.coils.js"
+},
+"rough_silicon_carbide": {
+"c": 9804190,
+"s": 9804186,
+"icon": "rough",
+"src": "materials.coils.js"
+},
+"silicon_carbide": {
+"c": 14673389,
+"s": 14673322,
+"icon": "rough",
+"src": "materials.coils.js"
+},
+"nichromium_iodomethylate": {
+"c": 15180540,
+"s": null,
+"icon": "dull",
+"src": "materials.coils.js"
+},
+"silane": {
+"c": 8618926,
+"s": 7368824,
+"icon": "dull",
+"src": "materials.boules.js"
+},
+"chlorosilane": {
+"c": 14207856,
+"s": 7368824,
+"icon": "dull",
+"src": "materials.boules.js"
+},
+"dichlorosilane": {
+"c": 15195806,
+"s": 7368824,
+"icon": "dull",
+"src": "materials.boules.js"
+},
+"trichlorosilane": {
+"c": 13419922,
+"s": 7368824,
+"icon": "dull",
+"src": "materials.boules.js"
+},
+"polysilicon": {
+"c": 9211028,
+"s": 1059131,
+"icon": "bright",
+"src": "materials.boules.js"
+},
+"redstone_nitrate": {
+"c": 15466560,
+"s": 7538186,
+"icon": "fine",
+"src": "materials.etching.js"
+},
+"redstone_chloride": {
+"c": 10881037,
+"s": 7538186,
+"icon": "dull",
+"src": "materials.etching.js"
+},
+"redstone_tri_p_toluenesulfonate": {
+"c": 10881037,
+"s": 7538186,
+"icon": "dull",
+"src": "materials.etching.js"
+},
+"sulfur_dichloride": {
+"c": 14606362,
+"s": 6118923,
+"icon": "dull",
+"src": "materials.etching.js"
+},
+"thionyl_chloride": {
+"c": 14991639,
+"s": 6509579,
+"icon": "dull",
+"src": "materials.etching.js"
+},
+"p_toluenesulfonic_acid": {
+"c": 8858379,
+"s": 5249542,
+"icon": "dull",
+"src": "materials.etching.js"
+},
+"sodium_nitrate": {
+"c": 13367295,
+"s": 12046335,
+"icon": "fine",
+"src": "materials.etching.js"
+},
+"lactose": {
+"c": 15591642,
+"s": 15588525,
+"icon": "fine",
+"src": "materials.food.js"
+},
+"sodium_dihydrogen_citrate": {
+"c": 14911512,
+"s": null,
+"icon": "bright",
+"src": "materials.food.js"
+},
+"citric_acid": {
+"c": 14920984,
+"s": null,
+"icon": "shiny",
+"src": "materials.food.js"
+},
+"phlogopite": {
+"c": 14197344,
+"s": 5912338,
+"icon": "sheet_metallic",
+"src": "materials.beneath.js"
+},
+"molybdenum_trioxide": {
+"c": 15262921,
+"s": 13223072,
+"icon": "sand",
+"src": "materials.beneath.js"
+},
+"calcium_sulfate": {
+"c": 15789544,
+"s": 13947080,
+"icon": "sand",
+"src": "materials.beneath.js"
+},
+"sodium_molybdate": {
+"c": 14543088,
+"s": 12111060,
+"icon": "shiny",
+"src": "materials.beneath.js"
+},
+"lead_hydroxide": {
+"c": 15262928,
+"s": 13157544,
+"icon": "dull",
+"src": "materials.beneath.js"
+},
+"irarsite": {
+"c": 10461138,
+"s": 5592524,
+"icon": "monoclinic_quartz",
+"src": "materials.beneath.js"
+},
+"ruarsite": {
+"c": 5358308,
+"s": 11063536,
+"icon": "monoclinic_dull",
+"src": "materials.beneath.js"
+},
+"ferhodsite": {
+"c": 10255511,
+"s": 12160445,
+"icon": "prismatic_ruby",
+"src": "materials.beneath.js"
+},
+"liquid_carbon_dioxide": {
+"c": 14416895,
+"s": null,
+"icon": "dull",
+"src": "materials.mars.js"
+},
+"mars_air": {
+"c": 13666647,
+"s": null,
+"icon": "dull",
+"src": "materials.mars.js"
+},
+"liquid_mars_air": {
+"c": 13666647,
+"s": null,
+"icon": "dull",
+"src": "materials.mars.js"
+},
+"crimsene": {
+"c": 11609895,
+"s": 5647422,
+"icon": "dull",
+"src": "materials.mars.js"
+},
+"warpane": {
+"c": 4565929,
+"s": 5647422,
+"icon": "dull",
+"src": "materials.mars.js"
+},
+"mycelienzene": {
+"c": 10384261,
+"s": null,
+"icon": "dull",
+"src": "materials.mars.js"
+},
+"cooked_mycelienzane": {
+"c": 10384261,
+"s": null,
+"icon": "dull",
+"src": "materials.mars.js"
+},
+"iodomethane": {
+"c": 11290054,
+"s": null,
+"icon": "dull",
+"src": "materials.mars.js"
+},
+"trideuteroiodomethane": {
+"c": 14523885,
+"s": null,
+"icon": "dull",
+"src": "materials.mars.js"
+},
+"ostrum": {
+"c": 12417408,
+"s": 10906765,
+"icon": "cereal_box",
+"src": "materials.mars.js"
+},
+"ostrum_iodide": {
+"c": 13014770,
+"s": 10197503,
+"icon": "cereal_box",
+"src": "materials.mars.js"
+},
+"fluix": {
+"c": 9395403,
+"s": 2436954,
+"icon": "certus",
+"src": "materials.js"
+},
+"asurine": {
+"c": 8239313,
+"s": 5004667,
+"icon": "dull",
+"src": "materials.js"
+},
+"ochrum": {
+"c": 11966814,
+"s": 8804416,
+"icon": "dull",
+"src": "materials.js"
+},
+"crimsite": {
+"c": 10506315,
+"s": 8204091,
+"icon": "dull",
+"src": "materials.js"
+},
+"veridium": {
+"c": 5215612,
+"s": 2776138,
+"icon": "dull",
+"src": "materials.js"
+}
+}

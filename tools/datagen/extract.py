@@ -1,0 +1,187 @@
+"""Pure extraction rules: kubejs-exported anvil recipes + lang + materials -> dataset dict (spec §6.4).
+
+No file system access except `load_anvil_recipes`, no images: icons come in through `icon_fn`.
+"""
+import collections
+import json
+import os
+import re
+
+KINDS = {  # input tag kind -> (English noun, Russian noun)
+    'ingot': ('Ingot', 'слиток'), 'double_ingot': ('Double Ingot', 'двойной слиток'),
+    'sheet': ('Plate', 'пластина'), 'double_sheet': ('Double Plate', 'двойная пластина'),
+    'rod': ('Rod', 'стержень'), 'long_rod': ('Long Rod', 'длинный стержень'),
+    'block': ('Block', 'блок'), 'nugget': ('Nugget', 'самородок'),
+}
+TAG_KINDS = {'ingots': 'ingot', 'double_ingots': 'double_ingot', 'plates': 'sheet', 'sheets': 'sheet',
+             'double_plates': 'double_sheet', 'double_sheets': 'double_sheet', 'rods': 'rod', 'long_rods': 'long_rod',
+             'storage_blocks': 'block', 'nuggets': 'nugget'}
+GROUP_TOOL = re.compile(r'(head|blade|tip|tong_part|fish_hook|horseshoe)')
+GROUP_ARMOR = re.compile(r'(unfinished_(helmet|chestplate|greaves|boots)|shield)$')
+EN_FAMILY_OVERRIDE = {'tfc:anvil/{m}_ingot': 'Ingot from High Carbon'}
+REPRESENTATIVE_METALS = ['wrought_iron', 'copper', 'bronze', 'steel']
+
+
+def title(s):
+    return ' '.join(w.capitalize() for w in s.split('_'))
+
+
+def slug(s):
+    return re.sub(r'[^a-z0-9]+', '_', s).strip('_')
+
+
+def load_anvil_recipes(export_dir):
+    """{recipe id: recipe json} for every `tfc:anvil` recipe under <export>/recipes/<ns>/<path>.json."""
+    base = os.path.join(export_dir, 'recipes')
+    out = {}
+    for root, _, files in os.walk(base):
+        for fn in files:
+            if not fn.endswith('.json'):
+                continue
+            try:
+                with open(os.path.join(root, fn), encoding='utf-8') as f:
+                    j = json.load(f)
+            except (OSError, ValueError):
+                continue
+            if j.get('type') != 'tfc:anvil':
+                continue
+            rel = os.path.relpath(os.path.join(root, fn), base)[:-5].replace(os.sep, '/')
+            ns, _, rest = rel.partition('/')
+            out[f'{ns}:{rest}'] = j
+    return out
+
+
+class Names:
+    """Item and material names from merged lang tables (en_us, ru_ru) and GT tag-prefix formats."""
+
+    def __init__(self, en, ru, materials):
+        self.lang = {'en': en, 'ru': ru}
+        self.materials = materials
+
+    def material(self, m, locale):
+        L = self.lang[locale]
+        for ns in ('gtceu', 'tfg', 'tfc'):
+            v = L.get(f'material.{ns}.{m}')
+            if v:
+                return v
+        return title(m) if locale == 'en' else None
+
+    def item(self, item, locale, gt=None):
+        """gt = (material, prefix) for GT material items, used when the lang has no direct entry."""
+        L = self.lang[locale]
+        ns, _, p = item.partition(':')
+        for k in (f'item.{ns}.{p.replace("/", ".")}', f'block.{ns}.{p.replace("/", ".")}'):
+            if k in L:
+                return L[k]
+        if gt:
+            m, prefix = gt
+            mn = self.material(m, locale)
+            fmt = L.get(f'tagprefix.{prefix}') or ('%s ' + title(prefix) if locale == 'en' else None)
+            if fmt and mn:
+                return fmt.replace('%s', mn)
+        return title(p.split('/')[-1]) if locale == 'en' else None
+
+
+def localized(en, ru):
+    return {'en': en, 'ru': ru} if ru else {'en': en}
+
+
+def metal_keys(materials):
+    """Longest first, so 'black_bronze' wins over 'bronze' when matching recipe ids."""
+    return sorted([m for m, d in materials.items() if d.get('c') is not None] + ['cast_iron'], key=len, reverse=True)
+
+
+def find_metal(rid, keys):
+    for m in keys:
+        if re.search(r'(?:^|[:/_])' + m + r'(?:$|[/_])', rid):
+            return m
+    return None
+
+
+def group_families(recipes, keys):
+    """{(id template with {m}, sorted rules): {metal: recipe id}} for templates shared by at least 2 metals."""
+    fam = collections.defaultdict(dict)
+    for rid, j in recipes.items():
+        m = find_metal(rid, keys)
+        if m:
+            fam[(rid.replace(m, '{m}', 1), tuple(sorted(j['rules'])))][m] = rid
+    return {k: v for k, v in fam.items() if len(v) >= 2}
+
+
+def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, generated_at, gt_parse=lambda item: None):
+    """overrides = {'ru': {'family:<key>' | 'recipe:<id>' | 'metal:<key>': name}, 'en': {...}}"""
+    ov = {loc: overrides.get(loc, {}) for loc in ('en', 'ru')}
+    keys = metal_keys(materials)
+    families = group_families(recipes, keys)
+    templates = collections.Counter(t for t, _ in families)
+
+    def metal_ru(m):
+        v = ov['ru'].get(f'metal:{m}') or names.material(m, 'ru')
+        return v.lower() if v else None
+
+    def item_name(item, locale):
+        return names.item(item, locale, gt_parse(item))
+
+    def input_name(j):
+        i = j['input']
+        if 'tag' in i:
+            m = re.match(r'^forge:([a-z_]+)/(.+)$', i['tag'])
+            if m and m.group(1) in TAG_KINDS and m.group(2) in materials:
+                kind, mt = TAG_KINDS[m.group(1)], m.group(2)
+                ru_m = metal_ru(mt) or names.material(mt, 'en').lower()
+                return '#' + i['tag'], localized(f'{names.material(mt, "en")} {KINDS[kind][0]}', f'{KINDS[kind][1]}, {ru_m}')
+            return '#' + i['tag'], {'en': '#' + i['tag']}
+        item = i.get('item', '?')
+        return item, localized(item_name(item, 'en'), item_name(item, 'ru'))
+
+    def recipe_entry(rid, j, extra):
+        out = j['result']['item']
+        in_item, in_name = input_name(j)
+        ru = ov['ru'].get(f'recipe:{rid}') or item_name(out, 'ru')
+        en = ov['en'].get(f'recipe:{rid}') or item_name(out, 'en')
+        output = {'item': out, 'name': localized(en, ru), 'count': j['result'].get('count', 1)}
+        icon = icon_fn(out)
+        if icon is not None:
+            output['icon'] = icon
+        e = {'id': rid, 'rules': list(j['rules']), 'tier': j.get('tier', 0),
+             'input': {'item': in_item, 'name': in_name}, 'output': output}
+        e.update(extra)
+        return e
+
+    out_recipes, out_families, in_family = [], [], set()
+    for (tmpl, rules), mm in sorted(families.items()):
+        key = slug(tmpl.replace('{m}', 'm')) + ('_' + '_'.join(rules) if templates[tmpl] > 1 else '')
+        cands = [m for m in REPRESENTATIVE_METALS + sorted(mm) if m in mm]
+        good = [m for m in cands if names.material(m, 'en') in item_name(recipes[mm[m]]['result']['item'], 'en')]
+        rep = (good or cands)[0]
+        rep_name = item_name(recipes[mm[rep]]['result']['item'], 'en')
+        mn = names.material(rep, 'en')
+        generic = rep_name.replace(mn, '').replace('  ', ' ').strip() if mn in rep_name else rep_name
+        en = ov['en'].get(f'family:{key}') or EN_FAMILY_OVERRIDE.get(tmpl, generic)
+        path = tmpl.split(':', 1)[1]
+        group = 'armor' if GROUP_ARMOR.search(path) else 'tool' if GROUP_TOOL.search(path) else 'part'
+        out_families.append({'key': key, 'name': localized(en, ov['ru'].get(f'family:{key}')), 'group': group})
+        for m, rid in sorted(mm.items()):
+            in_family.add(rid)
+            out_recipes.append(recipe_entry(rid, recipes[rid], {'family': key, 'metal': m, 'group': group}))
+
+    for rid in sorted(recipes):
+        if rid not in in_family:
+            out_recipes.append(recipe_entry(rid, recipes[rid], {'group': 'other'}))
+
+    used = collections.Counter(r['metal'] for r in out_recipes if 'metal' in r)
+    metals = []
+    for m in used:
+        e = {'key': m, 'name': localized(ov['en'].get(f'metal:{m}') or names.material(m, 'en'), metal_ru(m)),
+             'tier': min(r['tier'] for r in out_recipes if r.get('metal') == m)}
+        for ingot in (f'tfc:metal/ingot/{m}', f'gtceu:{m}_ingot', f'tfg:{m}_ingot'):
+            icon = icon_fn(ingot)
+            if icon is not None:
+                e['icon'] = icon
+                break
+        metals.append(e)
+    metals.sort(key=lambda x: (x['tier'], -used[x['key']], x['name']['en']))
+
+    out_recipes.sort(key=lambda r: r['id'])
+    return {'schema': 1, 'packVersion': pack_version, 'generatedAt': generated_at, 'steps': {},
+            'metals': metals, 'families': out_families, 'recipes': out_recipes}

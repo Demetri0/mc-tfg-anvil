@@ -1,0 +1,103 @@
+"""Build public/data/<pack version>/{dataset.json, icons.png} from a TerraFirmaGreg-Modern instance.
+
+Usage:
+  python3 tools/datagen/generate.py --instance <prism instance>/minecraft --pack-version 0.13.19
+
+The instance needs a fresh `/kubejs export` (run in game); recipes come from minecraft/local/kubejs/export.
+"""
+import argparse
+import datetime
+import json
+import os
+import re
+
+from PIL import Image
+
+import extract as X
+from icons import CELL, Assets, Atlas, Renderer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+STEP_ORDER = ['punch', 'bend', 'upset', 'shrink', 'hit_light', 'hit_medium', 'hit_hard', 'draw']  # in assets/steps.png
+
+
+def default_client_jar(instance):
+    # <PrismLauncher>/instances/<name>/minecraft -> <PrismLauncher>/libraries/...
+    prism = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(instance))))
+    return os.path.join(prism, 'libraries/com/mojang/minecraft/1.20.1/minecraft-1.20.1-client.jar')
+
+
+def icon_set_parents(instance):
+    path = os.path.join(instance, 'kubejs/startup_scripts/tfg/icon_sets.js')
+    out = {}
+    if os.path.exists(path):
+        for line in open(path, encoding='utf-8'):
+            m = re.search(r"create\('([a-z_]+)'\)\.parent\('([a-z_]+)'\)", line)
+            if m:
+                out[m.group(1)] = m.group(2)
+    return out
+
+
+def load_overrides():
+    out = {}
+    for loc in ('en', 'ru'):
+        p = os.path.join(HERE, 'overrides', f'names.{loc}.json')
+        out[loc] = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--instance', required=True, help='path to the instance minecraft/ folder')
+    ap.add_argument('--pack-version', required=True)
+    ap.add_argument('--out', default=os.path.join(REPO, 'public', 'data'))
+    ap.add_argument('--client-jar', help='Minecraft 1.20.1 client jar (default: from the Prism libraries folder)')
+    ap.add_argument('--generated-at', help='ISO timestamp to write (default: now, UTC, to the second)')
+    a = ap.parse_args()
+
+    materials = json.load(open(os.path.join(HERE, 'materials.json'), encoding='utf-8'))
+    assets = Assets(a.instance, a.client_jar or default_client_jar(a.instance))
+    renderer = Renderer(assets, materials, icon_set_parents(a.instance))
+    names = X.Names(assets.lang('en_us'), assets.lang('ru_ru'), materials)
+    recipes = X.load_anvil_recipes(os.path.join(a.instance, 'local', 'kubejs', 'export'))
+    if not recipes:
+        raise SystemExit('no tfc:anvil recipes found; run /kubejs export in game first')
+
+    atlas = Atlas()
+    missing = []
+
+    def icon_fn(item):
+        i = atlas.add(item, renderer.render(item))
+        if i is None:
+            missing.append(item)
+        return i
+
+    def gt_parse(item):
+        g = renderer.gt_parse(item)
+        return (g[0], g[2]) if g else None
+
+    generated_at = a.generated_at or datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
+    data = X.build_dataset(recipes, names, materials, icon_fn, load_overrides(), a.pack_version, generated_at, gt_parse)
+
+    steps = Image.open(os.path.join(HERE, 'assets', 'steps.png')).convert('RGBA')
+    size = steps.height
+    for i, step in enumerate(STEP_ORDER):
+        idx = atlas.add('step:' + step, steps.crop((i * size, 0, (i + 1) * size, size)))
+        data['steps'][step] = {'icon': idx}
+
+    out_dir = os.path.join(a.out, a.pack_version)
+    os.makedirs(out_dir, exist_ok=True)
+    rows = atlas.save(os.path.join(out_dir, 'icons.png'))
+    data['icons'] = {'atlas': 'icons.png', 'cell': CELL, 'cols': atlas.cols, 'rows': rows}
+    with open(os.path.join(out_dir, 'dataset.json'), 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, sort_keys=True, indent=1)
+        f.write('\n')
+    missing = sorted(r['output']['item'] for r in data['recipes'] if 'icon' not in r['output'])
+    fams = len(data['families'])
+    other = sum(1 for r in data['recipes'] if r['group'] == 'other')
+    print(f'recipes {len(data["recipes"])}, families {fams}, other {other}, metals {len(data["metals"])}, '
+          f'icons {len(atlas.cells)}, missing icons {len(set(missing))}: {sorted(set(missing))[:20]}')
+
+
+if __name__ == '__main__':
+    main()
