@@ -35,13 +35,17 @@ test('search looks through every tab and metal, so a match is never hidden', asy
 test('search by metal and item: "bronze pickaxe"', async () => {
   const { screen, fireEvent } = await renderPicker()
   await fireEvent.input(screen.getByLabelText('Search recipes'), { target: { value: 'bronze pickaxe' } })
-  expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.recipe)).toEqual(['tfc:anvil/bronze_pickaxe_head'])
+  expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.recipe)).toEqual([
+    'tfc:anvil/bronze_pickaxe_head',
+  ])
 })
 
 test('search by metal and item in russian: "медь кирка"', async () => {
   const { screen, fireEvent } = await renderPicker('ru')
   await fireEvent.input(screen.getByLabelText('Search recipes'), { target: { value: 'медь кирка' } })
-  expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.recipe)).toEqual(['tfc:anvil/copper_pickaxe_head'])
+  expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.recipe)).toEqual([
+    'tfc:anvil/copper_pickaxe_head',
+  ])
 })
 
 test('picking a search result switches the tab and metal to it', async () => {
@@ -95,5 +99,7 @@ test('the other tab lists standalone recipes by output name', async () => {
 test('russian adjective search: "медный кирка" finds the copper pickaxe', async () => {
   const { screen, fireEvent } = await renderPicker('ru')
   await fireEvent.input(screen.getByLabelText('Search recipes'), { target: { value: 'медный кирка' } })
-  expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.recipe)).toEqual(['tfc:anvil/copper_pickaxe_head'])
+  expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.recipe)).toEqual([
+    'tfc:anvil/copper_pickaxe_head',
+  ])
 })
