@@ -120,3 +120,11 @@ test('the input material stands out in its own badge', async () => {
   expect(badge.textContent).toMatch(/From\s*Copper Ingot/)
   expect(screen.getByText(/anvil tier 1\+/).textContent).not.toMatch(/Copper Ingot/)
 })
+
+test('in russian the card shows english names in brackets', async () => {
+  const app = await freshApp({ seeds: [{ input: SEED }], locale: 'ru' })
+  app.render(app.App)
+  await app.fireEvent.click((await app.screen.findAllByTestId('recipe-item'))[0]!)
+  expect(app.screen.getByTestId('card-title').textContent).toMatch(/оголовье кирки\s*\(Pickaxe Head\)/)
+  expect(app.screen.getByTestId('card-input').textContent).toMatch(/\(Copper Ingot\)/)
+})

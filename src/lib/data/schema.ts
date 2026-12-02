@@ -90,3 +90,13 @@ export type Group = (typeof GROUPS)[number]
 export type LocalizedName = z.infer<typeof LocalizedNameSchema>
 
 export const nameIn = (n: LocalizedName, locale: Locale): string => n[locale] ?? n.en
+
+/** The English name to show in brackets after a translated one ("Топор (Axe Head)"); none in English. */
+export const altName = (n: LocalizedName, locale: Locale): string | undefined =>
+  locale !== 'en' && n[locale] && n[locale] !== n.en ? n.en : undefined
+
+/** "Топор (Axe Head)" in Russian, "Axe Head" in English. */
+export const withAlt = (n: LocalizedName, locale: Locale): string => {
+  const alt = altName(n, locale)
+  return alt ? `${nameIn(n, locale)} (${alt})` : nameIn(n, locale)
+}

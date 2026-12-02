@@ -3,7 +3,7 @@
   import ForgingCard from '../lib/components/ForgingCard.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
-  import { nameIn } from '../lib/data/schema'
+  import { altName, nameIn, withAlt } from '../lib/data/schema'
   import { resolveSelection } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
@@ -29,14 +29,17 @@
     if (!recipe) return null
     const family = recipe.family ? dataset.families.find((f) => f.key === recipe.family) : undefined
     const metal = recipe.metal ? dataset.metals.find((x) => x.key === recipe.metal) : undefined
-    const name = family ? nameIn(family.name, locale) : nameIn(recipe.output.name, locale)
+    const named = family ? family.name : recipe.output.name
+    const name = nameIn(named, locale)
     const count = recipe.output.count > 1 ? ` ×${recipe.output.count}` : ''
     return {
       recipeId: recipe.id,
       rules: recipe.rules,
       title: name + count,
-      subtitle: metal ? nameIn(metal.name, locale) : '',
+      titleAlt: altName(named, locale),
+      subtitle: metal ? withAlt(metal.name, locale) : '',
       input: nameIn(recipe.input.name, locale),
+      inputAlt: altName(recipe.input.name, locale),
       icon: recipe.output.icon,
       tier: recipe.tier,
     }

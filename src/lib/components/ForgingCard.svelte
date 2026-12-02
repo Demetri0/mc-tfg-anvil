@@ -1,4 +1,6 @@
 <script lang="ts">
+  /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
+  const SP = ' '
   /** Target, rules and hit plan for one recipe and seed, with tap-to-mark progress. */
   import { parseRule } from '../core/rules'
   import { formatPlan, simulate, solve } from '../core/solver'
@@ -17,6 +19,8 @@
     title,
     subtitle = '',
     input,
+    titleAlt,
+    inputAlt,
     icon,
     tier,
     ondone,
@@ -28,6 +32,9 @@
     subtitle?: string
     /** the material to put on the anvil */
     input?: string
+    /** English names in brackets after translated ones */
+    titleAlt?: string
+    inputAlt?: string
     icon?: number
     tier?: number
     ondone?: (done: number, total: number) => void
@@ -67,14 +74,18 @@
   <div class="what">
     <Icon index={icon} size={48} />
     <div class="nm">
-      <div class="title">{title}</div>
+      <div class="title" data-testid="card-title">
+        {title}{#if titleAlt}{SP}<span class="alt">({titleAlt})</span>{/if}
+      </div>
       <div class="sub">
         {subtitle}{#if tier}{subtitle ? ' · ' : ''}{m.card_tier({ tier })}{/if}
       </div>
       {#if input}
         <div class="input" data-testid="card-input">
           <span class="from">{m.card_from()}</span>
-          <b>{input}</b>
+          <b>
+            {input}{#if inputAlt}{SP}<span class="alt">({inputAlt})</span>{/if}
+          </b>
         </div>
       {/if}
     </div>
@@ -149,6 +160,15 @@
     font-size: 21px;
     line-height: 1.15;
     overflow-wrap: anywhere;
+  }
+  .alt {
+    font-family: var(--body);
+    font-weight: 400;
+    font-size: 0.7em;
+    color: var(--muted);
+  }
+  .input .alt {
+    font-size: 0.82em;
   }
   .sub {
     color: var(--muted);

@@ -1,4 +1,6 @@
 <script lang="ts">
+  /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
+  const SP = ' '
   /**
    * Always-visible recipe search (ARIA combobox). Results open in a panel over the page while there is text:
    * every tab and every metal, metal names count as search words ("copper axe", "медный топор").
@@ -113,7 +115,10 @@
           >
             <Icon index={e.recipe.output.icon} />
             <span class="nm">
-              {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}
+              <span class="title">
+                {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}{#if e.alt}
+                  {SP}<span class="alt">({e.alt})</span>{/if}
+              </span>
               <small>
                 {e.metalName ? `${e.metalName} · ` : ''}{m.picker_from({
                   input: nameIn(e.recipe.input.name, locale),
@@ -247,6 +252,10 @@
     line-height: 1.2;
     font-size: 13.5px;
     overflow-wrap: anywhere;
+  }
+  .alt {
+    color: var(--muted);
+    font-size: 0.86em;
   }
   .nm small {
     display: block;

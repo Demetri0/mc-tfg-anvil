@@ -41,10 +41,21 @@ test('clicking an item selects it', async () => {
   expect(onselect).toHaveBeenCalledWith('family:pickaxe_head')
 })
 
-test('russian names show in russian, falling back to english', async () => {
+test('russian names show in russian with the english name in brackets, falling back to english', async () => {
   const { screen } = await renderPicker('ru')
-  expect(screen.getByText('оголовье кирки')).toBeInTheDocument()
-  expect(screen.getByText('Sword Blade')).toBeInTheDocument()
+  const items = screen
+    .getAllByTestId('recipe-item')
+    .map((x) => x.querySelector('.title')!.textContent!.trim())
+  expect(items).toEqual(['оголовье кирки (Pickaxe Head)', 'Sword Blade'])
+  expect(screen.getByRole('button', { name: /медь \(Copper\)/ })).toBeInTheDocument()
+})
+
+test('english shows no brackets', async () => {
+  const { screen } = await renderPicker('en')
+  const items = screen
+    .getAllByTestId('recipe-item')
+    .map((x) => x.querySelector('.title')!.textContent!.trim())
+  expect(items).toEqual(['Pickaxe Head', 'Sword Blade'])
 })
 
 test('the other tab lists standalone recipes by output name', async () => {

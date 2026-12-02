@@ -1,8 +1,10 @@
 <script lang="ts">
+  /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
+  const SP = ' '
   /** Browse recipes: group tabs, metal chips and the grid. Emits "family:<key>" or "recipe:<id>". Search lives in SearchBox. */
   import { groupEntries } from '../data/entries'
   import { effectiveMetal, groupMetals } from '../data/select'
-  import { GROUPS, nameIn, type Dataset, type Group, type Locale } from '../data/schema'
+  import { GROUPS, altName, nameIn, type Dataset, type Group, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { appState } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
@@ -49,7 +51,11 @@
           onclick={() => appState.setUi({ metal: x.key })}
         >
           <Icon index={x.icon} size={20} />
-          <span>{nameIn(x.name, locale)}</span>
+          <span>
+            {nameIn(x.name, locale)}{#if altName(x.name, locale)}{SP}<span class="alt">
+                ({altName(x.name, locale)})
+              </span>{/if}
+          </span>
           <span class="t">T{x.tier}</span>
         </button>
       {/each}
@@ -69,7 +75,10 @@
       >
         <Icon index={e.recipe.output.icon} />
         <span class="nm">
-          {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}
+          <span class="title">
+            {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}{#if e.alt}
+              {SP}<span class="alt">({e.alt})</span>{/if}
+          </span>
           <small>{m.picker_from({ input: nameIn(e.recipe.input.name, locale) })}</small>
         </span>
       </button>
@@ -158,6 +167,10 @@
     line-height: 1.2;
     font-size: 13.5px;
     overflow-wrap: anywhere;
+  }
+  .alt {
+    color: var(--muted);
+    font-size: 0.86em;
   }
   .nm small {
     display: block;

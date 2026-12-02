@@ -15,7 +15,7 @@ export function minimalDataset(): Dataset {
         id: 'tfc:anvil/copper_pickaxe_head',
         rules: ['punch_last', 'bend_not_last', 'draw_not_last'],
         tier: 1,
-        input: { item: 'tfc:metal/ingot/copper', name: { en: 'Copper Ingot' } },
+        input: { item: 'tfc:metal/ingot/copper', name: { en: 'Copper Ingot', ru: 'Медный слиток' } },
         output: {
           item: 'tfc:metal/pickaxe_head/copper',
           name: { en: 'Copper Pickaxe Head' },
