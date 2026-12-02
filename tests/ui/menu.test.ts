@@ -59,7 +59,10 @@ test('deleting asks for confirmation; deleting the last seed returns to the welc
 })
 
 test('choosing a seed makes it active', async () => {
-  const { dialog, within, fireEvent, store } = await openMenu([{ input: '1', name: 'A' }, { input: '2', name: 'B' }])
+  const { dialog, within, fireEvent, store } = await openMenu([
+    { input: '1', name: 'A' },
+    { input: '2', name: 'B' },
+  ])
   const rows = within(dialog).getAllByRole('listitem')
   await fireEvent.click(within(rows[1]!).getByRole('button', { name: 'Use' }))
   expect(JSON.parse(store.getItem('mc-tfg-anvil:v1:state')!).activeSeedId).toBe('s1')
