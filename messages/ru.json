@@ -128,5 +128,6 @@
   "rule_none": "—",
   "seed_from_link": "из ссылки",
   "seed_from_link_title": "Сид из ссылки",
-  "seed_save_link": "Сохранить в библиотеку"
+  "seed_save_link": "Сохранить в библиотеку",
+  "picker_from_group": "Из: {input}"
 }

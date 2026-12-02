@@ -2,7 +2,7 @@
   /** Browse recipes: group tabs, metal chips and the grid. Emits "family:<key>" or "recipe:<id>". Search lives in SearchBox. */
   import { groupEntries } from '../data/entries'
   import { effectiveMetal, groupMetals } from '../data/select'
-  import { GROUPS, altName, nameIn, type Dataset, type Group, type Locale } from '../data/schema'
+  import { GROUPS, altName, nameIn, withAlt, type Dataset, type Group, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { appState } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
@@ -25,6 +25,18 @@
   const metals = $derived(groupMetals(dataset, group))
   const metal = $derived(effectiveMetal(dataset, group, appState.ui.metal))
   const entries = $derived(groupEntries(dataset, locale, group, metal))
+  /** entries grouped by the material's shown name (a tag and an item may both read "Copper Ingot"),
+   * groups in order of first appearance */
+  const byInput = $derived.by(() => {
+    const groups: { key: string; label: string; items: typeof entries }[] = []
+    for (const e of entries) {
+      const label = withAlt(e.recipe.input.name, locale)
+      let g = groups.find((x) => x.key === label)
+      if (!g) groups.push((g = { key: label, label, items: [] }))
+      g.items.push(e)
+    }
+    return groups
+  })
 </script>
 
 <section class="picker">
@@ -63,30 +75,34 @@
     </div>
   {/if}
 
-  <div class="grid">
-    {#each entries as e (e.recipe.id)}
-      <button
-        class="item"
-        type="button"
-        data-testid="recipe-item"
-        data-sel={e.sel}
-        data-recipe={e.recipe.id}
-        aria-pressed={appState.ui.selected === e.sel && (!e.recipe.metal || e.recipe.metal === metal)}
-        onclick={() => onselect(e.sel)}
-      >
-        <Icon index={e.recipe.output.icon} />
-        <span class="nm">
-          <span class="title">
-            {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}{#if e.alt}
-              {SP}<span class="alt">({e.alt})</span>{/if}
-          </span>
-          <small>{m.picker_from({ input: nameIn(e.recipe.input.name, locale) })}</small>
-        </span>
-      </button>
-    {:else}
-      <p class="note empty">{m.picker_empty()}</p>
-    {/each}
-  </div>
+  {#each byInput as g (g.key)}
+    <div class="input-group" role="group" aria-label={m.picker_from_group({ input: g.label })}>
+      <h3 class="input-head">{m.picker_from_group({ input: g.label })}</h3>
+      <div class="grid">
+        {#each g.items as e (e.recipe.id)}
+          <button
+            class="item"
+            type="button"
+            data-testid="recipe-item"
+            data-sel={e.sel}
+            data-recipe={e.recipe.id}
+            aria-pressed={appState.ui.selected === e.sel && (!e.recipe.metal || e.recipe.metal === metal)}
+            onclick={() => onselect(e.sel)}
+          >
+            <Icon index={e.recipe.output.icon} />
+            <span class="nm">
+              <span class="title">
+                {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}{#if e.alt}
+                  {SP}<span class="alt">({e.alt})</span>{/if}
+              </span>
+            </span>
+          </button>
+        {/each}
+      </div>
+    </div>
+  {:else}
+    <p class="note empty">{m.picker_empty()}</p>
+  {/each}
 </section>
 
 <style>
@@ -142,9 +158,21 @@
     font-size: 11px;
     color: var(--muted);
   }
+  .input-group {
+    display: grid;
+    gap: 6px;
+  }
+  .input-head {
+    margin: 8px 0 0;
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+    /* at most 5 columns: each column is at least a fifth of the row (minus gaps) and at least 170 px */
+    grid-template-columns: repeat(auto-fill, minmax(max(170px, (100% - 4 * 6px) / 5), 1fr));
     gap: 6px;
   }
   .item {
@@ -172,11 +200,6 @@
   .alt {
     color: var(--muted);
     font-size: 0.86em;
-  }
-  .nm small {
-    display: block;
-    color: var(--muted);
-    font-size: 12px;
   }
   .empty {
     grid-column: 1 / -1;

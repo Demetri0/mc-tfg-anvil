@@ -66,3 +66,52 @@ test('the other tab lists standalone recipes by output name', async () => {
   ])
   expect(screen.getByText('Tree Tap')).toBeInTheDocument()
 })
+
+test('the grid is grouped by input material, each group with its own heading', async () => {
+  vi.resetModules()
+  document.body.innerHTML = ''
+  setLocalStorage(new MemoryStorage())
+  const tl = await import('@testing-library/svelte')
+  const { default: RecipePicker } = await import('../../src/lib/components/RecipePicker.svelte')
+  const d = pickerDataset()
+  d.families.push({ key: 'mace_head', name: { en: 'Mace Head' }, group: 'tool' })
+  d.recipes.push({
+    ...d.recipes[0]!,
+    id: 'tfc:anvil/copper_mace_head',
+    family: 'mace_head',
+    input: { item: '#forge:double_ingots/copper', name: { en: 'Copper Double Ingot' } },
+  })
+  tl.render(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
+  const groups = tl.screen.getAllByRole('group', { name: /^From:/ })
+  expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual([
+    'From: Copper Ingot',
+    'From: Copper Double Ingot',
+  ])
+  expect(
+    tl
+      .within(groups[0]!)
+      .getAllByTestId('recipe-item')
+      .map((x) => x.dataset.sel),
+  ).toEqual(['family:pickaxe_head', 'family:sword_blade'])
+  expect(
+    tl
+      .within(groups[1]!)
+      .getAllByTestId('recipe-item')
+      .map((x) => x.dataset.sel),
+  ).toEqual(['family:mace_head'])
+  expect(groups[0]!.textContent).not.toMatch(/from: Copper Ingot/)
+})
+
+test('inputs with the same name form one group even when one is a tag and one an item', async () => {
+  // Regression: "#forge:ingots/copper" and "minecraft:copper_ingot" both read "Copper Ingot" but made two groups.
+  vi.resetModules()
+  document.body.innerHTML = ''
+  setLocalStorage(new MemoryStorage())
+  const tl = await import('@testing-library/svelte')
+  const { default: RecipePicker } = await import('../../src/lib/components/RecipePicker.svelte')
+  const d = pickerDataset()
+  const sword = d.recipes.find((r) => r.family === 'sword_blade')!
+  sword.input = { item: 'minecraft:copper_ingot', name: { en: 'Copper Ingot', ru: 'Медный слиток' } }
+  tl.render(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
+  expect(tl.screen.getAllByRole('group', { name: /^From:/ })).toHaveLength(1)
+})
