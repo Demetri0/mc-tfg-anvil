@@ -17,8 +17,9 @@ export function applyLinkSeed(app: AppState, link: Link): void {
   if (added.ok) app.setActiveSeed(added.id)
 }
 
-export function applyLinkRecipe(app: AppState, dataset: Dataset, link: Link): void {
-  if (!link.recipeId) return
+/** 'unknown' when the link names a recipe the data does not have and it is not marked as custom. */
+export function applyLinkRecipe(app: AppState, dataset: Dataset, link: Link): 'ok' | 'unknown' {
+  if (!link.recipeId) return 'ok'
   const r = dataset.recipes.find((x) => x.id === link.recipeId)
   if (r?.family) {
     const family = dataset.families.find((f) => f.key === r.family)
@@ -31,5 +32,8 @@ export function applyLinkRecipe(app: AppState, dataset: Dataset, link: Link): vo
     app.setUi({ selected: `recipe:${r.id}`, group: r.group })
   } else if (link.rules) {
     app.setUi({ selected: 'custom', custom: { id: link.recipeId, rules: link.rules } })
+  } else {
+    return 'unknown'
   }
+  return 'ok'
 }

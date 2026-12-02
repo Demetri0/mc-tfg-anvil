@@ -33,5 +33,12 @@ test('garbage in the hash is ignored', () => {
   expect(parseHash('#/r/tfc:anvil/x?rules=twist_last')).toEqual({
     route: 'calculator',
     recipeId: 'tfc:anvil/x',
+    rules: [],
   })
+})
+
+test('a custom recipe without rules keeps an empty rules marker', () => {
+  const h = buildHash({ recipeId: 'tfc:anvil/mine', seed: '1', rules: [] })
+  expect(h).toBe('#/r/tfc:anvil/mine?seed=1&rules=')
+  expect(parseHash(h).rules).toEqual([])
 })

@@ -28,7 +28,7 @@
         <span class="name">{seedLabel(appState.activeSeed)}</span>
       </button>
     {/if}
-    <button class="menu" type="button" onclick={onmenu} aria-label={m.nav_menu()}>
+    <button class="menu" type="button" data-menu-button onclick={onmenu} aria-label={m.nav_menu()}>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
       </svg>

@@ -96,3 +96,12 @@ test('a newer version in another tab shows a reload notice', async () => {
   tl.render(App2)
   expect(await tl.screen.findByText(/newer version of this site/)).toBeInTheDocument()
 })
+
+test('the page language and title follow the UI language', async () => {
+  // Regression (review I-4): <html lang="en"> stayed English in the Russian UI.
+  const { App, render, screen } = await freshApp({ seeds: [{ input: '1' }], locale: 'ru' })
+  render(App)
+  await screen.findByTestId('calculator-screen')
+  expect(document.documentElement.lang).toBe('ru')
+  expect(document.title).toBe('Калькулятор наковальни')
+})

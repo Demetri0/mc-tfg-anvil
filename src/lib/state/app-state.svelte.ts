@@ -29,7 +29,17 @@ export function createAppState() {
       if (next.newer) {
         newerVersion = true
         persistent = false
-      } else if (next.persistent && !newerVersion) doc = next.state
+      } else if (next.persistent && !newerVersion) {
+        // Take the other tab's seed library, but keep this tab's own recipe, metal and active seed, so
+        // a pick or a shared link opened in another tab never swaps this card mid-hammering.
+        const keepActive = next.state.seeds.some((s) => s.id === doc.activeSeedId)
+        const { ui, ...rest } = next.state // eslint: rest sibling, `ui` deliberately dropped
+        doc = {
+          ...rest,
+          activeSeedId: keepActive ? doc.activeSeedId : next.state.activeSeedId,
+          ...(doc.ui ? { ui: doc.ui } : {}),
+        }
+      }
     })
   }
 

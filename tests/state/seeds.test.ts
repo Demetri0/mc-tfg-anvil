@@ -94,3 +94,35 @@ test('when another tab writes a newer version, this tab stops saving', () => {
   expect(app.persistent).toBe(false)
   expect(app.newerVersion).toBe(true)
 })
+
+test('another tab adds seeds here but never changes this tab’s recipe or active seed', () => {
+  // Regression (review I-5): a pick in tab A swapped tab B's card and wiped its progress.
+  const app = createAppState()
+  const a = app.addSeed('1')
+  if (!a.ok) throw new Error()
+  app.setUi({ selected: 'family:pickaxe', metal: 'copper' })
+  const other = {
+    version: 1,
+    seeds: [...app.seeds, { id: 'x', name: 'other', input: '2', createdAt: 'z' }],
+    activeSeedId: 'x',
+    ui: { selected: 'recipe:afc:anvil/tree_tap', metal: 'bronze' },
+  }
+  store.setItem(STATE_KEY, JSON.stringify(other))
+  window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
+  expect(app.seeds.map((s) => s.id)).toEqual([a.id, 'x'])
+  expect(app.activeSeed?.id).toBe(a.id)
+  expect(app.ui).toEqual({ selected: 'family:pickaxe', metal: 'copper' })
+})
+
+test('if another tab deletes this tab’s active seed, this tab moves to a remaining one', () => {
+  const app = createAppState()
+  const a = app.addSeed('1')
+  const b = app.addSeed('2')
+  if (!a.ok || !b.ok) throw new Error()
+  store.setItem(
+    STATE_KEY,
+    JSON.stringify({ version: 1, seeds: app.seeds.filter((s) => s.id !== a.id), activeSeedId: b.id }),
+  )
+  window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
+  expect(app.activeSeed?.id).toBe(b.id)
+})

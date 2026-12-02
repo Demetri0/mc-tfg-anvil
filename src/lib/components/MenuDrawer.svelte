@@ -1,5 +1,6 @@
 <script lang="ts">
   /** The menu drawer: seed library, language, theme and the about link. Slides in from the right. */
+  import { onMount, tick } from 'svelte'
   import { parseSeed } from '../core/seed'
   import { m } from '../paraglide/messages.js'
   import { seedLabel } from '../state/seed-label'
@@ -52,12 +53,55 @@
   function onkeydown(e: KeyboardEvent) {
     if (e.key === 'Escape') onclose()
   }
+
+  // Modal behaviour: focus moves in on open, Tab stays inside, focus returns to the opener on close.
+  let sheet: HTMLElement | undefined = $state()
+  const focusables = () =>
+    [...(sheet?.querySelectorAll<HTMLElement>('button, input, select, a[href]') ?? [])].filter(
+      (el) => !(el as HTMLButtonElement).disabled,
+    )
+
+  function trapTab(e: KeyboardEvent) {
+    if (e.key !== 'Tab') return
+    const els = focusables()
+    if (!els.length) return
+    const first = els[0]!
+    const last = els[els.length - 1]!
+    if (e.shiftKey && (document.activeElement === first || !sheet?.contains(document.activeElement))) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && (document.activeElement === last || !sheet?.contains(document.activeElement))) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
+
+  onMount(() => {
+    // the element that opened the menu; a click on a touch screen may not focus it, so fall back to the menu button
+    const active = document.activeElement
+    const opener =
+      active instanceof HTMLElement && active !== document.body
+        ? active
+        : document.querySelector<HTMLElement>('[data-menu-button]')
+    sheet?.querySelector<HTMLElement>('.head button')?.focus()
+    return () => {
+      void tick().then(() => opener?.isConnected && opener.focus())
+    }
+  })
 </script>
 
 <svelte:window {onkeydown} />
 
 <div class="backdrop" role="presentation" onclick={onclose}></div>
-<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+<div
+  class="sheet"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="menu-title"
+  tabindex="-1"
+  bind:this={sheet}
+  onkeydown={trapTab}
+>
   <div class="head">
     <h1 id="menu-title">{m.nav_menu()}</h1>
     <button class="btn" type="button" onclick={onclose}>{m.close()}</button>
@@ -144,7 +188,8 @@
             <button
               class="pick"
               type="button"
-              aria-label={active ? undefined : m.seed_use()}
+              aria-label={active ? undefined : m.seed_use_named({ name: seedLabel(s) })}
+              aria-current={active ? 'true' : undefined}
               disabled={active}
               onclick={() => appState.setActiveSeed(s.id)}
             >
@@ -391,21 +436,6 @@
   }
   .icon:hover {
     border-color: var(--muted);
-  }
-  .grow {
-    flex: 1 1 160px;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .grow small {
-    display: block;
-    font-family: var(--mono);
-    color: var(--muted);
-    font-size: 12px;
-  }
-  .row input {
-    flex: 1 1 140px;
-    min-width: 0;
   }
   .badge {
     font-size: 11px;

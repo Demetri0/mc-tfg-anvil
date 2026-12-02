@@ -55,3 +55,27 @@ test('pasting a new link into the address bar switches to it', async () => {
     expect(Number(app.screen.getByTestId('target').textContent)).toBe(computeTarget(777n, ID)),
   )
 })
+
+test('deleting the last seed clears it from the address, so a reload does not bring it back', async () => {
+  // Regression (review I-1): the hash kept ?seed=<deleted> and a reload re-added the seed.
+  const app = await freshApp({ seeds: [{ input: '424242', name: 'Gone' }], hash: `#/r/${ID}?seed=424242` })
+  app.render(app.App)
+  await app.screen.findByTestId('target')
+  await app.fireEvent.click(app.screen.getByRole('button', { name: 'Menu' }))
+  const d = app.within(app.screen.getByRole('dialog', { name: 'Menu' }))
+  await app.fireEvent.click(d.getByRole('button', { name: 'Delete' }))
+  await app.fireEvent.click(d.getAllByRole('button', { name: 'Delete' }).at(-1)!)
+  await vi.waitFor(() => expect(location.hash).not.toContain('seed='))
+})
+
+test('an unknown recipe in a link says so', async () => {
+  const app = await freshApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/nope?seed=1' })
+  app.render(app.App)
+  expect(await app.screen.findByText(/tfc:anvil\/nope/)).toBeInTheDocument()
+})
+
+test('a custom recipe without rules is still shareable', async () => {
+  const app = await freshApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/mine?seed=1&rules=' })
+  app.render(app.App)
+  expect(await app.screen.findByText('tfc:anvil/mine')).toBeInTheDocument()
+})

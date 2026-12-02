@@ -8,7 +8,7 @@ export interface Link {
   route: 'welcome' | 'calculator'
   recipeId?: string
   seed?: string
-  /** only for a custom recipe that is not in the dataset */
+  /** present (possibly empty) only for a custom recipe that is not in the dataset */
   rules?: string[]
 }
 
@@ -16,7 +16,7 @@ const ID_RE = /^[a-z0-9_.-]+:[a-z0-9_./-]+$/
 
 export function buildHash(l: { recipeId: string; seed: string; rules?: string[] }): string {
   const q = [`seed=${encodeURIComponent(l.seed)}`]
-  if (l.rules?.length) q.push(`rules=${l.rules.join(',')}`)
+  if (l.rules) q.push(`rules=${l.rules.join(',')}`) // "rules=" with no rules still marks a custom recipe
   return `#/r/${l.recipeId}?${q.join('&')}`
 }
 
@@ -36,7 +36,6 @@ export function parseHash(hash: string): Link {
   const params = new URLSearchParams(m[2] ?? '')
   const seed = params.get('seed')?.trim()
   if (seed) out.seed = seed
-  const rules = (params.get('rules') ?? '').split(',').filter((r) => r && parseRule(r))
-  if (rules.length) out.rules = rules
+  if (params.has('rules')) out.rules = (params.get('rules') ?? '').split(',').filter((r) => r && parseRule(r))
   return out
 }

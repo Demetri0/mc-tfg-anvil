@@ -117,5 +117,7 @@
   "copy_short": "Copy",
   "search_shortcut_mac": "⌘ K",
   "search_shortcut": "Ctrl K",
-  "card_from": "From"
+  "card_from": "From",
+  "link_unknown_recipe": "The recipe from the link was not found in this data: {id}",
+  "seed_use_named": "Use {name}"
 }

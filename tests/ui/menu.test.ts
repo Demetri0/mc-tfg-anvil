@@ -88,7 +88,7 @@ test('choosing a seed makes it active', async () => {
     { input: '2', name: 'B' },
   ])
   const rows = within(dialog).getAllByRole('listitem')
-  await fireEvent.click(within(rows[1]!).getByRole('button', { name: 'Use' }))
+  await fireEvent.click(within(rows[1]!).getByRole('button', { name: /^Use/ }))
   expect(JSON.parse(store.getItem('mc-tfg-anvil:v1:state')!).activeSeedId).toBe('s1')
 })
 
@@ -111,4 +111,45 @@ test('the menu closes', async () => {
   const { dialog, within, fireEvent, screen } = await openMenu()
   await fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+describe('the menu is a real modal', () => {
+  // Regression (review I-2, I-3): same "Use" name on every seed row; focus stayed behind the menu.
+  test('seed rows are named after their seed', async () => {
+    const { dialog, within } = await openMenu([
+      { input: '1', name: 'Alpha' },
+      { input: '2', name: 'Beta' },
+    ])
+    const d = within(dialog)
+    expect(d.getByRole('button', { name: /Beta/ })).toBeInTheDocument()
+    expect(d.getByRole('button', { name: /Alpha/ })).toHaveAttribute('aria-current', 'true')
+  })
+
+  test('opening moves focus into the menu and closing returns it to the menu button', async () => {
+    const { dialog, within, fireEvent, screen } = await openMenu()
+    expect(dialog.contains(document.activeElement)).toBe(true)
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Menu' }))
+  })
+
+  test('the page behind the menu is inert', async () => {
+    const { screen } = await openMenu()
+    expect(screen.getByTestId('main-content')).toHaveAttribute('inert')
+  })
+
+  test('tab stays inside the menu', async () => {
+    const { dialog, fireEvent } = await openMenu()
+    const focusable = [...dialog.querySelectorAll<HTMLElement>('button, input, select, a[href]')]
+    focusable.at(-1)!.focus()
+    await fireEvent.keyDown(dialog, { key: 'Tab' })
+    expect(document.activeElement).toBe(focusable[0])
+    await fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(focusable.at(-1))
+  })
+
+  test('ctrl+k does not reach the search behind an open menu', async () => {
+    const { fireEvent, screen } = await openMenu()
+    await fireEvent.keyDown(window, { key: 'k', code: 'KeyK', ctrlKey: true })
+    expect(document.activeElement).not.toBe(screen.getByLabelText('Search recipes'))
+  })
 })

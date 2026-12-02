@@ -71,7 +71,7 @@ test('switching the seed updates the target and resets progress', async () => {
   await fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
   const { within } = await import('@testing-library/svelte')
   const rows = within(screen.getByRole('dialog', { name: 'Menu' })).getAllByRole('listitem')
-  await fireEvent.click(within(rows[1]!).getByRole('button', { name: 'Use' }))
+  await fireEvent.click(within(rows[1]!).getByRole('button', { name: /^Use/ }))
   await fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   expect(Number(screen.getByTestId('target').textContent)).toBe(
     computeTarget(12345n, 'tfc:anvil/copper_pickaxe_head'),
