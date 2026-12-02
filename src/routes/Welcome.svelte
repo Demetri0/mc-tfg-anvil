@@ -47,7 +47,7 @@
           inputmode="text"
           autocomplete="off"
           spellcheck="false"
-          placeholder="-7347267541319917241"
+          placeholder="1234567890"
           aria-invalid={invalid}
           aria-describedby="seed-hint"
         />
