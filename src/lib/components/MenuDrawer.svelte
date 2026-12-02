@@ -71,31 +71,73 @@
       <li class:active>
         {#if editing === s.id}
           <form
-            class="row"
+            class="edit"
             onsubmit={(e) => {
               e.preventDefault()
               appState.renameSeed(s.id, editName)
               editing = null
             }}
           >
-            <input bind:value={editName} aria-label={m.seed_name_label()} />
-            <button class="btn primary" type="submit">{m.save()}</button>
-            <button class="btn" type="button" onclick={() => (editing = null)}>{m.cancel()}</button>
+            <!-- svelte-ignore a11y_autofocus -->
+            <input
+              bind:value={editName}
+              aria-label={m.seed_name_label()}
+              placeholder={seedLabel({ ...s, name: '' })}
+              autocomplete="off"
+              autofocus
+              onkeydown={(e) => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation()
+                  editing = null
+                }
+              }}
+            />
+            <button class="icon ok" type="submit" aria-label={m.save()} title={m.save()}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path
+                  d="M5 12.5l4.5 4.5L19 7.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+            <button
+              class="icon"
+              type="button"
+              aria-label={m.cancel()}
+              title={m.cancel()}
+              onclick={() => (editing = null)}
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
           </form>
         {:else if deleting === s.id}
-          <div class="row">
-            <span class="grow">{m.seed_delete_confirm({ name: seedLabel(s) })}</span>
-            <button
-              class="btn danger"
-              type="button"
-              onclick={() => {
-                appState.deleteSeed(s.id)
-                deleting = null
-              }}
-            >
-              {m.seed_delete()}
-            </button>
-            <button class="btn" type="button" onclick={() => (deleting = null)}>{m.cancel()}</button>
+          <div class="confirm">
+            <p>{m.seed_delete_confirm({ name: seedLabel(s) })}</p>
+            <div class="pair">
+              <button
+                class="btn danger"
+                type="button"
+                onclick={() => {
+                  appState.deleteSeed(s.id)
+                  deleting = null
+                }}
+              >
+                {m.seed_delete()}
+              </button>
+              <button class="btn" type="button" onclick={() => (deleting = null)}>{m.cancel()}</button>
+            </div>
           </div>
         {:else}
           <div class="row">
@@ -263,6 +305,7 @@
     font-size: 20px;
   }
   .list {
+    min-width: 0;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -270,13 +313,39 @@
     gap: 6px;
   }
   li {
+    min-width: 0;
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 6px;
   }
-  li form.row,
-  li div.row:has(.danger) {
-    flex-wrap: wrap;
+  .edit {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .edit input {
+    flex: 1 1 auto;
+    width: 0; /* let flex size it: the default input width would push the row past the drawer */
+    min-width: 0;
+  }
+  .icon.ok {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+  .confirm {
+    display: grid;
+    gap: 8px;
+    padding: 2px;
+  }
+  .confirm p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
   }
   li.active {
     border-color: var(--accent);

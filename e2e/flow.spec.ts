@@ -240,3 +240,30 @@ test('a shared link opens the same recipe and target in a fresh browser', async 
   await expect(other.getByTestId('target')).toHaveText(String(target))
   await fresh.close()
 })
+
+test('renaming and deleting in the menu stay inside the drawer', async ({ page }) => {
+  // Regression: the rename field pushed the row past the drawer's right edge.
+  await page.addInitScript(() => {
+    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
+    localStorage.setItem(
+      'mc-tfg-anvil:v1:state',
+      JSON.stringify({
+        version: 1,
+        seeds: [
+          { id: 'a', name: '', input: '110251487', createdAt: 'x' },
+          { id: 'b', name: 'test', input: '2', createdAt: 'x' },
+        ],
+        activeSeedId: 'b',
+      }),
+    )
+  })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByRole('button', { name: 'Delete' }).nth(1).click()
+  await page.getByRole('button', { name: 'Rename' }).first().click()
+  const overflow = await page.evaluate(() => {
+    const d = document.querySelector('[role="dialog"]')!
+    return d.scrollWidth - d.clientWidth
+  })
+  expect(overflow).toBe(0)
+})

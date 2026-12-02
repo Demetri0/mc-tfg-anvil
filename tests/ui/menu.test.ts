@@ -59,6 +59,18 @@ test('renaming a seed', async () => {
   expect(savedSeeds(store)[0]!.name).toBe('Server')
 })
 
+test('escape in the rename field cancels the rename but keeps the menu open', async () => {
+  const { dialog, within, fireEvent, store, screen } = await openMenu()
+  const d = within(dialog)
+  await fireEvent.click(d.getByRole('button', { name: 'Rename' }))
+  const field = d.getByDisplayValue('Home')
+  await fireEvent.input(field, { target: { value: 'Changed' } })
+  await fireEvent.keyDown(field, { key: 'Escape' })
+  expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument()
+  expect(d.queryByDisplayValue('Changed')).toBeNull()
+  expect(savedSeeds(store)[0]!.name).toBe('Home')
+})
+
 test('deleting asks for confirmation; deleting the last seed returns to the welcome screen', async () => {
   const { dialog, within, fireEvent, store, screen } = await openMenu()
   const d = within(dialog)
