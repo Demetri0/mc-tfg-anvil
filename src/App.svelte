@@ -17,7 +17,7 @@
 </script>
 
 <div class="wrap" data-testid="app-root">
-  <Header onmanage={() => (manageOpen = true)} />
+  <Header onmanage={() => (manageOpen = true)} brand={screen !== 'welcome'} />
   {#if screen === 'welcome'}
     <Welcome />
   {:else}

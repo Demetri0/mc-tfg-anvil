@@ -29,7 +29,7 @@
   "welcome_versions": "Recipe data: TerraFirmaGreg-Modern {pack}, Minecraft 1.20.1",
   "welcome_seed_help": "In game, the /seed command shows it, but it needs operator rights. On a server, ask the admin to run seed in the server console.",
   "welcome_unofficial": "Unofficial fan project, not affiliated with the TerraFirmaCraft or TerraFirmaGreg teams.",
-  "welcome_start": "Start",
+  "welcome_start": "Start forging",
   "welcome_back": "Back to the calculator",
   "data_loading": "Loading recipes…",
   "data_error": "Could not load the recipe data.",
@@ -92,5 +92,10 @@
       }
     }
   ],
-  "state_newer": "A newer version of this site is open in another tab. Reload this page; changes made here are not saved."
+  "state_newer": "A newer version of this site is open in another tab. Reload this page; changes made here are not saved.",
+  "welcome_tagline": "for TerraFirmaGreg-Modern",
+  "welcome_step_seed": "Add your world seed",
+  "welcome_step_item": "Pick what to forge",
+  "welcome_step_hits": "Follow the hits",
+  "welcome_form_title": "Your first world"
 }

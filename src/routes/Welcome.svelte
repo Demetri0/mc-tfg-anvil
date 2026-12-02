@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AnvilArt from '../lib/components/AnvilArt.svelte'
   import { parseSeed } from '../lib/core/seed'
   import { m } from '../lib/paraglide/messages.js'
   import { navigate } from '../lib/router.svelte'
@@ -10,6 +11,7 @@
   const parsed = $derived(parseSeed(seed))
   const invalid = $derived(tried && !parsed)
   const hasSeeds = $derived(appState.seeds.length > 0)
+  const steps = [m.welcome_step_seed, m.welcome_step_item, m.welcome_step_hits]
 
   function submit(e: SubmitEvent) {
     e.preventDefault()
@@ -20,25 +22,32 @@
 </script>
 
 <section class="welcome" data-testid="welcome-screen">
-  <h1>{m.welcome_title()}</h1>
-  <p>{m.welcome_intro()}</p>
-  {#if datasetState.source}
-    <p class="note">{m.welcome_versions({ pack: datasetState.source.packVersion })}</p>
-  {/if}
+  <div class="hero">
+    <AnvilArt />
+    <h1>{m.app_title()}</h1>
+    <p class="tagline">{m.welcome_tagline()}</p>
+    <p class="intro">{m.welcome_intro()}</p>
+    <ol class="steps">
+      {#each steps as step, i (i)}
+        <li><span class="num">{i + 1}</span>{step()}</li>
+      {/each}
+    </ol>
+  </div>
 
   {#if hasSeeds}
-    <button class="btn primary" type="button" onclick={() => navigate('calculator')}>
-      {m.welcome_back()}
-    </button>
+    <button class="btn cta" type="button" onclick={() => navigate('calculator')}>{m.welcome_back()}</button>
   {:else}
-    <form class="seed-form" onsubmit={submit} novalidate>
+    <form class="seed-card" onsubmit={submit} novalidate>
+      <h2>{m.welcome_form_title()}</h2>
       <label>
         <span>{m.seed_label()}</span>
         <input
+          class="seed"
           bind:value={seed}
           inputmode="text"
           autocomplete="off"
           spellcheck="false"
+          placeholder="-7347267541319917241"
           aria-invalid={invalid}
           aria-describedby="seed-hint"
         />
@@ -48,44 +57,117 @@
           <span class="err">{m.seed_invalid()}</span>
         {:else if parsed?.fromText}
           {m.seed_text_hint({ value: String(parsed.value) })}
+        {:else}
+          {m.welcome_seed_help()}
         {/if}
       </p>
       <label>
         <span>{m.seed_name_label()}</span>
         <input bind:value={name} autocomplete="off" />
       </label>
-      <p class="note">{m.welcome_seed_help()}</p>
-      <button class="btn primary" type="submit">{m.welcome_start()}</button>
+      <button class="btn cta" type="submit">{m.welcome_start()}</button>
     </form>
   {/if}
 
-  <p class="note">{m.welcome_unofficial()}</p>
+  <footer class="foot">
+    {#if datasetState.source}
+      <p>{m.welcome_versions({ pack: datasetState.source.packVersion })}</p>
+    {/if}
+    <p>{m.welcome_unofficial()}</p>
+  </footer>
 </section>
 
 <style>
   .welcome {
     display: grid;
-    gap: 12px;
-    max-width: 60ch;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 18px;
+    justify-items: center;
+    gap: 28px;
+    padding: clamp(8px, 4vh, 48px) 0 24px;
+    text-align: center;
+    position: relative;
   }
-  h1 {
-    font-size: 26px;
-    line-height: 1.15;
+  .welcome::before {
+    content: '';
+    position: absolute;
+    inset: -40px -12px auto;
+    height: 420px;
+    background: radial-gradient(closest-side, rgb(242 138 36 / 0.18), transparent);
+    pointer-events: none;
+    z-index: -1;
   }
-  p {
-    margin: 0;
-  }
-  .seed-form {
+  .hero {
     display: grid;
     gap: 10px;
+    max-width: 640px;
+  }
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(36px, 8vw, 60px);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    background: linear-gradient(90deg, var(--fg) 20%, #f28a24 60%, #f9cf55);
+    background-clip: text;
+    color: transparent;
+    margin-top: 6px;
+  }
+  .tagline {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(16px, 3.5vw, 20px);
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .intro {
+    margin: 6px auto 0;
+    max-width: 52ch;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    font-size: 14px;
+  }
+  .steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font: 600 13px/1 var(--mono);
+  }
+  .seed-card {
+    width: min(100%, 440px);
+    display: grid;
+    gap: 12px;
+    text-align: left;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow:
+      0 0 0 1px rgb(242 138 36 / 0.12),
+      0 18px 50px -20px rgb(242 138 36 / 0.45);
+  }
+  .seed-card h2 {
+    text-align: center;
+    font-size: 13px;
   }
   label {
     display: grid;
-    gap: 4px;
+    gap: 6px;
   }
   label span {
     font-size: 12px;
@@ -94,15 +176,47 @@
     letter-spacing: 0.08em;
   }
   input {
-    font-family: var(--mono);
     width: 100%;
   }
+  .seed {
+    font-family: var(--mono);
+    font-size: 18px;
+    text-align: center;
+    padding: 10px;
+  }
+  .seed::placeholder {
+    color: var(--muted);
+    opacity: 0.45;
+  }
   .hint {
+    margin: -4px 0 0;
     min-height: 1.3em;
     font-size: 13px;
     color: var(--muted);
+    text-align: center;
   }
   .err {
     color: var(--neg);
+  }
+  .cta {
+    min-height: 52px;
+    font-family: var(--display);
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    border: 0;
+    color: #1a0d05;
+    background: linear-gradient(90deg, #d8401a, #f28a24 55%, #f9cf55);
+    box-shadow: 0 8px 24px -10px rgb(242 138 36 / 0.8);
+  }
+  .cta:hover {
+    filter: brightness(1.06);
+  }
+  .foot {
+    font-size: 12.5px;
+    color: var(--muted);
+    max-width: 52ch;
+  }
+  .foot p {
+    margin: 0 0 4px;
   }
 </style>

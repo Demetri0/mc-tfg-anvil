@@ -4,14 +4,18 @@
   import LocaleSwitch from './LocaleSwitch.svelte'
   import SeedSwitcher from './SeedSwitcher.svelte'
 
-  let { onmanage }: { onmanage: () => void } = $props()
+  let { onmanage, brand = true }: { onmanage: () => void; brand?: boolean } = $props()
 </script>
 
 <header class="top">
-  <a class="brand" href="#/">
-    <span class="title">{m.app_title()}</span>
-    <span class="tag">{m.app_tagline()}</span>
-  </a>
+  {#if brand}
+    <a class="brand" href="#/">
+      <span class="title">{m.app_title()}</span>
+      <span class="tag">{m.app_tagline()}</span>
+    </a>
+  {:else}
+    <span></span>
+  {/if}
   <div class="controls">
     {#if appState.seeds.length}
       <SeedSwitcher {onmanage} />

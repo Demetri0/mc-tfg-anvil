@@ -26,7 +26,7 @@ test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
 
   await page.getByLabel('World seed').fill(SEED)
   await page.getByLabel('Name (optional)').fill('TFGM1')
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Start forging' }).click()
   await expect(page.getByTestId('calculator-screen')).toBeVisible()
   await noHorizontalOverflow(page)
 
@@ -55,7 +55,7 @@ test('on a phone the picker collapses after choosing a recipe', async ({ page },
   await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
   await page.goto('./')
   await page.getByLabel('World seed').fill('1')
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Start forging' }).click()
   await page.getByTestId('recipe-item').first().click()
   await expect(page.getByLabel('Search recipes')).toBeHidden()
   await page.getByRole('button', { name: 'Change recipe' }).click()

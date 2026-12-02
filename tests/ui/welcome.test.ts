@@ -15,7 +15,7 @@ test('entering the first seed opens the calculator', async () => {
     target: { value: '-7347267541319917241' },
   })
   await fireEvent.input(screen.getByLabelText('Name (optional)'), { target: { value: 'TFGM1' } })
-  await fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+  await fireEvent.click(screen.getByRole('button', { name: 'Start forging' }))
   expect(await screen.findByTestId('calculator-screen')).toBeInTheDocument()
   const saved = JSON.parse(store.getItem('mc-tfg-anvil:v1:state')!)
   expect(saved.seeds[0]).toMatchObject({ name: 'TFGM1', input: '-7347267541319917241' })
@@ -24,7 +24,7 @@ test('entering the first seed opens the calculator', async () => {
 test('an empty seed is refused with a message', async () => {
   const { App, render, screen, fireEvent } = await freshApp()
   render(App)
-  await fireEvent.click(await screen.findByRole('button', { name: 'Start' }))
+  await fireEvent.click(await screen.findByRole('button', { name: 'Start forging' }))
   expect(screen.getByText('Enter a number or a text seed')).toBeInTheDocument()
   expect(screen.getByTestId('welcome-screen')).toBeInTheDocument()
 })
