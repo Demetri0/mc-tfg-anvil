@@ -37,11 +37,13 @@
   /** entries grouped by the material's shown name (a tag and an item may both read "Copper Ingot"),
    * groups in order of first appearance */
   const byInput = $derived.by(() => {
-    const groups: { key: string; label: string; items: typeof entries }[] = []
+    const groups: { key: string; label: string; icon?: number; items: typeof entries }[] = []
     for (const e of entries) {
-      const label = withAlt(e.recipe.input.name, locale)
+      // the metal is already in the heading above, so a metal tab names only the form: "Ingot", "Plate"
+      const kind = group !== 'other' ? e.recipe.input.kind : undefined
+      const label = withAlt(kind ?? e.recipe.input.name, locale)
       let g = groups.find((x) => x.key === label)
-      if (!g) groups.push((g = { key: label, label, items: [] }))
+      if (!g) groups.push((g = { key: label, label, icon: e.recipe.input.icon, items: [] }))
       g.items.push(e)
     }
     return groups
@@ -63,7 +65,10 @@
 
   {#each byInput as g (g.key)}
     <div class="input-group" role="group" aria-label={m.picker_from_group({ input: g.label })}>
-      <h3 class="input-head">{m.picker_from_group({ input: g.label })}</h3>
+      <h3 class="input-head">
+        {#if g.icon !== undefined}<Icon index={g.icon} size={20} />{/if}
+        <span>{g.label}</span>
+      </h3>
       <div class="grid">
         {#each g.items as e (e.recipe.id)}
           <button
@@ -130,6 +135,9 @@
     gap: 6px;
   }
   .input-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin: 8px 0 0;
     font-family: var(--body);
     font-size: 13px;

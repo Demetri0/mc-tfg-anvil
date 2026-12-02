@@ -58,6 +58,15 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual(r['input']['item'], '#forge:ingots/copper')
         self.assertEqual(r['input']['name'], {'en': 'Copper Ingot', 'ru': 'Медный слиток'})
 
+    def test_inputs_carry_their_form_and_icon(self):
+        # For short group headings in the browser: "Ingot" with the material's icon, not "Copper Ingot".
+        d = build()
+        r = next(r for r in d['recipes'] if r['id'] == 'tfc:anvil/copper_pickaxe_head')
+        self.assertEqual(r['input']['kind'], {'en': 'Ingot', 'ru': 'Слиток'})
+        self.assertEqual(r['input']['icon'], 0)
+        tap = next(r for r in d['recipes'] if r['id'] == 'afc:anvil/tree_tap')
+        self.assertEqual(tap['input']['kind'], {'en': 'Ingot', 'ru': 'Слиток'})  # minecraft:copper_ingot
+
     def test_tag_input_without_a_named_item_falls_back_to_kind_and_metal(self):
         d = build()
         r = next(r for r in d['recipes'] if r['id'] == 'tfc:anvil/bronze_pickaxe_head')

@@ -45,3 +45,11 @@ test('nameIn falls back to english', () => {
   expect(nameIn({ en: 'Copper' }, 'ru')).toBe('Copper')
   expect(nameIn({ en: 'Copper', ru: 'медь' }, 'en')).toBe('Copper')
 })
+
+test('an input may carry its form and icon', () => {
+  const d = minimalDataset()
+  d.recipes[0]!.input = { ...d.recipes[0]!.input, kind: { en: 'Ingot', ru: 'Слиток' }, icon: 3 }
+  expect(DatasetSchema.safeParse(d).success).toBe(true)
+  d.recipes[0]!.input.icon = 99
+  expect(DatasetSchema.safeParse(d).success).toBe(false)
+})

@@ -118,3 +118,18 @@ test('inputs with the same name form one group even when one is a tag and one an
   tl.render(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
   expect(tl.screen.getAllByRole('group', { name: /^From:/ })).toHaveLength(1)
 })
+
+test('with a known form the group heading is short: the form with the material icon', async () => {
+  vi.resetModules()
+  document.body.innerHTML = ''
+  setLocalStorage(new MemoryStorage())
+  const tl = await import('@testing-library/svelte')
+  const { default: RecipePicker } = await import('../../src/lib/components/RecipePicker.svelte')
+  const d = pickerDataset()
+  for (const r of d.recipes) r.input = { ...r.input, kind: { en: 'Ingot', ru: 'Слиток' }, icon: 1 }
+  tl.render(RecipePicker, { dataset: d, locale: 'ru', onselect: vi.fn() })
+  const group = tl.screen.getByRole('group', { name: /Слиток/ })
+  const head = group.querySelector('.input-head')!
+  expect(head.textContent!.replace(/\s+/g, ' ').trim()).toBe('Слиток (Ingot)')
+  expect(head.querySelector('.ico')).not.toBeNull()
+})

@@ -191,6 +191,35 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         item = i.get('item', '?')
         return item, localized(item_name(item, 'en'), item_name(item, 'ru'))
 
+    ITEM_KINDS = [  # (regex on an item id, kind)
+        (r'^tfc:metal/(ingot|double_ingot|sheet|double_sheet|rod)/', None),
+        (r'^[a-z_]+:double_[a-z0-9_]+_plate$', 'double_sheet'), (r'^[a-z_]+:long_[a-z0-9_]+_rod$', 'long_rod'),
+        (r'^[a-z_]+:[a-z0-9_]+_double_ingot$', 'double_ingot'), (r'^[a-z_]+:[a-z0-9_]+_ingot$', 'ingot'),
+        (r'^[a-z_]+:[a-z0-9_]+_(plate|sheet)$', 'sheet'), (r'^[a-z_]+:[a-z0-9_]+_rod$', 'rod'),
+        (r'^[a-z_]+:[a-z0-9_]+_nugget$', 'nugget'), (r'^[a-z_]+:[a-z0-9_]+_block$', 'block'),
+    ]
+
+    def input_item(j):
+        """The item to show for an input: itself, or a tag's first item."""
+        i = j['input']
+        return (tags or {}).get(i['tag'], [None])[0] if 'tag' in i else i.get('item')
+
+    def input_kind(j):
+        """The input's form (Ingot, Double Ingot, Plate, Rod...) when it is a metal material item."""
+        i = j['input']
+        if 'tag' in i:
+            m = re.match(r'^forge:([a-z_]+)/', i['tag'])
+            if m and m.group(1) in TAG_KINDS:
+                k = TAG_KINDS[m.group(1)]
+                return localized(KINDS[k][0], KINDS[k][1])
+        item = input_item(j) or ''
+        for rx, kind in ITEM_KINDS:
+            m = re.match(rx, item)
+            if m:
+                k = kind or m.group(1)
+                return localized(KINDS[k][0], KINDS[k][1])
+        return None
+
     def recipe_entry(rid, j, extra):
         out = j['result']['item']
         in_item, in_name = input_name(j)
@@ -202,6 +231,13 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
             output['icon'] = icon
         e = {'id': rid, 'rules': list(j['rules']), 'tier': j.get('tier', 0),
              'input': {'item': in_item, 'name': in_name}, 'output': output}
+        kind = input_kind(j)
+        if kind:
+            e['input']['kind'] = kind
+        shown = input_item(j)
+        in_icon = icon_fn(shown) if shown else None
+        if in_icon is not None:
+            e['input']['icon'] = in_icon
         e.update(extra)
         return e
 

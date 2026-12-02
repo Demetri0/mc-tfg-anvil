@@ -22,6 +22,9 @@ const RecipeSchema = z.object({
     item: z.string().min(1),
     name: LocalizedNameSchema,
     count: z.number().int().positive().optional(),
+    /** the form of a metal material ("Ingot", "Double Ingot", "Plate"...) for short group headings */
+    kind: LocalizedNameSchema.optional(),
+    icon: IconIndex.optional(),
   }),
   output: z.object({
     item: z.string().min(1),
@@ -79,6 +82,7 @@ export const DatasetSchema = z
       if (r.metal && !metals.has(r.metal))
         ctx.addIssue({ code: 'custom', message: `unknown metal ${r.metal}`, path: ['recipes', i, 'metal'] })
       checkIcon(r.output.icon, ['recipes', i, 'output', 'icon'])
+      checkIcon(r.input.icon, ['recipes', i, 'input', 'icon'])
     })
     d.metals.forEach((m, i) => checkIcon(m.icon, ['metals', i, 'icon']))
   })
