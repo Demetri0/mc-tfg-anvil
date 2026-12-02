@@ -1,6 +1,4 @@
 <script lang="ts">
-  /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
-  const SP = ' '
   /** Browse recipes: group tabs, metal chips and the grid. Emits "family:<key>" or "recipe:<id>". Search lives in SearchBox. */
   import { groupEntries } from '../data/entries'
   import { effectiveMetal, groupMetals } from '../data/select'
@@ -8,6 +6,9 @@
   import { m } from '../paraglide/messages.js'
   import { appState } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
+
+  /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
+  const SP = ' '
 
   let { dataset, locale, onselect }: { dataset: Dataset; locale: Locale; onselect: (sel: string) => void } =
     $props()

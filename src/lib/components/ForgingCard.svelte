@@ -1,6 +1,4 @@
 <script lang="ts">
-  /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
-  const SP = ' '
   /** Target, rules and hit plan for one recipe and seed, with tap-to-mark progress. */
   import { parseRule } from '../core/rules'
   import { formatPlan, simulate, solve } from '../core/solver'
@@ -11,6 +9,9 @@
   import Icon from './Icon.svelte'
   import PlanChips from './PlanChips.svelte'
   import RuleList from './RuleList.svelte'
+
+  /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
+  const SP = ' '
 
   let {
     recipeId,

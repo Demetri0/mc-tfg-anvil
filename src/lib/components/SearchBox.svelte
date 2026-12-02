@@ -1,6 +1,4 @@
 <script lang="ts">
-  /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
-  const SP = ' '
   /**
    * Always-visible recipe search (ARIA combobox). Results open in a panel over the page while there is text:
    * every tab and every metal, metal names count as search words ("copper axe", "медный топор").
@@ -10,15 +8,19 @@
   import { allEntries, type Entry } from '../data/entries'
   import { nameIn, type Dataset, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
+  import { isMacLike } from '../platform'
   import { appState } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
+
+  /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
+  const SP = ' '
 
   let { dataset, locale, onselect }: { dataset: Dataset; locale: Locale; onselect: (sel: string) => void } =
     $props()
 
   let query = $state('')
   let input: HTMLInputElement | undefined = $state()
-  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+  const isMac = isMacLike()
 
   /**
    * Ctrl+K / Cmd+K from anywhere on the page focuses the search. Matched by the physical key (`code`), so it
