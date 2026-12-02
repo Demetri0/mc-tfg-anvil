@@ -16,6 +16,7 @@
     seed,
     title,
     subtitle = '',
+    input,
     icon,
     tier,
     ondone,
@@ -25,6 +26,8 @@
     seed: bigint
     title: string
     subtitle?: string
+    /** the material to put on the anvil */
+    input?: string
     icon?: number
     tier?: number
     ondone?: (done: number, total: number) => void
@@ -68,6 +71,12 @@
       <div class="sub">
         {subtitle}{#if tier}{subtitle ? ' · ' : ''}{m.card_tier({ tier })}{/if}
       </div>
+      {#if input}
+        <div class="input" data-testid="card-input">
+          <span class="from">{m.card_from()}</span>
+          <b>{input}</b>
+        </div>
+      {/if}
     </div>
   </div>
 
@@ -144,6 +153,30 @@
   .sub {
     color: var(--muted);
     font-size: 13px;
+  }
+  .input {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+    max-width: 100%;
+  }
+  .from {
+    font-family: var(--display);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    flex: none;
+  }
+  .input b {
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
   .target {
     grid-area: target;

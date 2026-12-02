@@ -120,5 +120,6 @@
   "copy_hits": "Скопировать удары",
   "copy_short": "Копировать",
   "search_shortcut_mac": "⌘ K",
-  "search_shortcut": "Ctrl K"
+  "search_shortcut": "Ctrl K",
+  "card_from": "Из"
 }

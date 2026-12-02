@@ -113,3 +113,10 @@ test('a family uses the metal the picker shows, even when another metal comes fi
     fixtureTarget('tfc:anvil/copper_pickaxe_head'),
   )
 })
+
+test('the input material stands out in its own badge', async () => {
+  const { screen } = await openPickaxe()
+  const badge = screen.getByTestId('card-input')
+  expect(badge.textContent).toMatch(/From\s*Copper Ingot/)
+  expect(screen.getByText(/anvil tier 1\+/).textContent).not.toMatch(/Copper Ingot/)
+})

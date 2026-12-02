@@ -35,12 +35,8 @@
       recipeId: recipe.id,
       rules: recipe.rules,
       title: name + count,
-      subtitle: [
-        metal && nameIn(metal.name, locale),
-        m.picker_from({ input: nameIn(recipe.input.name, locale) }),
-      ]
-        .filter(Boolean)
-        .join(' · '),
+      subtitle: metal ? nameIn(metal.name, locale) : '',
+      input: nameIn(recipe.input.name, locale),
       icon: recipe.output.icon,
       tier: recipe.tier,
     }
