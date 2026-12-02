@@ -1,0 +1,468 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Наковальня TFGM1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: picker on the left, a sticky forging card on the right; the work scale is coloured like heated metal. */
+:root {
+  --bg: #e9ebee; --panel: #f7f8f9; --sunk: #dde1e6; --line: #c9ced6;
+  --fg: #1c2027; --muted: #5d6573; --accent: #c2461a; --accent-fg: #fff;
+  --neg: #a8302a; --neg-bg: #f3dedc; --pos: #2f7a3e; --pos-bg: #dcebdf;
+  --tile: #8b8f96; --tile-hi: #b5b9bf;
+  --display: 'Oswald', 'Arial Narrow', sans-serif;
+  --body: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14161a; --panel: #1c1f24; --sunk: #111316; --line: #2e333b;
+  --fg: #e6e8eb; --muted: #959cab; --accent: #ff8a3d; --accent-fg: #1a0d05;
+  --neg: #f08d82; --neg-bg: #3a1f1d; --pos: #86d095; --pos-bg: #1b3221;
+  --tile: #5a5e65; --tile-hi: #7b8088; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14161a; --panel: #1c1f24; --sunk: #111316; --line: #2e333b;
+  --fg: #e6e8eb; --muted: #959cab; --accent: #ff8a3d; --accent-fg: #1a0d05;
+  --neg: #f08d82; --neg-bg: #3a1f1d; --pos: #86d095; --pos-bg: #1b3221;
+  --tile: #5a5e65; --tile-hi: #7b8088; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.45 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 18px }
+h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: .01em; margin: 0; text-wrap: balance }
+h1 { font-size: 30px; line-height: 1.1 }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 500 }
+.ru { color: var(--muted); font-weight: 400 }
+button, input, select { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px }
+header p { margin: 4px 0 0; color: var(--muted); max-width: 60ch }
+.seed { display: grid; gap: 4px }
+.seed label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em }
+.seed-row { display: flex; gap: 6px }
+.seed input { font-family: var(--mono); font-size: 14px; width: 23ch; max-width: 60vw; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel) }
+.seed input[aria-invalid="true"] { border-color: var(--neg) }
+.seed .hint { font-size: 12px; color: var(--muted); min-height: 1.2em }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 10px; cursor: pointer }
+.btn:hover { border-color: var(--muted) }
+
+/* The selected recipe sits full width above the list, so a long hit sequence stays on one line. */
+.main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start }
+.main > .card { order: -1 }
+
+.picker { display: grid; gap: 14px; min-width: 0 }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px }
+.tab { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 14px; cursor: pointer }
+.tab[aria-selected="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg) }
+.tab .n { margin-left: 6px; font-family: var(--mono); font-size: 12px; opacity: .65; font-variant-numeric: tabular-nums }
+.tab.zero:not([aria-selected="true"]) { opacity: .45 }
+.search { padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); width: 100% }
+.metals { display: flex; flex-wrap: wrap; gap: 6px }
+.metal { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); cursor: pointer; font-size: 13px }
+.metal[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent) }
+.metal .t { font-family: var(--mono); font-size: 11px; color: var(--muted) }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px }
+.item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid transparent; border-radius: 6px; background: var(--panel); cursor: pointer; text-align: left; min-width: 0 }
+.item:hover { border-color: var(--line) }
+.item[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent) }
+.item .nm { min-width: 0; line-height: 1.2; font-size: 13.5px }
+.item .nm small { display: block; color: var(--muted); font-size: 12px }
+.empty { color: var(--muted); padding: 10px 0; grid-column: 1 / -1 }
+
+.ico { flex: none; width: 32px; height: 32px; image-rendering: pixelated; background-repeat: no-repeat }
+.ico.sm { width: 20px; height: 20px }
+.ico.lg { width: 48px; height: 48px }
+.ico.none { background: var(--sunk); border-radius: 6px }
+
+.custom { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 10px }
+.custom summary { cursor: pointer; font-family: var(--display); font-size: 15px }
+.custom .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.custom input, .custom select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel) }
+.custom input { font-family: var(--mono); font-size: 13px; flex: 1 1 260px; min-width: 0 }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 18px 32px; min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "what what" "target rules" "plan plan" "rid rid"; scroll-margin-top: 12px }
+.card > .what { grid-area: what } .card > .target { grid-area: target } .card > .rules { grid-area: rules; align-content: start }
+.card > .plan { grid-area: plan } .card > .rid { grid-area: rid } .card > .note { grid-column: 1 / -1 }
+@media (max-width: 720px) { .card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "what" "target" "rules" "plan" "rid" } }
+.what { display: flex; gap: 12px; align-items: center; min-width: 0 }
+.what .nm { min-width: 0 }
+.what .title { font-family: var(--display); font-size: 21px; line-height: 1.15 }
+.what .sub { color: var(--muted); font-size: 13px }
+.rid { display: flex; gap: 6px; align-items: center; font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 0 }
+.rid code { overflow-wrap: anywhere }
+.rid button { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0 2px; font-size: 12px }
+
+.target { display: grid; gap: 8px }
+.target .num { display: flex; align-items: baseline; gap: 10px }
+.target .num b { font-family: var(--mono); font-size: 44px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums }
+.target .num span { color: var(--muted); font-size: 13px }
+.scale { position: relative; height: 18px; border-radius: 4px; background: linear-gradient(90deg, #3b0d0a, #8e1b10 18%, #d8401a 40%, #f28a24 62%, #f9cf55 82%, #fff4c8); margin-bottom: 16px }
+.scale .mk { position: absolute; top: -5px; bottom: -5px; width: 0; }
+.scale .mk::before { content: ""; position: absolute; left: -2px; top: 0; bottom: 0; width: 4px; border-radius: 2px }
+.scale .mk.goal::before { background: #2fae4c; box-shadow: 0 0 0 1px var(--panel) }
+.scale .mk.cur::before { background: var(--fg); box-shadow: 0 0 0 1px var(--panel) }
+.scale .mk span { position: absolute; top: 100%; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; padding-top: 2px }
+.scale .ticks { position: absolute; inset: auto 0 -16px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); pointer-events: none }
+
+.rules { display: grid; gap: 6px }
+.rule { display: flex; align-items: center; gap: 10px; font-size: 14px }
+.rule .ord { margin-left: auto; font-size: 12px; color: var(--muted); text-align: right }
+.rule.ok .ord { color: var(--pos) }
+
+.plan { display: grid; gap: 10px }
+.plan-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+.plan-head b { font-family: var(--mono) }
+.seq { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 6px }
+.sep { color: var(--muted); font-size: 13px; user-select: none }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 12px 0 7px; border: 0; border-radius: 9px; cursor: pointer; background: var(--pos-bg); color: var(--pos) }
+.chip.neg { background: var(--neg-bg); color: var(--neg) }
+.chip .ico { width: 26px; height: 26px; border-radius: 5px; background-color: var(--tile); flex: none }
+.chip .v { font: 700 22px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+.chip .x { font: 600 15px/1 var(--mono); color: var(--fg); opacity: .6 }
+.chip .dots { position: absolute; left: 9px; right: 9px; bottom: 5px; display: flex; gap: 2px }
+.chip .dot { flex: 1; height: 3px; border-radius: 2px; background: currentColor; opacity: .22 }
+.chip .dot.on { opacity: .9 }
+.chip.done { opacity: .38 }
+.chip:hover { box-shadow: inset 0 0 0 1px currentColor }
+.chip.fin::after { content: attr(data-fin); position: absolute; top: -7px; right: -6px; min-width: 16px; text-align: center; font: 700 10px/1 var(--mono); background: var(--fg); color: var(--bg); border-radius: 4px; padding: 3px 3px }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--muted) }
+.legend span b { color: var(--fg); font-weight: 500 }
+.progress { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--muted) }
+.note { font-size: 12.5px; color: var(--muted); margin: 0 }
+.err { color: var(--neg) }
+footer { color: var(--muted); font-size: 12.5px; max-width: 75ch }
+footer p { margin: 0 0 6px }
+@media (prefers-reduced-motion: no-preference) { .chip, .item, .metal { transition: opacity .15s, border-color .15s } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Наковальня</h1>
+      <p>Цель для рецепта считается по сиду мира, как в TFC. Выберите предмет и получите самый короткий порядок ударов.</p>
+    </div>
+    <div class="seed">
+      <label for="seed">Сид мира</label>
+      <div class="seed-row">
+        <input id="seed" inputmode="numeric" autocomplete="off" spellcheck="false">
+        <button class="btn" id="seed-reset" type="button" title="Вернуть сид TFGM1">TFGM1</button>
+      </div>
+      <div class="hint" id="seed-hint"></div>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="picker" aria-label="Выбор рецепта">
+      <input class="search" id="q" type="search" placeholder="Поиск: pickaxe, кирка, sheet…" autocomplete="off">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="metals" id="metals" aria-label="Металл"></div>
+      <div class="grid" id="grid"></div>
+      <details class="custom" id="custom">
+        <summary>Свой рецепт</summary>
+        <p class="note">Если предмета нет в списке: ID рецепта видно в EMI, а правила показаны на наковальне.</p>
+        <div class="row"><input id="c-id" placeholder="tfc:anvil/copper_pickaxe_head" spellcheck="false" autocomplete="off"></div>
+        <div class="row" id="c-rules"></div>
+        <div class="row"><button class="btn" id="c-go" type="button">Рассчитать</button></div>
+      </details>
+    </section>
+
+    <aside class="card" id="card" aria-live="polite"></aside>
+  </div>
+
+  <footer>
+    <p>Цель = 40 + Xoroshiro(сид).forkPositional().fromHashOf(ID рецепта).nextInt(74), как в AnvilRecipe.computeTarget. Числа сверены с генератором самой игры на всех рецептах списка.</p>
+    <p>План не выводит работу за 0 и 150: там заготовка разрушается. Набор рецептов собран из модов и скриптов TerraFirmaGreg-Modern 0.9.36. Если для какого-то металла предмета нет в игре, значит такой рецепт не создаётся.</p>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script>
+(() => {
+  'use strict';
+  const D = window.ANVIL_DATA, A = window.ANVIL;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const STEP = {
+    hit_light: ['Light Hit', 'лёгкий удар'], hit_medium: ['Medium Hit', 'средний удар'], hit_hard: ['Heavy Hit', 'сильный удар'],
+    draw: ['Draw', 'вытяжка'], punch: ['Punch', 'пробивка'], bend: ['Bend', 'гибка'], upset: ['Upset', 'осадка'], shrink: ['Shrink', 'сжатие']
+  };
+  const TYPE = { hit: ['Hit', 'любой удар'], draw: STEP.draw, punch: STEP.punch, bend: STEP.bend, upset: STEP.upset, shrink: STEP.shrink };
+  const ORDER = { last: 'последним', second_last: 'предпоследним', third_last: 'третьим с конца', not_last: '2-м или 3-м с конца', any: 'среди последних трёх' };
+  const VAL = Object.fromEntries(A.STEPS.map(s => [s.id, s.v]));
+  const GROUPS = [['tool', 'Инструменты'], ['armor', 'Броня'], ['part', 'Детали'], ['other', 'Прочее']];
+  const TFGM1 = D.seed;
+
+  const store = {
+    get(k) { try { return localStorage.getItem('anvil:' + k) } catch (e) { return null } },
+    set(k, v) { try { localStorage.setItem('anvil:' + k, v) } catch (e) {} }
+  };
+  const state = {
+    group: store.get('group') || 'tool', metal: store.get('metal') || 'copper', q: '',
+    sel: store.get('sel') || 'item:pickaxe_head', done: 0, seed: null
+  };
+
+  // icons
+  const icoStyle = (i, px) => i < 0 ? '' :
+    `background-image:url(items.png);background-size:${D.cols * px}px auto;background-position:-${(i % D.cols) * px}px -${Math.floor(i / D.cols) * px}px`;
+  const ico = (i, cls, px) => `<span class="ico ${cls || ''}${i < 0 ? ' none' : ''}" style="${icoStyle(i, px || 32)}" aria-hidden="true"></span>`;
+  const stepIco = (id, px) => {
+    px = px || 32; const i = D.stepIcon[id];
+    return `<span class="ico" style="width:${px}px;height:${px}px;background-image:url(steps.png);background-size:${8 * px}px ${px}px;background-position:-${i * px}px 0" aria-hidden="true"></span>`;
+  };
+  const typeIco = (t, px) => stepIco(t === 'hit' ? 'hit_medium' : t, px);
+
+  // seed: an integer (signed 64-bit) or any text, hashed like Minecraft's String.hashCode
+  function parseSeed(s) {
+    s = s.trim();
+    if (!s) return null;
+    if (/^-?\d+$/.test(s)) {
+      const v = BigInt(s);
+      if (v >= -(1n << 63n) && v < (1n << 63n)) return { v, text: false };
+    }
+    let h = 0;
+    for (const ch of s) { for (let k = 0; k < ch.length; k++) h = (Math.imul(31, h) + ch.charCodeAt(k)) | 0; }
+    return { v: BigInt(h), text: true };
+  }
+  function setSeed(text, save) {
+    const p = parseSeed(text);
+    $('seed').setAttribute('aria-invalid', p ? 'false' : 'true');
+    $('seed-hint').textContent = !p ? 'Введите число или текст сида' : p.text ? `Текстовый сид → ${p.v}` : (text.trim() === TFGM1 ? 'Сид мира TFGM1' : 'Свой сид');
+    if (!p) return;
+    state.seed = p.v; state.done = 0;
+    if (save) store.set('seed', text.trim());
+    render();
+  }
+
+  // recipe selection
+  function current() {
+    const [kind, key] = state.sel.split(':').length > 1 ? [state.sel.slice(0, state.sel.indexOf(':')), state.sel.slice(state.sel.indexOf(':') + 1)] : ['', ''];
+    if (kind === 'item') {
+      const it = D.items.find(x => x.key === key);
+      if (!it) return null;
+      const m = it.metals[state.metal] ? state.metal : Object.keys(it.metals)[0];
+      const md = D.metals.find(x => x.key === m);
+      const e = it.metals[m];
+      return { id: e.id, icon: e.icon, en: e.en, ru: `${it.ru}, ${md.ru}`,
+        rules: it.rules, input: e.in, inputRu: e.inRu, count: e.count, tier: e.tier };
+    }
+    if (kind === 'other') {
+      const o = D.other.find(x => x.id === key);
+      return o && { id: o.id, icon: o.icon, en: o.en, ru: o.ru, rules: o.rules, input: o.input, count: o.count || 1, tier: o.tier };
+    }
+    if (kind === 'custom') {
+      try { const c = JSON.parse(store.get('custom') || 'null'); return c && { ...c, icon: -1, en: 'Свой рецепт', ru: '', input: '' }; } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  // Same filter as the grid: search text, and the selected metal when that tab offers it.
+  function countFor(group, q) {
+    if (group === 'other') return ranked(D.other, q, oFields).length;
+    const useMetal = metalsFor(group).some(m => m.key === state.metal);
+    return ranked(D.items.filter(i => i.group === group && (!useMetal || i.metals[state.metal])), q, iFields).length;
+  }
+  function renderTabs() {
+    const q = state.q.trim().toLowerCase();
+    $('tabs').innerHTML = GROUPS.map(([k, n]) => {
+      const c = countFor(k, q);
+      return `<button class="tab${c ? '' : ' zero'}" role="tab" type="button" data-g="${k}" aria-selected="${state.group === k}">${n}<span class="n">${c}</span></button>`;
+    }).join('');
+  }
+  function metalsFor(group) {
+    const set = new Set();
+    D.items.filter(i => i.group === group).forEach(i => Object.keys(i.metals).forEach(m => set.add(m)));
+    return D.metals.filter(m => set.has(m.key));
+  }
+  function renderMetals() {
+    const box = $('metals');
+    if (state.group === 'other') { box.hidden = true; return; }
+    box.hidden = false;
+    const ms = metalsFor(state.group);
+    if (!ms.some(m => m.key === state.metal)) state.metal = ms[0].key;
+    box.innerHTML = ms.map(m => `<button class="metal" type="button" data-m="${m.key}" aria-pressed="${state.metal === m.key}" title="${esc(m.ru)}">${ico(m.icon, 'sm', 20)}${esc(m.en)} <span class="t">T${m.tier}</span></button>`).join('');
+  }
+  // Fuzzy search: every query word must match some word of the item's names (exact, prefix,
+  // substring, a small typo, or its letters in order within one word starting with the same
+  // letter); a query typed without spaces may also span words. 0 = no match, higher is better.
+  const norm = x => String(x || '').toLowerCase().replace(/ё/g, 'е');
+  const words = x => norm(x).split(/[^a-zа-я0-9]+/).filter(Boolean);
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let best = i;
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        best = Math.min(best, cur[j]);
+      }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  const subseq = (t, w) => { let i = 0; for (const c of w) if (c === t[i]) i++; return i === t.length; };
+  function tokenScore(t, ws, joined) {
+    let best = 0;
+    for (const w of ws) {
+      if (w === t) return 100;
+      if (w.startsWith(t)) best = Math.max(best, 80);
+      else if (w.includes(t)) best = Math.max(best, 60);
+      else {
+        const max = t.length >= 8 ? 2 : t.length >= 4 ? 1 : 0;
+        if (max && lev(t, w.slice(0, t.length + max), max) <= max) best = Math.max(best, 45);
+        else if (max && lev(t, w, max) <= max) best = Math.max(best, 40);
+        else if (t.length >= 3 && t[0] === w[0] && subseq(t, w)) best = Math.max(best, 20);
+      }
+    }
+    if (!best && joined.includes(t)) best = 50;
+    return best;
+  }
+  function score(q, ...fields) {
+    const ts = words(q);
+    if (!ts.length) return 1;
+    // Initials: "rib" finds Refined Iron Bloom, "кп" finds "кирка ...".
+    if (ts.length === 1 && ts[0].length >= 2) {
+      const ini = fields.map(f => words(f).map(w => w[0]).join(''));
+      if (ini.some(x => x.length >= 2 && x.startsWith(ts[0]))) return 90;
+    }
+    const ws = fields.flatMap(words), joined = ws.join('');
+    let total = 0;
+    for (const t of ts) { const sc = tokenScore(t, ws, joined); if (!sc) return 0; total += sc; }
+    return total;
+  }
+  // Keep items that match, best first; without a query keep the original order.
+  const ranked = (list, q, fields) => {
+    if (!words(q).length) return list;
+    return list.map((x, i) => [x, score(q, ...fields(x)), i]).filter(e => e[1] > 0)
+      .sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(e => e[0]);
+  };
+  const oFields = o => [o.en, o.ru, o.id, o.input || ''], iFields = i => [i.en, i.ru, i.key];
+  function renderGrid() {
+    const q = state.q.trim().toLowerCase();
+    let html = '';
+    if (state.group === 'other') {
+      html = ranked(D.other, q, oFields).map(o =>
+        `<button class="item" type="button" data-sel="other:${esc(o.id)}" aria-pressed="${state.sel === 'other:' + o.id}">${ico(o.icon)}<span class="nm">${esc(o.en)}<small>${esc(o.ru)}${o.input ? ' · из: ' + esc(o.input) : ''}${o.count > 1 ? ' · ×' + o.count : ''}</small></span></button>`).join('');
+    } else {
+      html = ranked(D.items.filter(i => i.group === state.group && i.metals[state.metal]), q, iFields).map(i => {
+        const e = i.metals[state.metal];
+        return `<button class="item" type="button" data-sel="item:${i.key}" aria-pressed="${state.sel === 'item:' + i.key}">${ico(e.icon)}<span class="nm">${esc(i.en)}${e.count > 1 ? ' ×' + e.count : ''}<small>${esc(i.ru)} · из: ${esc(e.inRu)}</small></span></button>`;
+      }).join('');
+    }
+    $('grid').innerHTML = html || '<div class="empty">Ничего не нашлось. Попробуйте другую вкладку или металл.</div>';
+  }
+
+  const sg = v => (v > 0 ? '+' : '−') + Math.abs(v);
+  function simulate(seq, n) { let w = 0; for (let i = 0; i < n; i++) w += VAL[seq[i]]; return w; }
+  function renderCard() {
+    const r = current(), card = $('card');
+    if (!r || state.seed === null) { card.innerHTML = '<p class="note">Выберите предмет в списке ниже.</p>'; return; }
+    const goal = A.target(state.seed, r.id);
+    const seq = A.solve(goal, r.rules);
+    const rules = r.rules.map(A.parseRule).filter(Boolean);
+    const pct = v => (v / A.LIMIT * 100).toFixed(2) + '%';
+    let cur = seq ? simulate(seq, state.done) : 0;
+
+    let planHtml = '<p class="note err">Не удалось найти порядок ударов для этих правил.</p>';
+    if (seq) {
+      // Repeated steps collapse into one chip, so the whole plan reads as a few numbers.
+      const groups = [];
+      seq.forEach((st, i) => {
+        const g = groups[groups.length - 1];
+        if (g && g.s === st) g.n++; else groups.push({ s: st, start: i, n: 1 });
+      });
+      planHtml = `<div class="seq">${groups.map((g, k) => {
+        const v = VAL[g.s], end = g.start + g.n, done = state.done >= end;
+        const dots = g.n > 1 ? `<span class="dots">${Array.from({ length: g.n }, (_, j) => `<span class="dot${state.done > g.start + j ? ' on' : ''}"></span>`).join('')}</span>` : '';
+        return `${k ? '<span class="sep" aria-hidden="true">›</span>' : ''}<button class="chip ${v < 0 ? 'neg' : 'pos'}${done ? ' done' : ''}" type="button" data-g0="${g.start}" data-gn="${g.n}" title="${STEP[g.s][0]} ${sg(v)}${g.n > 1 ? ' ×' + g.n : ''}">${stepIco(g.s, 26)}<span class="v">${sg(v)}</span>${g.n > 1 ? `<span class="x">×${g.n}</span>` : ''}${dots}</button>`;
+      }).join('')}</div>
+      <div class="progress"><span>${state.done ? `Сделано ${state.done} из ${seq.length}, работа ${cur}` : 'Нажимайте на плитку после каждого удара — отметки идут по порядку'}</span>${state.done ? '<button class="btn" type="button" id="reset-done">Сброс</button>' : ''}</div>`;
+    }
+    const tail = seq ? seq.slice(-3).reverse() : [];
+    card.innerHTML = `
+      <div class="what">${ico(r.icon, 'lg', 48)}<div class="nm"><div class="title">${esc(r.en)}${r.count > 1 ? ' ×' + r.count : ''}</div>
+        <div class="sub">${r.ru ? esc(r.ru) : ''}${r.input ? `${r.ru ? ' · ' : ''}из: ${esc(r.input)}` : ''}${r.tier ? ` · наковальня T${r.tier}+` : ''}</div></div></div>
+      <div class="target">
+        <h2>Цель</h2>
+        <div class="num"><b>${goal}</b><span>из 150 · зелёная метка на наковальне</span></div>
+        <div class="scale" role="img" aria-label="Цель ${goal} из 150">
+          <div class="mk goal" style="left:${pct(goal)}"></div>
+          ${state.done ? `<div class="mk cur" style="left:${pct(cur)}"><span>${cur}</span></div>` : ''}
+          <div class="ticks"><span>0</span><span>75</span><span>150</span></div>
+        </div>
+      </div>
+      <div class="rules"><h2>Правила</h2>${rules.map(rl => {
+        const ok = seq && ruleOkTail(rl, tail);
+        return `<div class="rule${ok ? ' ok' : ''}">${typeIco(rl.type, 24)}<span>${TYPE[rl.type][0]} <span class="ru">(${TYPE[rl.type][1]})</span></span><span class="ord">${ORDER[rl.order]}</span></div>`;
+      }).join('') || '<p class="note">Без правил</p>'}</div>
+      <div class="plan"><div class="plan-head"><h2>Порядок ударов</h2>${seq ? `<span><b>${seq.length}</b> ${plural(seq.length)}</span>` : ''}</div>${planHtml}
+</div>
+      <div class="rid"><code>${esc(r.id)}</code><button type="button" id="copy-id">копировать</button></div>`;
+  }
+  function ruleOkTail(rl, tail) {
+    const t = s => s && (rl.type === 'hit' ? s.startsWith('hit_') : s === rl.type);
+    const [a, b, c] = tail;
+    return { last: t(a), second_last: t(b), third_last: t(c), not_last: t(b) || t(c), any: t(a) || t(b) || t(c) }[rl.order];
+  }
+  const plural = n => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? 'удар' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'удара' : 'ударов'; };
+
+  function render() { renderMetals(); renderTabs(); renderGrid(); renderCard(); }
+
+  // custom recipe rule pickers
+  function renderCustom() {
+    let c = null; try { c = JSON.parse(store.get('custom') || 'null'); } catch (e) {}
+    $('c-id').value = c ? c.id : '';
+    const rules = (c && c.rules) || [];
+    $('c-rules').innerHTML = [0, 1, 2].map(i => {
+      const p = rules[i] ? A.parseRule(rules[i]) : null;
+      return `<select id="c-t${i}" aria-label="Тип ${i + 1}"><option value="">—</option>${Object.keys(TYPE).map(t => `<option value="${t}"${p && p.type === t ? ' selected' : ''}>${TYPE[t][0]}</option>`).join('')}</select>
+        <select id="c-o${i}" aria-label="Порядок ${i + 1}">${Object.keys(ORDER).map(o => `<option value="${o}"${p && p.order === o ? ' selected' : ''}>${ORDER[o]}</option>`).join('')}</select>`;
+    }).join('<span class="ru">·</span>');
+  }
+  $('c-go').addEventListener('click', () => {
+    const id = $('c-id').value.trim();
+    if (!/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id)) { $('c-id').setAttribute('aria-invalid', 'true'); $('c-id').focus(); return; }
+    $('c-id').removeAttribute('aria-invalid');
+    const rules = [0, 1, 2].map(i => $('c-t' + i).value && `${$('c-t' + i).value}_${$('c-o' + i).value}`).filter(Boolean);
+    store.set('custom', JSON.stringify({ id, rules }));
+    state.sel = 'custom:'; state.done = 0; store.set('sel', state.sel); render();
+  });
+
+  // events
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.g) { state.group = t.dataset.g; store.set('group', state.group); render(); }
+    else if (t.dataset.m) { state.metal = t.dataset.m; store.set('metal', state.metal); state.done = 0; render(); }
+    else if (t.dataset.sel) {
+      state.sel = t.dataset.sel; store.set('sel', state.sel); state.done = 0; renderGrid(); renderCard();
+      const top = $('card').getBoundingClientRect().top;
+      if (top < 0) $('card').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
+    else if (t.dataset.g0 !== undefined) {
+      // Each click marks one more hit of this chip; clicking a finished chip undoes it and everything after.
+      const g0 = +t.dataset.g0, end = g0 + +t.dataset.gn;
+      state.done = state.done >= end ? g0 : Math.max(state.done, g0) + 1; renderCard();
+    }
+    else if (t.id === 'reset-done') { state.done = 0; renderCard(); }
+    else if (t.id === 'seed-reset') { $('seed').value = TFGM1; setSeed(TFGM1, true); }
+    else if (t.id === 'copy-id') {
+      const code = t.previousElementSibling, txt = code.textContent;
+      const sel = () => { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+      try { navigator.clipboard.writeText(txt).then(() => { t.textContent = 'скопировано'; setTimeout(() => t.textContent = 'копировать', 1200); }, sel); } catch (err) { sel(); }
+    }
+  });
+  $('q').addEventListener('input', e => { state.q = e.target.value; renderTabs(); renderGrid(); });
+  $('seed').addEventListener('input', e => setSeed(e.target.value, true));
+
+  const saved = store.get('seed') || TFGM1;
+  $('seed').value = saved;
+  renderCustom();
+  setSeed(saved, false);
+})();
+</script>
+
+</body></html>

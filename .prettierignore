@@ -1,0 +1,9 @@
+legacy/
+public/data/
+dist/
+src/lib/paraglide/
+docs/
+tests/fixtures/
+tools/datagen/tests/fixtures/
+.superpowers/
+package-lock.json
