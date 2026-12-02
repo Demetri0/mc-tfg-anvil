@@ -1,6 +1,7 @@
 <script lang="ts">
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ForgingCard from '../lib/components/ForgingCard.svelte'
+  import MetalNav from '../lib/components/MetalNav.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
   import { altName, nameIn, withAlt } from '../lib/data/schema'
@@ -58,20 +59,29 @@
 <div class="calc" data-testid="calculator-screen">
   <SearchBox {dataset} {locale} onselect={choose} />
 
-  {#if card && appState.seed}
-    {#key `${appState.seed.value}|${card.recipeId}|${card.rules.join(',')}`}
-      <ForgingCard {...card} seed={appState.seed.value} />
-    {/key}
-  {:else}
-    <p class="note">{m.card_pick()}</p>
-  {/if}
+  <div class="layout">
+    <aside class="side">
+      <MetalNav {dataset} {locale} />
+    </aside>
+    <div class="content">
+      {#if card && appState.seed}
+        {#key `${appState.seed.value}|${card.recipeId}|${card.rules.join(',')}`}
+          <ForgingCard {...card} seed={appState.seed.value} />
+        {/key}
+      {:else}
+        <p class="note">{m.card_pick()}</p>
+      {/if}
 
-  {#if narrow.current && card && !pickerOpen}
-    <button class="btn change" type="button" onclick={() => (pickerOpen = true)}>{m.picker_change()}</button>
-  {:else}
-    <RecipePicker {dataset} {locale} onselect={choose} />
-    <CustomRecipe initial={appState.ui.custom} onsubmit={(c) => choose('custom', c)} />
-  {/if}
+      {#if narrow.current && card && !pickerOpen}
+        <button class="btn change" type="button" onclick={() => (pickerOpen = true)}>
+          {m.picker_change()}
+        </button>
+      {:else}
+        <RecipePicker {dataset} {locale} onselect={choose} />
+        <CustomRecipe initial={appState.ui.custom} onsubmit={(c) => choose('custom', c)} />
+      {/if}
+    </div>
+  </div>
 
   <footer class="note">
     <p>{m.footer_formula()}</p>
@@ -85,6 +95,32 @@
     display: grid;
     gap: 16px;
     min-width: 0;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .side {
+    position: sticky;
+    top: var(--search-bar-h);
+    max-height: calc(100dvh - var(--search-bar-h) - 12px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .content {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .side {
+      display: none;
+    }
   }
   .change {
     width: 100%;

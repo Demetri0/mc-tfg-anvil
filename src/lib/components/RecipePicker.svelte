@@ -1,11 +1,13 @@
 <script lang="ts">
   /** Browse recipes: group tabs, metal chips and the grid. Emits "family:<key>" or "recipe:<id>". Search lives in SearchBox. */
   import { groupEntries } from '../data/entries'
-  import { effectiveMetal, groupMetals } from '../data/select'
-  import { GROUPS, altName, nameIn, withAlt, type Dataset, type Group, type Locale } from '../data/schema'
+  import { effectiveMetal } from '../data/select'
+  import { GROUPS, nameIn, withAlt, type Dataset, type Group, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { appState } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
+  import MetalNav from './MetalNav.svelte'
+  import SideDrawer from './SideDrawer.svelte'
 
   /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
   const SP = ' '
@@ -22,9 +24,16 @@
   const group = $derived<Group>(
     (GROUPS as readonly string[]).includes(appState.ui.group ?? '') ? (appState.ui.group as Group) : 'tool',
   )
-  const metals = $derived(groupMetals(dataset, group))
   const metal = $derived(effectiveMetal(dataset, group, appState.ui.metal))
   const entries = $derived(groupEntries(dataset, locale, group, metal))
+  let navOpen = $state(false)
+  const metalObj = $derived(dataset.metals.find((x) => x.key === metal))
+  /** "Copper · Tools", or "Other" */
+  const currentLabel = $derived(
+    group === 'other' || !metalObj
+      ? groupLabel.other()
+      : `${nameIn(metalObj.name, locale)} · ${groupLabel[group]()}`,
+  )
   /** entries grouped by the material's shown name (a tag and an item may both read "Copper Ingot"),
    * groups in order of first appearance */
   const byInput = $derived.by(() => {
@@ -40,39 +49,16 @@
 </script>
 
 <section class="picker">
-  <div class="tabs" role="tablist">
-    {#each GROUPS as g (g)}
-      <button
-        class="tab"
-        role="tab"
-        type="button"
-        aria-selected={group === g}
-        onclick={() => appState.setUi({ group: g })}
-      >
-        {groupLabel[g]()}<span class="n">{groupEntries(dataset, locale, g, metal).length}</span>
-      </button>
-    {/each}
+  <div class="current">
+    <h2 class="current-label">{currentLabel}</h2>
+    <button class="btn nav-toggle" type="button" aria-haspopup="dialog" onclick={() => (navOpen = true)}>
+      <span>{currentLabel}</span><span aria-hidden="true">▾</span>
+    </button>
   </div>
-
-  {#if group !== 'other' && metals.length}
-    <div class="metals" role="group" aria-label={m.metal_label()}>
-      {#each metals as x (x.key)}
-        <button
-          class="metal"
-          type="button"
-          aria-pressed={metal === x.key}
-          onclick={() => appState.setUi({ metal: x.key })}
-        >
-          <Icon index={x.icon} size={20} />
-          <span>
-            {nameIn(x.name, locale)}{#if altName(x.name, locale)}{SP}<span class="alt">
-                ({altName(x.name, locale)})
-              </span>{/if}
-          </span>
-          <span class="t">{m.tier_short({ tier: x.tier })}</span>
-        </button>
-      {/each}
-    </div>
+  {#if navOpen}
+    <SideDrawer title={m.nav_metals()} onclose={() => (navOpen = false)}>
+      <MetalNav {dataset} {locale} onpick={() => (navOpen = false)} />
+    </SideDrawer>
   {/if}
 
   {#each byInput as g (g.key)}
@@ -111,52 +97,33 @@
     gap: 12px;
     min-width: 0;
   }
-  .tabs,
-  .metals {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .tab {
-    min-height: var(--tap);
-    border: 1px solid var(--line);
-    background: transparent;
-    border-radius: 999px;
-    padding: 5px 14px;
-    cursor: pointer;
-  }
-  .tab[aria-selected='true'] {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
-  }
-  .tab .n {
-    margin-left: 6px;
-    font-family: var(--mono);
-    font-size: 12px;
-    opacity: 0.65;
-  }
-  .metal {
-    min-height: var(--tap);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px 4px 8px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--panel);
-    cursor: pointer;
-    font-size: 13px;
-  }
-  .metal[aria-pressed='true'],
   .item[aria-pressed='true'] {
     border-color: var(--accent);
     box-shadow: inset 0 0 0 1px var(--accent);
   }
-  .metal .t {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--muted);
+  .current-label {
+    font-family: var(--display);
+    font-size: 18px;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--fg);
+    margin: 0;
+  }
+  .nav-toggle {
+    display: none;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+  }
+  /* phones and narrow windows: no left column, the metals open in a drawer */
+  @media (max-width: 900px) {
+    .current-label {
+      display: none;
+    }
+    .nav-toggle {
+      display: flex;
+    }
   }
   .input-group {
     display: grid;

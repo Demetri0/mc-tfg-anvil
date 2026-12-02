@@ -60,10 +60,14 @@ test('on a phone the catalog collapses after choosing a recipe, the search stays
   await page.getByLabel('World seed').fill('1')
   await page.getByRole('button', { name: 'Start forging' }).click()
   await page.getByTestId('recipe-item').first().click()
-  await expect(page.getByRole('tablist')).toBeHidden()
+  await expect(page.getByTestId('recipe-item').first()).toBeHidden()
   await expect(page.getByLabel('Search recipes')).toBeVisible()
   await page.getByRole('button', { name: 'Change recipe' }).click()
-  await expect(page.getByRole('tablist')).toBeVisible()
+  await expect(page.getByTestId('recipe-item').first()).toBeVisible()
+  // the metals open in a drawer on a phone
+  await page.getByRole('button', { name: /· Tools/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Metals' })).toBeVisible()
+  await noHorizontalOverflow(page)
 })
 
 test('in russian on a phone the header fits and the menu button is on screen', async ({ page }, info) => {
@@ -266,4 +270,25 @@ test('renaming and deleting in the menu stay inside the drawer', async ({ page }
     return d.scrollWidth - d.clientWidth
   })
   expect(overflow).toBe(0)
+})
+
+test('on a desktop the metals are a left column', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'desktop layout only')
+  await page.addInitScript(() => {
+    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
+    localStorage.setItem(
+      'mc-tfg-anvil:v1:state',
+      JSON.stringify({
+        version: 1,
+        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
+        activeSeedId: 'a',
+      }),
+    )
+  })
+  await page.goto('./')
+  const nav = page.getByRole('navigation', { name: 'Metals' })
+  await expect(nav).toBeVisible()
+  await nav.getByRole('button', { name: /^Bronze/ }).click()
+  await nav.getByRole('button', { name: /Armor/ }).click()
+  await expect(page.getByTestId('recipe-item').first()).toHaveAttribute('data-recipe', /bronze/)
 })

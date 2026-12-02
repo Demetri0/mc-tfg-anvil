@@ -125,5 +125,7 @@
   "seed_from_link": "from the link",
   "seed_from_link_title": "Seed from the link",
   "seed_save_link": "Save to library",
-  "picker_from_group": "From: {input}"
+  "picker_from_group": "From: {input}",
+  "nav_metals": "Metals",
+  "nav_choose": "Metal and type"
 }

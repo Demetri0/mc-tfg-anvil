@@ -14,7 +14,7 @@ function pickerDataset(): Dataset {
   return d
 }
 
-async function renderPicker(locale: 'en' | 'ru' = 'en') {
+export async function renderPicker(locale: 'en' | 'ru' = 'en') {
   vi.resetModules()
   document.body.innerHTML = ''
   setLocalStorage(new MemoryStorage())
@@ -22,16 +22,19 @@ async function renderPicker(locale: 'en' | 'ru' = 'en') {
   const { default: RecipePicker } = await import('../../src/lib/components/RecipePicker.svelte')
   const onselect = vi.fn()
   tl.render(RecipePicker, { dataset: pickerDataset(), locale, onselect })
-  return { ...tl, onselect }
+  const { appState } = await import('../../src/lib/state/stores.svelte')
+  return { ...tl, onselect, appState }
 }
 
-test('a metal filters the grid to recipes in that metal', async () => {
-  const { screen, fireEvent } = await renderPicker()
+test('the chosen metal filters the grid to recipes in that metal', async () => {
+  const { screen, appState } = await renderPicker()
   expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.sel)).toEqual([
     'family:pickaxe_head',
     'family:sword_blade',
   ])
-  await fireEvent.click(screen.getByRole('button', { name: /Bronze/ }))
+  appState.setUi({ metal: 'bronze' })
+  await Promise.resolve()
+  await new Promise((r) => setTimeout(r))
   expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.sel)).toEqual(['family:pickaxe_head'])
 })
 
@@ -47,7 +50,6 @@ test('russian names show in russian with the english name in brackets, falling b
     .getAllByTestId('recipe-item')
     .map((x) => x.querySelector('.title')!.textContent!.trim())
   expect(items).toEqual(['оголовье кирки (Pickaxe Head)', 'Sword Blade'])
-  expect(screen.getByRole('button', { name: /медь \(Copper\)/ })).toBeInTheDocument()
 })
 
 test('english shows no brackets', async () => {
@@ -58,9 +60,10 @@ test('english shows no brackets', async () => {
   expect(items).toEqual(['Pickaxe Head', 'Sword Blade'])
 })
 
-test('the other tab lists standalone recipes by output name', async () => {
-  const { screen, fireEvent } = await renderPicker()
-  await fireEvent.click(screen.getByRole('tab', { name: /Other/ }))
+test('the other group lists standalone recipes by output name', async () => {
+  const { screen, appState } = await renderPicker()
+  appState.setUi({ group: 'other' })
+  await new Promise((r) => setTimeout(r))
   expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.sel)).toEqual([
     'recipe:afc:anvil/tree_tap',
   ])
