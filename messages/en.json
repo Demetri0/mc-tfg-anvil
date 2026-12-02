@@ -107,8 +107,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} recipe found in all tabs",
-        "countPlural=*": "{count} recipes found in all tabs"
+        "countPlural=one": "{count} recipe found",
+        "countPlural=*": "{count} recipes found"
       }
     }
   ],

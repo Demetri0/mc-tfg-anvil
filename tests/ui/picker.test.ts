@@ -44,12 +44,19 @@ test('clicking an item selects it', async () => {
   expect(onselect).toHaveBeenCalledWith('family:pickaxe_head')
 })
 
-test('russian names show in russian with the english name in brackets, falling back to english', async () => {
+test('russian names show in russian with the english name on a line below, falling back to english', async () => {
   const { screen } = await renderPicker('ru')
   const items = screen
     .getAllByTestId('recipe-item')
-    .map((x) => x.querySelector('.title')!.textContent!.trim())
-  expect(items).toEqual(['оголовье кирки (Pickaxe Head)', 'Sword Blade'])
+    .map((x) => [
+      x.querySelector('.title')!.textContent!.trim(),
+      x.querySelector('.alt')?.textContent?.trim(),
+    ])
+  // the English name goes on its own grey line below, without brackets
+  expect(items).toEqual([
+    ['оголовье кирки', 'Pickaxe Head'],
+    ['Sword Blade', undefined],
+  ])
 })
 
 test('english shows no brackets', async () => {

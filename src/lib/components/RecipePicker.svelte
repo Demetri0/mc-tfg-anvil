@@ -83,9 +83,9 @@
             <Icon index={e.recipe.output.icon} />
             <span class="nm">
               <span class="title">
-                {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}{#if e.alt}
-                  {SP}<span class="alt">({e.alt})</span>{/if}
+                {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}
               </span>
+              {#if e.alt}{SP}<span class="alt">{e.alt}</span>{/if}
             </span>
           </button>
         {/each}
@@ -172,9 +172,13 @@
     font-size: 13.5px;
     overflow-wrap: anywhere;
   }
+  .title {
+    display: block;
+  }
   .alt {
+    display: block;
     color: var(--muted);
-    font-size: 0.86em;
+    font-size: 12px;
   }
   .empty {
     grid-column: 1 / -1;

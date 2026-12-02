@@ -109,10 +109,10 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Найден {count} рецепт во всех вкладках",
-        "countPlural=few": "Найдено {count} рецепта во всех вкладках",
-        "countPlural=many": "Найдено {count} рецептов во всех вкладках",
-        "countPlural=*": "Найдено {count} рецепта во всех вкладках"
+        "countPlural=one": "Найден {count} рецепт",
+        "countPlural=few": "Найдено {count} рецепта",
+        "countPlural=many": "Найдено {count} рецептов",
+        "countPlural=*": "Найдено {count} рецепта"
       }
     }
   ],
