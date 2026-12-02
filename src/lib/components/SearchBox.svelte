@@ -6,6 +6,7 @@
    */
   import { rank } from '../core/search'
   import { allEntries, type Entry } from '../data/entries'
+  import { browsePlace } from '../data/select'
   import { nameIn, type Dataset, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { isMacLike } from '../platform'
@@ -45,7 +46,7 @@
   }
 
   function pick(e: Entry) {
-    appState.setUi(e.recipe.metal ? { group: e.group, metal: e.recipe.metal } : { group: e.group })
+    appState.setUi(browsePlace(e.recipe))
     onselect(e.sel)
     close()
   }

@@ -17,7 +17,7 @@
   const metals = $derived(browseMetals(dataset))
   const isOther = $derived(appState.ui.group === 'other')
   const metal = $derived(browseMetal(dataset, appState.ui.metal))
-  const otherCount = $derived(dataset.recipes.filter((r) => r.group === 'other').length)
+  const otherCount = $derived(dataset.recipes.filter((r) => r.group === 'other' && !r.metal).length)
 
   /** keep the current metal in view inside a scrolling column or drawer */
   function revealWhen(node: HTMLElement, on: boolean) {

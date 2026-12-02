@@ -1,7 +1,7 @@
 {
  "anvils": {
   "0": {
-   "icon": 792,
+   "icon": 793,
    "item": "tfc:rock/anvil/granite",
    "name": {
     "en": "Granite Anvil",
@@ -9,7 +9,7 @@
    }
   },
   "1": {
-   "icon": 793,
+   "icon": 794,
    "item": "tfc:metal/anvil/copper",
    "name": {
     "en": "Copper Anvil",
@@ -17,7 +17,7 @@
    }
   },
   "2": {
-   "icon": 794,
+   "icon": 795,
    "item": "tfc:metal/anvil/bronze",
    "name": {
     "en": "Bronze Anvil",
@@ -25,7 +25,7 @@
    }
   },
   "3": {
-   "icon": 795,
+   "icon": 796,
    "item": "tfc:metal/anvil/wrought_iron",
    "name": {
     "en": "Wrought Iron Anvil",
@@ -33,7 +33,7 @@
    }
   },
   "4": {
-   "icon": 796,
+   "icon": 797,
    "item": "tfc:metal/anvil/steel",
    "name": {
     "en": "Steel Anvil",
@@ -41,7 +41,7 @@
    }
   },
   "5": {
-   "icon": 797,
+   "icon": 798,
    "item": "tfc:metal/anvil/black_steel",
    "name": {
     "en": "Black Steel Anvil",
@@ -49,7 +49,7 @@
    }
   },
   "6": {
-   "icon": 798,
+   "icon": 799,
    "item": "tfc:metal/anvil/red_steel",
    "name": {
     "en": "Red Steel Anvil",
@@ -57,7 +57,7 @@
    }
   },
   "7": {
-   "icon": 799,
+   "icon": 800,
    "item": "tfg:vanadium_steel_anvil",
    "name": {
     "en": "Vanadium Steel Anvil",
@@ -65,7 +65,7 @@
    }
   },
   "8": {
-   "icon": 800,
+   "icon": 801,
    "item": "tfg:stainless_steel_anvil",
    "name": {
     "en": "Stainless Steel Anvil",
@@ -73,7 +73,7 @@
    }
   },
   "9": {
-   "icon": 801,
+   "icon": 802,
    "item": "tfg:tungsten_anvil",
    "name": {
     "en": "Tungsten Anvil",
@@ -611,7 +611,7 @@
    }
   }
  ],
- "generatedAt": "2026-12-02T20:28:22+00:00",
+ "generatedAt": "2026-12-02T20:41:12+00:00",
  "icons": {
   "atlas": "icons.png",
   "cell": 32,
@@ -737,6 +737,15 @@
    "tier": 1
   },
   {
+   "icon": 782,
+   "key": "wrought_iron",
+   "name": {
+    "en": "Wrought Iron",
+    "ru": "Кованое железо"
+   },
+   "tier": 2
+  },
+  {
    "icon": 777,
    "key": "bismuth_bronze",
    "name": {
@@ -773,6 +782,15 @@
    "tier": 2
   },
   {
+   "icon": 785,
+   "key": "iron",
+   "name": {
+    "en": "Iron",
+    "ru": "Железо"
+   },
+   "tier": 2
+  },
+  {
    "icon": 86,
    "key": "red_alloy",
    "name": {
@@ -796,24 +814,6 @@
    "name": {
     "en": "Steel",
     "ru": "Сталь"
-   },
-   "tier": 3
-  },
-  {
-   "icon": 782,
-   "key": "wrought_iron",
-   "name": {
-    "en": "Wrought Iron",
-    "ru": "Кованое железо"
-   },
-   "tier": 3
-  },
-  {
-   "icon": 785,
-   "key": "iron",
-   "name": {
-    "en": "Iron",
-    "ru": "Железо"
    },
    "tier": 3
   },
@@ -868,6 +868,15 @@
    "name": {
     "en": "Black Steel",
     "ru": "Чёрная сталь"
+   },
+   "tier": 4
+  },
+  {
+   "icon": 792,
+   "key": "stainless_steel",
+   "name": {
+    "en": "Stainless Steel",
+    "ru": "Нержавеющая сталь"
    },
    "tier": 4
   },
@@ -970,6 +979,7 @@
      "ru": "Медный слиток"
     }
    },
+   "metal": "copper",
    "output": {
     "count": 1,
     "icon": 748,
@@ -1100,6 +1110,7 @@
      "ru": "Кованое железо (Двойная пластина)"
     }
    },
+   "metal": "wrought_iron",
    "output": {
     "count": 1,
     "icon": 749,
@@ -1131,6 +1142,7 @@
      "ru": "Кованое железо (Двойной слиток)"
     }
    },
+   "metal": "wrought_iron",
    "output": {
     "count": 1,
     "icon": 750,
@@ -1162,6 +1174,7 @@
      "ru": "Латунь (Пластина)"
     }
    },
+   "metal": "brass",
    "output": {
     "count": 1,
     "icon": 751,
@@ -1193,6 +1206,7 @@
      "ru": "Латунь (Двойная пластина)"
     }
    },
+   "metal": "brass",
    "output": {
     "count": 1,
     "icon": 752,
@@ -1224,6 +1238,7 @@
      "ru": "Латунь (Двойной слиток)"
     }
    },
+   "metal": "brass",
    "output": {
     "count": 1,
     "icon": 753,
@@ -1255,6 +1270,7 @@
      "ru": "Кованое железо (Пластина)"
     }
    },
+   "metal": "wrought_iron",
    "output": {
     "count": 4,
     "icon": 754,
@@ -1286,6 +1302,7 @@
      "ru": "Медь (Пластина)"
     }
    },
+   "metal": "copper",
    "output": {
     "count": 1,
     "icon": 755,
@@ -1317,6 +1334,7 @@
      "ru": "Слиток нержавеющей стали"
     }
    },
+   "metal": "stainless_steel",
    "output": {
     "count": 16,
     "icon": 756,
@@ -1645,6 +1663,7 @@
      "ru": "Кованое железо (Пластина)"
     }
    },
+   "metal": "wrought_iron",
    "output": {
     "count": 1,
     "icon": 758,
@@ -1676,6 +1695,7 @@
      "ru": "Сталь (Пластина)"
     }
    },
+   "metal": "steel",
    "output": {
     "count": 2,
     "icon": 758,
@@ -6235,6 +6255,7 @@
      "ru": "Латунный стержень"
     }
    },
+   "metal": "brass",
    "output": {
     "count": 1,
     "icon": 759,
@@ -13219,6 +13240,7 @@
      "ru": "Кованое железо (Двойная пластина)"
     }
    },
+   "metal": "wrought_iron",
    "output": {
     "count": 1,
     "icon": 762,
@@ -13578,6 +13600,7 @@
      "ru": "Олово (Слиток)"
     }
    },
+   "metal": "tin",
    "output": {
     "count": 16,
     "icon": 763,
@@ -16556,6 +16579,7 @@
      "ru": "Крица"
     }
    },
+   "metal": "iron",
    "output": {
     "count": 1,
     "icon": 764,
@@ -22133,6 +22157,7 @@
      "ru": "Кричное железо"
     }
    },
+   "metal": "iron",
    "output": {
     "count": 1,
     "icon": 23,
@@ -22164,6 +22189,7 @@
      "ru": "Кованое железо (Двойная пластина)"
     }
    },
+   "metal": "wrought_iron",
    "output": {
     "count": 1,
     "icon": 766,
@@ -24231,6 +24257,7 @@
      "ru": "Кованое железо (Двойная пластина)"
     }
    },
+   "metal": "wrought_iron",
    "output": {
     "count": 1,
     "icon": 767,
@@ -24262,6 +24289,7 @@
      "ru": "Кованое железо (Двойной слиток)"
     }
    },
+   "metal": "wrought_iron",
    "output": {
     "count": 1,
     "icon": 768,
@@ -25601,6 +25629,7 @@
      "ru": "Стальной слиток"
     }
    },
+   "metal": "steel",
    "output": {
     "count": 4,
     "icon": 769,
@@ -25632,6 +25661,7 @@
      "ru": "Сталь (Двойной слиток)"
     }
    },
+   "metal": "steel",
    "output": {
     "count": 8,
     "icon": 769,
@@ -25663,6 +25693,7 @@
      "ru": "Стальной слиток"
     }
    },
+   "metal": "steel",
    "output": {
     "count": 4,
     "icon": 770,
@@ -25694,6 +25725,7 @@
      "ru": "Сталь (Двойной слиток)"
     }
    },
+   "metal": "steel",
    "output": {
     "count": 8,
     "icon": 770,
@@ -25725,6 +25757,7 @@
      "ru": "Сталь (Двойная пластина)"
     }
    },
+   "metal": "steel",
    "output": {
     "count": 1,
     "icon": 771,
@@ -26265,6 +26298,7 @@
      "ru": "Сталь (Двойной слиток)"
     }
    },
+   "metal": "steel",
    "output": {
     "count": 1,
     "icon": 773,
@@ -26478,28 +26512,28 @@
  "schema": 1,
  "steps": {
   "bend": {
-   "icon": 803
+   "icon": 804
   },
   "draw": {
-   "icon": 809
+   "icon": 810
   },
   "hit_hard": {
-   "icon": 808
+   "icon": 809
   },
   "hit_light": {
-   "icon": 806
-  },
-  "hit_medium": {
    "icon": 807
   },
+  "hit_medium": {
+   "icon": 808
+  },
   "punch": {
-   "icon": 802
+   "icon": 803
   },
   "shrink": {
-   "icon": 805
+   "icon": 806
   },
   "upset": {
-   "icon": 804
+   "icon": 805
   }
  }
 }

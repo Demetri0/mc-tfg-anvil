@@ -32,9 +32,13 @@ export function resolveSelection(
   return members.find((r) => r.metal === metal) ?? members[0] ?? null
 }
 
-/** Metals that have at least one family recipe: the browse list, in dataset order. */
+/** Metals that have at least one recipe: the browse list, in dataset order. */
 export const browseMetals = (d: Dataset): Metal[] =>
-  d.metals.filter((x) => d.recipes.some((r) => r.family && r.metal === x.key))
+  d.metals.filter((x) => d.recipes.some((r) => r.metal === x.key))
+
+/** Where a recipe is browsed: its metal's page, or the Other page ("other" group without a metal). */
+export const browsePlace = (r: Recipe): { metal?: string; group: Group } =>
+  r.metal ? { metal: r.metal, group: r.group === 'other' ? 'tool' : r.group } : { group: r.group }
 
 /** The metal being browsed: the stored one when it has recipes, otherwise the first. */
 export const browseMetal = (d: Dataset, stored: string | undefined): string | undefined => {

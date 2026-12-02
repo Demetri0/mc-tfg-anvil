@@ -30,6 +30,27 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual(sorted(X.load_anvil_recipes(EXPORT)),
                          ['afc:anvil/tree_tap', 'tfc:anvil/bronze_pickaxe_head', 'tfc:anvil/copper_pickaxe_head'])
 
+    def test_standalone_recipe_gets_the_metal_of_its_input(self):
+        # "Other" recipes made from a metal belong on that metal's page (tree tap from a copper ingot).
+        d = build()
+        tap = next(r for r in d['recipes'] if r['id'] == 'afc:anvil/tree_tap')
+        self.assertEqual(tap['metal'], 'copper')
+        self.assertEqual(tap['group'], 'other')
+        self.assertNotIn('family', tap)
+
+    def test_bloom_recipes_go_to_iron(self):
+        # The bloom is iron in TFC: refining it and drawing wrought iron from it belong on the Iron page.
+        recipes = {
+            'tfc:anvil/refined_iron_bloom': {'type': 'tfc:anvil', 'input': {'item': 'tfc:raw_iron_bloom'},
+                                             'result': {'item': 'tfc:refined_iron_bloom'}, 'tier': 2, 'rules': []},
+            'tfc:anvil/wrought_iron_from_bloom': {'type': 'tfc:anvil', 'input': {'item': 'tfc:refined_iron_bloom'},
+                                                  'result': {'item': 'tfc:metal/ingot/wrought_iron'}, 'tier': 2,
+                                                  'rules': []},
+        }
+        d = X.build_dataset(recipes, X.Names(EN, RU, MATERIALS), MATERIALS, lambda item: None, {}, '0.13.19', 'x')
+        self.assertEqual([r.get('metal') for r in d['recipes']], ['iron', 'iron'])
+        self.assertIn('iron', [m['key'] for m in d['metals']])
+
     def test_recipe_fields(self):
         d = build()
         r = next(r for r in d['recipes'] if r['id'] == 'afc:anvil/tree_tap')

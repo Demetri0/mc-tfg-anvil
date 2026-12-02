@@ -25,21 +25,29 @@ export interface Entry {
   group: Group
 }
 
-const otherEntries = (d: Dataset, locale: Locale): Entry[] =>
-  d.recipes
-    .filter((r) => r.group === 'other')
-    .map((r) => ({
-      sel: `recipe:${r.id}`,
-      recipe: r,
-      title: nameIn(r.output.name, locale),
-      alt: altName(r.output.name, locale),
-      fields: [r.output.name.en, r.output.name.ru ?? '', r.id],
-      group: 'other' as Group,
-    }))
+/** Standalone recipes: of one metal, without a metal (metal === undefined), or all of them (metal === null). */
+const otherEntries = (d: Dataset, locale: Locale, metal: string | undefined | null): Entry[] => {
+  const metals = new Map(d.metals.map((x) => [x.key, x]))
+  return d.recipes
+    .filter((r) => r.group === 'other' && (metal === null || r.metal === metal))
+    .map((r) => {
+      const mt = r.metal ? metals.get(r.metal) : undefined
+      return {
+        sel: `recipe:${r.id}`,
+        recipe: r,
+        title: nameIn(r.output.name, locale),
+        alt: altName(r.output.name, locale),
+        metalName: mt && withAlt(mt.name, locale),
+        fields: [r.output.name.en, r.output.name.ru ?? '', mt?.name.en ?? '', mt?.name.ru ?? '', r.id],
+        group: 'other' as Group,
+      }
+    })
+}
 
 /** One entry per family of a tab, in the given metal (or the family's first recipe when the tab has no metals). */
 export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: string | undefined): Entry[] {
-  if (g === 'other') return otherEntries(d, locale)
+  // "other" on a metal page = that metal's standalone recipes; without a metal = the Other page
+  if (g === 'other') return otherEntries(d, locale, metalKey)
   const useMetal = groupMetals(d, g).some((x) => x.key === metalKey)
   const out: Entry[] = []
   for (const f of d.families) {
@@ -66,7 +74,7 @@ export function allEntries(d: Dataset, locale: Locale): Entry[] {
   const out: Entry[] = []
   for (const g of GROUPS) {
     if (g === 'other') {
-      out.push(...otherEntries(d, locale))
+      out.push(...otherEntries(d, locale, null))
       continue
     }
     for (const f of d.families.filter((x) => x.group === g)) {

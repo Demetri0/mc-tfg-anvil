@@ -1,4 +1,5 @@
 /** Apply a shared link to the app state: activate (or add) its seed and select its recipe. */
+import { browsePlace } from '../data/select'
 import type { Dataset } from '../data/schema'
 import type { Link } from '../share'
 import type { AppState } from './app-state.svelte'
@@ -20,7 +21,7 @@ export function applyLinkRecipe(app: AppState, dataset: Dataset, link: Link): 'o
       ...(r.metal ? { metal: r.metal } : {}),
     })
   } else if (r) {
-    app.setUi({ selected: `recipe:${r.id}`, group: r.group })
+    app.setUi({ selected: `recipe:${r.id}`, ...browsePlace(r) })
   } else if (link.rules) {
     app.setUi({ selected: 'custom', custom: { id: link.recipeId, rules: link.rules } })
   } else {

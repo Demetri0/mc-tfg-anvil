@@ -161,3 +161,19 @@ describe('keyboard shortcut', () => {
     expect(screen.getByText('Ctrl K')).toBeInTheDocument()
   })
 })
+
+test('picking a standalone recipe that has a metal opens that metal page, not Other', async () => {
+  vi.resetModules()
+  document.body.innerHTML = ''
+  setLocalStorage(new MemoryStorage())
+  const tl = await import('@testing-library/svelte')
+  const { default: SearchBox } = await import('../../src/lib/components/SearchBox.svelte')
+  const { appState } = await import('../../src/lib/state/stores.svelte')
+  const d = pickerDataset()
+  d.recipes.find((r) => r.id === 'afc:anvil/tree_tap')!.metal = 'copper'
+  tl.render(SearchBox, { dataset: d, locale: 'en', onselect: vi.fn() })
+  await tl.fireEvent.input(tl.screen.getByLabelText('Search recipes'), { target: { value: 'tree tap' } })
+  await tl.fireEvent.click(tl.screen.getAllByTestId('search-result')[0]!)
+  expect(appState.ui.metal).toBe('copper')
+  expect(appState.ui.group).not.toBe('other')
+})

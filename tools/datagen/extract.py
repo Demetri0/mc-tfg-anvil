@@ -20,6 +20,8 @@ GROUP_TOOL = re.compile(r'(head|blade|tip|tong_part|fish_hook|horseshoe)')
 GROUP_ARMOR = re.compile(r'(unfinished_(helmet|chestplate|greaves|boots)|shield)$')
 EN_FAMILY_OVERRIDE = {'tfc:anvil/{m}_ingot': 'Ingot from High Carbon'}
 REPRESENTATIVE_METALS = ['wrought_iron', 'copper', 'bronze', 'steel']
+# Inputs that are a metal without saying so in their id: the TFC bloom is iron.
+INPUT_METAL = {'tfc:raw_iron_bloom': 'iron', 'tfc:refined_iron_bloom': 'iron'}
 
 
 def title(s):
@@ -242,6 +244,21 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
                 return localized(KINDS[k][0], KINDS[k][1])
         return None
 
+    def input_metal(j):
+        """The metal an input is made of (forge:ingots/copper, tfc:metal/sheet/brass, minecraft:copper_ingot)."""
+        i = j['input']
+        if 'tag' in i:
+            m = re.match(r'^forge:([a-z_]+)/([a-z0-9_]+)$', i['tag'])
+            return m.group(2) if m and m.group(1) in TAG_KINDS and m.group(2) in materials else None
+        item = i.get('item', '')
+        if item in INPUT_METAL:
+            return INPUT_METAL[item]
+        m = re.match(r'^tfc:metal/[a-z_]+/([a-z0-9_]+)$', item)
+        if m and m.group(1) in materials:
+            return m.group(1)
+        m = re.match(r'^[a-z_]+:([a-z0-9_]+?)_(?:double_ingot|ingot|plate|sheet|rod|nugget|block)$', item)
+        return m.group(1) if m and m.group(1) in materials else None
+
     def recipe_entry(rid, j, extra):
         out = j['result']['item']
         in_item, in_name = input_name(j)
@@ -282,7 +299,9 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
 
     for rid in sorted(recipes):
         if rid not in in_family:
-            out_recipes.append(recipe_entry(rid, recipes[rid], {'group': 'other'}))
+            # a standalone recipe made from a metal goes on that metal's page; the rest stay in "Other"
+            mt = input_metal(recipes[rid])
+            out_recipes.append(recipe_entry(rid, recipes[rid], {'group': 'other', **({'metal': mt} if mt else {})}))
 
     used = collections.Counter(r['metal'] for r in out_recipes if 'metal' in r)
     metals = []

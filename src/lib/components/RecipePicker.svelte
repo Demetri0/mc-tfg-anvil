@@ -50,7 +50,8 @@
   const sections = $derived.by(() => {
     if (isOther)
       return [{ group: 'other' as Group, entries: groupEntries(dataset, locale, 'other', undefined) }]
-    return GROUPS.filter((g) => g !== 'other' && groupMetals(dataset, g).some((x) => x.key === metal))
+    // Tools / Armor / Parts of the metal, then its standalone recipes as "Other"
+    return GROUPS.filter((g) => g === 'other' || groupMetals(dataset, g).some((x) => x.key === metal))
       .map((g) => ({ group: g, entries: groupEntries(dataset, locale, g, metal) }))
       .filter((x) => x.entries.length)
   })

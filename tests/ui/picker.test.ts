@@ -174,3 +174,40 @@ test('a metal page shows all its recipes in Tools / Armor / Parts sections, empt
       .map((x) => x.dataset.recipe),
   ).toEqual(['tfc:anvil/bronze_helmet'])
 })
+
+describe('standalone recipes made from a metal', () => {
+  async function render(group: 'tool' | 'other') {
+    vi.resetModules()
+    document.body.innerHTML = ''
+    setLocalStorage(new MemoryStorage())
+    const tl = await import('@testing-library/svelte')
+    const { default: RecipePicker } = await import('../../src/lib/components/RecipePicker.svelte')
+    const { appState } = await import('../../src/lib/state/stores.svelte')
+    const d = pickerDataset()
+    d.recipes.find((r) => r.id === 'afc:anvil/tree_tap')!.metal = 'copper'
+    d.recipes.push({
+      ...d.recipes.find((r) => r.id === 'afc:anvil/tree_tap')!,
+      id: 'tfc:anvil/paper',
+      metal: undefined,
+    })
+    appState.setUi({ metal: 'copper', group })
+    tl.render(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
+    return tl
+  }
+
+  test('show on their metal page in an Other section', async () => {
+    const tl = await render('tool')
+    const other = tl.screen.getByRole('region', { name: 'Other' })
+    expect(
+      tl
+        .within(other)
+        .getAllByTestId('recipe-item')
+        .map((x) => x.dataset.recipe),
+    ).toEqual(['afc:anvil/tree_tap'])
+  })
+
+  test('the Other page keeps only recipes without a metal', async () => {
+    const tl = await render('other')
+    expect(tl.screen.getAllByTestId('recipe-item').map((x) => x.dataset.recipe)).toEqual(['tfc:anvil/paper'])
+  })
+})
