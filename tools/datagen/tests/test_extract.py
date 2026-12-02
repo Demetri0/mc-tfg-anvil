@@ -51,6 +51,17 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual([r.get('metal') for r in d['recipes']], ['iron', 'iron'])
         self.assertIn('iron', [m['key'] for m in d['metals']])
 
+    def test_a_standalone_recipe_does_not_lower_a_metal_tier(self):
+        # Regression: the tier-2 cannon barrel made wrought iron (tier 3) show as T2 and moved it in the list.
+        d = build()
+        tap = next(r for r in d['recipes'] if r['id'] == 'afc:anvil/tree_tap')
+        self.assertEqual(tap['metal'], 'copper')
+        recipes = X.load_anvil_recipes(EXPORT)
+        recipes['afc:anvil/cheap_copper_thing'] = {**recipes['afc:anvil/tree_tap'], 'tier': 0}
+        d = X.build_dataset(recipes, X.Names(EN, RU, MATERIALS), MATERIALS, lambda item: None, {}, '0.13.19', 'x',
+                            tags=X.load_item_tags(EXPORT))
+        self.assertEqual(next(m for m in d['metals'] if m['key'] == 'copper')['tier'], 1)
+
     def test_iron_comes_right_before_wrought_iron(self):
         mats = {**MATERIALS, 'wrought_iron': {'c': 4}, 'steel': {'c': 5}}
         mk = lambda rid, item, tier: (rid, {'type': 'tfc:anvil', 'input': {'item': item}, 'result': {'item': 'x:y'},

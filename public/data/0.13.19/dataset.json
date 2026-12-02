@@ -611,7 +611,7 @@
    }
   }
  ],
- "generatedAt": "2026-12-02T20:43:11+00:00",
+ "generatedAt": "2026-12-02T20:44:20+00:00",
  "icons": {
   "atlas": "icons.png",
   "cell": 32,
@@ -737,24 +737,6 @@
    "tier": 1
   },
   {
-   "icon": 785,
-   "key": "iron",
-   "name": {
-    "en": "Iron",
-    "ru": "Железо"
-   },
-   "tier": 2
-  },
-  {
-   "icon": 782,
-   "key": "wrought_iron",
-   "name": {
-    "en": "Wrought Iron",
-    "ru": "Кованое железо"
-   },
-   "tier": 2
-  },
-  {
    "icon": 777,
    "key": "bismuth_bronze",
    "name": {
@@ -814,6 +796,24 @@
    "name": {
     "en": "Steel",
     "ru": "Сталь"
+   },
+   "tier": 3
+  },
+  {
+   "icon": 785,
+   "key": "iron",
+   "name": {
+    "en": "Iron",
+    "ru": "Железо"
+   },
+   "tier": 3
+  },
+  {
+   "icon": 782,
+   "key": "wrought_iron",
+   "name": {
+    "en": "Wrought Iron",
+    "ru": "Кованое железо"
    },
    "tier": 3
   },

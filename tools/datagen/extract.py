@@ -306,10 +306,17 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
             out_recipes.append(recipe_entry(rid, recipes[rid], {'group': 'other', **({'metal': mt} if mt else {})}))
 
     used = collections.Counter(r['metal'] for r in out_recipes if 'metal' in r)
+
+    def metal_tier(m):
+        """Lowest tier of the metal's family recipes (its tools and parts); standalone ones only if it has none,
+        so a cheap one-off recipe never makes wrought iron look like a tier-2 metal."""
+        own = [r['tier'] for r in out_recipes if r.get('metal') == m]
+        fam = [r['tier'] for r in out_recipes if r.get('metal') == m and 'family' in r]
+        return min(fam or own)
     metals = []
     for m in used:
         e = {'key': m, 'name': localized(ov['en'].get(f'metal:{m}') or names.material(m, 'en'), metal_ru(m)),
-             'tier': min(r['tier'] for r in out_recipes if r.get('metal') == m)}
+             'tier': metal_tier(m)}
         for ingot in (f'tfc:metal/ingot/{m}', f'gtceu:{m}_ingot', f'tfg:{m}_ingot'):
             icon = icon_fn(ingot)
             if icon is not None:
