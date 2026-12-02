@@ -34,6 +34,31 @@ GENERATED_PARENTS = ('item/generated', 'minecraft:item/generated', 'item/handhel
 TEX_KEYS = ('all', 'front', 'side', 'texture', 'pane', 'bars', 'edge', 'top', 'particle')
 CELL = 32
 
+# Anvil silhouette (the site's favicon outline) in a 64-unit box; scaled to CELL by anvil_icon.
+ANVIL_OUTLINE = [(3, 18), (15, 16), (51, 16), (51, 27), (42, 27), (40, 37), (51, 40), (51, 47), (13, 47), (13, 40),
+                 (24, 37), (22, 27), (15, 27), (9, 26), (5, 22)]
+
+
+def is_lang_file(rel, code):
+    """assets/<ns>/lang/<code>.json, or KubeJS's assets/<ns>/lang/<code>/<any>.json"""
+    return bool(re.match(r'assets/[^/]+/lang/' + code + r'(\.json|/[^/]+\.json)$', rel))
+
+
+def anvil_icon(texture):
+    """An anvil shape filled with a block texture (metal or rock), with a darker rim."""
+    from PIL import ImageDraw
+    tex = texture.convert('RGBA').resize((CELL, CELL), Image.NEAREST)
+    k = CELL / 64
+    # centre the outline (it spans x 3..51, y 16..47) and fill more of the cell
+    pts = [(((x - 27) * 1.25 + 32) * k, ((y - 31.5) * 1.25 + 32) * k) for x, y in ANVIL_OUTLINE]
+    mask = Image.new('L', (CELL, CELL), 0)
+    ImageDraw.Draw(mask).polygon(pts, fill=255)
+    out = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0))
+    out.paste(tex, (0, 0), mask)
+    rim = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0))
+    ImageDraw.Draw(rim).polygon(pts, outline=(20, 22, 26, 200))
+    return Image.alpha_composite(out, rim)
+
 
 class Assets:
     def __init__(self, instance, client_jar):
@@ -87,7 +112,7 @@ class Assets:
         out = {}
         for s in reversed(self.sources):
             for rel in self._names(s):
-                if re.match(r'assets/[^/]+/lang/' + code + r'\.json$', rel):
+                if is_lang_file(rel, code):
                     try:
                         out.update(json.loads(self._read(s, rel).decode('utf-8-sig')))
                     except (ValueError, UnicodeDecodeError):
@@ -207,6 +232,18 @@ class Renderer:
         out = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
         out.paste(face, ((16 - face.width) // 2, (16 - face.height) // 2))
         return out
+
+    def render_anvil(self, item):
+        """Anvils render as a block model with one texture; draw an anvil shape with that texture instead."""
+        ns, _, p = item.partition(':')
+        for mid in (f'{ns}:item/{p}', f'{ns}:block/{p}'):
+            tex, ok = self.model(mid)
+            if ok:
+                key = self.deref(tex, tex.get('all') or tex.get('particle') or tex.get('texture'))
+                im = self.tex(key) if key else None
+                if im is not None:
+                    return anvil_icon(im)
+        return None
 
     def render(self, item):
         """16x16 RGBA icon of an item, or None."""

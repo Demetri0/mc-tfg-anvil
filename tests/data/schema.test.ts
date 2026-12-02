@@ -8,6 +8,7 @@ test('the minimal dataset parses', () => {
 test('icons and russian names are optional', () => {
   const d = minimalDataset()
   delete d.icons
+  delete d.anvils
   d.metals[0]!.name = { en: 'Copper' }
   delete d.metals[0]!.icon
   delete d.recipes[0]!.output.icon
@@ -51,5 +52,13 @@ test('an input may carry its form and icon', () => {
   d.recipes[0]!.input = { ...d.recipes[0]!.input, kind: { en: 'Ingot', ru: 'Слиток' }, icon: 3 }
   expect(DatasetSchema.safeParse(d).success).toBe(true)
   d.recipes[0]!.input.icon = 99
+  expect(DatasetSchema.safeParse(d).success).toBe(false)
+})
+
+test('anvils by tier are optional and their icons are range-checked', () => {
+  const d = minimalDataset()
+  d.anvils = { '1': { item: 'tfc:metal/anvil/copper', name: { en: 'Copper Anvil' }, icon: 0 } }
+  expect(DatasetSchema.safeParse(d).success).toBe(true)
+  d.anvils['1']!.icon = 99
   expect(DatasetSchema.safeParse(d).success).toBe(false)
 })

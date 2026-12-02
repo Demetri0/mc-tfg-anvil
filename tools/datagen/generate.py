@@ -90,6 +90,8 @@ def main():
     data = X.build_dataset(recipes, names, materials, icon_fn, load_overrides(), a.pack_version, generated_at, gt_parse,
                            tags)
 
+    data['anvils'] = X.anvils_by_tier(names, lambda item: atlas.add('anvil:' + item, renderer.render_anvil(item)))
+
     steps = Image.open(os.path.join(HERE, 'assets', 'steps.png')).convert('RGBA')
     size = steps.height
     for i, step in enumerate(STEP_ORDER):

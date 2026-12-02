@@ -102,6 +102,13 @@ class ExtractTests(unittest.TestCase):
                             '0.13.19', 'x', gt_parse=lambda item: ('boron_carbide', 'ingot') if 'boron' in item else None)
         self.assertEqual(d['recipes'][0]['input']['name']['ru'], 'Карбид бора (Слиток)')
 
+    def test_anvils_by_tier_have_a_name_and_icon(self):
+        names = X.Names({**EN, 'block.tfc.metal.anvil.copper': 'Copper Anvil'}, {**RU, 'block.tfc.metal.anvil.copper': 'Медная наковальня'},
+                        MATERIALS)
+        anvils = X.anvils_by_tier(names, lambda item: 5, {1: 'tfc:metal/anvil/copper'})
+        self.assertEqual(anvils, {'1': {'item': 'tfc:metal/anvil/copper', 'name': {'en': 'Copper Anvil', 'ru': 'Медная наковальня'},
+                                        'icon': 5}})
+
     def test_vanilla_lang_is_read_from_the_launcher_assets(self):
         import tempfile, hashlib
         with tempfile.TemporaryDirectory() as root:

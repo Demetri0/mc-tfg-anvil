@@ -44,6 +44,10 @@
       inputAlt: altName(recipe.input.name, locale),
       icon: recipe.output.icon,
       tier: recipe.tier,
+      anvil: (() => {
+        const a = dataset.anvils?.[String(recipe.tier)]
+        return a && { name: withAlt(a.name, locale), icon: a.icon }
+      })(),
     }
   })
 

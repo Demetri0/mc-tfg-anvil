@@ -52,7 +52,6 @@
   "card_progress_hint": "Tap a tile after each hit; marks go in order.",
   "card_progress": "Done {done} of {total}, work {work}",
   "card_reset": "Reset",
-  "card_tier": "anvil tier {tier}+",
   "no_plan": "No hit order meets these rules.",
   "copied": "Copied",
   "custom_title": "Custom recipe",
@@ -127,5 +126,7 @@
   "seed_save_link": "Save to library",
   "picker_from_group": "From: {input}",
   "nav_metals": "Metals",
-  "nav_choose": "Metal and type"
+  "nav_choose": "Metal and type",
+  "card_tier_plus": "T{tier}+",
+  "card_anvil_label": "Needs an anvil of tier {tier} or higher: {anvil}"
 }

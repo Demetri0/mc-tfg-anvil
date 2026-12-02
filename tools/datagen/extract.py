@@ -131,6 +131,28 @@ def metal_keys(materials):
     return sorted([m for m, d in materials.items() if d.get('c') is not None] + ['cast_iron'], key=len, reverse=True)
 
 
+# The anvil to show for each tier: TFC metal anvils (tiers from data/tfc/tfc/metals), TFG's MV-EV anvils
+# (kubejs startup_scripts/tfg/materials/blocks.materials.js) and a rock anvil for tier 0.
+ANVIL_BY_TIER = {
+    0: 'tfc:rock/anvil/granite', 1: 'tfc:metal/anvil/copper', 2: 'tfc:metal/anvil/bronze',
+    3: 'tfc:metal/anvil/wrought_iron', 4: 'tfc:metal/anvil/steel', 5: 'tfc:metal/anvil/black_steel',
+    6: 'tfc:metal/anvil/red_steel', 7: 'tfg:vanadium_steel_anvil', 8: 'tfg:stainless_steel_anvil',
+    9: 'tfg:tungsten_anvil',
+}
+
+
+def anvils_by_tier(names, icon_fn, table=ANVIL_BY_TIER):
+    """{'<tier>': {'item', 'name', 'icon'?}}: the anvil a recipe of that tier needs at least."""
+    out = {}
+    for tier, item in sorted(table.items()):
+        e = {'item': item, 'name': localized(names.item(item, 'en'), names.item(item, 'ru'))}
+        icon = icon_fn(item)
+        if icon is not None:
+            e['icon'] = icon
+        out[str(tier)] = e
+    return out
+
+
 def find_metal(rid, keys):
     for m in keys:
         if re.search(r'(?:^|[:/_])' + m + r'(?:$|[/_])', rid):

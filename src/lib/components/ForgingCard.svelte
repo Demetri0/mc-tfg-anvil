@@ -22,6 +22,7 @@
     subtitle = '',
     input,
     titleAlt,
+    anvil,
     inputAlt,
     icon,
     tier,
@@ -35,6 +36,8 @@
     input?: string
     /** English names in brackets after translated ones */
     titleAlt?: string
+    /** the anvil the tier needs at least: its name and icon */
+    anvil?: { name: string; icon?: number }
     inputAlt?: string
     icon?: number
     tier?: number
@@ -76,7 +79,7 @@
         {title}{#if titleAlt}{SP}<span class="alt">({titleAlt})</span>{/if}
       </div>
       <div class="sub">
-        {subtitle}{#if tier}{subtitle ? ' · ' : ''}{m.card_tier({ tier })}{/if}
+        {subtitle}
       </div>
       {#if input}
         <div class="input" data-testid="card-input">
@@ -88,6 +91,19 @@
       {/if}
     </div>
   </div>
+
+  {#if tier !== undefined}
+    <div
+      class="anvil"
+      data-testid="card-anvil"
+      role="img"
+      aria-label={m.card_anvil_label({ anvil: anvil?.name ?? '', tier })}
+      title={anvil?.name}
+    >
+      <Icon index={anvil?.icon} size={32} />
+      <b>{m.card_tier_plus({ tier })}</b>
+    </div>
+  {/if}
 
   <div class="target">
     <h2>{m.card_target()}</h2>
@@ -135,13 +151,28 @@
     gap: 16px 28px;
     min-width: 0;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: 'what what' 'target rules' 'plan plan' 'rid rid';
+    grid-template-areas: 'what anvil' 'target rules' 'plan plan' 'rid rid';
   }
   @media (max-width: 720px) {
     .card {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'what' 'target' 'plan' 'rules' 'rid';
+      grid-template-areas: 'what' 'anvil' 'target' 'plan' 'rules' 'rid';
     }
+  }
+  .anvil {
+    grid-area: anvil;
+    justify-self: end;
+    align-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .anvil b {
+    font: 700 18px/1 var(--mono);
   }
   .what {
     grid-area: what;
@@ -272,5 +303,17 @@
   }
   .copy:hover {
     border-color: var(--accent);
+  }
+  /* phone: the anvil card goes on its own line under the title, so the title keeps the full width
+     (after the base rules so it wins) */
+  @media (max-width: 720px) {
+    .anvil {
+      justify-self: start;
+      margin-top: -8px;
+      margin-left: 60px; /* lines up with the title, past the 48 px item icon */
+    }
+    .what {
+      align-items: flex-start;
+    }
   }
 </style>

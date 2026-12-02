@@ -118,7 +118,9 @@ test('the input material stands out in its own badge', async () => {
   const { screen } = await openPickaxe()
   const badge = screen.getByTestId('card-input')
   expect(badge.textContent).toMatch(/From\s*Copper Ingot/)
-  expect(screen.getByText(/anvil tier 1\+/).textContent).not.toMatch(/Copper Ingot/)
+  expect(screen.getByTestId('card-title').parentElement!.querySelector('.sub')!.textContent).not.toMatch(
+    /Copper Ingot/,
+  )
 })
 
 test('in russian the card shows english names in brackets', async () => {
@@ -140,4 +142,13 @@ test('the wake lock is not released between hits', async () => {
   const afterFirstHit = calls.slice(calls.indexOf(true))
   expect(afterFirstHit).not.toContain(false)
   vi.doUnmock('../../src/lib/wake-lock')
+})
+
+test('the required anvil shows as a mini card with its icon and tier', async () => {
+  const { screen } = await openPickaxe()
+  const anvil = screen.getByTestId('card-anvil')
+  expect(anvil.textContent!.trim()).toBe('T1+')
+  expect(anvil.querySelector('.ico')).not.toBeNull()
+  expect(anvil).toHaveAccessibleName(/Copper Anvil/)
+  expect(screen.queryByText(/anvil tier 1\+/)).toBeNull()
 })

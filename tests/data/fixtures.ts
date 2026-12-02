@@ -8,6 +8,9 @@ export function minimalDataset(): Dataset {
     generatedAt: '2026-12-02T00:00:00Z',
     icons: { atlas: 'icons.png', cell: 32, cols: 4, rows: 2 },
     steps: { hit_light: { icon: 0 } },
+    anvils: {
+      '1': { item: 'tfc:metal/anvil/copper', name: { en: 'Copper Anvil', ru: 'Медная наковальня' }, icon: 3 },
+    },
     metals: [{ key: 'copper', name: { en: 'Copper', ru: 'медь' }, tier: 1, icon: 1 }],
     families: [{ key: 'pickaxe_head', name: { en: 'Pickaxe Head', ru: 'оголовье кирки' }, group: 'tool' }],
     recipes: [

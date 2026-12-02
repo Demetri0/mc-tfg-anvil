@@ -52,7 +52,6 @@
   "card_progress_hint": "Нажимайте на плитку после каждого удара — отметки идут по порядку.",
   "card_progress": "Сделано {done} из {total}, работа {work}",
   "card_reset": "Сброс",
-  "card_tier": "наковальня T{tier}+",
   "no_plan": "Не удалось найти порядок ударов для этих правил.",
   "copied": "Скопировано",
   "custom_title": "Свой рецепт",
@@ -131,5 +130,7 @@
   "seed_save_link": "Сохранить в библиотеку",
   "picker_from_group": "Из: {input}",
   "nav_metals": "Металлы",
-  "nav_choose": "Металл и тип"
+  "nav_choose": "Металл и тип",
+  "card_tier_plus": "T{tier}+",
+  "card_anvil_label": "Нужна наковальня уровня {tier} или выше: {anvil}"
 }

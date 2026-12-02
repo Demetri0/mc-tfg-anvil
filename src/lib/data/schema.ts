@@ -60,6 +60,13 @@ export const DatasetSchema = z
       })
       .optional(),
     steps: z.partialRecord(z.enum(STEP_IDS), z.object({ icon: IconIndex.optional() })),
+    /** the anvil a recipe of each tier needs at least, keyed by tier ("0".."9") */
+    anvils: z
+      .record(
+        z.string().regex(/^\d+$/),
+        z.object({ item: z.string().min(1), name: LocalizedNameSchema, icon: IconIndex.optional() }),
+      )
+      .optional(),
     metals: z.array(MetalSchema),
     families: z.array(FamilySchema),
     recipes: z.array(RecipeSchema),
@@ -85,6 +92,7 @@ export const DatasetSchema = z
       checkIcon(r.input.icon, ['recipes', i, 'input', 'icon'])
     })
     d.metals.forEach((m, i) => checkIcon(m.icon, ['metals', i, 'icon']))
+    Object.entries(d.anvils ?? {}).forEach(([t, a]) => checkIcon(a.icon, ['anvils', t, 'icon']))
   })
 
 export type Dataset = z.infer<typeof DatasetSchema>

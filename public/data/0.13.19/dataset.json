@@ -1,4 +1,86 @@
 {
+ "anvils": {
+  "0": {
+   "icon": 792,
+   "item": "tfc:rock/anvil/granite",
+   "name": {
+    "en": "Granite Anvil",
+    "ru": "Наковальня (Гранит)"
+   }
+  },
+  "1": {
+   "icon": 793,
+   "item": "tfc:metal/anvil/copper",
+   "name": {
+    "en": "Copper Anvil",
+    "ru": "Наковальня (Медь)"
+   }
+  },
+  "2": {
+   "icon": 794,
+   "item": "tfc:metal/anvil/bronze",
+   "name": {
+    "en": "Bronze Anvil",
+    "ru": "Наковальня (Бронза)"
+   }
+  },
+  "3": {
+   "icon": 795,
+   "item": "tfc:metal/anvil/wrought_iron",
+   "name": {
+    "en": "Wrought Iron Anvil",
+    "ru": "Наковальня (Кованое железо)"
+   }
+  },
+  "4": {
+   "icon": 796,
+   "item": "tfc:metal/anvil/steel",
+   "name": {
+    "en": "Steel Anvil",
+    "ru": "Наковальня (Сталь)"
+   }
+  },
+  "5": {
+   "icon": 797,
+   "item": "tfc:metal/anvil/black_steel",
+   "name": {
+    "en": "Black Steel Anvil",
+    "ru": "Наковальня (Чёрная сталь)"
+   }
+  },
+  "6": {
+   "icon": 798,
+   "item": "tfc:metal/anvil/red_steel",
+   "name": {
+    "en": "Red Steel Anvil",
+    "ru": "Наковальня (Красной сталь)"
+   }
+  },
+  "7": {
+   "icon": 799,
+   "item": "tfg:vanadium_steel_anvil",
+   "name": {
+    "en": "Vanadium Steel Anvil",
+    "ru": "Наковальня (Ванадиевая сталь)"
+   }
+  },
+  "8": {
+   "icon": 800,
+   "item": "tfg:stainless_steel_anvil",
+   "name": {
+    "en": "Stainless Steel Anvil",
+    "ru": "Наковальня (Нержавеющая сталь)"
+   }
+  },
+  "9": {
+   "icon": 801,
+   "item": "tfg:tungsten_anvil",
+   "name": {
+    "en": "Tungsten Anvil",
+    "ru": "Наковальня (Вольфрам)"
+   }
+  }
+ },
  "families": [
   {
    "group": "part",
@@ -529,12 +611,12 @@
    }
   }
  ],
- "generatedAt": "2026-12-02T20:16:57+00:00",
+ "generatedAt": "2026-12-02T20:28:22+00:00",
  "icons": {
   "atlas": "icons.png",
   "cell": 32,
   "cols": 16,
-  "rows": 50
+  "rows": 51
  },
  "metals": [
   {
@@ -17301,7 +17383,7 @@
     "item": "tfg:steel_drill_head",
     "name": {
      "en": "Steel Drill Head",
-     "ru": "Сверло (Сталь)"
+     "ru": "Сталь (Сверло)"
     }
    },
    "rules": [
@@ -21700,7 +21782,7 @@
     "item": "tfg:weak_blue_steel_nugget",
     "name": {
      "en": "Weak Blue Steel Nugget",
-     "ru": "Слабая синяя сталь (Самородок)"
+     "ru": "Сырая синяя сталь (Самородок)"
     }
    },
    "rules": [
@@ -21733,7 +21815,7 @@
     "item": "tfg:weak_red_steel_nugget",
     "name": {
      "en": "Weak Red Steel Nugget",
-     "ru": "Слабая красная сталь (Самородок)"
+     "ru": "Сырая красная сталь (Самородок)"
     }
    },
    "rules": [
@@ -24350,7 +24432,8 @@
     "icon": 741,
     "item": "tfg:bismuth_bronze_spindle_head",
     "name": {
-     "en": "Bismuth Bronze Spindle Head"
+     "en": "Bismuth Bronze Spindle Head",
+     "ru": "Головка веретена (Висмутовая бронза)"
     }
    },
    "rules": [
@@ -24415,7 +24498,8 @@
     "icon": 742,
     "item": "tfg:black_bronze_spindle_head",
     "name": {
-     "en": "Black Bronze Spindle Head"
+     "en": "Black Bronze Spindle Head",
+     "ru": "Головка веретена (Чёрная бронза)"
     }
    },
    "rules": [
@@ -24670,7 +24754,8 @@
     "icon": 743,
     "item": "tfg:bronze_spindle_head",
     "name": {
-     "en": "Bronze Spindle Head"
+     "en": "Bronze Spindle Head",
+     "ru": "Головка веретена (Бронза)"
     }
    },
    "rules": [
@@ -24797,7 +24882,8 @@
     "icon": 744,
     "item": "tfg:copper_spindle_head",
     "name": {
-     "en": "Copper Spindle Head"
+     "en": "Copper Spindle Head",
+     "ru": "Головка веретена (Медь)"
     }
    },
    "rules": [
@@ -26249,7 +26335,8 @@
     "icon": 745,
     "item": "tfg:wrought_iron_spindle_head",
     "name": {
-     "en": "Wrought Iron Spindle Head"
+     "en": "Wrought Iron Spindle Head",
+     "ru": "Головка веретена (Кованое железо)"
     }
    },
    "rules": [
@@ -26391,28 +26478,28 @@
  "schema": 1,
  "steps": {
   "bend": {
-   "icon": 793
+   "icon": 803
   },
   "draw": {
-   "icon": 799
+   "icon": 809
   },
   "hit_hard": {
-   "icon": 798
+   "icon": 808
   },
   "hit_light": {
-   "icon": 796
+   "icon": 806
   },
   "hit_medium": {
-   "icon": 797
+   "icon": 807
   },
   "punch": {
-   "icon": 792
+   "icon": 802
   },
   "shrink": {
-   "icon": 795
+   "icon": 805
   },
   "upset": {
-   "icon": 794
+   "icon": 804
   }
  }
 }
