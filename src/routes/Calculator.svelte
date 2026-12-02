@@ -2,7 +2,8 @@
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ForgingCard from '../lib/components/ForgingCard.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
-  import { nameIn, type Recipe } from '../lib/data/schema'
+  import { nameIn } from '../lib/data/schema'
+  import { resolveSelection } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { appState, datasetState } from '../lib/state/stores.svelte'
@@ -10,16 +11,7 @@
   const locale = currentLocale()
   const dataset = $derived(datasetState.dataset!)
 
-  /** The selected recipe: a family follows the active metal chip. */
-  const recipe = $derived.by((): Recipe | null => {
-    const sel = appState.ui.selected ?? ''
-    if (sel.startsWith('recipe:')) return dataset.recipes.find((r) => r.id === sel.slice(7)) ?? null
-    if (sel.startsWith('family:')) {
-      const members = dataset.recipes.filter((r) => r.family === sel.slice(7))
-      return members.find((r) => r.metal === appState.ui.metal) ?? members[0] ?? null
-    }
-    return null
-  })
+  const recipe = $derived(resolveSelection(dataset, appState.ui.selected, appState.ui.metal))
   const custom = $derived(appState.ui.selected === 'custom' ? appState.ui.custom : undefined)
 
   const card = $derived.by(() => {

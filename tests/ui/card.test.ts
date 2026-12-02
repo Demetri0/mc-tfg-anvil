@@ -82,3 +82,18 @@ test('copy puts the recipe id on the clipboard', async () => {
   await fireEvent.click(screen.getByRole('button', { name: 'copy' }))
   expect(writeText).toHaveBeenCalledWith('tfc:anvil/copper_pickaxe_head')
 })
+
+test('a family uses the metal the picker shows, even when another metal comes first in the data', async () => {
+  // Regression: the card took the family's first recipe (bronze) while the picker showed copper.
+  const { minimalDataset } = await import('../data/fixtures')
+  const d = minimalDataset()
+  d.metals.push({ key: 'bronze', name: { en: 'Bronze' }, tier: 2 })
+  d.recipes.unshift({ ...d.recipes[0]!, id: 'tfc:anvil/bronze_pickaxe_head', metal: 'bronze', tier: 2 })
+  const fetch = vi.fn(async () => new Response(JSON.stringify(d)))
+  const app = await freshApp({ seeds: [{ input: SEED }], fetch })
+  app.render(app.App)
+  await app.fireEvent.click((await app.screen.findAllByTestId('recipe-item'))[0]!)
+  expect(Number(app.screen.getByTestId('target').textContent)).toBe(
+    fixtureTarget('tfc:anvil/copper_pickaxe_head'),
+  )
+})

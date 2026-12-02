@@ -1,6 +1,7 @@
 <script lang="ts">
   /** Group tabs, metal chips, fuzzy search and the recipe grid. Emits "family:<key>" or "recipe:<id>". */
   import { rank } from '../core/search'
+  import { effectiveMetal, groupMetals } from '../data/select'
   import { GROUPS, nameIn, type Dataset, type Group, type Locale, type Recipe } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { appState } from '../state/stores.svelte'
@@ -23,16 +24,10 @@
   )
 
   const familyName = $derived(new Map(dataset.families.map((f) => [f.key, f.name])))
-  const familyGroup = $derived(new Map(dataset.families.map((f) => [f.key, f.group])))
 
-  function metalsOf(g: Group) {
-    const used = new Set(
-      dataset.recipes.filter((r) => r.family && familyGroup.get(r.family) === g).map((r) => r.metal),
-    )
-    return dataset.metals.filter((x) => used.has(x.key))
-  }
+  const metalsOf = (g: Group) => groupMetals(dataset, g)
   const metals = $derived(metalsOf(group))
-  const metal = $derived(metals.find((x) => x.key === appState.ui.metal)?.key ?? metals[0]?.key)
+  const metal = $derived(effectiveMetal(dataset, group, appState.ui.metal))
 
   function entriesFor(g: Group, metalKey: string | undefined): Entry[] {
     if (g === 'other')
