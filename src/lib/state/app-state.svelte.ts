@@ -1,0 +1,96 @@
+/** Seed library and UI state as Svelte 5 runes over the persistent document of storage.ts. */
+import { parseSeed } from '../core/seed'
+import { STATE_KEY, loadState, saveState, type SeedEntry, type StoredState, type UiState } from './storage'
+
+export type AddSeedResult = { ok: true; id: string; duplicateOf?: string } | { ok: false; reason: 'invalid' }
+
+const newId = (): string =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+
+export function createAppState() {
+  const loaded = loadState()
+  let doc = $state<StoredState>(loaded.state)
+  let persistent = $state(loaded.persistent)
+
+  const save = () => {
+    if (!saveState($state.snapshot(doc) as StoredState)) persistent = false
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', (e) => {
+      if (e.key !== STATE_KEY) return
+      const next = loadState()
+      if (next.persistent) doc = next.state
+    })
+  }
+
+  const activeSeed = $derived(doc.seeds.find((s) => s.id === doc.activeSeedId) ?? null)
+  const activeSeedValue = $derived(activeSeed ? (parseSeed(activeSeed.input)?.value ?? null) : null)
+
+  return {
+    get seeds(): readonly SeedEntry[] {
+      return doc.seeds
+    },
+    get activeSeed(): SeedEntry | null {
+      return activeSeed
+    },
+    get activeSeedValue(): bigint | null {
+      return activeSeedValue
+    },
+    get persistent(): boolean {
+      return persistent
+    },
+    get ui(): UiState {
+      return doc.ui ?? {}
+    },
+    get sourceId(): string | undefined {
+      return doc.sourceId
+    },
+
+    addSeed(input: string, name = ''): AddSeedResult {
+      const parsed = parseSeed(input)
+      if (!parsed) return { ok: false, reason: 'invalid' }
+      const dup = doc.seeds.find((s) => parseSeed(s.input)?.value === parsed.value)
+      const entry: SeedEntry = {
+        id: newId(),
+        name: name.trim(),
+        input: input.trim(),
+        createdAt: new Date().toISOString(),
+      }
+      doc.seeds.push(entry)
+      if (!doc.activeSeedId) doc.activeSeedId = entry.id
+      save()
+      return dup ? { ok: true, id: entry.id, duplicateOf: dup.id } : { ok: true, id: entry.id }
+    },
+    renameSeed(id: string, name: string) {
+      const s = doc.seeds.find((x) => x.id === id)
+      if (!s) return
+      s.name = name.trim()
+      save()
+    },
+    deleteSeed(id: string) {
+      const i = doc.seeds.findIndex((x) => x.id === id)
+      if (i < 0) return
+      doc.seeds.splice(i, 1)
+      if (doc.activeSeedId === id) doc.activeSeedId = doc.seeds[Math.min(i, doc.seeds.length - 1)]?.id ?? null
+      save()
+    },
+    setActiveSeed(id: string) {
+      if (!doc.seeds.some((s) => s.id === id)) return
+      doc.activeSeedId = id
+      save()
+    },
+    setUi(patch: Partial<UiState>) {
+      doc.ui = { ...doc.ui, ...patch }
+      save()
+    },
+    setSourceId(id: string) {
+      doc.sourceId = id
+      save()
+    },
+  }
+}
+
+export type AppState = ReturnType<typeof createAppState>
