@@ -140,3 +140,37 @@ test('with a known form the group heading is short: the form with the material i
   expect(head.textContent!.replace(/\s+/g, ' ').trim()).toBe('Слиток (Ingot)')
   expect(head.querySelector('.ico')).not.toBeNull()
 })
+
+test('a metal page shows all its recipes in Tools / Armor / Parts sections, empty ones left out', async () => {
+  vi.resetModules()
+  document.body.innerHTML = ''
+  setLocalStorage(new MemoryStorage())
+  const tl = await import('@testing-library/svelte')
+  const { default: RecipePicker } = await import('../../src/lib/components/RecipePicker.svelte')
+  const { appState } = await import('../../src/lib/state/stores.svelte')
+  const d = pickerDataset()
+  d.families.push({ key: 'helmet', name: { en: 'Helmet' }, group: 'armor' })
+  d.recipes.push({
+    ...d.recipes[0]!,
+    id: 'tfc:anvil/bronze_helmet',
+    family: 'helmet',
+    metal: 'bronze',
+    group: 'armor',
+  })
+  appState.setUi({ metal: 'bronze', group: 'tool' })
+  tl.render(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
+  const sections = tl.screen.getAllByRole('region')
+  expect(sections.map((x) => x.getAttribute('aria-label'))).toEqual(['Tools', 'Armor'])
+  expect(
+    tl
+      .within(sections[0]!)
+      .getAllByTestId('recipe-item')
+      .map((x) => x.dataset.recipe),
+  ).toEqual(['tfc:anvil/bronze_pickaxe_head'])
+  expect(
+    tl
+      .within(sections[1]!)
+      .getAllByTestId('recipe-item')
+      .map((x) => x.dataset.recipe),
+  ).toEqual(['tfc:anvil/bronze_helmet'])
+})

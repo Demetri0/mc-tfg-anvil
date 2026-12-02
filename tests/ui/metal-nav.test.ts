@@ -26,29 +26,22 @@ async function renderNav(locale: 'en' | 'ru' = 'en') {
   return { ...tl, appState, onpick }
 }
 
-test('lists every metal, with its groups and counts under the chosen one, and Other at the end', async () => {
+test('lists every metal and Other, with no subgroups', async () => {
   const { screen } = await renderNav()
   const nav = screen.getByRole('navigation', { name: 'Metals' })
   const metals = [...nav.querySelectorAll('[data-metal]')].map((x) => (x as HTMLElement).dataset.metal)
   expect(metals).toEqual(['copper', 'bronze'])
-  expect(screen.getByRole('button', { name: /Tools\s*1/ })).toHaveAttribute('aria-current', 'true')
-  expect(screen.queryByRole('button', { name: /Armor/ })).toBeNull() // copper has no armor
+  expect(screen.getByRole('button', { name: /^Copper/ })).toHaveAttribute('aria-current', 'true')
+  expect(screen.queryByRole('button', { name: /Tools|Armor/ })).toBeNull()
   expect(screen.getByRole('button', { name: /Other\s*1/ })).toBeInTheDocument()
 })
 
-test('choosing a metal opens its groups and picks the first one', async () => {
+test('choosing a metal shows it and closes the drawer', async () => {
   const { screen, fireEvent, appState, onpick } = await renderNav()
   await fireEvent.click(screen.getByRole('button', { name: /^Bronze/ }))
-  expect(appState.ui).toMatchObject({ metal: 'bronze', group: 'tool' })
-  expect(screen.getByRole('button', { name: /Armor\s*1/ })).toBeInTheDocument()
-  expect(onpick).not.toHaveBeenCalled() // a metal only opens its groups; the drawer stays open
-})
-
-test('choosing a group under a metal shows that group', async () => {
-  const { screen, fireEvent, appState, onpick } = await renderNav()
-  await fireEvent.click(screen.getByRole('button', { name: /^Bronze/ }))
-  await fireEvent.click(screen.getByRole('button', { name: /Armor/ }))
-  expect(appState.ui).toMatchObject({ metal: 'bronze', group: 'armor' })
+  expect(appState.ui.metal).toBe('bronze')
+  expect(appState.ui.group).not.toBe('other')
+  expect(screen.getByRole('button', { name: /^Bronze/ })).toHaveAttribute('aria-current', 'true')
   expect(onpick).toHaveBeenCalled()
 })
 
@@ -57,6 +50,7 @@ test('Other picks the recipes without a metal', async () => {
   await fireEvent.click(screen.getByRole('button', { name: /Other/ }))
   expect(appState.ui.group).toBe('other')
   expect(screen.getByRole('button', { name: /Other/ })).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByRole('button', { name: /^Copper/ })).not.toHaveAttribute('aria-current')
 })
 
 test('in russian, metals show the english name in brackets', async () => {
@@ -64,11 +58,12 @@ test('in russian, metals show the english name in brackets', async () => {
   expect(screen.getByRole('button', { name: /медь \(Copper\)/ })).toBeInTheDocument()
 })
 
-test('on a phone the metals open in a drawer that closes once a group is picked', async () => {
+test('on a phone the metals open in a drawer that closes once something is picked', async () => {
   const { freshApp } = await import('./helpers')
   const app = await freshApp({ seeds: [{ input: '1' }] })
   app.render(app.App)
-  await app.fireEvent.click(await app.screen.findByRole('button', { name: /Copper · Tools/ }))
+  const toggles = await app.screen.findAllByRole('button', { name: /^Copper/ })
+  await app.fireEvent.click(toggles.find((b) => b.getAttribute('aria-haspopup') === 'dialog')!)
   const drawer = app.screen.getByRole('dialog', { name: 'Metals' })
   expect(drawer.contains(document.activeElement)).toBe(true)
   await app.fireEvent.click(app.within(drawer).getByRole('button', { name: /Other/ }))

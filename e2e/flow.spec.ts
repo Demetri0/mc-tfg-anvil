@@ -65,7 +65,7 @@ test('on a phone the catalog collapses after choosing a recipe, the search stays
   await page.getByRole('button', { name: 'Change recipe' }).click()
   await expect(page.getByTestId('recipe-item').first()).toBeVisible()
   // the metals open in a drawer on a phone
-  await page.getByRole('button', { name: /· Tools/ }).click()
+  await page.locator('button[aria-haspopup="dialog"]').click()
   await expect(page.getByRole('dialog', { name: 'Metals' })).toBeVisible()
   await noHorizontalOverflow(page)
 })
@@ -289,6 +289,7 @@ test('on a desktop the metals are a left column', async ({ page }, info) => {
   const nav = page.getByRole('navigation', { name: 'Metals' })
   await expect(nav).toBeVisible()
   await nav.getByRole('button', { name: /^Bronze/ }).click()
-  await nav.getByRole('button', { name: /Armor/ }).click()
-  await expect(page.getByTestId('recipe-item').first()).toHaveAttribute('data-recipe', /bronze/)
+  await expect(
+    page.getByRole('region', { name: 'Armor' }).getByTestId('recipe-item').first(),
+  ).toHaveAttribute('data-recipe', /bronze/)
 })

@@ -1,8 +1,12 @@
 <script lang="ts">
-  /** Browse recipes: group tabs, metal chips and the grid. Emits "family:<key>" or "recipe:<id>". Search lives in SearchBox. */
-  import { groupEntries } from '../data/entries'
-  import { effectiveMetal } from '../data/select'
-  import { GROUPS, nameIn, withAlt, type Dataset, type Group, type Locale } from '../data/schema'
+  /**
+   * Browse recipes. A metal page lists all of that metal's recipes in Tools / Armor / Parts sections, each
+   * split by the input's form (Ingot, Double Ingot...); "Other" lists the recipes without a metal by input.
+   * Emits "family:<key>" or "recipe:<id>". Search lives in SearchBox, the metal list in MetalNav.
+   */
+  import { groupEntries, type Entry } from '../data/entries'
+  import { browseMetal, groupMetals } from '../data/select'
+  import { GROUPS, withAlt, type Dataset, type Group, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { appState } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
@@ -21,32 +25,34 @@
     part: m.group_part,
     other: m.group_other,
   }
-  const group = $derived<Group>(
-    (GROUPS as readonly string[]).includes(appState.ui.group ?? '') ? (appState.ui.group as Group) : 'tool',
-  )
-  const metal = $derived(effectiveMetal(dataset, group, appState.ui.metal))
-  const entries = $derived(groupEntries(dataset, locale, group, metal))
-  let navOpen = $state(false)
+  const isOther = $derived(appState.ui.group === 'other')
+  const metal = $derived(browseMetal(dataset, appState.ui.metal))
   const metalObj = $derived(dataset.metals.find((x) => x.key === metal))
-  /** "Copper · Tools", or "Other" */
-  const currentLabel = $derived(
-    group === 'other' || !metalObj
-      ? groupLabel.other()
-      : `${nameIn(metalObj.name, locale)} · ${groupLabel[group]()}`,
-  )
-  /** entries grouped by the material's shown name (a tag and an item may both read "Copper Ingot"),
-   * groups in order of first appearance */
-  const byInput = $derived.by(() => {
-    const groups: { key: string; label: string; icon?: number; items: typeof entries }[] = []
+  let navOpen = $state(false)
+  /** "Copper", or "Other" */
+  const currentLabel = $derived(isOther || !metalObj ? groupLabel.other() : withAlt(metalObj.name, locale))
+
+  /** entries grouped by the input's shown name; on a metal page only the form ("Ingot", "Plate"), since the
+   * metal is in the title. A tag and an item may both read "Copper Ingot": they share a group. */
+  function byInput(entries: Entry[], formOnly: boolean) {
+    const groups: { key: string; label: string; icon?: number; items: Entry[] }[] = []
     for (const e of entries) {
-      // the metal is already in the heading above, so a metal tab names only the form: "Ingot", "Plate"
-      const kind = group !== 'other' ? e.recipe.input.kind : undefined
+      const kind = formOnly ? e.recipe.input.kind : undefined
       const label = withAlt(kind ?? e.recipe.input.name, locale)
       let g = groups.find((x) => x.key === label)
       if (!g) groups.push((g = { key: label, label, icon: e.recipe.input.icon, items: [] }))
       g.items.push(e)
     }
     return groups
+  }
+
+  /** the sections to show: Tools / Armor / Parts of the metal (non-empty), or the single Other list */
+  const sections = $derived.by(() => {
+    if (isOther)
+      return [{ group: 'other' as Group, entries: groupEntries(dataset, locale, 'other', undefined) }]
+    return GROUPS.filter((g) => g !== 'other' && groupMetals(dataset, g).some((x) => x.key === metal))
+      .map((g) => ({ group: g, entries: groupEntries(dataset, locale, g, metal) }))
+      .filter((x) => x.entries.length)
   })
 </script>
 
@@ -63,34 +69,41 @@
     </SideDrawer>
   {/if}
 
-  {#each byInput as g (g.key)}
-    <div class="input-group" role="group" aria-label={m.picker_from_group({ input: g.label })}>
-      <h3 class="input-head">
-        {#if g.icon !== undefined}<Icon index={g.icon} size={20} />{/if}
-        <span>{g.label}</span>
-      </h3>
-      <div class="grid">
-        {#each g.items as e (e.recipe.id)}
-          <button
-            class="item"
-            type="button"
-            data-testid="recipe-item"
-            data-sel={e.sel}
-            data-recipe={e.recipe.id}
-            aria-pressed={appState.ui.selected === e.sel && (!e.recipe.metal || e.recipe.metal === metal)}
-            onclick={() => onselect(e.sel)}
-          >
-            <Icon index={e.recipe.output.icon} />
-            <span class="nm">
-              <span class="title">
-                {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}
-              </span>
-              {#if e.alt}{SP}<span class="alt">{e.alt}</span>{/if}
-            </span>
-          </button>
-        {/each}
-      </div>
-    </div>
+  {#each sections as sec (sec.group)}
+    <section class="section" aria-label={groupLabel[sec.group]()}>
+      {#if !isOther}<h3 class="section-head">
+          {groupLabel[sec.group]()}<span class="n">{sec.entries.length}</span>
+        </h3>{/if}
+      {#each byInput(sec.entries, !isOther) as g (g.key)}
+        <div class="input-group" role="group" aria-label={m.picker_from_group({ input: g.label })}>
+          <h3 class="input-head">
+            {#if g.icon !== undefined}<Icon index={g.icon} size={20} />{/if}
+            <span>{g.label}</span>
+          </h3>
+          <div class="grid">
+            {#each g.items as e (e.recipe.id)}
+              <button
+                class="item"
+                type="button"
+                data-testid="recipe-item"
+                data-sel={e.sel}
+                data-recipe={e.recipe.id}
+                aria-pressed={appState.ui.selected === e.sel && (!e.recipe.metal || e.recipe.metal === metal)}
+                onclick={() => onselect(e.sel)}
+              >
+                <Icon index={e.recipe.output.icon} />
+                <span class="nm">
+                  <span class="title">
+                    {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}
+                  </span>
+                  {#if e.alt}{SP}<span class="alt">{e.alt}</span>{/if}
+                </span>
+              </button>
+            {/each}
+          </div>
+        </div>
+      {/each}
+    </section>
   {:else}
     <p class="note empty">{m.picker_empty()}</p>
   {/each}
@@ -129,6 +142,27 @@
     .nav-toggle {
       display: flex;
     }
+  }
+  .section {
+    display: grid;
+    gap: 6px;
+  }
+  .section + .section {
+    margin-top: 12px;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 4px 0 0;
+    font-family: var(--display);
+    font-size: 16px;
+    color: var(--fg);
+  }
+  .section-head .n {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
   }
   .input-group {
     display: grid;

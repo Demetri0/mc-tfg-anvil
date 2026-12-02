@@ -31,3 +31,13 @@ export function resolveSelection(
   const metal = effectiveMetal(d, family.group, storedMetal)
   return members.find((r) => r.metal === metal) ?? members[0] ?? null
 }
+
+/** Metals that have at least one family recipe: the browse list, in dataset order. */
+export const browseMetals = (d: Dataset): Metal[] =>
+  d.metals.filter((x) => d.recipes.some((r) => r.family && r.metal === x.key))
+
+/** The metal being browsed: the stored one when it has recipes, otherwise the first. */
+export const browseMetal = (d: Dataset, stored: string | undefined): string | undefined => {
+  const metals = browseMetals(d)
+  return metals.find((x) => x.key === stored)?.key ?? metals[0]?.key
+}
