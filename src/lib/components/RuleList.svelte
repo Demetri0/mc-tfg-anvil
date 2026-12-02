@@ -23,13 +23,17 @@
 <style>
   .rules {
     display: grid;
-    gap: 6px;
+    gap: 2px;
     align-content: start;
   }
   .rule {
     display: flex;
+    align-items: baseline;
     gap: 10px;
     font-size: 14px;
+    padding: 4px 0;
+    /* a thin underline ties each rule to its order across the wide gap */
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   }
   .ord {
     margin-left: auto;
