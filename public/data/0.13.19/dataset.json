@@ -611,7 +611,7 @@
    }
   }
  ],
- "generatedAt": "2026-12-02T20:41:12+00:00",
+ "generatedAt": "2026-12-02T20:43:11+00:00",
  "icons": {
   "atlas": "icons.png",
   "cell": 32,
@@ -737,6 +737,15 @@
    "tier": 1
   },
   {
+   "icon": 785,
+   "key": "iron",
+   "name": {
+    "en": "Iron",
+    "ru": "Железо"
+   },
+   "tier": 2
+  },
+  {
    "icon": 782,
    "key": "wrought_iron",
    "name": {
@@ -778,15 +787,6 @@
    "name": {
     "en": "Brass",
     "ru": "Латунь"
-   },
-   "tier": 2
-  },
-  {
-   "icon": 785,
-   "key": "iron",
-   "name": {
-    "en": "Iron",
-    "ru": "Железо"
    },
    "tier": 2
   },

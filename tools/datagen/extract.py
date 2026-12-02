@@ -22,6 +22,8 @@ EN_FAMILY_OVERRIDE = {'tfc:anvil/{m}_ingot': 'Ingot from High Carbon'}
 REPRESENTATIVE_METALS = ['wrought_iron', 'copper', 'bronze', 'steel']
 # Inputs that are a metal without saying so in their id: the TFC bloom is iron.
 INPUT_METAL = {'tfc:raw_iron_bloom': 'iron', 'tfc:refined_iron_bloom': 'iron'}
+# Metals that must sit right before another in the browse list (iron leads to wrought iron in TFC).
+METAL_RIGHT_BEFORE = {'iron': 'wrought_iron'}
 
 
 def title(s):
@@ -315,6 +317,11 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
                 break
         metals.append(e)
     metals.sort(key=lambda x: (x['tier'], -used[x['key']], x['name']['en']))
+    for first, then in METAL_RIGHT_BEFORE.items():
+        keys = [x['key'] for x in metals]
+        if first in keys and then in keys:
+            moved = metals.pop(keys.index(first))
+            metals.insert([x['key'] for x in metals].index(then), moved)
 
     out_recipes.sort(key=lambda r: r['id'])
     return {'schema': 1, 'packVersion': pack_version, 'generatedAt': generated_at, 'steps': {},

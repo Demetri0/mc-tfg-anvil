@@ -51,6 +51,20 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual([r.get('metal') for r in d['recipes']], ['iron', 'iron'])
         self.assertIn('iron', [m['key'] for m in d['metals']])
 
+    def test_iron_comes_right_before_wrought_iron(self):
+        mats = {**MATERIALS, 'wrought_iron': {'c': 4}, 'steel': {'c': 5}}
+        mk = lambda rid, item, tier: (rid, {'type': 'tfc:anvil', 'input': {'item': item}, 'result': {'item': 'x:y'},
+                                            'tier': tier, 'rules': []})
+        recipes = dict([
+            mk('tfc:anvil/wrought_iron_a', 'tfc:metal/ingot/wrought_iron', 3),
+            mk('tfc:anvil/steel_a', 'tfc:metal/ingot/steel', 3),
+            mk('tfc:anvil/steel_b', 'tfc:metal/ingot/steel', 3),
+            mk('tfc:anvil/bloom', 'tfc:raw_iron_bloom', 4),
+        ])
+        d = X.build_dataset(recipes, X.Names(EN, RU, mats), mats, lambda item: None, {}, '0.13.19', 'x')
+        keys = [m['key'] for m in d['metals']]
+        self.assertEqual(keys.index('iron') + 1, keys.index('wrought_iron'), keys)
+
     def test_recipe_fields(self):
         d = build()
         r = next(r for r in d['recipes'] if r['id'] == 'afc:anvil/tree_tap')
