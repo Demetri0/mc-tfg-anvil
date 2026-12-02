@@ -1,10 +1,10 @@
 <script lang="ts">
+  /** Compact top bar: the title, a chip with the active seed, and the menu button. Both buttons open the menu. */
   import { m } from '../paraglide/messages.js'
+  import { seedLabel } from '../state/seed-label'
   import { appState } from '../state/stores.svelte'
-  import LocaleSwitch from './LocaleSwitch.svelte'
-  import SeedSwitcher from './SeedSwitcher.svelte'
 
-  let { onmanage, brand = true }: { onmanage: () => void; brand?: boolean } = $props()
+  let { onmenu, brand = true }: { onmenu: () => void; brand?: boolean } = $props()
 </script>
 
 <header class="top">
@@ -17,11 +17,22 @@
     <span></span>
   {/if}
   <div class="controls">
-    {#if appState.seeds.length}
-      <SeedSwitcher {onmanage} />
+    {#if appState.activeSeed}
+      <button
+        class="chip"
+        type="button"
+        onclick={onmenu}
+        title={m.seed_chip({ name: seedLabel(appState.activeSeed) })}
+      >
+        <span class="dot" aria-hidden="true"></span>
+        <span class="name">{seedLabel(appState.activeSeed)}</span>
+      </button>
     {/if}
-    <LocaleSwitch />
-    <a class="about" href="#/welcome">{m.nav_about()}</a>
+    <button class="menu" type="button" onclick={onmenu} aria-label={m.nav_menu()}>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
   </div>
 </header>
 {#if appState.newerVersion}
@@ -33,21 +44,30 @@
 <style>
   .top {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 16px;
+    gap: 10px;
+    min-width: 0;
   }
   .brand {
+    flex: 1 1 auto;
+    overflow: hidden;
     display: grid;
     color: inherit;
     text-decoration: none;
-    min-height: 44px;
+    min-height: var(--tap);
     align-content: center;
+    min-width: 0;
+  }
+  .title,
+  .tag {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .title {
     font-family: var(--display);
-    font-size: 24px;
+    font-size: clamp(18px, 5vw, 24px);
     line-height: 1.1;
   }
   .tag {
@@ -55,17 +75,47 @@
     font-size: 12px;
   }
   .controls {
+    flex: none;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
     min-width: 0;
   }
-  .about {
-    color: var(--accent);
-    min-height: 44px;
+  .chip {
     display: inline-flex;
     align-items: center;
+    gap: 8px;
+    min-height: var(--tap);
+    max-width: min(42vw, 220px);
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .chip .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f28a24;
+    box-shadow: 0 0 6px #f28a24;
+  }
+  .chip .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .menu {
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    cursor: pointer;
   }
   .notice {
     margin: 0;

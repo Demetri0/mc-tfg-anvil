@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#14161a" />
+    <script>
+      // apply a manually chosen theme before the first paint (see src/lib/theme.ts)
+      try {
+        const t = localStorage.getItem('mc-tfg-anvil:theme')
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
+      } catch {
+        /* storage blocked: follow the system */
+      }
+    </script>
     <title>TFG Anvil Calculator</title>
   </head>
   <body>

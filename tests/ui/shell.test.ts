@@ -1,5 +1,10 @@
 import { freshApp } from './helpers'
 
+async function fireEventClick(screen: typeof import('@testing-library/svelte').screen, name: string) {
+  const { fireEvent } = await import('@testing-library/svelte')
+  await fireEvent.click(await screen.findByRole('button', { name }))
+}
+
 afterEach(() => vi.unstubAllGlobals())
 
 test('an empty library opens the welcome screen', async () => {
@@ -38,11 +43,10 @@ test('a loading indicator shows while the data loads', async () => {
   expect(await screen.findByText('Loading recipes…')).toBeInTheDocument()
 })
 
-test('the seed switcher lists seeds by name or number', async () => {
-  const { App, render, screen } = await freshApp({ seeds: [{ input: '1', name: 'Home' }, { input: '42' }] })
+test('the header shows the active seed by name or number', async () => {
+  const { App, render, screen } = await freshApp({ seeds: [{ input: '42' }] })
   render(App)
-  const select = (await screen.findByLabelText('Active seed')) as HTMLSelectElement
-  expect([...select.options].map((o) => o.textContent)).toEqual(['Home', 'Seed 42'])
+  expect(await screen.findByRole('button', { name: /Seed 42/ })).toBeInTheDocument()
 })
 
 test('a storage notice shows when localStorage is blocked', async () => {
@@ -75,6 +79,7 @@ test('with storage blocked the language switch is disabled, so a reload cannot w
   const { render, screen } = await import('@testing-library/svelte')
   const { default: App } = await import('../../src/App.svelte')
   render(App)
+  await fireEventClick(screen, 'Menu')
   expect(await screen.findByLabelText('Language')).toBeDisabled()
 })
 

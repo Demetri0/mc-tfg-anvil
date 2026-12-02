@@ -11,7 +11,7 @@
 </script>
 
 <label class="locale">
-  <span class="sr-only">{m.language()}</span>
+  <span class="cap">{m.language()}</span>
   <!-- Switching reloads the page; without storage that would lose the in-memory seeds. -->
   <select
     disabled={!appState.persistent}
@@ -23,3 +23,16 @@
     {/each}
   </select>
 </label>
+
+<style>
+  .locale {
+    display: grid;
+    gap: 6px;
+  }
+  .cap {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+</style>

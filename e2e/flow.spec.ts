@@ -44,10 +44,10 @@ test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
   await expect(page.getByTestId('progress')).toHaveText(/^Done 1 of \d+, work \d+$/)
   await page.screenshot({ path: `test-results/${info.project.name}-2-card.png`, fullPage: true })
 
-  await page.getByRole('button', { name: 'Manage seeds' }).click()
-  await expect(page.getByRole('dialog', { name: 'Seed library' })).toBeVisible()
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
   await noHorizontalOverflow(page)
-  await page.screenshot({ path: `test-results/${info.project.name}-3-seeds.png` })
+  await page.screenshot({ path: `test-results/${info.project.name}-3-menu.png` })
 })
 
 test('on a phone the picker collapses after choosing a recipe', async ({ page }, info) => {
@@ -60,4 +60,26 @@ test('on a phone the picker collapses after choosing a recipe', async ({ page },
   await expect(page.getByLabel('Search recipes')).toBeHidden()
   await page.getByRole('button', { name: 'Change recipe' }).click()
   await expect(page.getByLabel('Search recipes')).toBeVisible()
+})
+
+test('in russian on a phone the header fits and the menu button is on screen', async ({ page }, info) => {
+  // Regression: the long Russian title pushed the menu button off a 360 px screen.
+  test.skip(info.project.name !== 'phone', 'phone layout only')
+  await page.addInitScript(() => {
+    localStorage.setItem('PARAGLIDE_LOCALE', 'ru')
+    localStorage.setItem(
+      'mc-tfg-anvil:v1:state',
+      JSON.stringify({
+        version: 1,
+        seeds: [{ id: 'a', name: '', input: '110251487', createdAt: 'x' }],
+        activeSeedId: 'a',
+      }),
+    )
+  })
+  await page.goto('./')
+  const menu = page.getByRole('button', { name: 'Меню' })
+  await expect(menu).toBeVisible()
+  const box = (await menu.boundingBox())!
+  expect(box.x + box.width).toBeLessThanOrEqual(360)
+  await noHorizontalOverflow(page)
 })

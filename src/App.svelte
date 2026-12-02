@@ -2,13 +2,13 @@
   import { onMount } from 'svelte'
   import Header from './lib/components/Header.svelte'
   import LoadState from './lib/components/LoadState.svelte'
-  import SeedLibrary from './lib/components/SeedLibrary.svelte'
+  import MenuDrawer from './lib/components/MenuDrawer.svelte'
   import { route } from './lib/router.svelte'
   import { appState, datasetState } from './lib/state/stores.svelte'
   import Calculator from './routes/Calculator.svelte'
   import Welcome from './routes/Welcome.svelte'
 
-  let manageOpen = $state(false)
+  let menuOpen = $state(false)
   const screen = $derived(appState.seeds.length === 0 || route.name === 'welcome' ? 'welcome' : 'calculator')
 
   onMount(() => {
@@ -17,7 +17,7 @@
 </script>
 
 <div class="wrap" data-testid="app-root">
-  <Header onmanage={() => (manageOpen = true)} brand={screen !== 'welcome'} />
+  <Header onmenu={() => (menuOpen = true)} brand={screen !== 'welcome'} />
   {#if screen === 'welcome'}
     <Welcome />
   {:else}
@@ -26,7 +26,7 @@
       <Calculator />
     {/if}
   {/if}
-  {#if manageOpen && appState.seeds.length}
-    <SeedLibrary onclose={() => (manageOpen = false)} />
+  {#if menuOpen}
+    <MenuDrawer onclose={() => (menuOpen = false)} />
   {/if}
 </div>
