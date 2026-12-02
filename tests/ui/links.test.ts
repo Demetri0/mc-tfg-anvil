@@ -1,0 +1,57 @@
+import { computeTarget } from '../../src/lib/core/target'
+import { freshApp } from './helpers'
+
+afterEach(() => vi.unstubAllGlobals())
+
+const ID = 'tfc:anvil/copper_pickaxe_head'
+const stored = (store: { getItem(k: string): string | null }) =>
+  JSON.parse(store.getItem('mc-tfg-anvil:v1:state')!) as { seeds: { input: string }[]; activeSeedId: string }
+
+test('a shared link opens the recipe with its seed, adding the seed to an empty library', async () => {
+  const app = await freshApp({ hash: `#/r/${ID}?seed=12345` })
+  app.render(app.App)
+  expect(Number((await app.screen.findByTestId('target')).textContent)).toBe(computeTarget(12345n, ID))
+  expect(stored(app.store).seeds.map((s) => s.input)).toEqual(['12345'])
+})
+
+test('a link with a seed already in the library activates it instead of adding a copy', async () => {
+  const app = await freshApp({
+    seeds: [
+      { input: '1', name: 'A' },
+      { input: '12345', name: 'B' },
+    ],
+    hash: `#/r/${ID}?seed=12345`,
+  })
+  app.render(app.App)
+  await app.screen.findByTestId('target')
+  const s = stored(app.store)
+  expect(s.seeds).toHaveLength(2)
+  expect(s.activeSeedId).toBe('s1')
+})
+
+test('choosing a recipe puts it and the seed in the address', async () => {
+  const app = await freshApp({ seeds: [{ input: '-7347267541319917241' }] })
+  app.render(app.App)
+  await app.fireEvent.click((await app.screen.findAllByTestId('recipe-item'))[0]!)
+  await vi.waitFor(() => expect(location.hash).toBe(`#/r/${ID}?seed=-7347267541319917241`))
+})
+
+test('a custom recipe travels with its rules', async () => {
+  const app = await freshApp({
+    seeds: [{ input: '1' }],
+    hash: '#/r/tfc:anvil/test?seed=1&rules=hit_last,draw_last',
+  })
+  app.render(app.App)
+  expect(await app.screen.findByText('No hit order meets these rules.')).toBeInTheDocument()
+})
+
+test('pasting a new link into the address bar switches to it', async () => {
+  const app = await freshApp({ seeds: [{ input: '1' }] })
+  app.render(app.App)
+  await app.screen.findAllByTestId('recipe-item')
+  location.hash = `#/r/${ID}?seed=777`
+  window.dispatchEvent(new HashChangeEvent('hashchange'))
+  await vi.waitFor(() =>
+    expect(Number(app.screen.getByTestId('target').textContent)).toBe(computeTarget(777n, ID)),
+  )
+})

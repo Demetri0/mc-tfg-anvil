@@ -221,3 +221,22 @@ test('the open menu covers the sticky search bar', async ({ page }) => {
   )
   expect(insideDrawer).toBe(true)
 })
+
+test('a shared link opens the same recipe and target in a fresh browser', async ({ page, context }) => {
+  await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
+  await page.goto('./')
+  await page.getByLabel('World seed').fill(SEED)
+  await page.getByRole('button', { name: 'Start forging' }).click()
+  await page.getByLabel('Search recipes').fill('copper pickaxe head')
+  await page.getByTestId('search-result').first().click()
+  await expect(page.getByTestId('target')).toHaveText(String(target))
+  const link = page.url()
+  expect(link).toContain('#/r/tfc:anvil/copper_pickaxe_head?seed=-7347267541319917241')
+
+  const fresh = await context.browser()!.newContext()
+  const other = await fresh.newPage()
+  await other.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
+  await other.goto(link)
+  await expect(other.getByTestId('target')).toHaveText(String(target))
+  await fresh.close()
+})

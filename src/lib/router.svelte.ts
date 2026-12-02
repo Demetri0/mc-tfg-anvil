@@ -15,7 +15,10 @@ export const route = {
 }
 
 export function navigate(name: RouteName): void {
-  const hash = name === 'welcome' ? '#/welcome' : '#/'
-  if (location.hash !== hash) location.hash = hash
+  if (name === 'welcome') {
+    if (location.hash !== '#/welcome') location.hash = '#/welcome'
+  } else if (location.hash === '#/welcome' || !location.hash.startsWith('#/r/')) {
+    location.hash = '#/' // a shared-recipe hash (#/r/...) already means the calculator: keep it
+  }
   current = name
 }
