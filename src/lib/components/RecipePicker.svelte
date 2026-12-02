@@ -112,7 +112,28 @@
   })
 
   const searching = $derived(query.trim().length > 0)
+  /** Highlighted search result for keyboard choice; -1 = none. */
+  let activeIndex = $state(-1)
   const results = $derived(searching ? rank(allEntries, query, (e) => e.fields) : [])
+
+  function onkeydown(ev: KeyboardEvent) {
+    if (ev.key === 'Escape') {
+      query = ''
+      activeIndex = -1
+      return
+    }
+    if (!searching || !results.length) return
+    const n = results.length
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault()
+      const step = ev.key === 'ArrowDown' ? 1 : -1
+      activeIndex = activeIndex < 0 ? (step > 0 ? 0 : n - 1) : (activeIndex + step + n) % n
+      document.getElementById(`recipe-opt-${activeIndex}`)?.scrollIntoView?.({ block: 'nearest' })
+    } else if (ev.key === 'Enter') {
+      ev.preventDefault()
+      pick(results[Math.max(activeIndex, 0)]!)
+    }
+  }
 
   function pick(e: Entry) {
     if (searching)
@@ -126,7 +147,20 @@
 <section class="picker">
   <label class="search">
     <span class="sr-only">{m.search_label()}</span>
-    <input type="search" bind:value={query} placeholder={m.search_placeholder()} autocomplete="off" />
+    <input
+      type="search"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded={searching && results.length > 0}
+      aria-controls="recipe-results"
+      aria-activedescendant={searching && activeIndex >= 0 ? `recipe-opt-${activeIndex}` : undefined}
+      bind:value={query}
+      oninput={() => (activeIndex = -1)}
+      {onkeydown}
+      placeholder={m.search_placeholder()}
+      autocomplete="off"
+      enterkeyhint="go"
+    />
   </label>
 
   {#if searching}
@@ -166,15 +200,22 @@
     {/if}
   {/if}
 
-  <div class="grid">
-    {#each entries as e (e.recipe.id)}
+  <div class="grid" id="recipe-results" role={searching ? 'listbox' : undefined}>
+    {#each entries as e, i (e.recipe.id)}
       <button
         class="item"
+        class:active={searching && i === activeIndex}
         type="button"
+        id={searching ? `recipe-opt-${i}` : undefined}
+        role={searching ? 'option' : undefined}
+        aria-selected={searching ? i === activeIndex : undefined}
+        tabindex={searching ? -1 : undefined}
         data-testid="recipe-item"
         data-sel={e.sel}
         data-recipe={e.recipe.id}
-        aria-pressed={appState.ui.selected === e.sel && (!e.recipe.metal || e.recipe.metal === metal)}
+        aria-pressed={searching
+          ? undefined
+          : appState.ui.selected === e.sel && (!e.recipe.metal || e.recipe.metal === metal)}
         onclick={() => pick(e)}
       >
         <Icon index={e.recipe.output.icon} />
@@ -269,6 +310,10 @@
     cursor: pointer;
     text-align: left;
     min-width: 0;
+  }
+  .item.active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--panel));
   }
   .item:hover {
     border-color: var(--line);

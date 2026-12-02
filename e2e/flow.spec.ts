@@ -108,3 +108,28 @@ test('search finds by metal and item on the real data, in both languages', async
   await search.fill('tree tap')
   await expect(first).toHaveAttribute('data-recipe', 'afc:anvil/tree_tap')
 })
+
+test('arrow keys and enter choose a search result', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'keyboard flow')
+  await page.addInitScript(() => {
+    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
+    localStorage.setItem(
+      'mc-tfg-anvil:v1:state',
+      JSON.stringify({
+        version: 1,
+        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
+        activeSeedId: 'a',
+      }),
+    )
+  })
+  await page.goto('./')
+  const search = page.getByRole('combobox', { name: 'Search recipes' })
+  await search.fill('bronze hammer')
+  const third = await page.getByRole('option').nth(2).getAttribute('data-recipe')
+  await search.press('ArrowDown')
+  await search.press('ArrowDown')
+  await search.press('ArrowDown')
+  await expect(page.getByRole('option').nth(2)).toHaveAttribute('aria-selected', 'true')
+  await search.press('Enter')
+  await expect(page.locator('.rid code')).toHaveText(third!)
+})
