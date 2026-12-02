@@ -20,7 +20,9 @@
     <a class="about" href="#/welcome">{m.nav_about()}</a>
   </div>
 </header>
-{#if !appState.persistent}
+{#if appState.newerVersion}
+  <p class="notice" role="status">{m.state_newer()}</p>
+{:else if !appState.persistent}
   <p class="notice" role="status">{m.storage_unavailable()}</p>
 {/if}
 

@@ -81,3 +81,16 @@ test('ui state is saved', () => {
   app.setUi({ group: 'armor', metal: 'bronze' })
   expect(JSON.parse(store.getItem(STATE_KEY)!).ui).toEqual({ group: 'armor', metal: 'bronze' })
 })
+
+test('when another tab writes a newer version, this tab stops saving', () => {
+  // Regression: an old tab overwrote the newer document on its next save.
+  const app = createAppState()
+  app.addSeed('1')
+  const newer = JSON.stringify({ version: 2, seeds: [] })
+  store.setItem(STATE_KEY, newer)
+  window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
+  app.addSeed('2')
+  expect(store.getItem(STATE_KEY)).toBe(newer)
+  expect(app.persistent).toBe(false)
+  expect(app.newerVersion).toBe(true)
+})

@@ -15,8 +15,10 @@ export function createAppState() {
   const loaded = loadState()
   let doc = $state<StoredState>(loaded.state)
   let persistent = $state(loaded.persistent)
+  let newerVersion = $state(loaded.newer)
 
   const save = () => {
+    if (newerVersion) return // a newer build owns the stored document: never overwrite it
     if (!saveState($state.snapshot(doc) as StoredState)) persistent = false
   }
 
@@ -24,7 +26,10 @@ export function createAppState() {
     window.addEventListener('storage', (e) => {
       if (e.key !== STATE_KEY) return
       const next = loadState()
-      if (next.persistent) doc = next.state
+      if (next.newer) {
+        newerVersion = true
+        persistent = false
+      } else if (next.persistent && !newerVersion) doc = next.state
     })
   }
 
@@ -43,6 +48,9 @@ export function createAppState() {
     },
     get persistent(): boolean {
       return persistent
+    },
+    get newerVersion(): boolean {
+      return newerVersion
     },
     get ui(): UiState {
       return doc.ui ?? {}

@@ -41,7 +41,19 @@ const isSeed = (x: unknown): x is SeedEntry =>
   typeof x.input === 'string' &&
   typeof x.createdAt === 'string'
 
-/** Upgrade a stored document to the current version; null when it is not a document we understand. */
+const isStrings = (x: unknown): x is string[] => Array.isArray(x) && x.every((r) => typeof r === 'string')
+
+/** Keep only well-formed ui fields, so a bad document can never break every load. */
+function sanitizeUi(raw: Record<string, unknown>): UiState {
+  const ui: UiState = {}
+  for (const k of ['group', 'metal', 'selected'] as const) if (typeof raw[k] === 'string') ui[k] = raw[k]
+  const c = raw.custom
+  if (isObj(c) && typeof c.id === 'string' && isStrings(c.rules))
+    ui.custom = { id: c.id, rules: [...c.rules] }
+  return ui
+}
+
+/** Upgrade a stored document to the current version; null when it is not a version-1 document. */
 export function migrate(raw: unknown): StoredState | null {
   if (!isObj(raw) || raw.version !== 1 || !Array.isArray(raw.seeds)) return null
   const seeds = raw.seeds
@@ -54,8 +66,23 @@ export function migrate(raw: unknown): StoredState | null {
     activeSeedId: active ? (raw.activeSeedId as string) : (seeds[0]?.id ?? null),
   }
   if (typeof raw.sourceId === 'string') s.sourceId = raw.sourceId
-  if (isObj(raw.ui)) s.ui = raw.ui as UiState
+  if (isObj(raw.ui)) s.ui = sanitizeUi(raw.ui)
   return s
+}
+
+/** A document written by a newer build of the app: never touch it. */
+const isNewer = (raw: unknown): boolean => isObj(raw) && typeof raw.version === 'number' && raw.version > 1
+
+/** JSON with sorted keys, to compare documents regardless of key order. */
+const stable = (x: unknown): string =>
+  JSON.stringify(x, (_k, v: unknown) =>
+    isObj(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v,
+  )
+
+/** Did migrate drop anything the user had (seed entries or ui fields)? */
+function lossy(raw: Record<string, unknown>, s: StoredState): boolean {
+  if (Array.isArray(raw.seeds) && raw.seeds.length !== s.seeds.length) return true
+  return isObj(raw.ui) && stable(raw.ui) !== stable(s.ui)
 }
 
 function storage(): Storage | null {
@@ -68,27 +95,46 @@ function storage(): Storage | null {
   }
 }
 
-export function loadState(): { state: StoredState; persistent: boolean } {
-  const s = storage()
-  if (!s) return { state: emptyState(), persistent: false }
-  const text = s.getItem(STATE_KEY)
-  if (text === null) return { state: emptyState(), persistent: true }
-  let state: StoredState | null
+function backup(s: Storage, text: string): void {
   try {
-    state = migrate(JSON.parse(text))
+    s.setItem(CORRUPT_PREFIX + new Date().toISOString(), text)
   } catch {
-    state = null
+    // quota: nothing more we can do
   }
+}
+
+export interface Loaded {
+  state: StoredState
+  /** false: changes stay in memory (storage blocked, or a newer build owns the document) */
+  persistent: boolean
+  /** the stored document belongs to a newer build of the app */
+  newer: boolean
+}
+
+export function loadState(): Loaded {
+  const s = storage()
+  if (!s) return { state: emptyState(), persistent: false, newer: false }
+  const text = s.getItem(STATE_KEY)
+  if (text === null) return { state: emptyState(), persistent: true, newer: false }
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    raw = undefined
+  }
+  if (isNewer(raw)) return { state: emptyState(), persistent: false, newer: true }
+  const state = migrate(raw)
   if (!state) {
+    backup(s, text)
     try {
-      s.setItem(CORRUPT_PREFIX + new Date().toISOString(), text)
       s.removeItem(STATE_KEY)
     } catch {
-      // keep the original in place if it can't be moved
+      // keep the original in place if it can't be removed
     }
-    return { state: emptyState(), persistent: true }
+    return { state: emptyState(), persistent: true, newer: false }
   }
-  return { state, persistent: true }
+  if (lossy(raw as Record<string, unknown>, state)) backup(s, text)
+  return { state, persistent: true, newer: false }
 }
 
 export function saveState(state: StoredState): boolean {

@@ -91,5 +91,6 @@
         "countPlural=*": "{count} hits"
       }
     }
-  ]
+  ],
+  "state_newer": "A newer version of this site is open in another tab. Reload this page; changes made here are not saved."
 }

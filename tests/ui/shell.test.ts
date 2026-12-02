@@ -60,3 +60,34 @@ test('a storage notice shows when localStorage is blocked', async () => {
   render(App)
   expect(await screen.findByText(/blocks local storage/)).toBeInTheDocument()
 })
+
+test('with storage blocked the language switch is disabled, so a reload cannot wipe in-memory seeds', async () => {
+  // Regression: Paraglide reloads the page on a language switch; without storage the seeds were lost.
+  await freshApp()
+  Object.defineProperty(window, 'localStorage', {
+    configurable: true,
+    get() {
+      throw new DOMException('denied')
+    },
+  })
+  vi.resetModules()
+  document.body.innerHTML = ''
+  const { render, screen } = await import('@testing-library/svelte')
+  const { default: App } = await import('../../src/App.svelte')
+  render(App)
+  expect(await screen.findByLabelText('Language')).toBeDisabled()
+})
+
+test('a newer version in another tab shows a reload notice', async () => {
+  const { App, render, screen, store } = await freshApp()
+  store.setItem('mc-tfg-anvil:v1:state', JSON.stringify({ version: 2, seeds: [] }))
+  vi.resetModules()
+  document.body.innerHTML = ''
+  const tl = await import('@testing-library/svelte')
+  const { default: App2 } = await import('../../src/App.svelte')
+  void App
+  void render
+  void screen
+  tl.render(App2)
+  expect(await tl.screen.findByText(/newer version of this site/)).toBeInTheDocument()
+})
