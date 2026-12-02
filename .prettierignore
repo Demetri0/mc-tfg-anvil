@@ -7,3 +7,4 @@ tests/fixtures/
 tools/datagen/tests/fixtures/
 .superpowers/
 package-lock.json
+tools/datagen/materials.json
