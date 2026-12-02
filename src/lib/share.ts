@@ -2,6 +2,7 @@
  * Shareable links in the hash: "#/r/<recipe id>?seed=<seed as typed>[&rules=a,b,c]".
  * The hash keeps GitHub Pages happy (no server routes). Pure: no DOM, no state.
  */
+import { isRecipeId } from './core/ids'
 import { parseRule } from './core/rules'
 
 export interface Link {
@@ -11,8 +12,6 @@ export interface Link {
   /** present (possibly empty) only for a custom recipe that is not in the dataset */
   rules?: string[]
 }
-
-const ID_RE = /^[a-z0-9_.-]+:[a-z0-9_./-]+$/
 
 export function buildHash(l: { recipeId: string; seed: string; rules?: string[] }): string {
   const q = [`seed=${encodeURIComponent(l.seed)}`]
@@ -31,7 +30,7 @@ export function parseHash(hash: string): Link {
   } catch {
     return out
   }
-  if (!ID_RE.test(id)) return out
+  if (!isRecipeId(id)) return out
   out.recipeId = id
   const params = new URLSearchParams(m[2] ?? '')
   const seed = params.get('seed')?.trim()

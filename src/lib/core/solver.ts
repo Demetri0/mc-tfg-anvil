@@ -38,7 +38,7 @@ export function solve(goal: number, rules: Rule[], start = 0): StepId[] | null {
         }
         const k = key(nw, s, a)
         const old = dist.get(k)
-        if (better(nd, old) && !(old && old[0] < nd[0])) {
+        if (better(nd, old)) {
           dist.set(k, nd)
           prev.set(k, [key(w, a, b), s])
           next.set(k, [nw, s, a])

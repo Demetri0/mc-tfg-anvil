@@ -1,5 +1,6 @@
 /** Dataset format v1 (spec §6.4): what every DataSource must produce. Validated with Zod on every load. */
 import { z } from 'zod'
+import { RECIPE_ID_RE } from '../core/ids'
 import { parseRule } from '../core/rules'
 
 export const LOCALES = ['en', 'ru'] as const
@@ -14,7 +15,7 @@ export const LocalizedNameSchema = z.object({ en: z.string().min(1), ru: z.strin
 const RuleString = z.string().refine((r) => parseRule(r) !== null, { message: 'unknown anvil rule' })
 
 const RecipeSchema = z.object({
-  id: z.string().regex(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/),
+  id: z.string().regex(RECIPE_ID_RE),
   rules: z.array(RuleString).max(3),
   tier: z.number().int().nonnegative(),
   input: z.object({

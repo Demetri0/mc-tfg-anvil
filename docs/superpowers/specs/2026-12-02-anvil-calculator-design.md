@@ -62,7 +62,9 @@ This project turns it into a real, maintained static web app:
 
 No SvelteKit: a single-page app with a tiny hash router is enough for GitHub Pages and avoids adapter and prerender setup.
 
-### 6.2 Localization: Paraglide JS 2.x (inlang)
+### 6.2 Localization: Paraglide JS (inlang)
+
+> Implemented with Paraglide 3.x, the current major at build time; the reasoning below still holds.
 
 Chosen because:
 - translations are plain JSON per language (`messages/en.json`, `messages/ru.json`), easy to edit by hand;

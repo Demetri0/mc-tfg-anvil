@@ -1,5 +1,6 @@
 <script lang="ts">
   /** A recipe that is not in the dataset: id + up to three rules, as shown in EMI and on the anvil. */
+  import { isRecipeId } from '../core/ids'
   import type { RuleOrder, RuleType } from '../core/rules'
   import { ruleOrderLabel, ruleTypeLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
@@ -10,7 +11,6 @@
   }: { initial?: { id: string; rules: string[] }; onsubmit: (c: { id: string; rules: string[] }) => void } =
     $props()
 
-  const ID_RE = /^[a-z0-9_.-]+:[a-z0-9_./-]+$/
   const TYPES = Object.keys(ruleTypeLabel) as RuleType[]
   const ORDERS = Object.keys(ruleOrderLabel) as RuleOrder[]
 
@@ -25,7 +25,7 @@
 
   function submit(e: SubmitEvent) {
     e.preventDefault()
-    invalid = !ID_RE.test(id.trim())
+    invalid = !isRecipeId(id.trim())
     if (invalid) return
     onsubmit({ id: id.trim(), rules: slots.filter(([t]) => t).map(([t, o]) => `${t}_${o}`) })
   }
@@ -49,7 +49,7 @@
     {#each slots as slot, i (i)}
       <div class="row">
         <select bind:value={slot[0]} aria-label={m.custom_rule_type({ n: i + 1 })}>
-          <option value="">—</option>
+          <option value="">{m.rule_none()}</option>
           {#each TYPES as t (t)}<option value={t}>{ruleTypeLabel[t]()}</option>{/each}
         </select>
         <select bind:value={slot[1]} aria-label={m.custom_rule_order({ n: i + 1 })}>

@@ -79,13 +79,8 @@ def main():
         raise SystemExit('no tfc:anvil recipes found; run /kubejs export in game first')
 
     atlas = Atlas()
-    missing = []
-
     def icon_fn(item):
-        i = atlas.add(item, renderer.render(item))
-        if i is None:
-            missing.append(item)
-        return i
+        return atlas.add(item, renderer.render(item))
 
     def gt_parse(item):
         g = renderer.gt_parse(item)

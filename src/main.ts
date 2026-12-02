@@ -8,6 +8,9 @@ import '@fontsource/jetbrains-mono/500.css'
 import '@fontsource/jetbrains-mono/700.css'
 import './app.css'
 import App from './App.svelte'
+import { applyTheme, getTheme } from './lib/theme'
+
+applyTheme(getTheme()) // also sets the browser bar colour for the current theme
 
 const app = mount(App, { target: document.getElementById('app')! })
 

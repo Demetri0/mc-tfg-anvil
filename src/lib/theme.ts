@@ -19,10 +19,18 @@ export function getTheme(): Theme {
   return t === 'light' || t === 'dark' ? t : 'system'
 }
 
+/** page background per theme, also used for the phone browser's bar (<meta name="theme-color">) */
+const BAR_COLOR = { light: '#e9ebee', dark: '#14161a' } as const
+
+const systemDark = (): boolean =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches
+
 export function applyTheme(theme: Theme): void {
   const root = document.documentElement
   if (theme === 'system') delete root.dataset.theme
   else root.dataset.theme = theme
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (meta) meta.content = BAR_COLOR[theme === 'system' ? (systemDark() ? 'dark' : 'light') : theme]
 }
 
 export function setTheme(theme: Theme): void {

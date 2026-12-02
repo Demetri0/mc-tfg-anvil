@@ -2,6 +2,7 @@
   /** Target, rules and hit plan for one recipe and seed, with tap-to-mark progress. */
   import { parseRule } from '../core/rules'
   import { formatPlan, simulate, solve } from '../core/solver'
+  import { onDestroy } from 'svelte'
   import { computeTarget } from '../core/target'
   import { m } from '../paraglide/messages.js'
   import { holdWakeLock } from '../wake-lock'
@@ -24,7 +25,6 @@
     inputAlt,
     icon,
     tier,
-    ondone,
   }: {
     recipeId: string
     rules: string[]
@@ -38,7 +38,6 @@
     inputAlt?: string
     icon?: number
     tier?: number
-    ondone?: (done: number, total: number) => void
   } = $props()
 
   let done = $state(0)
@@ -49,14 +48,12 @@
   const work = $derived(plan ? simulate(plan, done) : 0)
   const tail = $derived(plan ? plan.slice(-3).reverse() : null)
 
-  $effect(() => {
-    holdWakeLock(plan !== null && done > 0 && done < plan.length)
-    return () => holdWakeLock(false)
-  })
+  // keep the screen on while hammering; released when the plan is done, reset or the card goes away
+  $effect(() => holdWakeLock(plan !== null && done > 0 && done < plan.length))
+  onDestroy(() => holdWakeLock(false))
 
   function mark(n: number) {
     done = n
-    ondone?.(n, plan?.length ?? 0)
   }
 
   async function copy() {

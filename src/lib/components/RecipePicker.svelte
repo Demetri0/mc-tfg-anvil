@@ -57,7 +57,7 @@
                 ({altName(x.name, locale)})
               </span>{/if}
           </span>
-          <span class="t">T{x.tier}</span>
+          <span class="t">{m.tier_short({ tier: x.tier })}</span>
         </button>
       {/each}
     </div>

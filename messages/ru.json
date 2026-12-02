@@ -123,5 +123,7 @@
   "search_shortcut": "Ctrl K",
   "card_from": "Из",
   "link_unknown_recipe": "Рецепт из ссылки не найден в этих данных: {id}",
-  "seed_use_named": "Выбрать {name}"
+  "seed_use_named": "Выбрать {name}",
+  "tier_short": "T{tier}",
+  "rule_none": "—"
 }

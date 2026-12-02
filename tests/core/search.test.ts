@@ -56,3 +56,12 @@ test('stems are not used for english words', () => {
 test('unrelated russian words with a short shared start do not match', () => {
   expect(score('медведь', 'медь')).toBe(0)
 })
+
+test('recipe ids do not count as initials', () => {
+  // Regression (review M-1): "ta" put tfc:anvil/... ids (initials t-a) above "Tree Tap".
+  const list = [
+    { n: 'Blowpipe', id: 'tfc:anvil/blowpipe' },
+    { n: 'Tree Tap', id: 'afc:anvil/tree_tap' },
+  ]
+  expect(rank(list, 'ta', (x) => [x.n, x.id])[0]!.n).toBe('Tree Tap')
+})

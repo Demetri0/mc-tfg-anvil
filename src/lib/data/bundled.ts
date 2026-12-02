@@ -30,10 +30,3 @@ export function createBundledSource(
     },
   }
 }
-
-/** URL of a file next to a bundled dataset (icon atlases). */
-export const bundledAssetUrl = (
-  packVersion: string,
-  file: string,
-  baseUrl: string = import.meta.env.BASE_URL,
-) => `${baseUrl}data/${packVersion}/${file}`

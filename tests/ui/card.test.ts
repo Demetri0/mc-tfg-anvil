@@ -128,3 +128,16 @@ test('in russian the card shows english names in brackets', async () => {
   expect(app.screen.getByTestId('card-title').textContent).toMatch(/оголовье кирки\s*\(Pickaxe Head\)/)
   expect(app.screen.getByTestId('card-input').textContent).toMatch(/\(Copper Ingot\)/)
 })
+
+test('the wake lock is not released between hits', async () => {
+  // Regression (review M-3): every chip tap released and re-requested the screen lock.
+  const calls: boolean[] = []
+  vi.doMock('../../src/lib/wake-lock', () => ({ holdWakeLock: (on: boolean) => calls.push(on) }))
+  const { screen, fireEvent } = await openPickaxe()
+  const chips = screen.getAllByTestId('chip')
+  await fireEvent.click(chips[0]!)
+  await fireEvent.click(chips[1] ?? chips[0]!)
+  const afterFirstHit = calls.slice(calls.indexOf(true))
+  expect(afterFirstHit).not.toContain(false)
+  vi.doUnmock('../../src/lib/wake-lock')
+})

@@ -6,7 +6,11 @@ An anvil calculator for [TerraFirmaGreg-Modern](https://github.com/TerraFirmaGre
 - Russian and English interface.
 - Works on a phone lying next to your keyboard.
 
-Recipe data: TerraFirmaGreg-Modern 0.13.19. Live site (after the first deploy): `https://<github user>.github.io/mc-tfg-anvil/`.
+Live site: **https://demetri0.github.io/mc-tfg-anvil/** · recipe data: TerraFirmaGreg-Modern 0.13.19.
+
+- Search any recipe from anywhere with **Ctrl+K** (⌘K on a Mac), by item and metal: "copper axe", "медный топор".
+- The address always holds the chosen recipe and seed: copy it to share exactly what you see.
+- Light, dark or automatic theme; Russian names come with the English ones in brackets.
 
 Unofficial fan project; see `NOTICE.md` for asset credits.
 

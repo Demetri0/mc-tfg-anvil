@@ -5,6 +5,8 @@
  * initials of a field (90): "rib" finds "Refined Iron Bloom". 0 = no match.
  */
 
+import { isRecipeId } from './ids'
+
 const norm = (x: string): string => x.toLowerCase().replace(/ё/g, 'е')
 const words = (x: string): string[] =>
   norm(x)
@@ -98,11 +100,14 @@ export function score(query: string, ...fields: string[]): number {
   const ts = words(query)
   if (!ts.length) return 1
   if (ts.length === 1 && ts[0]!.length >= 2) {
-    const initials = fields.map((f) =>
-      words(f)
-        .map((w) => w[0])
-        .join(''),
-    )
+    // initials of names only: a recipe id ("tfc:anvil/...") would make every "ta…" query match it
+    const initials = fields
+      .filter((f) => !isRecipeId(f))
+      .map((f) =>
+        words(f)
+          .map((w) => w[0])
+          .join(''),
+      )
     if (initials.some((x) => x.length >= 2 && x.startsWith(ts[0]!))) return 90
   }
   const ws = fields.flatMap(words)

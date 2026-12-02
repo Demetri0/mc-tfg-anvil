@@ -17,6 +17,7 @@
   --body: 'IBM Plex Sans', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   --tap: 44px;
+  --search-bar-h: 58px; /* height of the sticky search bar; sticky elements sit below it */
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {

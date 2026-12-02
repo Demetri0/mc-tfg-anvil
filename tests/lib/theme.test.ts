@@ -39,3 +39,15 @@ test('works without storage', () => {
   expect(() => setTheme('dark')).not.toThrow()
   expect(document.documentElement.dataset.theme).toBe('dark')
 })
+
+test('the browser bar colour follows the chosen theme', () => {
+  // Regression (review M-10): <meta name="theme-color"> stayed dark in the light theme.
+  const meta = document.createElement('meta')
+  meta.name = 'theme-color'
+  document.head.append(meta)
+  setTheme('light')
+  expect(meta.content).toBe('#e9ebee')
+  setTheme('dark')
+  expect(meta.content).toBe('#14161a')
+  meta.remove()
+})
