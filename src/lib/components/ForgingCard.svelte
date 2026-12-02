@@ -4,6 +4,7 @@
   import { simulate, solve } from '../core/solver'
   import { computeTarget } from '../core/target'
   import { m } from '../paraglide/messages.js'
+  import { holdWakeLock } from '../wake-lock'
   import HeatScale from './HeatScale.svelte'
   import Icon from './Icon.svelte'
   import PlanChips from './PlanChips.svelte'
@@ -36,6 +37,11 @@
   const plan = $derived(solve(goal, rules))
   const work = $derived(plan ? simulate(plan, done) : 0)
   const tail = $derived(plan ? plan.slice(-3).reverse() : null)
+
+  $effect(() => {
+    holdWakeLock(plan !== null && done > 0 && done < plan.length)
+    return () => holdWakeLock(false)
+  })
 
   function mark(n: number) {
     done = n

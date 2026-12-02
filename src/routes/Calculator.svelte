@@ -7,11 +7,20 @@
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { appState, datasetState } from '../lib/state/stores.svelte'
+  import { MediaQuery } from 'svelte/reactivity'
 
   const locale = currentLocale()
+  const narrow = new MediaQuery('max-width: 720px')
+  let pickerOpen = $state(false)
   const dataset = $derived(datasetState.dataset!)
 
   const recipe = $derived(resolveSelection(dataset, appState.ui.selected, appState.ui.metal))
+  /** Select a recipe; on a phone, fold the picker away and bring the card into view. */
+  function choose(sel: string, custom?: { id: string; rules: string[] }) {
+    appState.setUi(custom ? { selected: sel, custom } : { selected: sel })
+    pickerOpen = false
+    if (narrow.current) window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   const custom = $derived(appState.ui.selected === 'custom' ? appState.ui.custom : undefined)
 
   const card = $derived.by(() => {
@@ -46,12 +55,12 @@
     <p class="note">{m.card_pick()}</p>
   {/if}
 
-  <RecipePicker {dataset} {locale} onselect={(sel) => appState.setUi({ selected: sel })} />
-
-  <CustomRecipe
-    initial={appState.ui.custom}
-    onsubmit={(c) => appState.setUi({ selected: 'custom', custom: c })}
-  />
+  {#if narrow.current && card && !pickerOpen}
+    <button class="btn change" type="button" onclick={() => (pickerOpen = true)}>{m.picker_change()}</button>
+  {:else}
+    <RecipePicker {dataset} {locale} onselect={choose} />
+    <CustomRecipe initial={appState.ui.custom} onsubmit={(c) => choose('custom', c)} />
+  {/if}
 
   <footer class="note">
     <p>{m.footer_formula()}</p>
@@ -65,6 +74,9 @@
     display: grid;
     gap: 16px;
     min-width: 0;
+  }
+  .change {
+    width: 100%;
   }
   footer p {
     margin: 0 0 6px;

@@ -61,6 +61,16 @@
     align-items: center;
     gap: 10px 6px;
   }
+  @media (max-width: 720px) {
+    /* the plan is the main control while hammering: keep it reachable when scrolling */
+    .seq {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--panel);
+      padding: 6px 0;
+    }
+  }
   .sep {
     color: var(--muted);
     font-size: 13px;
