@@ -128,5 +128,6 @@
   "nav_metals": "Metals",
   "nav_choose": "Metal and type",
   "card_tier_plus": "T{tier}+",
-  "card_anvil_label": "Needs an anvil of tier {tier} or higher: {anvil}"
+  "card_anvil_label": "Needs an anvil of tier {tier} or higher: {anvil}",
+  "card_tier_legend": "Tier"
 }

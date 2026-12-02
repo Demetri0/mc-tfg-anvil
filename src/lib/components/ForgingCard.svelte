@@ -24,6 +24,7 @@
     titleAlt,
     anvil,
     inputAlt,
+    inputIcon,
     icon,
     tier,
   }: {
@@ -39,6 +40,7 @@
     /** the anvil the tier needs at least: its name and icon */
     anvil?: { name: string; icon?: number }
     inputAlt?: string
+    inputIcon?: number
     icon?: number
     tier?: number
   } = $props()
@@ -81,29 +83,34 @@
       <div class="sub">
         {subtitle}
       </div>
-      {#if input}
-        <div class="input" data-testid="card-input">
-          <span class="from">{m.card_from()}</span>
-          <b>
-            {input}{#if inputAlt}{SP}<span class="alt">({inputAlt})</span>{/if}
-          </b>
-        </div>
-      {/if}
     </div>
   </div>
 
-  {#if tier !== undefined}
-    <div
-      class="anvil"
-      data-testid="card-anvil"
-      role="img"
-      aria-label={m.card_anvil_label({ anvil: anvil?.name ?? '', tier })}
-      title={anvil?.name}
-    >
-      <Icon index={anvil?.icon} size={32} />
-      <b>{m.card_tier_plus({ tier })}</b>
-    </div>
-  {/if}
+  <div class="badges">
+    {#if input}
+      <div class="input" data-testid="card-input">
+        <span class="legend">{m.card_from()}</span>
+        <Icon index={inputIcon} size={32} />
+        <span class="in-name">
+          <b>{input}</b>
+          {#if inputAlt}{SP}<span class="alt">{inputAlt}</span>{/if}
+        </span>
+      </div>
+    {/if}
+    {#if tier !== undefined}
+      <div
+        class="anvil"
+        data-testid="card-anvil"
+        role="img"
+        aria-label={m.card_anvil_label({ anvil: anvil?.name ?? '', tier })}
+        title={anvil?.name}
+      >
+        <span class="legend" aria-hidden="true">{m.card_tier_legend()}</span>
+        <Icon index={anvil?.icon} size={32} />
+        <b>{m.card_tier_plus({ tier })}</b>
+      </div>
+    {/if}
+  </div>
 
   <div class="target">
     <h2>{m.card_target()}</h2>
@@ -151,18 +158,15 @@
     gap: 16px 28px;
     min-width: 0;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: 'what anvil' 'target rules' 'plan plan' 'rid rid';
+    grid-template-areas: 'what badges' 'target rules' 'plan plan' 'rid rid';
   }
   @media (max-width: 720px) {
     .card {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'what' 'anvil' 'target' 'plan' 'rules' 'rid';
+      grid-template-areas: 'what' 'badges' 'target' 'plan' 'rules' 'rid';
     }
   }
   .anvil {
-    grid-area: anvil;
-    justify-self: end;
-    align-self: start;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -196,36 +200,66 @@
     font-size: 0.7em;
     color: var(--muted);
   }
-  .input .alt {
-    font-size: 0.82em;
-  }
   .sub {
     color: var(--muted);
     font-size: 13px;
   }
+  .badges {
+    grid-area: badges;
+    justify-self: end;
+    align-self: start;
+    display: flex;
+    flex-wrap: nowrap; /* side by side; a long material name wraps inside its badge instead */
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+    padding-top: 8px; /* room for the legends on the borders */
+  }
+  .input,
+  .anvil {
+    position: relative;
+  }
   .input {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
-    margin-top: 6px;
-    padding: 5px 12px;
-    border-radius: 8px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 10px;
     border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
     background: color-mix(in srgb, var(--accent) 14%, var(--panel));
-    max-width: 100%;
+    min-width: 0;
   }
-  .from {
+  /* a label sitting on the badge's top border, like a fieldset legend */
+  .legend {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    transform: translateY(-50%);
+    padding: 0 4px;
+    background: var(--panel);
     font-family: var(--display);
-    font-size: 12px;
+    font-size: 11px;
+    line-height: 1.2;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--accent);
-    flex: none;
+    color: var(--muted);
   }
-  .input b {
-    font-size: 16px;
+  .input .legend {
+    color: var(--accent);
+  }
+  .in-name {
+    display: grid;
+    line-height: 1.2;
+    min-width: 0;
+  }
+  .in-name b {
+    font-size: 15px;
     font-weight: 600;
     overflow-wrap: anywhere;
+  }
+  .in-name .alt {
+    font-size: 12px;
+    color: var(--muted);
   }
   .target {
     grid-area: target;
@@ -304,11 +338,13 @@
   .copy:hover {
     border-color: var(--accent);
   }
-  /* phone: the anvil card goes on its own line under the title, so the title keeps the full width
+  /* phone: the badges go on their own line under the title, so the title keeps the full width
      (after the base rules so it wins) */
   @media (max-width: 720px) {
-    .anvil {
+    .badges {
       justify-self: start;
+      justify-content: flex-start;
+      flex-wrap: wrap;
       margin-top: -8px;
       margin-left: 60px; /* lines up with the title, past the 48 px item icon */
     }

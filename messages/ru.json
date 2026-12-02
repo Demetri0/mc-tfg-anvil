@@ -132,5 +132,6 @@
   "nav_metals": "Металлы",
   "nav_choose": "Металл и тип",
   "card_tier_plus": "T{tier}+",
-  "card_anvil_label": "Нужна наковальня уровня {tier} или выше: {anvil}"
+  "card_anvil_label": "Нужна наковальня уровня {tier} или выше: {anvil}",
+  "card_tier_legend": "Уровень"
 }

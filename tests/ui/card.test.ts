@@ -128,7 +128,10 @@ test('in russian the card shows english names in brackets', async () => {
   app.render(app.App)
   await app.fireEvent.click((await app.screen.findAllByTestId('recipe-item'))[0]!)
   expect(app.screen.getByTestId('card-title').textContent).toMatch(/оголовье кирки\s*\(Pickaxe Head\)/)
-  expect(app.screen.getByTestId('card-input').textContent).toMatch(/\(Copper Ingot\)/)
+  const input = app.screen.getByTestId('card-input')
+  // the English name is a grey second line, without brackets
+  expect(input.querySelector('.alt')!.textContent!.trim()).toBe('Copper Ingot')
+  expect(input.textContent).not.toMatch(/\(Copper Ingot\)/)
 })
 
 test('the wake lock is not released between hits', async () => {
@@ -147,8 +150,16 @@ test('the wake lock is not released between hits', async () => {
 test('the required anvil shows as a mini card with its icon and tier', async () => {
   const { screen } = await openPickaxe()
   const anvil = screen.getByTestId('card-anvil')
-  expect(anvil.textContent!.trim()).toBe('T1+')
+  expect(anvil.querySelector('b')!.textContent!.trim()).toBe('T1+')
+  expect(anvil.querySelector('.legend')!.textContent!.trim()).toBe('Tier')
   expect(anvil.querySelector('.ico')).not.toBeNull()
   expect(anvil).toHaveAccessibleName(/Copper Anvil/)
   expect(screen.queryByText(/anvil tier 1\+/)).toBeNull()
+})
+
+test('the input badge has the material icon and sits next to the anvil badge', async () => {
+  const { screen } = await openPickaxe()
+  const input = screen.getByTestId('card-input')
+  expect(input.querySelector('.ico')).not.toBeNull()
+  expect(input.parentElement).toBe(screen.getByTestId('card-anvil').parentElement)
 })

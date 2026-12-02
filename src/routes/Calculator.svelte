@@ -42,6 +42,7 @@
       subtitle: metal ? withAlt(metal.name, locale) : '',
       input: nameIn(recipe.input.name, locale),
       inputAlt: altName(recipe.input.name, locale),
+      inputIcon: recipe.input.icon,
       icon: recipe.output.icon,
       tier: recipe.tier,
       anvil: (() => {
