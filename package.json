@@ -9,16 +9,18 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.app.json && svelte-check --tsconfig ./tsconfig.test.json && tsc -p tsconfig.node.json",
+    "check": "npm run paraglide && svelte-check --tsconfig ./tsconfig.app.json && svelte-check --tsconfig ./tsconfig.test.json && tsc -p tsconfig.node.json",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "test": "vitest run",
+    "test": "npm run paraglide && vitest run",
     "e2e": "playwright test",
-    "i18n:check": "true",
-    "verify": "npm run check && npm run lint && npm run i18n:check && npm run test"
+    "i18n:check": "node scripts/check-i18n.mjs",
+    "verify": "npm run check && npm run lint && npm run i18n:check && npm run test",
+    "paraglide": "paraglide-js compile --silent --project ./project.inlang --outdir ./src/lib/paraglide --strategy localStorage preferredLanguage baseLocale"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@inlang/paraglide-js": "^3.2.2",
     "@playwright/test": "^1.65.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@testing-library/jest-dom": "^8.0.0",

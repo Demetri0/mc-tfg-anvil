@@ -13,5 +13,6 @@
     "strict": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte"]
+  "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte"],
+  "exclude": ["src/lib/paraglide/server.js", "src/lib/paraglide/server.d.ts"]
 }
