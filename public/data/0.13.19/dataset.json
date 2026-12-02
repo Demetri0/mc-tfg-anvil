@@ -5,7 +5,7 @@
    "key": "createdeco_anvil_m_trapdoor",
    "name": {
     "en": "Trapdoor",
-    "ru": "люк (Create Deco)"
+    "ru": "Люк (Create Deco)"
    }
   },
   {
@@ -13,7 +13,7 @@
    "key": "rnr_anvil_m_mattock_head",
    "name": {
     "en": "Mattock Head",
-    "ru": "кирка-мотыга"
+    "ru": "Кирка-мотыга"
    }
   },
   {
@@ -21,7 +21,7 @@
    "key": "sns_anvil_metal_horseshoe_m",
    "name": {
     "en": "Horseshoe",
-    "ru": "подкова"
+    "ru": "Подкова"
    }
   },
   {
@@ -29,7 +29,7 @@
    "key": "tfc_anvil_m_axe_head",
    "name": {
     "en": "Axe Head",
-    "ru": "топор"
+    "ru": "Топор"
    }
   },
   {
@@ -37,7 +37,7 @@
    "key": "tfc_anvil_m_bars",
    "name": {
     "en": "Bars",
-    "ru": "решётка"
+    "ru": "Решётка"
    }
   },
   {
@@ -45,7 +45,7 @@
    "key": "tfc_anvil_m_bars_double",
    "name": {
     "en": "Bars",
-    "ru": "решётка"
+    "ru": "Решётка"
    }
   },
   {
@@ -53,7 +53,7 @@
    "key": "tfc_anvil_m_bolt_from_ingot",
    "name": {
     "en": "Bolt",
-    "ru": "болт"
+    "ru": "Болт"
    }
   },
   {
@@ -61,7 +61,7 @@
    "key": "tfc_anvil_m_bolt_from_rod",
    "name": {
     "en": "Bolt",
-    "ru": "болт"
+    "ru": "Болт"
    }
   },
   {
@@ -69,7 +69,7 @@
    "key": "tfc_anvil_m_bucket",
    "name": {
     "en": "Bucket",
-    "ru": "ведро"
+    "ru": "Ведро"
    }
   },
   {
@@ -77,7 +77,7 @@
    "key": "tfc_anvil_m_buzzsaw_blade",
    "name": {
     "en": "Buzzsaw Blade",
-    "ru": "диск пилы"
+    "ru": "Диск пилы"
    }
   },
   {
@@ -85,7 +85,7 @@
    "key": "tfc_anvil_m_chainsaw_head",
    "name": {
     "en": "Chainsaw Head",
-    "ru": "шина пилы"
+    "ru": "Шина пилы"
    }
   },
   {
@@ -93,7 +93,7 @@
    "key": "tfc_anvil_m_chisel_head",
    "name": {
     "en": "Chisel Head",
-    "ru": "зубило"
+    "ru": "Зубило"
    }
   },
   {
@@ -101,7 +101,7 @@
    "key": "tfc_anvil_m_drill",
    "name": {
     "en": "Drill Head",
-    "ru": "головка бура"
+    "ru": "Головка бура"
    }
   },
   {
@@ -109,7 +109,7 @@
    "key": "tfc_anvil_m_file_head",
    "name": {
     "en": "File Head",
-    "ru": "напильник"
+    "ru": "Напильник"
    }
   },
   {
@@ -117,7 +117,7 @@
    "key": "tfc_anvil_m_fish_hook",
    "name": {
     "en": "Fish Hook",
-    "ru": "рыболовный крючок"
+    "ru": "Рыболовный крючок"
    }
   },
   {
@@ -125,7 +125,7 @@
    "key": "tfc_anvil_m_hammer_head",
    "name": {
     "en": "Hammer Head",
-    "ru": "молот"
+    "ru": "Молот"
    }
   },
   {
@@ -133,7 +133,7 @@
    "key": "tfc_anvil_m_hoe_head",
    "name": {
     "en": "Hoe Head",
-    "ru": "мотыга"
+    "ru": "Мотыга"
    }
   },
   {
@@ -141,7 +141,7 @@
    "key": "tfc_anvil_m_ingot",
    "name": {
     "en": "Ingot from High Carbon",
-    "ru": "слиток из высокоуглеродистого"
+    "ru": "Слиток из высокоуглеродистого"
    }
   },
   {
@@ -149,7 +149,7 @@
    "key": "tfc_anvil_m_javelin_head",
    "name": {
     "en": "Javelin Head",
-    "ru": "наконечник копья"
+    "ru": "Наконечник копья"
    }
   },
   {
@@ -157,7 +157,7 @@
    "key": "tfc_anvil_m_knife_blade",
    "name": {
     "en": "Knife Head",
-    "ru": "клинок ножа"
+    "ru": "Клинок ножа"
    }
   },
   {
@@ -165,7 +165,7 @@
    "key": "tfc_anvil_m_knife_butchery_head",
    "name": {
     "en": "Butchery Knife Head",
-    "ru": "разделочный нож"
+    "ru": "Разделочный нож"
    }
   },
   {
@@ -173,7 +173,7 @@
    "key": "tfc_anvil_m_lamp",
    "name": {
     "en": "Unfinished Lamp",
-    "ru": "лампа"
+    "ru": "Лампа"
    }
   },
   {
@@ -181,7 +181,7 @@
    "key": "tfc_anvil_m_mace_head",
    "name": {
     "en": "Mace Head",
-    "ru": "булава"
+    "ru": "Булава"
    }
   },
   {
@@ -189,7 +189,7 @@
    "key": "tfc_anvil_m_mining_hammer_head",
    "name": {
     "en": "Mining Hammer Head",
-    "ru": "горный молот"
+    "ru": "Горный молот"
    }
   },
   {
@@ -197,7 +197,7 @@
    "key": "tfc_anvil_m_nugget",
    "name": {
     "en": "Nugget",
-    "ru": "самородок"
+    "ru": "Самородок"
    }
   },
   {
@@ -205,7 +205,7 @@
    "key": "tfc_anvil_m_pickaxe_head",
    "name": {
     "en": "Pickaxe Head",
-    "ru": "наконечник кирки"
+    "ru": "Наконечник кирки"
    }
   },
   {
@@ -213,7 +213,7 @@
    "key": "tfc_anvil_m_propick_head",
    "name": {
     "en": "Prospector's Pick Head",
-    "ru": "кирка старателя"
+    "ru": "Кирка старателя"
    }
   },
   {
@@ -221,7 +221,7 @@
    "key": "tfc_anvil_m_ring_from_ingot",
    "name": {
     "en": "Ring",
-    "ru": "кольцо"
+    "ru": "Кольцо"
    }
   },
   {
@@ -229,7 +229,7 @@
    "key": "tfc_anvil_m_ring_from_rod",
    "name": {
     "en": "Ring",
-    "ru": "кольцо"
+    "ru": "Кольцо"
    }
   },
   {
@@ -237,7 +237,7 @@
    "key": "tfc_anvil_m_rod",
    "name": {
     "en": "Rod",
-    "ru": "стержень"
+    "ru": "Стержень"
    }
   },
   {
@@ -245,7 +245,7 @@
    "key": "tfc_anvil_m_saw_blade",
    "name": {
     "en": "Saw Head",
-    "ru": "полотно пилы"
+    "ru": "Полотно пилы"
    }
   },
   {
@@ -253,7 +253,7 @@
    "key": "tfc_anvil_m_scraping_knife_blade",
    "name": {
     "en": "Scraping Knife Blade",
-    "ru": "скребок"
+    "ru": "Скребок"
    }
   },
   {
@@ -261,7 +261,7 @@
    "key": "tfc_anvil_m_screw_from_ingot",
    "name": {
     "en": "Screw",
-    "ru": "винт"
+    "ru": "Винт"
    }
   },
   {
@@ -269,7 +269,7 @@
    "key": "tfc_anvil_m_screw_from_rod",
    "name": {
     "en": "Screw",
-    "ru": "винт"
+    "ru": "Винт"
    }
   },
   {
@@ -277,7 +277,7 @@
    "key": "tfc_anvil_m_screwdriver_tip",
    "name": {
     "en": "Screwdriver Tip",
-    "ru": "жало отвёртки"
+    "ru": "Жало отвёртки"
    }
   },
   {
@@ -285,7 +285,7 @@
    "key": "tfc_anvil_m_scythe_blade",
    "name": {
     "en": "Scythe Head",
-    "ru": "лезвие косы"
+    "ru": "Лезвие косы"
    }
   },
   {
@@ -293,7 +293,7 @@
    "key": "tfc_anvil_m_sheet",
    "name": {
     "en": "Plate",
-    "ru": "пластина (лист)"
+    "ru": "Пластина (лист)"
    }
   },
   {
@@ -301,7 +301,7 @@
    "key": "tfc_anvil_m_shield",
    "name": {
     "en": "Shield",
-    "ru": "щит"
+    "ru": "Щит"
    }
   },
   {
@@ -309,7 +309,7 @@
    "key": "tfc_anvil_m_shovel_head",
    "name": {
     "en": "Shovel Head",
-    "ru": "лопата"
+    "ru": "Лопата"
    }
   },
   {
@@ -317,7 +317,7 @@
    "key": "tfc_anvil_m_small_gear",
    "name": {
     "en": "Small Gear",
-    "ru": "малая шестерня"
+    "ru": "Малая шестерня"
    }
   },
   {
@@ -325,7 +325,7 @@
    "key": "tfc_anvil_m_small_spring",
    "name": {
     "en": "Small Spring",
-    "ru": "малая пружина"
+    "ru": "Малая пружина"
    }
   },
   {
@@ -333,7 +333,7 @@
    "key": "tfc_anvil_m_spade_head",
    "name": {
     "en": "Spade Head",
-    "ru": "заступ"
+    "ru": "Заступ"
    }
   },
   {
@@ -341,7 +341,7 @@
    "key": "tfc_anvil_m_spring",
    "name": {
     "en": "Spring",
-    "ru": "пружина"
+    "ru": "Пружина"
    }
   },
   {
@@ -349,7 +349,7 @@
    "key": "tfc_anvil_m_sword_blade",
    "name": {
     "en": "Sword Head",
-    "ru": "клинок меча"
+    "ru": "Клинок меча"
    }
   },
   {
@@ -357,7 +357,7 @@
    "key": "tfc_anvil_m_trapdoor",
    "name": {
     "en": "Trapdoor",
-    "ru": "люк"
+    "ru": "Люк"
    }
   },
   {
@@ -365,7 +365,7 @@
    "key": "tfc_anvil_m_tuyere",
    "name": {
     "en": "Tuyere",
-    "ru": "фурма"
+    "ru": "Фурма"
    }
   },
   {
@@ -373,7 +373,7 @@
    "key": "tfc_anvil_m_unfinished_boots",
    "name": {
     "en": "Unfinished Boots",
-    "ru": "заготовка сапог"
+    "ru": "Заготовка сапог"
    }
   },
   {
@@ -381,7 +381,7 @@
    "key": "tfc_anvil_m_unfinished_chestplate",
    "name": {
     "en": "Unfinished Chestplate",
-    "ru": "заготовка нагрудника"
+    "ru": "Заготовка нагрудника"
    }
   },
   {
@@ -389,7 +389,7 @@
    "key": "tfc_anvil_m_unfinished_greaves",
    "name": {
     "en": "Unfinished Greaves",
-    "ru": "заготовка поножей"
+    "ru": "Заготовка поножей"
    }
   },
   {
@@ -397,7 +397,7 @@
    "key": "tfc_anvil_m_unfinished_helmet",
    "name": {
     "en": "Unfinished Helmet",
-    "ru": "заготовка шлема"
+    "ru": "Заготовка шлема"
    }
   },
   {
@@ -405,7 +405,7 @@
    "key": "tfc_anvil_m_wire_cutter_head",
    "name": {
     "en": "Wire Cutter Head",
-    "ru": "кусачки"
+    "ru": "Кусачки"
    }
   },
   {
@@ -413,7 +413,7 @@
    "key": "tfc_anvil_m_wrench_tip",
    "name": {
     "en": "Wrench Tip",
-    "ru": "головка ключа"
+    "ru": "Головка ключа"
    }
   },
   {
@@ -421,7 +421,7 @@
    "key": "tfchotornot_anvil_tong_part_m",
    "name": {
     "en": "Tong Part",
-    "ru": "половинка клещей"
+    "ru": "Половинка клещей"
    }
   },
   {
@@ -429,7 +429,7 @@
    "key": "tfg_anvil_alekiships_oarlock_m",
    "name": {
     "en": "Oarlock",
-    "ru": "уключина"
+    "ru": "Уключина"
    }
   },
   {
@@ -437,7 +437,7 @@
    "key": "tfg_anvil_create_m_bars",
    "name": {
     "en": "Bars",
-    "ru": "решётка (Create)"
+    "ru": "Решётка (Create)"
    }
   },
   {
@@ -445,7 +445,7 @@
    "key": "tfg_anvil_create_m_bars_double",
    "name": {
     "en": "Bars",
-    "ru": "решётка (Create)"
+    "ru": "Решётка (Create)"
    }
   },
   {
@@ -453,7 +453,7 @@
    "key": "tfg_anvil_createdeco_m_bars",
    "name": {
     "en": "Bars",
-    "ru": "решётка (Create Deco)"
+    "ru": "Решётка (Create Deco)"
    }
   },
   {
@@ -461,7 +461,7 @@
    "key": "tfg_anvil_createdeco_m_bars_double",
    "name": {
     "en": "Bars",
-    "ru": "решётка (Create Deco)"
+    "ru": "Решётка (Create Deco)"
    }
   },
   {
@@ -469,7 +469,7 @@
    "key": "tfg_anvil_createdeco_m_bars_overlay",
    "name": {
     "en": "Bars Overlay",
-    "ru": "накладная решётка"
+    "ru": "Накладная решётка"
    }
   },
   {
@@ -477,7 +477,7 @@
    "key": "tfg_anvil_createdeco_m_bars_overlay_double",
    "name": {
     "en": "Bars Overlay",
-    "ru": "накладная решётка"
+    "ru": "Накладная решётка"
    }
   },
   {
@@ -485,7 +485,7 @@
    "key": "tfg_anvil_createdeco_m_door",
    "name": {
     "en": "Door",
-    "ru": "дверь (Create Deco)"
+    "ru": "Дверь (Create Deco)"
    }
   },
   {
@@ -493,7 +493,7 @@
    "key": "tfg_anvil_m_chain",
    "name": {
     "en": "Chain",
-    "ru": "цепь"
+    "ru": "Цепь"
    }
   },
   {
@@ -501,7 +501,7 @@
    "key": "tfg_anvil_m_ingot_to_coin",
    "name": {
     "en": "Coin",
-    "ru": "монета"
+    "ru": "Монета"
    }
   },
   {
@@ -509,7 +509,7 @@
    "key": "tfg_anvil_m_nugget_to_coin",
    "name": {
     "en": "Coin",
-    "ru": "монета"
+    "ru": "Монета"
    }
   },
   {
@@ -517,7 +517,7 @@
    "key": "tfg_anvil_m_spindle_head",
    "name": {
     "en": "Spindle Head",
-    "ru": "головка веретена"
+    "ru": "Головка веретена"
    }
   },
   {
@@ -525,11 +525,11 @@
    "key": "waterflasks_anvil_unfinished_m_flask",
    "name": {
     "en": "Unfinished Flask",
-    "ru": "заготовка фляги"
+    "ru": "Заготовка фляги"
    }
   }
  ],
- "generatedAt": "2026-12-02T15:08:59+00:00",
+ "generatedAt": "2026-12-02T16:37:09+00:00",
  "icons": {
   "atlas": "icons.png",
   "cell": 32,
@@ -542,7 +542,7 @@
    "key": "copper",
    "name": {
     "en": "Copper",
-    "ru": "медь"
+    "ru": "Медь"
    },
    "tier": 1
   },
@@ -551,7 +551,7 @@
    "key": "zinc",
    "name": {
     "en": "Zinc",
-    "ru": "цинк"
+    "ru": "Цинк"
    },
    "tier": 1
   },
@@ -560,7 +560,7 @@
    "key": "gold",
    "name": {
     "en": "Gold",
-    "ru": "золото"
+    "ru": "Золото"
    },
    "tier": 1
   },
@@ -569,7 +569,7 @@
    "key": "tin",
    "name": {
     "en": "Tin",
-    "ru": "олово"
+    "ru": "Олово"
    },
    "tier": 1
   },
@@ -578,7 +578,7 @@
    "key": "lead",
    "name": {
     "en": "Lead",
-    "ru": "свинец"
+    "ru": "Свинец"
    },
    "tier": 1
   },
@@ -587,7 +587,7 @@
    "key": "cupronickel",
    "name": {
     "en": "Cupronickel",
-    "ru": "мельхиор"
+    "ru": "Мельхиор"
    },
    "tier": 1
   },
@@ -596,7 +596,7 @@
    "key": "rose_gold",
    "name": {
     "en": "Rose Gold",
-    "ru": "розовое золото"
+    "ru": "Розовое золото"
    },
    "tier": 1
   },
@@ -605,7 +605,7 @@
    "key": "silver",
    "name": {
     "en": "Silver",
-    "ru": "серебро"
+    "ru": "Серебро"
    },
    "tier": 1
   },
@@ -614,7 +614,7 @@
    "key": "sterling_silver",
    "name": {
     "en": "Sterling Silver",
-    "ru": "стерлинговое серебро"
+    "ru": "Стерлинговое серебро"
    },
    "tier": 1
   },
@@ -623,7 +623,7 @@
    "key": "electrum",
    "name": {
     "en": "Electrum",
-    "ru": "электрум"
+    "ru": "Электрум"
    },
    "tier": 1
   },
@@ -632,7 +632,7 @@
    "key": "bismuth",
    "name": {
     "en": "Bismuth",
-    "ru": "висмут"
+    "ru": "Висмут"
    },
    "tier": 1
   },
@@ -641,7 +641,7 @@
    "key": "nickel",
    "name": {
     "en": "Nickel",
-    "ru": "никель"
+    "ru": "Никель"
    },
    "tier": 1
   },
@@ -650,7 +650,7 @@
    "key": "aluminium_silicate",
    "name": {
     "en": "Aluminium Silicate",
-    "ru": "алюмосиликат"
+    "ru": "Алюмосиликат"
    },
    "tier": 1
   },
@@ -659,7 +659,7 @@
    "key": "bismuth_bronze",
    "name": {
     "en": "Bismuth Bronze",
-    "ru": "висмутовая бронза"
+    "ru": "Висмутовая бронза"
    },
    "tier": 2
   },
@@ -668,7 +668,7 @@
    "key": "black_bronze",
    "name": {
     "en": "Black Bronze",
-    "ru": "чёрная бронза"
+    "ru": "Чёрная бронза"
    },
    "tier": 2
   },
@@ -677,7 +677,7 @@
    "key": "bronze",
    "name": {
     "en": "Bronze",
-    "ru": "бронза"
+    "ru": "Бронза"
    },
    "tier": 2
   },
@@ -686,7 +686,7 @@
    "key": "brass",
    "name": {
     "en": "Brass",
-    "ru": "латунь"
+    "ru": "Латунь"
    },
    "tier": 2
   },
@@ -695,7 +695,7 @@
    "key": "red_alloy",
    "name": {
     "en": "Red Alloy",
-    "ru": "красный сплав"
+    "ru": "Красный сплав"
    },
    "tier": 2
   },
@@ -704,7 +704,7 @@
    "key": "potin",
    "name": {
     "en": "Potin",
-    "ru": "потин"
+    "ru": "Потин"
    },
    "tier": 2
   },
@@ -713,7 +713,7 @@
    "key": "steel",
    "name": {
     "en": "Steel",
-    "ru": "сталь"
+    "ru": "Сталь"
    },
    "tier": 3
   },
@@ -722,7 +722,7 @@
    "key": "wrought_iron",
    "name": {
     "en": "Wrought Iron",
-    "ru": "кованое железо"
+    "ru": "Кованое железо"
    },
    "tier": 3
   },
@@ -731,7 +731,7 @@
    "key": "iron",
    "name": {
     "en": "Iron",
-    "ru": "железо"
+    "ru": "Железо"
    },
    "tier": 3
   },
@@ -740,7 +740,7 @@
    "key": "cobalt_brass",
    "name": {
     "en": "Cobalt Brass",
-    "ru": "кобальтовая латунь"
+    "ru": "Кобальтовая латунь"
    },
    "tier": 3
   },
@@ -749,7 +749,7 @@
    "key": "invar",
    "name": {
     "en": "Invar",
-    "ru": "инвар"
+    "ru": "Инвар"
    },
    "tier": 3
   },
@@ -758,7 +758,7 @@
    "key": "tin_alloy",
    "name": {
     "en": "Tin Alloy",
-    "ru": "оловянный сплав"
+    "ru": "Оловянный сплав"
    },
    "tier": 3
   },
@@ -767,7 +767,7 @@
    "key": "andesite",
    "name": {
     "en": "Andesite",
-    "ru": "андезитовый сплав"
+    "ru": "Андезитовый сплав"
    },
    "tier": 3
   },
@@ -776,7 +776,7 @@
    "key": "cobalt",
    "name": {
     "en": "Cobalt",
-    "ru": "кобальт"
+    "ru": "Кобальт"
    },
    "tier": 3
   },
@@ -785,7 +785,7 @@
    "key": "black_steel",
    "name": {
     "en": "Black Steel",
-    "ru": "чёрная сталь"
+    "ru": "Чёрная сталь"
    },
    "tier": 4
   },
@@ -794,7 +794,7 @@
    "key": "blue_steel",
    "name": {
     "en": "Blue Steel",
-    "ru": "синяя сталь"
+    "ru": "Синяя сталь"
    },
    "tier": 5
   },
@@ -803,7 +803,7 @@
    "key": "red_steel",
    "name": {
     "en": "Red Steel",
-    "ru": "красная сталь"
+    "ru": "Красная сталь"
    },
    "tier": 5
   },
@@ -812,7 +812,7 @@
    "key": "weak_blue_steel",
    "name": {
     "en": "Weak Blue Steel",
-    "ru": "слабая синяя сталь"
+    "ru": "Слабая синяя сталь"
    },
    "tier": 6
   },
@@ -821,7 +821,7 @@
    "key": "weak_red_steel",
    "name": {
     "en": "Weak Red Steel",
-    "ru": "слабая красная сталь"
+    "ru": "Слабая красная сталь"
    },
    "tier": 6
   },
@@ -830,7 +830,7 @@
    "key": "vanadium_steel",
    "name": {
     "en": "Vanadium Steel",
-    "ru": "ванадиевая сталь"
+    "ru": "Ванадиевая сталь"
    },
    "tier": 7
   },
@@ -839,7 +839,7 @@
    "key": "ultimet",
    "name": {
     "en": "Ultimet",
-    "ru": "ультимет"
+    "ru": "Ультимет"
    },
    "tier": 8
   },
@@ -848,7 +848,7 @@
    "key": "boron_carbide",
    "name": {
     "en": "Boron Carbide",
-    "ru": "карбид бора"
+    "ru": "Карбид бора"
    },
    "tier": 8
   },
@@ -857,7 +857,7 @@
    "key": "tungsten_carbide",
    "name": {
     "en": "Tungsten Carbide",
-    "ru": "карбид вольфрама"
+    "ru": "Карбид вольфрама"
    },
    "tier": 9
   },
@@ -866,7 +866,7 @@
    "key": "ostrum_iodide",
    "name": {
     "en": "Ostrum Iodide",
-    "ru": "йодид острума"
+    "ru": "Йодид острума"
    },
    "tier": 9
   }
@@ -880,7 +880,7 @@
     "item": "#forge:ingots/copper",
     "name": {
      "en": "Copper Ingot",
-     "ru": "слиток, медь"
+     "ru": "Медный слиток"
     }
    },
    "output": {
@@ -889,7 +889,7 @@
     "item": "afc:tree_tap",
     "name": {
      "en": "Tree Tap",
-     "ru": "краник для сока"
+     "ru": "Краник для сока"
     }
    },
    "rules": [
@@ -907,7 +907,7 @@
     "item": "#forge:ingots/tin_alloy",
     "name": {
      "en": "Tin Alloy Ingot",
-     "ru": "слиток, оловянный сплав"
+     "ru": "Оловянный сплав (Слиток)"
     }
    },
    "metal": "andesite",
@@ -935,7 +935,7 @@
     "item": "#forge:ingots/brass",
     "name": {
      "en": "Brass Ingot",
-     "ru": "слиток, латунь"
+     "ru": "Латунь (Слиток)"
     }
    },
    "metal": "brass",
@@ -963,7 +963,7 @@
     "item": "#forge:ingots/zinc",
     "name": {
      "en": "Zinc Ingot",
-     "ru": "слиток, цинк"
+     "ru": "Цинк (Слиток)"
     }
    },
    "metal": "zinc",
@@ -989,8 +989,8 @@
    "input": {
     "item": "#forge:double_sheets/wrought_iron",
     "name": {
-     "en": "Wrought Iron Double Plate",
-     "ru": "двойная пластина, кованое железо"
+     "en": "Double Wrought Iron Plate",
+     "ru": "Кованое железо (Двойная пластина)"
     }
    },
    "output": {
@@ -999,7 +999,7 @@
     "item": "firmaciv:cannon_barrel",
     "name": {
      "en": "Cannon Barrel",
-     "ru": "ствол пушки"
+     "ru": "Ствол пушки"
     }
    },
    "rules": [
@@ -1016,7 +1016,7 @@
     "item": "#forge:double_ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Double Ingot",
-     "ru": "двойной слиток, кованое железо"
+     "ru": "Кованое железо (Двойной слиток)"
     }
    },
    "output": {
@@ -1025,7 +1025,7 @@
     "item": "alekiships:cannonball",
     "name": {
      "en": "Cannonball",
-     "ru": "ядро"
+     "ru": "Ядро"
     }
    },
    "rules": [
@@ -1042,7 +1042,7 @@
     "item": "#forge:sheets/brass",
     "name": {
      "en": "Brass Plate",
-     "ru": "пластина, латунь"
+     "ru": "Латунь (Пластина)"
     }
    },
    "output": {
@@ -1051,7 +1051,7 @@
     "item": "firmaciv:unfinished_barometer",
     "name": {
      "en": "Unfinished Barometer",
-     "ru": "заготовка барометра"
+     "ru": "Заготовка барометра"
     }
    },
    "rules": [
@@ -1067,8 +1067,8 @@
    "input": {
     "item": "#forge:double_sheets/brass",
     "name": {
-     "en": "Brass Double Plate",
-     "ru": "двойная пластина, латунь"
+     "en": "Double Brass Plate",
+     "ru": "Латунь (Двойная пластина)"
     }
    },
    "output": {
@@ -1077,7 +1077,7 @@
     "item": "firmaciv:unfinished_nav_clock",
     "name": {
      "en": "Unfinished Navigator's Timepiece",
-     "ru": "заготовка хронометра"
+     "ru": "Заготовка хронометра"
     }
    },
    "rules": [
@@ -1094,7 +1094,7 @@
     "item": "#forge:double_ingots/brass",
     "name": {
      "en": "Brass Double Ingot",
-     "ru": "двойной слиток, латунь"
+     "ru": "Латунь (Двойной слиток)"
     }
    },
    "output": {
@@ -1103,7 +1103,7 @@
     "item": "firmaciv:unfinished_sextant",
     "name": {
      "en": "Unfinished Sextant",
-     "ru": "заготовка секстанта"
+     "ru": "Заготовка секстанта"
     }
    },
    "rules": [
@@ -1120,7 +1120,7 @@
     "item": "#forge:plates/wrought_iron",
     "name": {
      "en": "Wrought Iron Plate",
-     "ru": "пластина, кованое железо"
+     "ru": "Кованое железо (Пластина)"
     }
    },
    "output": {
@@ -1129,7 +1129,7 @@
     "item": "firmalife:pie_pan",
     "name": {
      "en": "Pie Pan",
-     "ru": "форма для пирога"
+     "ru": "Форма для пирога"
     }
    },
    "rules": [
@@ -1146,7 +1146,7 @@
     "item": "#forge:sheets/copper",
     "name": {
      "en": "Copper Plate",
-     "ru": "пластина, медь"
+     "ru": "Медь (Пластина)"
     }
    },
    "output": {
@@ -1155,7 +1155,7 @@
     "item": "firmalife:sprinkler",
     "name": {
      "en": "Sprinkler",
-     "ru": "разбрызгиватель"
+     "ru": "Разбрызгиватель"
     }
    },
    "rules": [
@@ -1172,7 +1172,7 @@
     "item": "#forge:ingots/stainless_steel",
     "name": {
      "en": "Stainless Steel Ingot",
-     "ru": "слиток, нержавеющая сталь"
+     "ru": "Слиток нержавеющей стали"
     }
    },
    "output": {
@@ -1181,7 +1181,7 @@
     "item": "firmalife:stainless_steel_jar_lid",
     "name": {
      "en": "Stainless Steel Jar Lid",
-     "ru": "крышка из нерж. стали"
+     "ru": "Крышка из нерж. стали"
     }
    },
    "rules": [
@@ -1199,7 +1199,7 @@
     "item": "#forge:ingots/bismuth_bronze",
     "name": {
      "en": "Bismuth Bronze Ingot",
-     "ru": "слиток, висмутовая бронза"
+     "ru": "Висмутовая бронза (Слиток)"
     }
    },
    "metal": "bismuth_bronze",
@@ -1227,7 +1227,7 @@
     "item": "#forge:ingots/black_bronze",
     "name": {
      "en": "Black Bronze Ingot",
-     "ru": "слиток, чёрная бронза"
+     "ru": "Чёрная бронза (Слиток)"
     }
    },
    "metal": "black_bronze",
@@ -1255,7 +1255,7 @@
     "item": "#forge:ingots/black_steel",
     "name": {
      "en": "Black Steel Ingot",
-     "ru": "слиток, чёрная сталь"
+     "ru": "Чёрная сталь (Слиток)"
     }
    },
    "metal": "black_steel",
@@ -1283,7 +1283,7 @@
     "item": "#forge:ingots/blue_steel",
     "name": {
      "en": "Blue Steel Ingot",
-     "ru": "слиток, синяя сталь"
+     "ru": "Синяя сталь (Слиток)"
     }
    },
    "metal": "blue_steel",
@@ -1311,7 +1311,7 @@
     "item": "#forge:ingots/bronze",
     "name": {
      "en": "Bronze Ingot",
-     "ru": "слиток, бронза"
+     "ru": "Бронза (Слиток)"
     }
    },
    "metal": "bronze",
@@ -1339,7 +1339,7 @@
     "item": "#forge:ingots/copper",
     "name": {
      "en": "Copper Ingot",
-     "ru": "слиток, медь"
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -1367,7 +1367,7 @@
     "item": "#forge:ingots/red_steel",
     "name": {
      "en": "Red Steel Ingot",
-     "ru": "слиток, красная сталь"
+     "ru": "Красная сталь (Слиток)"
     }
    },
    "metal": "red_steel",
@@ -1395,7 +1395,7 @@
     "item": "#forge:ingots/steel",
     "name": {
      "en": "Steel Ingot",
-     "ru": "слиток, сталь"
+     "ru": "Стальной слиток"
     }
    },
    "metal": "steel",
@@ -1423,7 +1423,7 @@
     "item": "#forge:ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Ingot",
-     "ru": "слиток, кованое железо"
+     "ru": "Кованое железо (Слиток)"
     }
    },
    "metal": "wrought_iron",
@@ -1450,7 +1450,7 @@
     "item": "#forge:plates/wrought_iron",
     "name": {
      "en": "Wrought Iron Plate",
-     "ru": "пластина, кованое железо"
+     "ru": "Кованое железо (Пластина)"
     }
    },
    "output": {
@@ -1459,7 +1459,7 @@
     "item": "sns:buckle",
     "name": {
      "en": "Buckle",
-     "ru": "пряжка"
+     "ru": "Пряжка"
     }
    },
    "rules": [
@@ -1476,7 +1476,7 @@
     "item": "#forge:plates/steel",
     "name": {
      "en": "Steel Plate",
-     "ru": "пластина, сталь"
+     "ru": "Сталь (Пластина)"
     }
    },
    "output": {
@@ -1485,7 +1485,7 @@
     "item": "sns:buckle",
     "name": {
      "en": "Buckle",
-     "ru": "пряжка ×2"
+     "ru": "Пряжка ×2"
     }
    },
    "rules": [
@@ -1503,7 +1503,7 @@
     "item": "#forge:rods/black_steel",
     "name": {
      "en": "Black Steel Rod",
-     "ru": "стержень, чёрная сталь"
+     "ru": "Чёрная сталь (Стержень)"
     }
    },
    "metal": "black_steel",
@@ -1531,7 +1531,7 @@
     "item": "#forge:rods/blue_steel",
     "name": {
      "en": "Blue Steel Rod",
-     "ru": "стержень, синяя сталь"
+     "ru": "Синяя сталь (Стержень)"
     }
    },
    "metal": "blue_steel",
@@ -1559,7 +1559,7 @@
     "item": "#forge:rods/red_steel",
     "name": {
      "en": "Red Steel Rod",
-     "ru": "стержень, красная сталь"
+     "ru": "Красная сталь (Стержень)"
     }
    },
    "metal": "red_steel",
@@ -1587,7 +1587,7 @@
     "item": "#forge:rods/steel",
     "name": {
      "en": "Steel Rod",
-     "ru": "стержень, сталь"
+     "ru": "Стальной стержень"
     }
    },
    "metal": "steel",
@@ -1839,7 +1839,7 @@
     "item": "#forge:ingots/bismuth_bronze",
     "name": {
      "en": "Bismuth Bronze Ingot",
-     "ru": "слиток, висмутовая бронза"
+     "ru": "Висмутовая бронза (Слиток)"
     }
    },
    "metal": "bismuth_bronze",
@@ -1978,7 +1978,7 @@
     "item": "#forge:ingots/bismuth_bronze",
     "name": {
      "en": "Bismuth Bronze Ingot",
-     "ru": "слиток, висмутовая бронза"
+     "ru": "Висмутовая бронза (Слиток)"
     }
    },
    "metal": "bismuth_bronze",
@@ -2062,7 +2062,7 @@
     "item": "#forge:ingots/bismuth_bronze",
     "name": {
      "en": "Bismuth Bronze Ingot",
-     "ru": "слиток, висмутовая бронза"
+     "ru": "Висмутовая бронза (Слиток)"
     }
    },
    "metal": "bismuth_bronze",
@@ -2090,7 +2090,7 @@
     "item": "#forge:double_ingots/bismuth_bronze",
     "name": {
      "en": "Bismuth Bronze Double Ingot",
-     "ru": "двойной слиток, висмутовая бронза"
+     "ru": "Висмутовая бронза (Двойной слиток)"
     }
    },
    "metal": "bismuth_bronze",
@@ -2201,7 +2201,7 @@
     "item": "#forge:ingots/bismuth_bronze",
     "name": {
      "en": "Bismuth Bronze Ingot",
-     "ru": "слиток, висмутовая бронза"
+     "ru": "Висмутовая бронза (Слиток)"
     }
    },
    "metal": "bismuth_bronze",
@@ -3145,7 +3145,7 @@
     "item": "#forge:ingots/black_bronze",
     "name": {
      "en": "Black Bronze Ingot",
-     "ru": "слиток, чёрная бронза"
+     "ru": "Чёрная бронза (Слиток)"
     }
    },
    "metal": "black_bronze",
@@ -3284,7 +3284,7 @@
     "item": "#forge:ingots/black_bronze",
     "name": {
      "en": "Black Bronze Ingot",
-     "ru": "слиток, чёрная бронза"
+     "ru": "Чёрная бронза (Слиток)"
     }
    },
    "metal": "black_bronze",
@@ -3368,7 +3368,7 @@
     "item": "#forge:ingots/black_bronze",
     "name": {
      "en": "Black Bronze Ingot",
-     "ru": "слиток, чёрная бронза"
+     "ru": "Чёрная бронза (Слиток)"
     }
    },
    "metal": "black_bronze",
@@ -3396,7 +3396,7 @@
     "item": "#forge:double_ingots/black_bronze",
     "name": {
      "en": "Black Bronze Double Ingot",
-     "ru": "двойной слиток, чёрная бронза"
+     "ru": "Чёрная бронза (Двойной слиток)"
     }
    },
    "metal": "black_bronze",
@@ -3507,7 +3507,7 @@
     "item": "#forge:ingots/black_bronze",
     "name": {
      "en": "Black Bronze Ingot",
-     "ru": "слиток, чёрная бронза"
+     "ru": "Чёрная бронза (Слиток)"
     }
    },
    "metal": "black_bronze",
@@ -4313,7 +4313,7 @@
     "item": "#forge:ingots/black_steel",
     "name": {
      "en": "Black Steel Ingot",
-     "ru": "слиток, чёрная сталь"
+     "ru": "Чёрная сталь (Слиток)"
     }
    },
    "metal": "black_steel",
@@ -4480,7 +4480,7 @@
     "item": "#forge:ingots/black_steel",
     "name": {
      "en": "Black Steel Ingot",
-     "ru": "слиток, чёрная сталь"
+     "ru": "Чёрная сталь (Слиток)"
     }
    },
    "metal": "black_steel",
@@ -4564,7 +4564,7 @@
     "item": "#forge:ingots/black_steel",
     "name": {
      "en": "Black Steel Ingot",
-     "ru": "слиток, чёрная сталь"
+     "ru": "Чёрная сталь (Слиток)"
     }
    },
    "metal": "black_steel",
@@ -4592,7 +4592,7 @@
     "item": "#forge:double_ingots/black_steel",
     "name": {
      "en": "Black Steel Double Ingot",
-     "ru": "двойной слиток, чёрная сталь"
+     "ru": "Чёрная сталь (Двойной слиток)"
     }
    },
    "metal": "black_steel",
@@ -4703,7 +4703,7 @@
     "item": "#forge:ingots/black_steel",
     "name": {
      "en": "Black Steel Ingot",
-     "ru": "слиток, чёрная сталь"
+     "ru": "Чёрная сталь (Слиток)"
     }
    },
    "metal": "black_steel",
@@ -5340,7 +5340,7 @@
     "item": "#forge:rods/brass",
     "name": {
      "en": "Brass Rod",
-     "ru": "стержень, латунь"
+     "ru": "Латунный стержень"
     }
    },
    "output": {
@@ -5349,7 +5349,7 @@
     "item": "tfc:blowpipe",
     "name": {
      "en": "Blowpipe",
-     "ru": "стеклодувная трубка"
+     "ru": "Стеклодувная трубка"
     }
    },
    "rules": [
@@ -5507,7 +5507,7 @@
     "item": "#forge:sheets/blue_steel",
     "name": {
      "en": "Blue Steel Plate",
-     "ru": "пластина, синяя сталь"
+     "ru": "Синяя сталь (Пластина)"
     }
    },
    "metal": "blue_steel",
@@ -5591,7 +5591,7 @@
     "item": "#forge:ingots/blue_steel",
     "name": {
      "en": "Blue Steel Ingot",
-     "ru": "слиток, синяя сталь"
+     "ru": "Синяя сталь (Слиток)"
     }
    },
    "metal": "blue_steel",
@@ -5786,7 +5786,7 @@
     "item": "#forge:ingots/blue_steel",
     "name": {
      "en": "Blue Steel Ingot",
-     "ru": "слиток, синяя сталь"
+     "ru": "Синяя сталь (Слиток)"
     }
    },
    "metal": "blue_steel",
@@ -5870,7 +5870,7 @@
     "item": "#forge:ingots/blue_steel",
     "name": {
      "en": "Blue Steel Ingot",
-     "ru": "слиток, синяя сталь"
+     "ru": "Синяя сталь (Слиток)"
     }
    },
    "metal": "blue_steel",
@@ -5898,7 +5898,7 @@
     "item": "#forge:double_ingots/blue_steel",
     "name": {
      "en": "Blue Steel Double Ingot",
-     "ru": "двойной слиток, синяя сталь"
+     "ru": "Синяя сталь (Двойной слиток)"
     }
    },
    "metal": "blue_steel",
@@ -6009,7 +6009,7 @@
     "item": "#forge:ingots/blue_steel",
     "name": {
      "en": "Blue Steel Ingot",
-     "ru": "слиток, синяя сталь"
+     "ru": "Синяя сталь (Слиток)"
     }
    },
    "metal": "blue_steel",
@@ -6646,7 +6646,8 @@
    "input": {
     "item": "tfg:double_boron_carbide_plate",
     "name": {
-     "en": "Double Boron Carbide Plate"
+     "en": "Double Boron Carbide Plate",
+     "ru": "Карбид бора (Двойная пластина)"
     }
    },
    "metal": "boron_carbide",
@@ -6655,7 +6656,8 @@
     "icon": 66,
     "item": "tfg:boron_carbide_buzz_saw_blade",
     "name": {
-     "en": "Boron Carbide Buzzsaw Blade"
+     "en": "Boron Carbide Buzzsaw Blade",
+     "ru": "Диск пилы (Карбид бора)"
     }
    },
    "rules": [
@@ -6672,7 +6674,8 @@
    "input": {
     "item": "tfg:boron_carbide_double_ingot",
     "name": {
-     "en": "Boron Carbide Double Ingot"
+     "en": "Boron Carbide Double Ingot",
+     "ru": "Карбид бора (Двойной слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6681,7 +6684,8 @@
     "icon": 75,
     "item": "tfg:boron_carbide_chainsaw_head",
     "name": {
-     "en": "Boron Carbide Chainsaw Head"
+     "en": "Boron Carbide Chainsaw Head",
+     "ru": "Цепная пила (Карбид бора)"
     }
    },
    "rules": [
@@ -6698,7 +6702,8 @@
    "input": {
     "item": "tfg:boron_carbide_block",
     "name": {
-     "en": "Block of Boron Carbide"
+     "en": "Block of Boron Carbide",
+     "ru": "Карбид бора (Блок)"
     }
    },
    "metal": "boron_carbide",
@@ -6707,7 +6712,8 @@
     "icon": 91,
     "item": "tfg:boron_carbide_drill_head",
     "name": {
-     "en": "Boron Carbide Drill Head"
+     "en": "Boron Carbide Drill Head",
+     "ru": "Сверло (Карбид бора)"
     }
    },
    "rules": [
@@ -6724,7 +6730,8 @@
    "input": {
     "item": "tfg:boron_carbide_ingot",
     "name": {
-     "en": "Boron Carbide Ingot"
+     "en": "Boron Carbide Ingot",
+     "ru": "Карбид бора (Слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6733,7 +6740,8 @@
     "icon": 102,
     "item": "tfg:boron_carbide_file_head",
     "name": {
-     "en": "Boron Carbide File Head"
+     "en": "Boron Carbide File Head",
+     "ru": "Оголовье напильника (Карбид бора)"
     }
    },
    "rules": [
@@ -6750,7 +6758,8 @@
    "input": {
     "item": "tfg:boron_carbide_ingot",
     "name": {
-     "en": "Boron Carbide Ingot"
+     "en": "Boron Carbide Ingot",
+     "ru": "Карбид бора (Слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6759,7 +6768,8 @@
     "icon": 125,
     "item": "tfg:boron_carbide_hammer_head",
     "name": {
-     "en": "Boron Carbide Hammer Head"
+     "en": "Boron Carbide Hammer Head",
+     "ru": "Оголовье молота (Карбид бора)"
     }
    },
    "rules": [
@@ -6775,7 +6785,8 @@
    "input": {
     "item": "tfg:boron_carbide_ingot",
     "name": {
-     "en": "Boron Carbide Ingot"
+     "en": "Boron Carbide Ingot",
+     "ru": "Карбид бора (Слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6784,7 +6795,8 @@
     "icon": 139,
     "item": "tfg:boron_carbide_hoe_head",
     "name": {
-     "en": "Boron Carbide Hoe Head"
+     "en": "Boron Carbide Hoe Head",
+     "ru": "Оголовье мотыги (Карбид бора)"
     }
    },
    "rules": [
@@ -6801,7 +6813,8 @@
    "input": {
     "item": "tfg:boron_carbide_ingot",
     "name": {
-     "en": "Boron Carbide Ingot"
+     "en": "Boron Carbide Ingot",
+     "ru": "Карбид бора (Слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6810,7 +6823,8 @@
     "icon": 166,
     "item": "tfg:boron_carbide_knife_head",
     "name": {
-     "en": "Boron Carbide Knife Head"
+     "en": "Boron Carbide Knife Head",
+     "ru": "Оголовье ножа (Карбид бора)"
     }
    },
    "rules": [
@@ -6827,7 +6841,8 @@
    "input": {
     "item": "tfg:boron_carbide_ingot",
     "name": {
-     "en": "Boron Carbide Ingot"
+     "en": "Boron Carbide Ingot",
+     "ru": "Карбид бора (Слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6836,7 +6851,8 @@
     "icon": 180,
     "item": "tfg:boron_carbide_butchery_knife_head",
     "name": {
-     "en": "Boron Carbide Butchery Knife Head"
+     "en": "Boron Carbide Butchery Knife Head",
+     "ru": "Оголовье тесака (Карбид бора)"
     }
    },
    "rules": [
@@ -6853,7 +6869,8 @@
    "input": {
     "item": "tfg:boron_carbide_ingot",
     "name": {
-     "en": "Boron Carbide Ingot"
+     "en": "Boron Carbide Ingot",
+     "ru": "Карбид бора (Слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6862,7 +6879,8 @@
     "icon": 223,
     "item": "tfg:boron_carbide_nugget",
     "name": {
-     "en": "Boron Carbide Nugget"
+     "en": "Boron Carbide Nugget",
+     "ru": "Карбид бора (Самородок)"
     }
    },
    "rules": [
@@ -6879,7 +6897,8 @@
    "input": {
     "item": "tfg:boron_carbide_ingot",
     "name": {
-     "en": "Boron Carbide Ingot"
+     "en": "Boron Carbide Ingot",
+     "ru": "Карбид бора (Слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6888,7 +6907,8 @@
     "icon": 299,
     "item": "tfg:boron_carbide_rod",
     "name": {
-     "en": "Boron Carbide Rod"
+     "en": "Boron Carbide Rod",
+     "ru": "Карбид бора (Стержень)"
     }
    },
    "rules": [
@@ -6903,7 +6923,8 @@
    "input": {
     "item": "tfg:boron_carbide_ingot",
     "name": {
-     "en": "Boron Carbide Ingot"
+     "en": "Boron Carbide Ingot",
+     "ru": "Карбид бора (Слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6912,7 +6933,8 @@
     "icon": 378,
     "item": "tfg:boron_carbide_screwdriver_tip",
     "name": {
-     "en": "Boron Carbide Screwdriver Tip"
+     "en": "Boron Carbide Screwdriver Tip",
+     "ru": "Наконечник отвёртки (Карбид бора)"
     }
    },
    "rules": [
@@ -6929,7 +6951,8 @@
    "input": {
     "item": "tfg:boron_carbide_ingot",
     "name": {
-     "en": "Boron Carbide Ingot"
+     "en": "Boron Carbide Ingot",
+     "ru": "Карбид бора (Слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6938,7 +6961,8 @@
     "icon": 392,
     "item": "tfg:boron_carbide_scythe_head",
     "name": {
-     "en": "Boron Carbide Scythe Head"
+     "en": "Boron Carbide Scythe Head",
+     "ru": "Оголовье косы (Карбид бора)"
     }
    },
    "rules": [
@@ -6955,7 +6979,8 @@
    "input": {
     "item": "tfg:boron_carbide_double_ingot",
     "name": {
-     "en": "Boron Carbide Double Ingot"
+     "en": "Boron Carbide Double Ingot",
+     "ru": "Карбид бора (Двойной слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6964,7 +6989,8 @@
     "icon": 407,
     "item": "tfg:boron_carbide_plate",
     "name": {
-     "en": "Boron Carbide Plate"
+     "en": "Boron Carbide Plate",
+     "ru": "Карбид бора (Пластина)"
     }
    },
    "rules": [
@@ -6981,7 +7007,8 @@
    "input": {
     "item": "tfg:boron_carbide_double_ingot",
     "name": {
-     "en": "Boron Carbide Double Ingot"
+     "en": "Boron Carbide Double Ingot",
+     "ru": "Карбид бора (Двойной слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -6990,7 +7017,8 @@
     "icon": 492,
     "item": "tfg:boron_carbide_sword_head",
     "name": {
-     "en": "Boron Carbide Sword Head"
+     "en": "Boron Carbide Sword Head",
+     "ru": "Оголовье меча (Карбид бора)"
     }
    },
    "rules": [
@@ -7007,7 +7035,8 @@
    "input": {
     "item": "tfg:boron_carbide_double_ingot",
     "name": {
-     "en": "Boron Carbide Double Ingot"
+     "en": "Boron Carbide Double Ingot",
+     "ru": "Карбид бора (Двойной слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -7016,7 +7045,8 @@
     "icon": 560,
     "item": "tfg:boron_carbide_wire_cutter_head",
     "name": {
-     "en": "Boron Carbide Wire Cutter Head"
+     "en": "Boron Carbide Wire Cutter Head",
+     "ru": "Насадка кусачек (Карбид бора)"
     }
    },
    "rules": [
@@ -7033,7 +7063,8 @@
    "input": {
     "item": "tfg:boron_carbide_double_ingot",
     "name": {
-     "en": "Boron Carbide Double Ingot"
+     "en": "Boron Carbide Double Ingot",
+     "ru": "Карбид бора (Двойной слиток)"
     }
    },
    "metal": "boron_carbide",
@@ -7042,7 +7073,8 @@
     "icon": 574,
     "item": "tfg:boron_carbide_wrench_tip",
     "name": {
-     "en": "Boron Carbide Wrench Tip"
+     "en": "Boron Carbide Wrench Tip",
+     "ru": "Торцевая головка ключа (Карбид бора)"
     }
    },
    "rules": [
@@ -7478,7 +7510,7 @@
     "item": "#forge:ingots/bronze",
     "name": {
      "en": "Bronze Ingot",
-     "ru": "слиток, бронза"
+     "ru": "Бронза (Слиток)"
     }
    },
    "metal": "bronze",
@@ -7617,7 +7649,7 @@
     "item": "#forge:ingots/bronze",
     "name": {
      "en": "Bronze Ingot",
-     "ru": "слиток, бронза"
+     "ru": "Бронза (Слиток)"
     }
    },
    "metal": "bronze",
@@ -7701,7 +7733,7 @@
     "item": "#forge:ingots/bronze",
     "name": {
      "en": "Bronze Ingot",
-     "ru": "слиток, бронза"
+     "ru": "Бронза (Слиток)"
     }
    },
    "metal": "bronze",
@@ -7729,7 +7761,7 @@
     "item": "#forge:double_ingots/bronze",
     "name": {
      "en": "Bronze Double Ingot",
-     "ru": "двойной слиток, бронза"
+     "ru": "Бронза (Двойной слиток)"
     }
    },
    "metal": "bronze",
@@ -7840,7 +7872,7 @@
     "item": "#forge:ingots/bronze",
     "name": {
      "en": "Bronze Ingot",
-     "ru": "слиток, бронза"
+     "ru": "Бронза (Слиток)"
     }
    },
    "metal": "bronze",
@@ -8865,7 +8897,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -8892,7 +8925,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -8947,7 +8981,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9003,7 +9038,7 @@
     "item": "#forge:ingots/copper",
     "name": {
      "en": "Copper Ingot",
-     "ru": "слиток, медь"
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9030,7 +9065,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9057,7 +9093,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9084,7 +9121,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9110,7 +9148,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9138,7 +9177,7 @@
     "item": "#forge:ingots/copper",
     "name": {
      "en": "Copper Ingot",
-     "ru": "слиток, медь"
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9165,7 +9204,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9192,7 +9232,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9220,7 +9261,7 @@
     "item": "#forge:ingots/copper",
     "name": {
      "en": "Copper Ingot",
-     "ru": "слиток, медь"
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9248,7 +9289,7 @@
     "item": "#forge:double_ingots/copper",
     "name": {
      "en": "Copper Double Ingot",
-     "ru": "двойной слиток, медь"
+     "ru": "Медь (Двойной слиток)"
     }
    },
    "metal": "copper",
@@ -9302,7 +9343,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9329,7 +9371,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9357,7 +9400,7 @@
     "item": "#forge:ingots/copper",
     "name": {
      "en": "Copper Ingot",
-     "ru": "слиток, медь"
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9384,7 +9427,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9439,7 +9483,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9464,7 +9509,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9518,7 +9564,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9573,7 +9620,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9600,7 +9648,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -9683,7 +9732,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -10571,7 +10621,8 @@
    "input": {
     "item": "minecraft:gold_ingot",
     "name": {
-     "en": "Gold Ingot"
+     "en": "Gold Ingot",
+     "ru": "Золотой слиток"
     }
    },
    "metal": "gold",
@@ -10626,7 +10677,8 @@
    "input": {
     "item": "minecraft:gold_ingot",
     "name": {
-     "en": "Gold Ingot"
+     "en": "Gold Ingot",
+     "ru": "Золотой слиток"
     }
    },
    "metal": "gold",
@@ -10635,7 +10687,8 @@
     "icon": 231,
     "item": "minecraft:gold_nugget",
     "name": {
-     "en": "Gold Nugget"
+     "en": "Gold Nugget",
+     "ru": "Кусочек золота"
     }
    },
    "rules": [
@@ -10652,7 +10705,8 @@
    "input": {
     "item": "minecraft:gold_ingot",
     "name": {
-     "en": "Gold Ingot"
+     "en": "Gold Ingot",
+     "ru": "Золотой слиток"
     }
    },
    "metal": "gold",
@@ -10707,7 +10761,8 @@
    "input": {
     "item": "minecraft:gold_ingot",
     "name": {
-     "en": "Gold Ingot"
+     "en": "Gold Ingot",
+     "ru": "Золотой слиток"
     }
    },
    "metal": "gold",
@@ -10732,7 +10787,8 @@
    "input": {
     "item": "minecraft:gold_ingot",
     "name": {
-     "en": "Gold Ingot"
+     "en": "Gold Ingot",
+     "ru": "Золотой слиток"
     }
    },
    "metal": "gold",
@@ -11202,8 +11258,8 @@
    "input": {
     "item": "#forge:double_plates/wrought_iron",
     "name": {
-     "en": "Wrought Iron Double Plate",
-     "ru": "двойная пластина, кованое железо"
+     "en": "Double Wrought Iron Plate",
+     "ru": "Кованое железо (Двойная пластина)"
     }
    },
    "output": {
@@ -11212,7 +11268,7 @@
     "item": "minecraft:iron_door",
     "name": {
      "en": "Iron Door",
-     "ru": "железная дверь"
+     "ru": "Железная дверь"
     }
    },
    "rules": [
@@ -11507,7 +11563,7 @@
     "item": "#forge:ingots/tin",
     "name": {
      "en": "Tin Ingot",
-     "ru": "слиток, олово"
+     "ru": "Олово (Слиток)"
     }
    },
    "output": {
@@ -11516,7 +11572,7 @@
     "item": "tfc:jar_lid",
     "name": {
      "en": "Jar Lid",
-     "ru": "крышка банки"
+     "ru": "Крышка банки"
     }
    },
    "rules": [
@@ -12951,7 +13007,7 @@
     "item": "#forge:sheets/red_steel",
     "name": {
      "en": "Red Steel Plate",
-     "ru": "пластина, красная сталь"
+     "ru": "Красная сталь (Пластина)"
     }
    },
    "metal": "red_steel",
@@ -13035,7 +13091,7 @@
     "item": "#forge:ingots/red_steel",
     "name": {
      "en": "Red Steel Ingot",
-     "ru": "слиток, красная сталь"
+     "ru": "Красная сталь (Слиток)"
     }
    },
    "metal": "red_steel",
@@ -13230,7 +13286,7 @@
     "item": "#forge:ingots/red_steel",
     "name": {
      "en": "Red Steel Ingot",
-     "ru": "слиток, красная сталь"
+     "ru": "Красная сталь (Слиток)"
     }
    },
    "metal": "red_steel",
@@ -13314,7 +13370,7 @@
     "item": "#forge:ingots/red_steel",
     "name": {
      "en": "Red Steel Ingot",
-     "ru": "слиток, красная сталь"
+     "ru": "Красная сталь (Слиток)"
     }
    },
    "metal": "red_steel",
@@ -13342,7 +13398,7 @@
     "item": "#forge:double_ingots/red_steel",
     "name": {
      "en": "Red Steel Double Ingot",
-     "ru": "двойной слиток, красная сталь"
+     "ru": "Красная сталь (Двойной слиток)"
     }
    },
    "metal": "red_steel",
@@ -13453,7 +13509,7 @@
     "item": "#forge:ingots/red_steel",
     "name": {
      "en": "Red Steel Ingot",
-     "ru": "слиток, красная сталь"
+     "ru": "Красная сталь (Слиток)"
     }
    },
    "metal": "red_steel",
@@ -14043,7 +14099,7 @@
     "item": "tfc:refined_iron_bloom",
     "name": {
      "en": "Refined Iron Bloom",
-     "ru": "очищенная крица"
+     "ru": "Очищенная крица"
     }
    },
    "rules": [
@@ -14701,7 +14757,7 @@
     "item": "#forge:ingots/steel",
     "name": {
      "en": "Steel Ingot",
-     "ru": "слиток, сталь"
+     "ru": "Стальной слиток"
     }
    },
    "metal": "steel",
@@ -14896,7 +14952,7 @@
     "item": "#forge:ingots/steel",
     "name": {
      "en": "Steel Ingot",
-     "ru": "слиток, сталь"
+     "ru": "Стальной слиток"
     }
    },
    "metal": "steel",
@@ -14980,7 +15036,7 @@
     "item": "#forge:ingots/steel",
     "name": {
      "en": "Steel Ingot",
-     "ru": "слиток, сталь"
+     "ru": "Стальной слиток"
     }
    },
    "metal": "steel",
@@ -15008,7 +15064,7 @@
     "item": "#forge:double_ingots/steel",
     "name": {
      "en": "Steel Double Ingot",
-     "ru": "двойной слиток, сталь"
+     "ru": "Сталь (Двойной слиток)"
     }
    },
    "metal": "steel",
@@ -15119,7 +15175,7 @@
     "item": "#forge:ingots/steel",
     "name": {
      "en": "Steel Ingot",
-     "ru": "слиток, сталь"
+     "ru": "Стальной слиток"
     }
    },
    "metal": "steel",
@@ -18467,7 +18523,8 @@
     "icon": 249,
     "item": "tfg:weak_blue_steel_nugget",
     "name": {
-     "en": "Weak Blue Steel Nugget"
+     "en": "Weak Blue Steel Nugget",
+     "ru": "Слабая синяя сталь (Самородок)"
     }
    },
    "rules": [
@@ -18494,7 +18551,8 @@
     "icon": 250,
     "item": "tfg:weak_red_steel_nugget",
     "name": {
-     "en": "Weak Red Steel Nugget"
+     "en": "Weak Red Steel Nugget",
+     "ru": "Слабая красная сталь (Самородок)"
     }
    },
    "rules": [
@@ -18680,7 +18738,7 @@
     "item": "#forge:ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Ingot",
-     "ru": "слиток, кованое железо"
+     "ru": "Кованое железо (Слиток)"
     }
    },
    "metal": "wrought_iron",
@@ -18772,7 +18830,7 @@
     "item": "gtceu:wrought_iron_ingot",
     "name": {
      "en": "Wrought Iron Ingot",
-     "ru": "слиток кованого железа"
+     "ru": "Слиток кованого железа"
     }
    },
    "rules": [
@@ -18788,8 +18846,8 @@
    "input": {
     "item": "#forge:double_plates/wrought_iron",
     "name": {
-     "en": "Wrought Iron Double Plate",
-     "ru": "двойная пластина, кованое железо"
+     "en": "Double Wrought Iron Plate",
+     "ru": "Кованое железо (Двойная пластина)"
     }
    },
    "output": {
@@ -18798,7 +18856,7 @@
     "item": "tfc:wrought_iron_grill",
     "name": {
      "en": "Wrought Iron Grill",
-     "ru": "решётка для жарки"
+     "ru": "Решётка для жарки"
     }
    },
    "rules": [
@@ -18871,7 +18929,7 @@
     "item": "#forge:ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Ingot",
-     "ru": "слиток, кованое железо"
+     "ru": "Кованое железо (Слиток)"
     }
    },
    "metal": "wrought_iron",
@@ -18955,7 +19013,7 @@
     "item": "#forge:ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Ingot",
-     "ru": "слиток, кованое железо"
+     "ru": "Кованое железо (Слиток)"
     }
    },
    "metal": "wrought_iron",
@@ -18983,7 +19041,7 @@
     "item": "#forge:double_ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Double Ingot",
-     "ru": "двойной слиток, кованое железо"
+     "ru": "Кованое железо (Двойной слиток)"
     }
    },
    "metal": "wrought_iron",
@@ -19094,7 +19152,7 @@
     "item": "#forge:ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Ingot",
-     "ru": "слиток, кованое железо"
+     "ru": "Кованое железо (Слиток)"
     }
    },
    "metal": "wrought_iron",
@@ -20038,7 +20096,7 @@
     "item": "#forge:ingots/bismuth",
     "name": {
      "en": "Bismuth Ingot",
-     "ru": "слиток, висмут"
+     "ru": "Висмут (Слиток)"
     }
    },
    "metal": "bismuth",
@@ -20066,7 +20124,7 @@
     "item": "#forge:ingots/bismuth_bronze",
     "name": {
      "en": "Bismuth Bronze Ingot",
-     "ru": "слиток, висмутовая бронза"
+     "ru": "Висмутовая бронза (Слиток)"
     }
    },
    "metal": "bismuth_bronze",
@@ -20094,7 +20152,7 @@
     "item": "#forge:ingots/black_bronze",
     "name": {
      "en": "Black Bronze Ingot",
-     "ru": "слиток, чёрная бронза"
+     "ru": "Чёрная бронза (Слиток)"
     }
    },
    "metal": "black_bronze",
@@ -20122,7 +20180,7 @@
     "item": "#forge:ingots/black_steel",
     "name": {
      "en": "Black Steel Ingot",
-     "ru": "слиток, чёрная сталь"
+     "ru": "Чёрная сталь (Слиток)"
     }
    },
    "metal": "black_steel",
@@ -20150,7 +20208,7 @@
     "item": "#forge:ingots/blue_steel",
     "name": {
      "en": "Blue Steel Ingot",
-     "ru": "слиток, синяя сталь"
+     "ru": "Синяя сталь (Слиток)"
     }
    },
    "metal": "blue_steel",
@@ -20178,7 +20236,7 @@
     "item": "#forge:ingots/brass",
     "name": {
      "en": "Brass Ingot",
-     "ru": "слиток, латунь"
+     "ru": "Латунь (Слиток)"
     }
    },
    "metal": "brass",
@@ -20206,7 +20264,7 @@
     "item": "#forge:ingots/bronze",
     "name": {
      "en": "Bronze Ingot",
-     "ru": "слиток, бронза"
+     "ru": "Бронза (Слиток)"
     }
    },
    "metal": "bronze",
@@ -20234,7 +20292,7 @@
     "item": "#forge:ingots/copper",
     "name": {
      "en": "Copper Ingot",
-     "ru": "слиток, медь"
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -20262,7 +20320,7 @@
     "item": "#forge:ingots/gold",
     "name": {
      "en": "Gold Ingot",
-     "ru": "слиток, золото"
+     "ru": "Золотой слиток"
     }
    },
    "metal": "gold",
@@ -20290,7 +20348,7 @@
     "item": "#forge:ingots/nickel",
     "name": {
      "en": "Nickel Ingot",
-     "ru": "слиток, никель"
+     "ru": "Никель (Слиток)"
     }
    },
    "metal": "nickel",
@@ -20318,7 +20376,7 @@
     "item": "#forge:ingots/red_steel",
     "name": {
      "en": "Red Steel Ingot",
-     "ru": "слиток, красная сталь"
+     "ru": "Красная сталь (Слиток)"
     }
    },
    "metal": "red_steel",
@@ -20346,7 +20404,7 @@
     "item": "#forge:ingots/rose_gold",
     "name": {
      "en": "Rose Gold Ingot",
-     "ru": "слиток, розовое золото"
+     "ru": "Розовое золото (Слиток)"
     }
    },
    "metal": "rose_gold",
@@ -20374,7 +20432,7 @@
     "item": "#forge:ingots/silver",
     "name": {
      "en": "Silver Ingot",
-     "ru": "слиток, серебро"
+     "ru": "Серебро (Слиток)"
     }
    },
    "metal": "silver",
@@ -20402,7 +20460,7 @@
     "item": "#forge:ingots/steel",
     "name": {
      "en": "Steel Ingot",
-     "ru": "слиток, сталь"
+     "ru": "Стальной слиток"
     }
    },
    "metal": "steel",
@@ -20430,7 +20488,7 @@
     "item": "#forge:ingots/sterling_silver",
     "name": {
      "en": "Sterling Silver Ingot",
-     "ru": "слиток, стерлинговое серебро"
+     "ru": "Стерлинговое серебро (Слиток)"
     }
    },
    "metal": "sterling_silver",
@@ -20458,7 +20516,7 @@
     "item": "#forge:ingots/tin",
     "name": {
      "en": "Tin Ingot",
-     "ru": "слиток, олово"
+     "ru": "Олово (Слиток)"
     }
    },
    "metal": "tin",
@@ -20486,7 +20544,7 @@
     "item": "#forge:ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Ingot",
-     "ru": "слиток, кованое железо"
+     "ru": "Кованое железо (Слиток)"
     }
    },
    "metal": "wrought_iron",
@@ -20514,7 +20572,7 @@
     "item": "#forge:ingots/zinc",
     "name": {
      "en": "Zinc Ingot",
-     "ru": "слиток, цинк"
+     "ru": "Цинк (Слиток)"
     }
    },
    "metal": "zinc",
@@ -20540,8 +20598,8 @@
    "input": {
     "item": "#forge:double_plates/wrought_iron",
     "name": {
-     "en": "Wrought Iron Double Plate",
-     "ru": "двойная пластина, кованое железо"
+     "en": "Double Wrought Iron Plate",
+     "ru": "Кованое железо (Двойная пластина)"
     }
    },
    "output": {
@@ -20550,7 +20608,7 @@
     "item": "alekiships:anchor",
     "name": {
      "en": "Anchor",
-     "ru": "якорь"
+     "ru": "Якорь"
     }
    },
    "rules": [
@@ -20567,7 +20625,7 @@
     "item": "#forge:double_ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Double Ingot",
-     "ru": "двойной слиток, кованое железо"
+     "ru": "Кованое железо (Двойной слиток)"
     }
    },
    "output": {
@@ -20576,7 +20634,7 @@
     "item": "alekiships:cleat",
     "name": {
      "en": "Cleat",
-     "ru": "утка (крепёж)"
+     "ru": "Утка (крепёж)"
     }
    },
    "rules": [
@@ -20594,7 +20652,7 @@
     "item": "#forge:double_ingots/bismuth_bronze",
     "name": {
      "en": "Bismuth Bronze Double Ingot",
-     "ru": "двойной слиток, висмутовая бронза"
+     "ru": "Висмутовая бронза (Двойной слиток)"
     }
    },
    "metal": "bismuth_bronze",
@@ -20622,7 +20680,7 @@
     "item": "#forge:double_ingots/black_bronze",
     "name": {
      "en": "Black Bronze Double Ingot",
-     "ru": "двойной слиток, чёрная бронза"
+     "ru": "Чёрная бронза (Двойной слиток)"
     }
    },
    "metal": "black_bronze",
@@ -20650,7 +20708,7 @@
     "item": "#forge:double_ingots/bronze",
     "name": {
      "en": "Bronze Double Ingot",
-     "ru": "двойной слиток, бронза"
+     "ru": "Бронза (Двойной слиток)"
     }
    },
    "metal": "bronze",
@@ -20678,7 +20736,7 @@
     "item": "#forge:ingots/bismuth_bronze",
     "name": {
      "en": "Bismuth Bronze Ingot",
-     "ru": "слиток, висмутовая бронза"
+     "ru": "Висмутовая бронза (Слиток)"
     }
    },
    "metal": "bismuth_bronze",
@@ -20733,7 +20791,7 @@
     "item": "#forge:ingots/black_bronze",
     "name": {
      "en": "Black Bronze Ingot",
-     "ru": "слиток, чёрная бронза"
+     "ru": "Чёрная бронза (Слиток)"
     }
    },
    "metal": "black_bronze",
@@ -20788,7 +20846,7 @@
     "item": "#forge:ingots/black_steel",
     "name": {
      "en": "Black Steel Ingot",
-     "ru": "слиток, чёрная сталь"
+     "ru": "Чёрная сталь (Слиток)"
     }
    },
    "metal": "black_steel",
@@ -20816,7 +20874,7 @@
     "item": "#forge:ingots/blue_steel",
     "name": {
      "en": "Blue Steel Ingot",
-     "ru": "слиток, синяя сталь"
+     "ru": "Синяя сталь (Слиток)"
     }
    },
    "metal": "blue_steel",
@@ -20948,7 +21006,7 @@
     "item": "#forge:ingots/bronze",
     "name": {
      "en": "Bronze Ingot",
-     "ru": "слиток, бронза"
+     "ru": "Бронза (Слиток)"
     }
    },
    "metal": "bronze",
@@ -21003,7 +21061,7 @@
     "item": "#forge:ingots/copper",
     "name": {
      "en": "Copper Ingot",
-     "ru": "слиток, медь"
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -21030,7 +21088,8 @@
    "input": {
     "item": "minecraft:copper_ingot",
     "name": {
-     "en": "Copper Ingot"
+     "en": "Copper Ingot",
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -21109,7 +21168,7 @@
     "item": "#forge:ingots/tin_alloy",
     "name": {
      "en": "Tin Alloy Ingot",
-     "ru": "слиток, оловянный сплав"
+     "ru": "Оловянный сплав (Слиток)"
     }
    },
    "metal": "andesite",
@@ -21137,7 +21196,7 @@
     "item": "#forge:double_ingots/tin_alloy",
     "name": {
      "en": "Tin Alloy Double Ingot",
-     "ru": "двойной слиток, оловянный сплав"
+     "ru": "Оловянный сплав (Двойной слиток)"
     }
    },
    "metal": "andesite",
@@ -21165,7 +21224,7 @@
     "item": "#forge:ingots/brass",
     "name": {
      "en": "Brass Ingot",
-     "ru": "слиток, латунь"
+     "ru": "Латунь (Слиток)"
     }
    },
    "metal": "brass",
@@ -21193,7 +21252,7 @@
     "item": "#forge:double_ingots/brass",
     "name": {
      "en": "Brass Double Ingot",
-     "ru": "двойной слиток, латунь"
+     "ru": "Латунь (Двойной слиток)"
     }
    },
    "metal": "brass",
@@ -21221,7 +21280,7 @@
     "item": "#forge:ingots/copper",
     "name": {
      "en": "Copper Ingot",
-     "ru": "слиток, медь"
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -21249,7 +21308,7 @@
     "item": "#forge:double_ingots/copper",
     "name": {
      "en": "Copper Double Ingot",
-     "ru": "двойной слиток, медь"
+     "ru": "Медь (Двойной слиток)"
     }
    },
    "metal": "copper",
@@ -21277,7 +21336,7 @@
     "item": "#forge:ingots/tin_alloy",
     "name": {
      "en": "Tin Alloy Ingot",
-     "ru": "слиток, оловянный сплав"
+     "ru": "Оловянный сплав (Слиток)"
     }
    },
    "metal": "andesite",
@@ -21305,7 +21364,7 @@
     "item": "#forge:double_ingots/tin_alloy",
     "name": {
      "en": "Tin Alloy Double Ingot",
-     "ru": "двойной слиток, оловянный сплав"
+     "ru": "Оловянный сплав (Двойной слиток)"
     }
    },
    "metal": "andesite",
@@ -21333,7 +21392,7 @@
     "item": "#forge:ingots/tin_alloy",
     "name": {
      "en": "Tin Alloy Ingot",
-     "ru": "слиток, оловянный сплав"
+     "ru": "Оловянный сплав (Слиток)"
     }
    },
    "metal": "andesite",
@@ -21361,7 +21420,7 @@
     "item": "#forge:double_ingots/tin_alloy",
     "name": {
      "en": "Tin Alloy Double Ingot",
-     "ru": "двойной слиток, оловянный сплав"
+     "ru": "Оловянный сплав (Двойной слиток)"
     }
    },
    "metal": "andesite",
@@ -21388,8 +21447,8 @@
    "input": {
     "item": "#forge:double_plates/tin_alloy",
     "name": {
-     "en": "Tin Alloy Double Plate",
-     "ru": "двойная пластина, оловянный сплав"
+     "en": "Double Tin Alloy Plate",
+     "ru": "Оловянный сплав (Двойная пластина)"
     }
    },
    "metal": "andesite",
@@ -21417,7 +21476,7 @@
     "item": "#forge:ingots/brass",
     "name": {
      "en": "Brass Ingot",
-     "ru": "слиток, латунь"
+     "ru": "Латунь (Слиток)"
     }
    },
    "metal": "brass",
@@ -21445,7 +21504,7 @@
     "item": "#forge:double_ingots/brass",
     "name": {
      "en": "Brass Double Ingot",
-     "ru": "двойной слиток, латунь"
+     "ru": "Латунь (Двойной слиток)"
     }
    },
    "metal": "brass",
@@ -21473,7 +21532,7 @@
     "item": "#forge:ingots/brass",
     "name": {
      "en": "Brass Ingot",
-     "ru": "слиток, латунь"
+     "ru": "Латунь (Слиток)"
     }
    },
    "metal": "brass",
@@ -21501,7 +21560,7 @@
     "item": "#forge:double_ingots/brass",
     "name": {
      "en": "Brass Double Ingot",
-     "ru": "двойной слиток, латунь"
+     "ru": "Латунь (Двойной слиток)"
     }
    },
    "metal": "brass",
@@ -21528,8 +21587,8 @@
    "input": {
     "item": "#forge:double_plates/brass",
     "name": {
-     "en": "Brass Double Plate",
-     "ru": "двойная пластина, латунь"
+     "en": "Double Brass Plate",
+     "ru": "Латунь (Двойная пластина)"
     }
    },
    "metal": "brass",
@@ -21557,7 +21616,7 @@
     "item": "#forge:ingots/copper",
     "name": {
      "en": "Copper Ingot",
-     "ru": "слиток, медь"
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -21585,7 +21644,7 @@
     "item": "#forge:double_ingots/copper",
     "name": {
      "en": "Copper Double Ingot",
-     "ru": "двойной слиток, медь"
+     "ru": "Медь (Двойной слиток)"
     }
    },
    "metal": "copper",
@@ -21613,7 +21672,7 @@
     "item": "#forge:ingots/copper",
     "name": {
      "en": "Copper Ingot",
-     "ru": "слиток, медь"
+     "ru": "Медный слиток"
     }
    },
    "metal": "copper",
@@ -21641,7 +21700,7 @@
     "item": "#forge:double_ingots/copper",
     "name": {
      "en": "Copper Double Ingot",
-     "ru": "двойной слиток, медь"
+     "ru": "Медь (Двойной слиток)"
     }
    },
    "metal": "copper",
@@ -21668,8 +21727,8 @@
    "input": {
     "item": "#forge:double_plates/copper",
     "name": {
-     "en": "Copper Double Plate",
-     "ru": "двойная пластина, медь"
+     "en": "Double Copper Plate",
+     "ru": "Медь (Двойная пластина)"
     }
    },
    "metal": "copper",
@@ -21696,7 +21755,7 @@
     "item": "#forge:ingots/steel",
     "name": {
      "en": "Steel Ingot",
-     "ru": "слиток, сталь"
+     "ru": "Стальной слиток"
     }
    },
    "output": {
@@ -21722,7 +21781,7 @@
     "item": "#forge:double_ingots/steel",
     "name": {
      "en": "Steel Double Ingot",
-     "ru": "двойной слиток, сталь"
+     "ru": "Сталь (Двойной слиток)"
     }
    },
    "output": {
@@ -21748,7 +21807,7 @@
     "item": "#forge:ingots/steel",
     "name": {
      "en": "Steel Ingot",
-     "ru": "слиток, сталь"
+     "ru": "Стальной слиток"
     }
    },
    "output": {
@@ -21774,7 +21833,7 @@
     "item": "#forge:double_ingots/steel",
     "name": {
      "en": "Steel Double Ingot",
-     "ru": "двойной слиток, сталь"
+     "ru": "Сталь (Двойной слиток)"
     }
    },
    "output": {
@@ -21799,8 +21858,8 @@
    "input": {
     "item": "#forge:double_plates/steel",
     "name": {
-     "en": "Steel Double Plate",
-     "ru": "двойная пластина, сталь"
+     "en": "Double Steel Plate",
+     "ru": "Сталь (Двойная пластина)"
     }
    },
    "output": {
@@ -21827,7 +21886,7 @@
     "item": "#forge:ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Ingot",
-     "ru": "слиток, кованое железо"
+     "ru": "Кованое железо (Слиток)"
     }
    },
    "metal": "iron",
@@ -21855,7 +21914,7 @@
     "item": "#forge:double_ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Double Ingot",
-     "ru": "двойной слиток, кованое железо"
+     "ru": "Кованое железо (Двойной слиток)"
     }
    },
    "metal": "iron",
@@ -21883,7 +21942,7 @@
     "item": "#forge:ingots/zinc",
     "name": {
      "en": "Zinc Ingot",
-     "ru": "слиток, цинк"
+     "ru": "Цинк (Слиток)"
     }
    },
    "metal": "zinc",
@@ -21911,7 +21970,7 @@
     "item": "#forge:double_ingots/zinc",
     "name": {
      "en": "Zinc Double Ingot",
-     "ru": "двойной слиток, цинк"
+     "ru": "Цинк (Двойной слиток)"
     }
    },
    "metal": "zinc",
@@ -21939,7 +21998,7 @@
     "item": "#forge:ingots/zinc",
     "name": {
      "en": "Zinc Ingot",
-     "ru": "слиток, цинк"
+     "ru": "Цинк (Слиток)"
     }
    },
    "metal": "zinc",
@@ -21967,7 +22026,7 @@
     "item": "#forge:double_ingots/zinc",
     "name": {
      "en": "Zinc Double Ingot",
-     "ru": "двойной слиток, цинк"
+     "ru": "Цинк (Двойной слиток)"
     }
    },
    "metal": "zinc",
@@ -21994,8 +22053,8 @@
    "input": {
     "item": "#forge:double_plates/zinc",
     "name": {
-     "en": "Zinc Double Plate",
-     "ru": "двойная пластина, цинк"
+     "en": "Double Zinc Plate",
+     "ru": "Цинк (Двойная пластина)"
     }
    },
    "metal": "zinc",
@@ -22022,7 +22081,8 @@
    "input": {
     "item": "minecraft:gold_ingot",
     "name": {
-     "en": "Gold Ingot"
+     "en": "Gold Ingot",
+     "ru": "Золотой слиток"
     }
    },
    "metal": "gold",
@@ -22047,7 +22107,8 @@
    "input": {
     "item": "minecraft:gold_nugget",
     "name": {
-     "en": "Gold Nugget"
+     "en": "Gold Nugget",
+     "ru": "Кусочек золота"
     }
    },
    "metal": "gold",
@@ -22125,7 +22186,7 @@
     "item": "#forge:ingots/red_steel",
     "name": {
      "en": "Red Steel Ingot",
-     "ru": "слиток, красная сталь"
+     "ru": "Красная сталь (Слиток)"
     }
    },
    "metal": "red_steel",
@@ -22161,7 +22222,7 @@
     "item": "tfg:soaked_unrefined_paper",
     "name": {
      "en": "Soaked Unrefined Paper",
-     "ru": "мокрая бумага-сырец"
+     "ru": "Мокрая бумага-сырец"
     }
    },
    "rules": [
@@ -22179,7 +22240,7 @@
     "item": "#forge:ingots/steel",
     "name": {
      "en": "Steel Ingot",
-     "ru": "слиток, сталь"
+     "ru": "Стальной слиток"
     }
    },
    "metal": "steel",
@@ -22258,7 +22319,7 @@
     "item": "#forge:double_ingots/steel",
     "name": {
      "en": "Steel Double Ingot",
-     "ru": "двойной слиток, сталь"
+     "ru": "Сталь (Двойной слиток)"
     }
    },
    "output": {
@@ -22267,7 +22328,7 @@
     "item": "tfg:steel_support",
     "name": {
      "en": "Steel Support",
-     "ru": "стальная опора"
+     "ru": "Стальная опора"
     }
    },
    "rules": [
@@ -22284,7 +22345,7 @@
     "item": "#forge:ingots/wrought_iron",
     "name": {
      "en": "Wrought Iron Ingot",
-     "ru": "слиток, кованое железо"
+     "ru": "Кованое железо (Слиток)"
     }
    },
    "metal": "wrought_iron",
@@ -22391,7 +22452,7 @@
     "item": "#forge:sheets/wrought_iron",
     "name": {
      "en": "Wrought Iron Plate",
-     "ru": "пластина, кованое железо"
+     "ru": "Кованое железо (Пластина)"
     }
    },
    "metal": "iron",
@@ -22419,7 +22480,7 @@
     "item": "#forge:sheets/red_steel",
     "name": {
      "en": "Red Steel Plate",
-     "ru": "пластина, красная сталь"
+     "ru": "Красная сталь (Пластина)"
     }
    },
    "metal": "red_steel",

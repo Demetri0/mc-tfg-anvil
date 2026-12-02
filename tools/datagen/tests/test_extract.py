@@ -15,14 +15,14 @@ EN = {
     'material.gtceu.copper': 'Copper',
     'material.gtceu.bronze': 'Bronze',
 }
-RU = {'item.afc.tree_tap': 'Кран', 'material.gtceu.copper': 'Медь'}
+RU = {'item.afc.tree_tap': 'Кран', 'material.gtceu.copper': 'Медь', 'material.gtceu.bronze': 'Бронза'}
 
 
-def build(overrides=None):
+def build(overrides=None, ru=None):
     recipes = X.load_anvil_recipes(EXPORT)
-    names = X.Names(EN, RU, MATERIALS)
+    names = X.Names(EN, ru if ru is not None else RU, MATERIALS)
     return X.build_dataset(recipes, names, MATERIALS, lambda item: 0, overrides or {}, pack_version='0.13.19',
-                           generated_at='2026-12-02T00:00:00Z')
+                           generated_at='2026-12-02T00:00:00Z', tags=X.load_item_tags(EXPORT))
 
 
 class ExtractTests(unittest.TestCase):
@@ -51,20 +51,61 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual(members['bronze']['tier'], 2)
         self.assertEqual(sorted(m['key'] for m in d['metals']), ['bronze', 'copper'])
 
-    def test_tag_input_is_named_from_kind_and_metal(self):
-        d = build()
+    def test_tag_input_is_named_after_the_item_the_game_shows(self):
+        # Regression: a tag input got a made-up name ("Медь (Слиток)") while the game shows "Медный слиток".
+        d = build(ru={**RU, 'item.minecraft.copper_ingot': 'Медный слиток'})
         r = next(r for r in d['recipes'] if r['id'] == 'tfc:anvil/copper_pickaxe_head')
         self.assertEqual(r['input']['item'], '#forge:ingots/copper')
-        self.assertEqual(r['input']['name'], {'en': 'Copper Ingot', 'ru': 'слиток, медь'})
+        self.assertEqual(r['input']['name'], {'en': 'Copper Ingot', 'ru': 'Медный слиток'})
+
+    def test_tag_input_without_a_named_item_falls_back_to_kind_and_metal(self):
+        d = build()
+        r = next(r for r in d['recipes'] if r['id'] == 'tfc:anvil/bronze_pickaxe_head')
+        self.assertEqual(r['input']['item'], '#forge:ingots/bronze')
+        self.assertEqual(r['input']['name'], {'en': 'Bronze Ingot', 'ru': 'Бронза (Слиток)'})
 
     def test_overrides_win_over_lang(self):
         fam_key = build()['families'][0]['key']
         d = build({'ru': {f'family:{fam_key}': 'оголовье кирки', 'recipe:afc:anvil/tree_tap': 'краник для сока',
                           'metal:bronze': 'бронза'}})
-        self.assertEqual(d['families'][0]['name']['ru'], 'оголовье кирки')
+        self.assertEqual(d['families'][0]['name']['ru'], 'Оголовье кирки')
         self.assertEqual(next(r for r in d['recipes'] if r['id'] == 'afc:anvil/tree_tap')['output']['name']['ru'],
-                         'краник для сока')
-        self.assertEqual(next(m for m in d['metals'] if m['key'] == 'bronze')['name']['ru'], 'бронза')
+                         'Краник для сока')
+        self.assertEqual(next(m for m in d['metals'] if m['key'] == 'bronze')['name']['ru'], 'Бронза')
+
+    def test_russian_names_start_with_a_capital(self):
+        # Regression: names copied from the legacy page were all lowercase ("медь", "топор").
+        d = build({'ru': {'metal:copper': 'медь'}})
+        for m in d['metals']:
+            if 'ru' in m['name']:
+                self.assertTrue(m['name']['ru'][0].isupper(), m['name'])
+        for r in d['recipes']:
+            for n in (r['output']['name'], r['input']['name']):
+                if 'ru' in n:
+                    self.assertTrue(n['ru'][0].isupper(), n)
+
+    def test_material_item_without_russian_lang_uses_the_prefix_and_metal_override(self):
+        # Regression: boron carbide items had no Russian name at all.
+        names = X.Names(EN, {**RU, 'tagprefix.ingot': '%s (Слиток)'}, {**MATERIALS, 'boron_carbide': {'c': 3}})
+        recipes = {'tfc:anvil/boron_carbide_ingot_x': {'type': 'tfc:anvil', 'input': {'item': 'tfg:boron_carbide_ingot'},
+                                                       'result': {'item': 'afc:tree_tap'}, 'tier': 8, 'rules': []}}
+        d = X.build_dataset(recipes, names, MATERIALS, lambda item: None, {'ru': {'metal:boron_carbide': 'карбид бора'}},
+                            '0.13.19', 'x', gt_parse=lambda item: ('boron_carbide', 'ingot') if 'boron' in item else None)
+        self.assertEqual(d['recipes'][0]['input']['name']['ru'], 'Карбид бора (Слиток)')
+
+    def test_vanilla_lang_is_read_from_the_launcher_assets(self):
+        import tempfile, hashlib
+        with tempfile.TemporaryDirectory() as root:
+            body = json.dumps({'item.minecraft.copper_ingot': 'Медный слиток'}).encode()
+            h = hashlib.sha1(body).hexdigest()
+            os.makedirs(os.path.join(root, 'objects', h[:2]))
+            open(os.path.join(root, 'objects', h[:2], h), 'wb').write(body)
+            os.makedirs(os.path.join(root, 'indexes'))
+            json.dump({'objects': {'minecraft/lang/ru_ru.json': {'hash': h, 'size': len(body)}}},
+                      open(os.path.join(root, 'indexes', '5.json'), 'w'))
+            self.assertEqual(X.vanilla_lang(root, '5', 'ru_ru'), {'item.minecraft.copper_ingot': 'Медный слиток'})
+            self.assertEqual(X.vanilla_lang(root, '5', 'de_de'), {})
+            self.assertEqual(X.vanilla_lang(os.path.join(root, 'missing'), '5', 'ru_ru'), {})
 
     def test_output_is_deterministic(self):
         self.assertEqual(json.dumps(build(), sort_keys=True), json.dumps(build(), sort_keys=True))

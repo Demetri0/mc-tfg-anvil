@@ -51,6 +51,25 @@ def load_anvil_recipes(export_dir):
     return out
 
 
+def load_item_tags(export_dir):
+    """{'forge:ingots/copper': [item ids...]} from <export>/tags/minecraft/item/<ns>/<path>.json."""
+    base = os.path.join(export_dir, 'tags', 'minecraft', 'item')
+    out = {}
+    for root, _, files in os.walk(base):
+        for fn in files:
+            if not fn.endswith('.json'):
+                continue
+            rel = os.path.relpath(os.path.join(root, fn), base)[:-5].replace(os.sep, '/')
+            ns, _, path = rel.partition('/')
+            try:
+                with open(os.path.join(root, fn), encoding='utf-8') as f:
+                    items = [x for x in json.load(f) if isinstance(x, str) and not x.startswith('#')]
+            except (OSError, ValueError):
+                continue
+            out[f'{ns}:{path}'] = list(dict.fromkeys(items))
+    return out
+
+
 class Names:
     """Item and material names from merged lang tables (en_us, ru_ru) and GT tag-prefix formats."""
 
@@ -82,8 +101,29 @@ class Names:
         return title(p.split('/')[-1]) if locale == 'en' else None
 
 
+def capital(s):
+    """First letter upper-case: names are shown as titles ("медь" -> "Медь")."""
+    return s[:1].upper() + s[1:] if s else s
+
+
 def localized(en, ru):
-    return {'en': en, 'ru': ru} if ru else {'en': en}
+    return {'en': en, 'ru': capital(ru)} if ru else {'en': en}
+
+
+def vanilla_lang(assets_dir, index, code):
+    """Minecraft's own lang table from a launcher's assets folder (indexes/<index>.json + objects/<hash>).
+
+    Mods' jars don't carry vanilla translations, so e.g. minecraft:copper_ingot needs this for ru_ru."""
+    try:
+        with open(os.path.join(assets_dir, 'indexes', f'{index}.json'), encoding='utf-8') as f:
+            obj = json.load(f)['objects'].get(f'minecraft/lang/{code}.json')
+        if not obj:
+            return {}
+        h = obj['hash']
+        with open(os.path.join(assets_dir, 'objects', h[:2], h), encoding='utf-8-sig') as f:
+            return json.load(f)
+    except (OSError, ValueError, KeyError):
+        return {}
 
 
 def metal_keys(materials):
@@ -108,7 +148,8 @@ def group_families(recipes, keys):
     return {k: v for k, v in fam.items() if len(v) >= 2}
 
 
-def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, generated_at, gt_parse=lambda item: None):
+def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, generated_at, gt_parse=lambda item: None,
+                  tags=None):
     """overrides = {'ru': {'family:<key>' | 'recipe:<id>' | 'metal:<key>': name}, 'en': {...}}"""
     ov = {loc: overrides.get(loc, {}) for loc in ('en', 'ru')}
     keys = metal_keys(materials)
@@ -120,16 +161,32 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         return v.lower() if v else None
 
     def item_name(item, locale):
-        return names.item(item, locale, gt_parse(item))
+        gt = gt_parse(item)
+        name = names.item(item, locale, gt)
+        if name is None and locale == 'ru' and gt:
+            # no Russian lang for this material: the game's word template with our Russian metal name
+            fmt = names.lang['ru'].get(f'tagprefix.{gt[1]}')
+            mr = metal_ru(gt[0])
+            if fmt and mr:
+                return fmt.replace('%s', capital(mr))
+        return name
 
     def input_name(j):
         i = j['input']
         if 'tag' in i:
+            # name a tag after the item the game shows for it (the tag's first item), like EMI does
+            first = (tags or {}).get(i['tag'], [None])[0]
+            if first:
+                en_name, ru_name = item_name(first, 'en'), item_name(first, 'ru')
+                if ru_name and en_name:
+                    return '#' + i['tag'], localized(en_name, ru_name)
             m = re.match(r'^forge:([a-z_]+)/(.+)$', i['tag'])
             if m and m.group(1) in TAG_KINDS and m.group(2) in materials:
                 kind, mt = TAG_KINDS[m.group(1)], m.group(2)
-                ru_m = metal_ru(mt) or names.material(mt, 'en').lower()
-                return '#' + i['tag'], localized(f'{names.material(mt, "en")} {KINDS[kind][0]}', f'{KINDS[kind][1]}, {ru_m}')
+                # the game's own Russian pattern for material items: "Медь (Двойной слиток)"
+                ru_m = capital(metal_ru(mt) or names.material(mt, 'en'))
+                return '#' + i['tag'], localized(f'{names.material(mt, "en")} {KINDS[kind][0]}',
+                                                 f'{ru_m} ({capital(KINDS[kind][1])})')
             return '#' + i['tag'], {'en': '#' + i['tag']}
         item = i.get('item', '?')
         return item, localized(item_name(item, 'en'), item_name(item, 'ru'))

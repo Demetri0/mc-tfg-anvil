@@ -27,6 +27,11 @@ def default_client_jar(instance):
     return os.path.join(prism, 'libraries/com/mojang/minecraft/1.20.1/minecraft-1.20.1-client.jar')
 
 
+def default_assets_dir(instance):
+    prism = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(instance))))
+    return os.path.join(prism, 'assets')
+
+
 def icon_set_parents(instance):
     path = os.path.join(instance, 'kubejs/startup_scripts/tfg/icon_sets.js')
     out = {}
@@ -52,14 +57,24 @@ def main():
     ap.add_argument('--pack-version', required=True)
     ap.add_argument('--out', default=os.path.join(REPO, 'public', 'data'))
     ap.add_argument('--client-jar', help='Minecraft 1.20.1 client jar (default: from the Prism libraries folder)')
+    ap.add_argument('--assets', help='launcher assets folder with indexes/ and objects/ (default: Prism\'s)')
+    ap.add_argument('--asset-index', default='5', help='asset index of Minecraft 1.20.1 (default: 5)')
     ap.add_argument('--generated-at', help='ISO timestamp to write (default: now, UTC, to the second)')
     a = ap.parse_args()
 
     materials = json.load(open(os.path.join(HERE, 'materials.json'), encoding='utf-8'))
     assets = Assets(a.instance, a.client_jar or default_client_jar(a.instance))
     renderer = Renderer(assets, materials, icon_set_parents(a.instance))
-    names = X.Names(assets.lang('en_us'), assets.lang('ru_ru'), materials)
-    recipes = X.load_anvil_recipes(os.path.join(a.instance, 'local', 'kubejs', 'export'))
+    assets_dir = a.assets or default_assets_dir(a.instance)
+    # vanilla translations first, mods and packs override them
+    en = {**X.vanilla_lang(assets_dir, a.asset_index, 'en_us'), **assets.lang('en_us')}
+    ru = {**X.vanilla_lang(assets_dir, a.asset_index, 'ru_ru'), **assets.lang('ru_ru')}
+    if not X.vanilla_lang(assets_dir, a.asset_index, 'ru_ru'):
+        print('warning: no vanilla ru_ru found; vanilla items will have English names in Russian')
+    names = X.Names(en, ru, materials)
+    export = os.path.join(a.instance, 'local', 'kubejs', 'export')
+    recipes = X.load_anvil_recipes(export)
+    tags = X.load_item_tags(export)
     if not recipes:
         raise SystemExit('no tfc:anvil recipes found; run /kubejs export in game first')
 
@@ -77,7 +92,8 @@ def main():
         return (g[0], g[2]) if g else None
 
     generated_at = a.generated_at or datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
-    data = X.build_dataset(recipes, names, materials, icon_fn, load_overrides(), a.pack_version, generated_at, gt_parse)
+    data = X.build_dataset(recipes, names, materials, icon_fn, load_overrides(), a.pack_version, generated_at, gt_parse,
+                           tags)
 
     steps = Image.open(os.path.join(HERE, 'assets', 'steps.png')).convert('RGBA')
     size = steps.height
