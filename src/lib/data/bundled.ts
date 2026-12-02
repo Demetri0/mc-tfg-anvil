@@ -11,6 +11,7 @@ export function createBundledSource(
     kind: 'bundled',
     label: `TerraFirmaGreg-Modern ${packVersion}`,
     packVersion,
+    assetUrl: (file) => dir + file,
     async load() {
       let res: Response
       try {

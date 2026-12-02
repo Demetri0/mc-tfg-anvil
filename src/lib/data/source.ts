@@ -9,6 +9,8 @@ export interface DataSource {
   /** TFG-Modern version the data was taken from */
   packVersion: string
   load(): Promise<Dataset>
+  /** URL of a file referenced by the dataset (the icon atlas); absent when the source has no files. */
+  assetUrl?(file: string): string
 }
 
 export type DataLoadErrorKind = 'network' | 'http' | 'parse' | 'schema'
