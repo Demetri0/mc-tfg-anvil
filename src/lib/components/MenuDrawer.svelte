@@ -16,6 +16,7 @@
   let editing = $state<string | null>(null)
   let editName = $state('')
   let deleting = $state<string | null>(null)
+  let adding = $state(false)
   let theme = $state<Theme>(getTheme())
   const themes: { value: Theme; label: () => string }[] = [
     { value: 'system', label: m.theme_system },
@@ -37,6 +38,11 @@
       return
     }
     appState.addSeed(input, name)
+    closeAdd()
+  }
+
+  function closeAdd() {
+    adding = false
     input = ''
     name = ''
     tried = false
@@ -148,30 +154,42 @@
     {/each}
   </ul>
 
-  <form class="add" onsubmit={add} novalidate>
-    <label>
-      <span>{m.seed_label()}</span>
-      <input
-        bind:value={input}
-        oninput={() => (confirmDuplicate = false)}
-        autocomplete="off"
-        spellcheck="false"
-        aria-invalid={tried && !parsed}
-      />
-    </label>
-    <label>
-      <span>{m.seed_name_label()}</span>
-      <input bind:value={name} autocomplete="off" />
-    </label>
-    {#if tried && !parsed}
-      <p class="err">{m.seed_invalid()}</p>
-    {:else if confirmDuplicate}
-      <p class="warn">{m.seed_duplicate()}</p>
-    {:else if parsed?.fromText}
-      <p class="note">{m.seed_text_hint({ value: String(parsed.value) })}</p>
-    {/if}
-    <button class="btn primary" type="submit">{m.seed_add()}</button>
-  </form>
+  {#if !adding}
+    <button class="btn add-open" type="button" onclick={() => (adding = true)}>
+      <span aria-hidden="true">＋</span>
+      {m.seed_add()}
+    </button>
+  {:else}
+    <form class="add" onsubmit={add} novalidate>
+      <label>
+        <span>{m.seed_label()}</span>
+        <!-- svelte-ignore a11y_autofocus -->
+        <input
+          bind:value={input}
+          autofocus
+          oninput={() => (confirmDuplicate = false)}
+          autocomplete="off"
+          spellcheck="false"
+          aria-invalid={tried && !parsed}
+        />
+      </label>
+      <label>
+        <span>{m.seed_name_label()}</span>
+        <input bind:value={name} autocomplete="off" />
+      </label>
+      {#if tried && !parsed}
+        <p class="err">{m.seed_invalid()}</p>
+      {:else if confirmDuplicate}
+        <p class="warn">{m.seed_duplicate()}</p>
+      {:else if parsed?.fromText}
+        <p class="note">{m.seed_text_hint({ value: String(parsed.value) })}</p>
+      {/if}
+      <div class="actions">
+        <button class="btn primary" type="submit">{m.save()}</button>
+        <button class="btn" type="button" onclick={closeAdd}>{m.cancel()}</button>
+      </div>
+    </form>
+  {/if}
 
   <section class="settings">
     <h2>{m.settings_title()}</h2>
@@ -324,6 +342,16 @@
     font-size: 11px;
     color: var(--accent);
     margin-left: 6px;
+  }
+  .add-open {
+    width: 100%;
+    border-style: dashed;
+    color: var(--accent);
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 6px;
   }
   .add {
     display: grid;
