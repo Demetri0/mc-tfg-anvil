@@ -6,6 +6,8 @@ An anvil calculator for [TerraFirmaGreg-Modern](https://github.com/TerraFirmaGre
 - Russian and English interface.
 - Works on a phone lying next to your keyboard.
 
+Recipe data: TerraFirmaGreg-Modern 0.13.19. Live site (after the first deploy): `https://<github user>.github.io/mc-tfg-anvil/`.
+
 Unofficial fan project; see `NOTICE.md` for asset credits.
 
 ## Development
@@ -14,7 +16,14 @@ Unofficial fan project; see `NOTICE.md` for asset credits.
 npm ci
 npm run dev      # local server
 npm run verify   # type check, lint, i18n keys, unit tests
-npm run e2e      # Playwright, phone and desktop viewports (needs `npm run build` first)
+npx playwright install chromium   # once
+npm run build && npm run e2e      # Playwright, phone and desktop viewports
 ```
 
 See `AGENTS.md` for the architecture and the project rules.
+
+## Updating the recipe data
+
+Run `/kubejs export` in game, then
+`python3 tools/datagen/generate.py --instance <prism instance>/minecraft --pack-version <version>`.
+See `AGENTS.md` for the details.
