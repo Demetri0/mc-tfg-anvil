@@ -1,7 +1,7 @@
 <script lang="ts">
   /** Target, rules and hit plan for one recipe and seed, with tap-to-mark progress. */
   import { parseRule } from '../core/rules'
-  import { simulate, solve } from '../core/solver'
+  import { formatPlan, simulate, solve } from '../core/solver'
   import { computeTarget } from '../core/target'
   import { m } from '../paraglide/messages.js'
   import { holdWakeLock } from '../wake-lock'
@@ -50,11 +50,12 @@
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(recipeId)
+      if (!plan) return
+      await navigator.clipboard.writeText(formatPlan(plan))
       copied = true
       setTimeout(() => (copied = false), 1200)
     } catch {
-      // clipboard blocked: the id stays visible and selectable
+      // clipboard blocked: the chips stay visible
     }
   }
 </script>
@@ -81,7 +82,14 @@
   <div class="plan">
     <div class="plan-head">
       <h2>{m.card_plan()}</h2>
-      {#if plan}<span>{m.hits_count({ count: plan.length })}</span>{/if}
+      {#if plan}
+        <span class="count">
+          {m.hits_count({ count: plan.length })}
+          <button class="copy" type="button" onclick={copy} aria-label={copied ? m.copied() : m.copy_hits()}>
+            {copied ? m.copied() : m.copy_short()}
+          </button>
+        </span>
+      {/if}
     </div>
     {#if plan}
       <PlanChips {plan} {done} onmark={mark} />
@@ -96,10 +104,7 @@
     {/if}
   </div>
 
-  <div class="rid">
-    <code>{recipeId}</code>
-    <button type="button" onclick={copy}>{copied ? m.copied() : m.copy_id()}</button>
-  </div>
+  <div class="rid"><code>{recipeId}</code></div>
 </article>
 
 <style>
@@ -169,7 +174,7 @@
   .plan-head {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
   }
   .progress {
@@ -198,13 +203,23 @@
     overflow-wrap: anywhere;
     min-width: 0;
   }
-  .rid button {
-    border: 0;
-    background: none;
+  .count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .copy {
+    min-height: var(--tap);
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
     color: var(--accent);
     cursor: pointer;
-    min-height: var(--tap);
-    padding: 0 6px;
     font: inherit;
+    font-size: 13px;
+  }
+  .copy:hover {
+    border-color: var(--accent);
   }
 </style>

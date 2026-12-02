@@ -63,3 +63,16 @@ export function simulate(plan: readonly StepId[], count: number): number {
   for (let i = 0; i < count && i < plan.length; i++) w += stepValue(plan[i]!)
   return w
 }
+
+/** Short text of a plan for chat: repeats collapse to "x<n>", e.g. "+2 +13x4 +16 -3x3". */
+export function formatPlan(plan: readonly StepId[]): string {
+  const out: string[] = []
+  for (let i = 0; i < plan.length;) {
+    let n = 1
+    while (plan[i + n] === plan[i]) n++
+    const v = stepValue(plan[i]!)
+    out.push(`${v > 0 ? '+' : ''}${v}${n > 1 ? `x${n}` : ''}`)
+    i += n
+  }
+  return out.join(' ')
+}

@@ -54,8 +54,7 @@
   "card_reset": "Сброс",
   "card_tier": "наковальня T{tier}+",
   "no_plan": "Не удалось найти порядок ударов для этих правил.",
-  "copy_id": "копировать",
-  "copied": "скопировано",
+  "copied": "Скопировано",
   "custom_title": "Свой рецепт",
   "custom_help": "Если предмета нет в списке: ID рецепта видно в EMI, а правила показаны на наковальне.",
   "custom_id_label": "ID рецепта",
@@ -117,5 +116,9 @@
       }
     }
   ],
-  "search_results": "Результаты поиска"
+  "search_results": "Результаты поиска",
+  "copy_hits": "Скопировать удары",
+  "copy_short": "Копировать",
+  "search_shortcut_mac": "⌘ K",
+  "search_shortcut": "Ctrl K"
 }

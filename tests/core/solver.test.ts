@@ -73,3 +73,21 @@ test('simulate gives the work after the first n hits', () => {
   expect(simulate(['shrink', 'shrink', 'hit_light'], 2)).toBe(32)
   expect(simulate(['shrink', 'shrink', 'hit_light'], 3)).toBe(29)
 })
+
+test('a plan formats as short text for chat', async () => {
+  const { formatPlan } = await import('../../src/lib/core/solver')
+  expect(
+    formatPlan([
+      'punch',
+      'upset',
+      'upset',
+      'upset',
+      'upset',
+      'shrink',
+      'hit_light',
+      'hit_light',
+      'hit_light',
+    ]),
+  ).toBe('+2 +13x4 +16 -3x3')
+  expect(formatPlan([])).toBe('')
+})

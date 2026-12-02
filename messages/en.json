@@ -54,8 +54,7 @@
   "card_reset": "Reset",
   "card_tier": "anvil tier {tier}+",
   "no_plan": "No hit order meets these rules.",
-  "copy_id": "copy",
-  "copied": "copied",
+  "copied": "Copied",
   "custom_title": "Custom recipe",
   "custom_help": "If an item is missing: EMI shows the recipe id, and the anvil shows the rules.",
   "custom_id_label": "Recipe id",
@@ -113,5 +112,9 @@
       }
     }
   ],
-  "search_results": "Search results"
+  "search_results": "Search results",
+  "copy_hits": "Copy hits",
+  "copy_short": "Copy",
+  "search_shortcut_mac": "⌘ K",
+  "search_shortcut": "Ctrl K"
 }

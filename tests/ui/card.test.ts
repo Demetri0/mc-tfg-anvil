@@ -79,12 +79,24 @@ test('switching the seed updates the target and resets progress', async () => {
   expect(screen.getByTestId('progress').textContent).not.toMatch(/^Done/)
 })
 
-test('copy puts the recipe id on the clipboard', async () => {
+test('copy puts the hit plan on the clipboard as short text', async () => {
   const writeText = vi.fn(async () => {})
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
   const { screen, fireEvent } = await openPickaxe()
-  await fireEvent.click(screen.getByRole('button', { name: 'copy' }))
-  expect(writeText).toHaveBeenCalledWith('tfc:anvil/copper_pickaxe_head')
+  await fireEvent.click(screen.getByRole('button', { name: 'Copy hits' }))
+  const text = (writeText.mock.calls[0] as unknown as [string])[0]
+  expect(text).toMatch(/^[+-]\d+(x\d+)?( [+-]\d+(x\d+)?)*$/)
+  const labels = screen
+    .getAllByTestId('chip')
+    .map((c) => c.getAttribute('aria-label')!.replace(/^\D+ /, '').replace(' ×', 'x').replace('−', '-'))
+  expect(text).toBe(labels.join(' '))
+  expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument()
+})
+
+test('the recipe id is shown but has no copy button', async () => {
+  const { screen } = await openPickaxe()
+  expect(screen.getByText('tfc:anvil/copper_pickaxe_head')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'copy' })).toBeNull()
 })
 
 test('a family uses the metal the picker shows, even when another metal comes first in the data', async () => {

@@ -15,6 +15,17 @@
     $props()
 
   let query = $state('')
+  let input: HTMLInputElement | undefined = $state()
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+
+  /** Ctrl+K / Cmd+K from anywhere on the page focuses the search. */
+  function onWindowKeydown(ev: KeyboardEvent) {
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === 'k') {
+      ev.preventDefault()
+      input?.focus()
+      input?.select()
+    }
+  }
   let activeIndex = $state(-1)
   const all = $derived(allEntries(dataset, locale))
   const open = $derived(query.trim().length > 0)
@@ -47,28 +58,37 @@
   }
 </script>
 
+<svelte:window onkeydown={onWindowKeydown} />
+
 <div class="searchbar">
-  <label class="field">
-    <span class="sr-only">{m.search_label()}</span>
-    <svg class="lens" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
-      <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-    </svg>
-    <input
-      type="search"
-      role="combobox"
-      aria-autocomplete="list"
-      aria-expanded={open}
-      aria-controls="recipe-results"
-      aria-activedescendant={open && activeIndex >= 0 ? `recipe-opt-${activeIndex}` : undefined}
-      bind:value={query}
-      oninput={() => (activeIndex = -1)}
-      {onkeydown}
-      placeholder={m.search_placeholder()}
-      autocomplete="off"
-      enterkeyhint="go"
-    />
-  </label>
+  <div class="field">
+    <label>
+      <span class="sr-only">{m.search_label()}</span>
+      <svg class="lens" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <input
+        type="search"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls="recipe-results"
+        aria-activedescendant={open && activeIndex >= 0 ? `recipe-opt-${activeIndex}` : undefined}
+        bind:this={input}
+        bind:value={query}
+        aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
+        oninput={() => (activeIndex = -1)}
+        {onkeydown}
+        placeholder={m.search_placeholder()}
+        autocomplete="off"
+        enterkeyhint="go"
+      />
+    </label>
+    {#if !query}
+      <kbd class="kbd" aria-hidden="true">{isMac ? m.search_shortcut_mac() : m.search_shortcut()}</kbd>
+    {/if}
+  </div>
 
   {#if open}
     <div class="backdrop" role="presentation" onclick={close}></div>
@@ -115,7 +135,8 @@
     margin: -6px 0;
     background: var(--bg);
   }
-  .field {
+  .field,
+  .field label {
     position: relative;
     display: block;
   }
@@ -134,6 +155,25 @@
     border-radius: 10px;
     position: relative;
     z-index: 2;
+  }
+  .kbd {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    pointer-events: none;
+    font: 600 12px/1 var(--mono);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 4px 6px;
+    background: var(--bg);
+  }
+  @media (pointer: coarse) {
+    .kbd {
+      display: none;
+    }
   }
   .backdrop {
     position: fixed;

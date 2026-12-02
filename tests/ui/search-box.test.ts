@@ -135,3 +135,22 @@ describe('keyboard choice from search results', () => {
     expect(screen.queryByRole('listbox')).toBeNull()
   })
 })
+
+describe('keyboard shortcut', () => {
+  test('ctrl+k focuses the search from anywhere', async () => {
+    const { screen, fireEvent } = await renderSearch()
+    await fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+    expect(document.activeElement).toBe(screen.getByLabelText('Search recipes'))
+  })
+
+  test('cmd+k works too', async () => {
+    const { screen, fireEvent } = await renderSearch()
+    await fireEvent.keyDown(window, { key: 'K', metaKey: true })
+    expect(document.activeElement).toBe(screen.getByLabelText('Search recipes'))
+  })
+
+  test('the field shows the shortcut hint', async () => {
+    const { screen } = await renderSearch()
+    expect(screen.getByText('Ctrl K')).toBeInTheDocument()
+  })
+})
