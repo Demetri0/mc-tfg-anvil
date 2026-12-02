@@ -17,15 +17,24 @@
     <span></span>
   {/if}
   <div class="controls">
-    {#if appState.activeSeed}
-      <button
-        class="chip"
-        type="button"
-        onclick={onmenu}
-        title={m.seed_chip({ name: seedLabel(appState.activeSeed) })}
-      >
+    {#if appState.seed}
+      {@const cur = appState.seed}
+      {@const label = cur.entry ? seedLabel(cur.entry) : m.seed_unnamed({ value: String(cur.value) })}
+      <button class="chip" class:link={cur.fromLink && !cur.entry} type="button" onclick={onmenu}>
         <span class="dot" aria-hidden="true"></span>
-        <span class="name">{seedLabel(appState.activeSeed)}</span>
+        <span class="name">{label}</span>
+        {#if cur.fromLink && !cur.entry}
+          <svg class="from" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="sr-only">{m.seed_from_link()}</span>
+        {/if}
       </button>
     {/if}
     <button class="menu" type="button" data-menu-button onclick={onmenu} aria-label={m.nav_menu()}>
@@ -101,6 +110,14 @@
     border-radius: 50%;
     background: #f28a24;
     box-shadow: 0 0 6px #f28a24;
+  }
+  .chip.link .dot {
+    background: var(--muted);
+    box-shadow: none;
+  }
+  .chip .from {
+    flex: none;
+    color: var(--muted);
   }
   .chip .name {
     overflow: hidden;

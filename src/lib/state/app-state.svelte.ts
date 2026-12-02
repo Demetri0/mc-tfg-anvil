@@ -4,6 +4,15 @@ import { STATE_KEY, loadState, saveState, type SeedEntry, type StoredState, type
 
 const nowIso = (): string => new Date(Date.now()).toISOString()
 
+export interface CurrentSeed {
+  /** the seed as typed (library) or as given in the link */
+  input: string
+  value: bigint
+  /** the library entry with the same value, if any */
+  entry: SeedEntry | null
+  fromLink: boolean
+}
+
 export type AddSeedResult = { ok: true; id: string; duplicateOf?: string } | { ok: false; reason: 'invalid' }
 
 const newId = (): string =>
@@ -46,6 +55,21 @@ export function createAppState() {
   const activeSeed = $derived(doc.seeds.find((s) => s.id === doc.activeSeedId) ?? null)
   const activeSeedValue = $derived(activeSeed ? (parseSeed(activeSeed.input)?.value ?? null) : null)
 
+  /** A seed from a shared link: used for viewing only, never saved (until the user saves it). */
+  let linkSeed = $state<string | null>(null)
+  /** The seed in effect: the link's seed when there is one, otherwise the library's active seed. */
+  const seed = $derived.by((): CurrentSeed | null => {
+    if (linkSeed !== null) {
+      const value = parseSeed(linkSeed)?.value
+      if (value === undefined) return null
+      const entry = doc.seeds.find((s) => parseSeed(s.input)?.value === value) ?? null
+      return { input: linkSeed, value, entry, fromLink: true }
+    }
+    return activeSeed && activeSeedValue !== null
+      ? { input: activeSeed.input, value: activeSeedValue, entry: activeSeed, fromLink: false }
+      : null
+  })
+
   return {
     get seeds(): readonly SeedEntry[] {
       return doc.seeds
@@ -55,6 +79,25 @@ export function createAppState() {
     },
     get activeSeedValue(): bigint | null {
       return activeSeedValue
+    },
+    get seed(): CurrentSeed | null {
+      return seed
+    },
+    /** Show a link's seed without touching the library; null goes back to the library's seed. */
+    setLinkSeed(input: string | null) {
+      linkSeed = input !== null && parseSeed(input) ? input.trim() : null
+    },
+    /** Keep the link's seed: add it to the library (or reuse an equal one) and make it active. */
+    saveLinkSeed() {
+      if (linkSeed === null) return
+      const existing = seed?.entry
+      if (existing) doc.activeSeedId = existing.id
+      else {
+        const r = this.addSeed(linkSeed)
+        if (r.ok) doc.activeSeedId = r.id
+      }
+      linkSeed = null
+      save()
     },
     get persistent(): boolean {
       return persistent
@@ -99,6 +142,7 @@ export function createAppState() {
     },
     setActiveSeed(id: string) {
       if (!doc.seeds.some((s) => s.id === id)) return
+      linkSeed = null // choosing from the library replaces a link's seed
       doc.activeSeedId = id
       save()
     },

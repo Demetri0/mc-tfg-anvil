@@ -48,7 +48,7 @@
 
   // Keep the address shareable: the chosen recipe and the active seed (replace, so Back is not flooded).
   $effect(() => {
-    const seed = appState.activeSeed?.input
+    const seed = appState.seed?.input
     if (!card || !seed) return
     const hash = buildHash({ recipeId: card.recipeId, seed, rules: custom ? card.rules : undefined })
     if (location.hash !== hash) history.replaceState(history.state, '', hash)
@@ -58,9 +58,9 @@
 <div class="calc" data-testid="calculator-screen">
   <SearchBox {dataset} {locale} onselect={choose} />
 
-  {#if card && appState.activeSeedValue !== null}
-    {#key `${appState.activeSeedValue}|${card.recipeId}|${card.rules.join(',')}`}
-      <ForgingCard {...card} seed={appState.activeSeedValue} />
+  {#if card && appState.seed}
+    {#key `${appState.seed.value}|${card.recipeId}|${card.rules.join(',')}`}
+      <ForgingCard {...card} seed={appState.seed.value} />
     {/key}
   {:else}
     <p class="note">{m.card_pick()}</p>

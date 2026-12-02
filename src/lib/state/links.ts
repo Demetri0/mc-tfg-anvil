@@ -1,20 +1,11 @@
 /** Apply a shared link to the app state: activate (or add) its seed and select its recipe. */
-import { parseSeed } from '../core/seed'
 import type { Dataset } from '../data/schema'
 import type { Link } from '../share'
 import type { AppState } from './app-state.svelte'
 
+/** A link's seed is only shown, never added to the library (see AppState.setLinkSeed). */
 export function applyLinkSeed(app: AppState, link: Link): void {
-  if (!link.seed) return
-  const value = parseSeed(link.seed)?.value
-  if (value === undefined) return
-  const known = app.seeds.find((s) => parseSeed(s.input)?.value === value)
-  if (known) {
-    app.setActiveSeed(known.id)
-    return
-  }
-  const added = app.addSeed(link.seed)
-  if (added.ok) app.setActiveSeed(added.id)
+  if (link.seed) app.setLinkSeed(link.seed)
 }
 
 /** 'unknown' when the link names a recipe the data does not have and it is not marked as custom. */

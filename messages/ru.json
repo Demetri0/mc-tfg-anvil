@@ -125,5 +125,8 @@
   "link_unknown_recipe": "Рецепт из ссылки не найден в этих данных: {id}",
   "seed_use_named": "Выбрать {name}",
   "tier_short": "T{tier}",
-  "rule_none": "—"
+  "rule_none": "—",
+  "seed_from_link": "из ссылки",
+  "seed_from_link_title": "Сид из ссылки",
+  "seed_save_link": "Сохранить в библиотеку"
 }

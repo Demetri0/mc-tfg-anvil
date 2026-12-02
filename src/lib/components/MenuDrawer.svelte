@@ -109,9 +109,21 @@
 
   <h2>{m.seed_library_title()}</h2>
 
+  {#if appState.seed?.fromLink && !appState.seed.entry}
+    <div class="linkseed">
+      <span class="grow-text">
+        {m.seed_from_link_title()}
+        <small>{appState.seed.input}</small>
+      </span>
+      <button class="btn primary" type="button" onclick={() => appState.saveLinkSeed()}>
+        {m.seed_save_link()}
+      </button>
+    </div>
+  {/if}
+
   <ul class="list">
     {#each appState.seeds as s (s.id)}
-      {@const active = s.id === appState.activeSeed?.id}
+      {@const active = s.id === appState.seed?.entry?.id}
       <li class:active>
         {#if editing === s.id}
           <form
@@ -539,6 +551,26 @@
     min-height: var(--tap);
     display: inline-flex;
     align-items: center;
+  }
+  .linkseed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: 1px dashed var(--accent);
+    border-radius: 8px;
+  }
+  .grow-text {
+    flex: 1 1 140px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .grow-text small {
+    display: block;
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 12px;
   }
   .danger {
     border-color: var(--neg);

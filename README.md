@@ -9,7 +9,7 @@ An anvil calculator for [TerraFirmaGreg-Modern](https://github.com/TerraFirmaGre
 Live site: **https://demetri0.github.io/mc-tfg-anvil/** · recipe data: TerraFirmaGreg-Modern 0.13.19.
 
 - Search any recipe from anywhere with **Ctrl+K** (⌘K on a Mac), by item and metal: "copper axe", "медный топор".
-- The address always holds the chosen recipe and seed: copy it to share exactly what you see.
+- The address always holds the chosen recipe and seed: copy it to share exactly what you see. Opening a link does not touch your seed library; save the link's seed from the menu if you want to keep it.
 - Light, dark or automatic theme; Russian names come with the English ones in brackets.
 
 Unofficial fan project; see `NOTICE.md` for asset credits.

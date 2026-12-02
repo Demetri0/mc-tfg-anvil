@@ -19,7 +19,7 @@
     node.toggleAttribute('inert', on)
     return { update: (next: boolean) => node.toggleAttribute('inert', next) }
   }
-  const screen = $derived(appState.seeds.length === 0 || route.name === 'welcome' ? 'welcome' : 'calculator')
+  const screen = $derived(!appState.seed || route.name === 'welcome' ? 'welcome' : 'calculator')
 
   // A shared link: its seed applies at once (so the welcome screen is skipped), its recipe once data is loaded.
   const initial = parseHash(location.hash)
@@ -34,12 +34,6 @@
         applyLinkRecipe(appState, datasetState.dataset, pending) === 'unknown' ? pending.recipeId! : null
       pending = null
     }
-  })
-
-  // With no active seed (all deleted) the address must not keep the old seed: a reload would re-add it.
-  $effect(() => {
-    if (!appState.activeSeed && location.hash.startsWith('#/r/'))
-      history.replaceState(history.state, '', '#/')
   })
 
   // The page language and title follow the UI language (screen readers, hyphenation, tab title).

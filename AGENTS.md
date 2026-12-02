@@ -40,7 +40,7 @@ src/lib/router.svelte.ts  tiny hash router (#/ and #/welcome; #/r/... links coun
 src/lib/platform.ts  Apple-platform check for the ⌘K hint
 src/lib/wake-lock.ts keeps the phone screen on while a plan is in progress
 src/lib/theme.ts     auto/light/dark theme under its own localStorage key; index.html applies it before paint
-src/lib/share.ts     shareable links: #/r/<recipe id>?seed=<seed>[&rules=...]; applied by src/lib/state/links.ts
+src/lib/share.ts     shareable links: #/r/<recipe id>?seed=<seed>[&rules=...]; applied by src/lib/state/links.ts (the seed stays temporary)
 src/lib/components/  Svelte components
 src/routes/          screens: Welcome, Calculator (hash router)
 messages/            UI translations (Paraglide), one JSON file per locale
@@ -77,7 +77,7 @@ legacy/              the original single-page artifact and scratch scripts; read
 
 - **Tabs share only the seed library.** The chosen recipe, metal and active seed stay per tab, so another tab or a shared link opened elsewhere never resets a plan in progress.
 - **The menu is a modal:** focus moves in, Tab stays inside, the page behind is `inert`, Ctrl+K is ignored while it is open.
-- **Links:** `#/r/<recipe id>?seed=<seed as typed>`; a custom recipe adds `&rules=a,b,c` (empty `rules=` still marks it custom).
+- **Links:** `#/r/<recipe id>?seed=<seed as typed>`; a custom recipe adds `&rules=a,b,c` (empty `rules=` still marks it custom). A link's seed is only used for viewing (`AppState.setLinkSeed`): it is never added to the library unless the user presses "Save to library" in the menu, and choosing a library seed replaces it.
 
 ## CI
 

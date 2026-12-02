@@ -10,7 +10,7 @@
   let tried = $state(false)
   const parsed = $derived(parseSeed(seed))
   const invalid = $derived(tried && !parsed)
-  const hasSeeds = $derived(appState.seeds.length > 0)
+  const hasSeeds = $derived(appState.seed !== null)
   const steps = [m.welcome_step_seed, m.welcome_step_item, m.welcome_step_hits]
 
   function submit(e: SubmitEvent) {
