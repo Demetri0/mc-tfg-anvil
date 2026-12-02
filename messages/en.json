@@ -112,5 +112,6 @@
         "countPlural=*": "{count} recipes found in all tabs"
       }
     }
-  ]
+  ],
+  "search_results": "Search results"
 }

@@ -1,0 +1,84 @@
+/** Recipe list entries for the browser (one tab + metal) and for search (every recipe). Pure. */
+import { groupMetals } from './select'
+import { GROUPS, nameIn, type Dataset, type Group, type Locale, type Recipe } from './schema'
+
+export interface Entry {
+  /** "family:<key>" or "recipe:<id>" */
+  sel: string
+  recipe: Recipe
+  title: string
+  /** metal name, for search results of family recipes */
+  metalName?: string
+  /** search words */
+  fields: string[]
+  group: Group
+}
+
+const otherEntries = (d: Dataset, locale: Locale): Entry[] =>
+  d.recipes
+    .filter((r) => r.group === 'other')
+    .map((r) => ({
+      sel: `recipe:${r.id}`,
+      recipe: r,
+      title: nameIn(r.output.name, locale),
+      fields: [r.output.name.en, r.output.name.ru ?? '', r.id],
+      group: 'other' as Group,
+    }))
+
+/** One entry per family of a tab, in the given metal (or the family's first recipe when the tab has no metals). */
+export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: string | undefined): Entry[] {
+  if (g === 'other') return otherEntries(d, locale)
+  const useMetal = groupMetals(d, g).some((x) => x.key === metalKey)
+  const out: Entry[] = []
+  for (const f of d.families) {
+    if (f.group !== g) continue
+    const r =
+      d.recipes.find((x) => x.family === f.key && (!useMetal || x.metal === metalKey)) ??
+      (useMetal ? undefined : d.recipes.find((x) => x.family === f.key))
+    if (!r) continue
+    out.push({
+      sel: `family:${f.key}`,
+      recipe: r,
+      title: nameIn(f.name, locale),
+      fields: [f.name.en, f.name.ru ?? '', f.key],
+      group: g,
+    })
+  }
+  return out
+}
+
+/** Every recipe of every tab and metal; family recipes carry their metal's names as search words. */
+export function allEntries(d: Dataset, locale: Locale): Entry[] {
+  const metalByKey = new Map(d.metals.map((x, i) => [x.key, { metal: x, order: i }]))
+  const out: Entry[] = []
+  for (const g of GROUPS) {
+    if (g === 'other') {
+      out.push(...otherEntries(d, locale))
+      continue
+    }
+    for (const f of d.families.filter((x) => x.group === g)) {
+      const members = d.recipes
+        .filter((r) => r.family === f.key)
+        .sort((a, b) => (metalByKey.get(a.metal!)?.order ?? 0) - (metalByKey.get(b.metal!)?.order ?? 0))
+      for (const r of members) {
+        const mt = r.metal ? metalByKey.get(r.metal)?.metal : undefined
+        out.push({
+          sel: `family:${f.key}`,
+          recipe: r,
+          title: nameIn(f.name, locale),
+          metalName: mt && nameIn(mt.name, locale),
+          fields: [
+            f.name.en,
+            f.name.ru ?? '',
+            mt?.name.en ?? '',
+            mt?.name.ru ?? '',
+            r.output.name.en,
+            r.output.name.ru ?? '',
+          ],
+          group: g,
+        })
+      }
+    }
+  }
+  return out
+}

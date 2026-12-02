@@ -31,7 +31,10 @@ test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
   await noHorizontalOverflow(page)
 
   await page.getByLabel('Search recipes').fill('copper pickaxe head')
-  await page.locator('[data-recipe="tfc:anvil/copper_pickaxe_head"]').click()
+  await page
+    .getByTestId('search-result')
+    .and(page.locator('[data-recipe="tfc:anvil/copper_pickaxe_head"]'))
+    .click()
   await expect(page.getByTestId('target')).toHaveText(String(target))
   await noHorizontalOverflow(page)
 
@@ -50,16 +53,17 @@ test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
   await page.screenshot({ path: `test-results/${info.project.name}-3-menu.png` })
 })
 
-test('on a phone the picker collapses after choosing a recipe', async ({ page }, info) => {
+test('on a phone the catalog collapses after choosing a recipe, the search stays', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone layout only')
   await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
   await page.goto('./')
   await page.getByLabel('World seed').fill('1')
   await page.getByRole('button', { name: 'Start forging' }).click()
   await page.getByTestId('recipe-item').first().click()
-  await expect(page.getByLabel('Search recipes')).toBeHidden()
-  await page.getByRole('button', { name: 'Change recipe' }).click()
+  await expect(page.getByRole('tablist')).toBeHidden()
   await expect(page.getByLabel('Search recipes')).toBeVisible()
+  await page.getByRole('button', { name: 'Change recipe' }).click()
+  await expect(page.getByRole('tablist')).toBeVisible()
 })
 
 test('in russian on a phone the header fits and the menu button is on screen', async ({ page }, info) => {
@@ -98,7 +102,7 @@ test('search finds by metal and item on the real data, in both languages', async
   })
   await page.goto('./')
   const search = page.getByLabel('Search recipes')
-  const first = page.getByTestId('recipe-item').first()
+  const first = page.getByTestId('search-result').first()
   await search.fill('copper axe')
   await expect(first).toHaveAttribute('data-recipe', 'tfc:anvil/copper_axe_head')
   await search.fill('iron shovel')
@@ -132,4 +136,26 @@ test('arrow keys and enter choose a search result', async ({ page }, info) => {
   await expect(page.getByRole('option').nth(2)).toHaveAttribute('aria-selected', 'true')
   await search.press('Enter')
   await expect(page.locator('.rid code')).toHaveText(third!)
+})
+
+test('the search bar stays on screen while scrolling', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
+    localStorage.setItem(
+      'mc-tfg-anvil:v1:state',
+      JSON.stringify({
+        version: 1,
+        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
+        activeSeedId: 'a',
+        ui: { selected: 'family:tfc_anvil_m_pickaxe_head' },
+      }),
+    )
+  })
+  await page.goto('./')
+  await expect(page.getByTestId('target')).toBeVisible()
+  await page.mouse.wheel(0, 2000)
+  await page.waitForTimeout(300)
+  const box = (await page.getByLabel('Search recipes').boundingBox())!
+  expect(box.y).toBeGreaterThanOrEqual(0)
+  expect(box.y).toBeLessThan(80)
 })

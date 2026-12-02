@@ -2,6 +2,7 @@
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ForgingCard from '../lib/components/ForgingCard.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
+  import SearchBox from '../lib/components/SearchBox.svelte'
   import { nameIn } from '../lib/data/schema'
   import { resolveSelection } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
@@ -47,6 +48,8 @@
 </script>
 
 <div class="calc" data-testid="calculator-screen">
+  <SearchBox {dataset} {locale} onselect={choose} />
+
   {#if card && appState.activeSeedValue !== null}
     {#key `${appState.activeSeedValue}|${card.recipeId}|${card.rules.join(',')}`}
       <ForgingCard {...card} seed={appState.activeSeedValue} />
