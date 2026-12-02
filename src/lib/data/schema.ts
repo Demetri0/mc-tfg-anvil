@@ -1,0 +1,92 @@
+/** Dataset format v1 (spec §6.4): what every DataSource must produce. Validated with Zod on every load. */
+import { z } from 'zod'
+import { parseRule } from '../core/rules'
+
+export const LOCALES = ['en', 'ru'] as const
+export type Locale = (typeof LOCALES)[number]
+
+const STEP_IDS = ['hit_light', 'hit_medium', 'hit_hard', 'draw', 'punch', 'bend', 'upset', 'shrink'] as const
+export const GROUPS = ['tool', 'armor', 'part', 'other'] as const
+
+const IconIndex = z.number().int().nonnegative()
+export const LocalizedNameSchema = z.object({ en: z.string().min(1), ru: z.string().min(1).optional() })
+
+const RuleString = z.string().refine((r) => parseRule(r) !== null, { message: 'unknown anvil rule' })
+
+const RecipeSchema = z.object({
+  id: z.string().regex(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/),
+  rules: z.array(RuleString).max(3),
+  tier: z.number().int().nonnegative(),
+  input: z.object({
+    item: z.string().min(1),
+    name: LocalizedNameSchema,
+    count: z.number().int().positive().optional(),
+  }),
+  output: z.object({
+    item: z.string().min(1),
+    name: LocalizedNameSchema,
+    count: z.number().int().positive(),
+    icon: IconIndex.optional(),
+  }),
+  family: z.string().min(1).optional(),
+  metal: z.string().min(1).optional(),
+  group: z.enum(GROUPS),
+})
+
+const MetalSchema = z.object({
+  key: z.string().min(1),
+  name: LocalizedNameSchema,
+  tier: z.number().int().nonnegative(),
+  icon: IconIndex.optional(),
+})
+
+const FamilySchema = z.object({ key: z.string().min(1), name: LocalizedNameSchema, group: z.enum(GROUPS) })
+
+export const DatasetSchema = z
+  .object({
+    schema: z.literal(1),
+    packVersion: z.string().min(1),
+    generatedAt: z.string().min(1),
+    icons: z
+      .object({
+        atlas: z.string().min(1),
+        cell: z.number().int().positive(),
+        cols: z.number().int().positive(),
+        rows: z.number().int().positive(),
+      })
+      .optional(),
+    steps: z.partialRecord(z.enum(STEP_IDS), z.object({ icon: IconIndex.optional() })),
+    metals: z.array(MetalSchema),
+    families: z.array(FamilySchema),
+    recipes: z.array(RecipeSchema),
+  })
+  .superRefine((d, ctx) => {
+    const families = new Set(d.families.map((f) => f.key))
+    const metals = new Set(d.metals.map((m) => m.key))
+    const cells = d.icons ? d.icons.cols * d.icons.rows : 0
+    const checkIcon = (icon: number | undefined, path: (string | number)[]) => {
+      if (icon !== undefined && icon >= cells)
+        ctx.addIssue({ code: 'custom', message: `icon ${icon} outside the atlas`, path })
+    }
+    d.recipes.forEach((r, i) => {
+      if (r.family && !families.has(r.family))
+        ctx.addIssue({
+          code: 'custom',
+          message: `unknown family ${r.family}`,
+          path: ['recipes', i, 'family'],
+        })
+      if (r.metal && !metals.has(r.metal))
+        ctx.addIssue({ code: 'custom', message: `unknown metal ${r.metal}`, path: ['recipes', i, 'metal'] })
+      checkIcon(r.output.icon, ['recipes', i, 'output', 'icon'])
+    })
+    d.metals.forEach((m, i) => checkIcon(m.icon, ['metals', i, 'icon']))
+  })
+
+export type Dataset = z.infer<typeof DatasetSchema>
+export type Recipe = Dataset['recipes'][number]
+export type Family = Dataset['families'][number]
+export type Metal = Dataset['metals'][number]
+export type Group = (typeof GROUPS)[number]
+export type LocalizedName = z.infer<typeof LocalizedNameSchema>
+
+export const nameIn = (n: LocalizedName, locale: Locale): string => n[locale] ?? n.en

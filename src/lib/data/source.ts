@@ -1,0 +1,33 @@
+/** The DataSource contract (spec §6.3). Every source is async; the UI never reads data any other way. */
+import { DatasetSchema, type Dataset } from './schema'
+
+export interface DataSource {
+  /** "bundled:tfg-<packVersion>", later "user:<uuid>" */
+  id: string
+  kind: 'bundled' | 'user'
+  label: string
+  /** TFG-Modern version the data was taken from */
+  packVersion: string
+  load(): Promise<Dataset>
+}
+
+export type DataLoadErrorKind = 'network' | 'http' | 'parse' | 'schema'
+
+export class DataLoadError extends Error {
+  readonly kind: DataLoadErrorKind
+  readonly status?: number
+
+  constructor(kind: DataLoadErrorKind, message: string, status?: number) {
+    super(message)
+    this.name = 'DataLoadError'
+    this.kind = kind
+    this.status = status
+  }
+}
+
+/** Validate untrusted JSON (bundled file today, a user upload later) against the dataset schema. */
+export function validateDataset(json: unknown): Dataset {
+  const r = DatasetSchema.safeParse(json)
+  if (!r.success) throw new DataLoadError('schema', r.error.issues.map((i) => i.message).join('; '))
+  return r.data
+}
