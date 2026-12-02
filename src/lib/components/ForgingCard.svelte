@@ -1,0 +1,204 @@
+<script lang="ts">
+  /** Target, rules and hit plan for one recipe and seed, with tap-to-mark progress. */
+  import { parseRule } from '../core/rules'
+  import { simulate, solve } from '../core/solver'
+  import { computeTarget } from '../core/target'
+  import { m } from '../paraglide/messages.js'
+  import HeatScale from './HeatScale.svelte'
+  import Icon from './Icon.svelte'
+  import PlanChips from './PlanChips.svelte'
+  import RuleList from './RuleList.svelte'
+
+  let {
+    recipeId,
+    rules: rawRules,
+    seed,
+    title,
+    subtitle = '',
+    icon,
+    tier,
+    ondone,
+  }: {
+    recipeId: string
+    rules: string[]
+    seed: bigint
+    title: string
+    subtitle?: string
+    icon?: number
+    tier?: number
+    ondone?: (done: number, total: number) => void
+  } = $props()
+
+  let done = $state(0)
+  let copied = $state(false)
+  const rules = $derived(rawRules.map(parseRule).filter((r) => r !== null))
+  const goal = $derived(computeTarget(seed, recipeId))
+  const plan = $derived(solve(goal, rules))
+  const work = $derived(plan ? simulate(plan, done) : 0)
+  const tail = $derived(plan ? plan.slice(-3).reverse() : null)
+
+  function mark(n: number) {
+    done = n
+    ondone?.(n, plan?.length ?? 0)
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(recipeId)
+      copied = true
+      setTimeout(() => (copied = false), 1200)
+    } catch {
+      // clipboard blocked: the id stays visible and selectable
+    }
+  }
+</script>
+
+<article class="card">
+  <div class="what">
+    <Icon index={icon} size={48} />
+    <div class="nm">
+      <div class="title">{title}</div>
+      <div class="sub">
+        {subtitle}{#if tier}{subtitle ? ' · ' : ''}{m.card_tier({ tier })}{/if}
+      </div>
+    </div>
+  </div>
+
+  <div class="target">
+    <h2>{m.card_target()}</h2>
+    <div class="num"><b data-testid="target">{goal}</b><span>{m.card_target_of()}</span></div>
+    <HeatScale {goal} current={done ? work : null} />
+  </div>
+
+  <RuleList {rules} {tail} />
+
+  <div class="plan">
+    <div class="plan-head">
+      <h2>{m.card_plan()}</h2>
+      {#if plan}<span>{m.hits_count({ count: plan.length })}</span>{/if}
+    </div>
+    {#if plan}
+      <PlanChips {plan} {done} onmark={mark} />
+      <div class="progress">
+        <span data-testid="progress">
+          {done ? m.card_progress({ done, total: plan.length, work }) : m.card_progress_hint()}
+        </span>
+        {#if done}<button class="btn" type="button" onclick={() => mark(0)}>{m.card_reset()}</button>{/if}
+      </div>
+    {:else}
+      <p class="err">{m.no_plan()}</p>
+    {/if}
+  </div>
+
+  <div class="rid">
+    <code>{recipeId}</code>
+    <button type="button" onclick={copy}>{copied ? m.copied() : m.copy_id()}</button>
+  </div>
+</article>
+
+<style>
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    display: grid;
+    gap: 16px 28px;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'what what' 'target rules' 'plan plan' 'rid rid';
+  }
+  @media (max-width: 720px) {
+    .card {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'what' 'target' 'plan' 'rules' 'rid';
+    }
+  }
+  .what {
+    grid-area: what;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-width: 0;
+  }
+  .nm {
+    min-width: 0;
+  }
+  .title {
+    font-family: var(--display);
+    font-size: 21px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .target {
+    grid-area: target;
+    display: grid;
+    gap: 8px;
+  }
+  .num {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .num b {
+    font: 700 44px/1 var(--mono);
+  }
+  .num span {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .card > :global(.rules) {
+    grid-area: rules;
+  }
+  .plan {
+    grid-area: plan;
+    display: grid;
+    gap: 10px;
+  }
+  .plan-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .err {
+    color: var(--neg);
+    margin: 0;
+  }
+  .rid {
+    grid-area: rid;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 0;
+  }
+  .rid code {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .rid button {
+    border: 0;
+    background: none;
+    color: var(--accent);
+    cursor: pointer;
+    min-height: var(--tap);
+    padding: 0 6px;
+    font: inherit;
+  }
+</style>

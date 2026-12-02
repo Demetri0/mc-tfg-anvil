@@ -1,0 +1,84 @@
+import { readFileSync } from 'node:fs'
+import { computeTarget } from '../../src/lib/core/target'
+import { freshApp } from './helpers'
+
+afterEach(() => vi.unstubAllGlobals())
+
+const SEED = '-7347267541319917241'
+const fixtureTarget = (id: string) =>
+  Number(
+    readFileSync(`tests/fixtures/targets/seed_${SEED}.txt`, 'utf8')
+      .split('\n')
+      .find((l) => l.startsWith(id + ' '))!
+      .split(' ')[1],
+  )
+
+async function openPickaxe(seeds = [{ input: SEED, name: 'TFGM1' }]) {
+  const app = await freshApp({ seeds })
+  app.render(app.App)
+  await app.fireEvent.click((await app.screen.findAllByTestId('recipe-item'))[0]!)
+  return app
+}
+
+test('the target matches the game for the chosen recipe and seed', async () => {
+  const { screen } = await openPickaxe()
+  expect(Number(screen.getByTestId('target').textContent)).toBe(
+    fixtureTarget('tfc:anvil/copper_pickaxe_head'),
+  )
+})
+
+test('tapping chips marks hits in order and shows the work', async () => {
+  const { screen, fireEvent } = await openPickaxe()
+  const chips = screen.getAllByTestId('chip')
+  await fireEvent.click(chips[0]!)
+  expect(screen.getByTestId('progress').textContent).toMatch(/^Done 1 of \d+, work \d+$/)
+})
+
+test('tapping a finished chip undoes it and every hit after it', async () => {
+  const { screen, fireEvent } = await openPickaxe()
+  const chips = screen.getAllByTestId('chip')
+  for (const c of chips) await fireEvent.click(c)
+  const total = Number(screen.getByTestId('progress').textContent!.match(/of (\d+)/)![1])
+  await fireEvent.click(screen.getAllByTestId('chip')[0]!)
+  expect(total).toBeGreaterThan(0)
+  expect(screen.queryByTestId('progress')!.textContent).not.toMatch(/^Done/)
+})
+
+test('a custom recipe whose rules cannot be met says so instead of crashing', async () => {
+  const { screen, fireEvent } = await openPickaxe()
+  await fireEvent.input(screen.getByLabelText('Recipe id'), { target: { value: 'tfc:anvil/test' } })
+  await fireEvent.change(screen.getByLabelText('Rule 1 type'), { target: { value: 'hit' } })
+  await fireEvent.change(screen.getByLabelText('Rule 1 order'), { target: { value: 'last' } })
+  await fireEvent.change(screen.getByLabelText('Rule 2 type'), { target: { value: 'draw' } })
+  await fireEvent.change(screen.getByLabelText('Rule 2 order'), { target: { value: 'last' } })
+  await fireEvent.click(screen.getByRole('button', { name: 'Calculate' }))
+  expect(await screen.findByText('No hit order meets these rules.')).toBeInTheDocument()
+})
+
+test('a malformed custom recipe id is refused', async () => {
+  const { screen, fireEvent } = await openPickaxe()
+  await fireEvent.input(screen.getByLabelText('Recipe id'), { target: { value: 'not an id' } })
+  await fireEvent.click(screen.getByRole('button', { name: 'Calculate' }))
+  expect(screen.getByText(/A recipe id looks like/)).toBeInTheDocument()
+})
+
+test('switching the seed updates the target and resets progress', async () => {
+  const { screen, fireEvent } = await openPickaxe([
+    { input: SEED, name: 'A' },
+    { input: '12345', name: 'B' },
+  ])
+  await fireEvent.click(screen.getAllByTestId('chip')[0]!)
+  await fireEvent.change(screen.getByLabelText('Active seed'), { target: { value: 's1' } })
+  expect(Number(screen.getByTestId('target').textContent)).toBe(
+    computeTarget(12345n, 'tfc:anvil/copper_pickaxe_head'),
+  )
+  expect(screen.getByTestId('progress').textContent).not.toMatch(/^Done/)
+})
+
+test('copy puts the recipe id on the clipboard', async () => {
+  const writeText = vi.fn(async () => {})
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  const { screen, fireEvent } = await openPickaxe()
+  await fireEvent.click(screen.getByRole('button', { name: 'copy' }))
+  expect(writeText).toHaveBeenCalledWith('tfc:anvil/copper_pickaxe_head')
+})
