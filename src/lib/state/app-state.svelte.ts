@@ -2,6 +2,8 @@
 import { parseSeed } from '../core/seed'
 import { STATE_KEY, loadState, saveState, type SeedEntry, type StoredState, type UiState } from './storage'
 
+const nowIso = (): string => new Date(Date.now()).toISOString()
+
 export type AddSeedResult = { ok: true; id: string; duplicateOf?: string } | { ok: false; reason: 'invalid' }
 
 const newId = (): string =>
@@ -57,7 +59,7 @@ export function createAppState() {
         id: newId(),
         name: name.trim(),
         input: input.trim(),
-        createdAt: new Date().toISOString(),
+        createdAt: nowIso(),
       }
       doc.seeds.push(entry)
       if (!doc.activeSeedId) doc.activeSeedId = entry.id

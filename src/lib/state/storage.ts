@@ -73,7 +73,7 @@ export function loadState(): { state: StoredState; persistent: boolean } {
   if (!s) return { state: emptyState(), persistent: false }
   const text = s.getItem(STATE_KEY)
   if (text === null) return { state: emptyState(), persistent: true }
-  let state: StoredState | null = null
+  let state: StoredState | null
   try {
     state = migrate(JSON.parse(text))
   } catch {
