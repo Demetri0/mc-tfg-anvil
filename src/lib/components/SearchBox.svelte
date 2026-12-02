@@ -18,9 +18,12 @@
   let input: HTMLInputElement | undefined = $state()
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
-  /** Ctrl+K / Cmd+K from anywhere on the page focuses the search. */
+  /**
+   * Ctrl+K / Cmd+K from anywhere on the page focuses the search. Matched by the physical key (`code`), so it
+   * also works on non-Latin layouts, where `key` is e.g. "л".
+   */
   function onWindowKeydown(ev: KeyboardEvent) {
-    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === 'k') {
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.code === 'KeyK' || ev.key.toLowerCase() === 'k')) {
       ev.preventDefault()
       input?.focus()
       input?.select()

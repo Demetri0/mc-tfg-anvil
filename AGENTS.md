@@ -13,18 +13,18 @@ The design is in `docs/superpowers/specs/2026-12-02-anvil-calculator-design.md`.
 
 ## Commands
 
-| Command                                                  | What it does                                                                        |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `npm run dev`                                            | Vite dev server                                                                     |
-| `npm run build` / `npm run preview`                      | production build into `dist/` / serve it                                            |
-| `npm run check`                                          | `svelte-check` + `tsc` (strict)                                                     |
-| `npm run lint`                                           | ESLint + Prettier check (`npm run format` fixes formatting)                         |
-| `npm run i18n:check`                                     | `messages/en.json` and `messages/ru.json` have the same keys                        |
-| `npm test`                                               | Vitest unit and component tests                                                     |
-| `npm run e2e`                                            | Playwright flow on phone (360×740) and desktop viewports; run `npm run build` first |
-| `npx playwright install chromium`                        | one-time browser download for e2e                                                   |
-| `npm run verify`                                         | everything except e2e; run it before every commit                                   |
-| `python3 -m unittest discover -s tools/datagen/tests -v` | data generator tests                                                                |
+| Command                                                  | What it does                                                                         |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `npm run dev`                                            | Vite dev server                                                                      |
+| `npm run build` / `npm run preview`                      | production build into `dist/` / serve it                                             |
+| `npm run check`                                          | `svelte-check` + `tsc` (strict)                                                      |
+| `npm run lint`                                           | ESLint + Prettier check (`npm run format` fixes formatting)                          |
+| `npm run i18n:check`                                     | `messages/en.json` and `messages/ru.json` have the same keys                         |
+| `npm test`                                               | Vitest unit and component tests                                                      |
+| `npm run e2e`                                            | Playwright on phone (360×740), desktop Chrome and Firefox; run `npm run build` first |
+| `npx playwright install chromium firefox`                | one-time browser download for e2e                                                    |
+| `npm run verify`                                         | everything except e2e; run it before every commit                                    |
+| `python3 -m unittest discover -s tools/datagen/tests -v` | data generator tests                                                                 |
 
 ## Module map
 

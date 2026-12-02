@@ -29,7 +29,7 @@ jobs:
       - run: npm ci
       - run: npm run verify
       - run: pip install pillow && python3 -m unittest discover -s tools/datagen/tests -v
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox
       - run: npm run build
       - run: npx playwright test
       - uses: actions/upload-artifact@v4

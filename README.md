@@ -16,7 +16,7 @@ Unofficial fan project; see `NOTICE.md` for asset credits.
 npm ci
 npm run dev      # local server
 npm run verify   # type check, lint, i18n keys, unit tests
-npx playwright install chromium   # once
+npx playwright install chromium firefox   # once
 npm run build && npm run e2e      # Playwright, phone and desktop viewports
 ```
 

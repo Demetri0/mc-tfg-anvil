@@ -159,3 +159,37 @@ test('the search bar stays on screen while scrolling', async ({ page }) => {
   expect(box.y).toBeGreaterThanOrEqual(0)
   expect(box.y).toBeLessThan(80)
 })
+
+test('ctrl+k focuses the search in a real browser', async ({ page }) => {
+  // Regression: the shortcut went to the browser's address bar instead of the page.
+  await page.addInitScript(() => {
+    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
+    localStorage.setItem(
+      'mc-tfg-anvil:v1:state',
+      JSON.stringify({
+        version: 1,
+        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
+        activeSeedId: 'a',
+      }),
+    )
+  })
+  await page.goto('./')
+  await expect(page.getByTestId('calculator-screen')).toBeVisible()
+  await page.locator('body').click({ position: { x: 5, y: 300 } })
+  await page.keyboard.press('Control+k')
+  await expect(page.getByLabel('Search recipes')).toBeFocused()
+  // the Russian layout reports key "л" for the same physical key
+  await page.locator('body').click({ position: { x: 5, y: 300 } })
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'л',
+        code: 'KeyK',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    ),
+  )
+  await expect(page.getByLabel('Search recipes')).toBeFocused()
+})

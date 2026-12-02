@@ -149,6 +149,13 @@ describe('keyboard shortcut', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('Search recipes'))
   })
 
+  test('ctrl+k works on a russian keyboard layout (the key reads "л")', async () => {
+    // Regression: with the Russian layout the shortcut fell through to the browser's address bar.
+    const { screen, fireEvent } = await renderSearch()
+    await fireEvent.keyDown(window, { key: 'л', code: 'KeyK', ctrlKey: true })
+    expect(document.activeElement).toBe(screen.getByLabelText('Search recipes'))
+  })
+
   test('the field shows the shortcut hint', async () => {
     const { screen } = await renderSearch()
     expect(screen.getByText('Ctrl K')).toBeInTheDocument()
