@@ -33,7 +33,7 @@
   "data_error": "Не удалось загрузить данные рецептов.",
   "retry": "Повторить",
   "storage_unavailable": "Браузер запрещает локальное хранилище, поэтому сиды забудутся после закрытия страницы.",
-  "search_placeholder": "Поиск: pickaxe, кирка, лист…",
+  "search_placeholder": "Поиск: медный топор, iron sheet…",
   "search_label": "Поиск рецептов",
   "group_tool": "Инструменты",
   "group_armor": "Броня",
@@ -104,5 +104,17 @@
   "theme_system": "Системная",
   "theme_light": "Светлая",
   "theme_dark": "Тёмная",
-  "seed_chip": "Сид: {name}"
+  "seed_chip": "Сид: {name}",
+  "search_found": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Найден {count} рецепт во всех вкладках",
+        "countPlural=few": "Найдено {count} рецепта во всех вкладках",
+        "countPlural=many": "Найдено {count} рецептов во всех вкладках",
+        "countPlural=*": "Найдено {count} рецепта во всех вкладках"
+      }
+    }
+  ]
 }

@@ -36,3 +36,23 @@ test('no match gives an empty list', () => {
 test('every query word must match', () => {
   expect(rank(items, 'pickaxe head', f)).toEqual(['Pickaxe Head'])
 })
+
+test('russian adjectives match the metal noun by stem', () => {
+  expect(score('медный', 'Медь')).toBeGreaterThan(0)
+  expect(score('железная', 'кованое железо')).toBeGreaterThan(0)
+  expect(score('бронзовая', 'бронза')).toBeGreaterThan(0)
+  expect(score('стальной', 'сталь')).toBeGreaterThan(0)
+  expect(score('оловянный', 'олово')).toBeGreaterThan(0)
+})
+
+test('a stem match ranks below an exact word', () => {
+  expect(score('медь', 'медь')).toBeGreaterThan(score('медный', 'медь'))
+})
+
+test('stems are not used for english words', () => {
+  expect(score('pike', 'Pick')).toBe(0)
+})
+
+test('unrelated russian words with a short shared start do not match', () => {
+  expect(score('медведь', 'медь')).toBe(0)
+})

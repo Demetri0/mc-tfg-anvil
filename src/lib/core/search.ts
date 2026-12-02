@@ -1,6 +1,6 @@
 /**
  * Fuzzy recipe search, ported from the legacy page. Every query word must match some word of the item's
- * fields: exact (100) > prefix (80) > substring (60) > joined-words substring (50) > small typo (45/40) >
+ * fields: exact (100) > prefix (80) > substring (60) > joined-words substring (50) > Russian stem (55, Cyrillic only) > small typo (45/40) >
  * letters in order within a word starting with the same letter (20). A single query word may also match the
  * initials of a field (90): "rib" finds "Refined Iron Bloom". 0 = no match.
  */
@@ -27,6 +27,48 @@ function lev(a: string, b: string, max: number): number {
   return prev[b.length]!
 }
 
+const CYRILLIC = /[а-я]/
+const ADJ_ENDINGS = [
+  'ого',
+  'его',
+  'ому',
+  'ему',
+  'ыми',
+  'ими',
+  'ая',
+  'яя',
+  'ое',
+  'ее',
+  'ые',
+  'ие',
+  'ый',
+  'ий',
+  'ой',
+  'ую',
+  'юю',
+]
+const NOUN_ENDINGS = ['ь', 'о', 'а', 'я', 'е', 'ы', 'и', 'у', 'ю']
+const cut = (w: string, ends: string[]) => {
+  const e = ends.find((x) => w.endsWith(x) && w.length - x.length >= 3)
+  return e ? w.slice(0, -e.length) : null
+}
+/**
+ * A crude Russian stem so that a material adjective meets its noun: медный/медь → мед, железная/железо →
+ * желез, бронзовая/бронза → бронз, оловянный/олово → олов, стальной/сталь → стал.
+ */
+export function ruStem(w: string): string {
+  if (!CYRILLIC.test(w)) return w
+  let s = cut(w, ADJ_ENDINGS)
+  if (s !== null) {
+    // adjective-forming suffixes: медн-, железн-, бронзов-, оловянн-, серебрян-
+    const base = s.replace(/(?:янн|енн|ян|ан|нн|н|ов|ев)$/, '')
+    if (base.length >= 3) s = base
+    return s.length > 3 ? s.replace(/ь$/, '') : s
+  }
+  s = cut(w, NOUN_ENDINGS) ?? w
+  return s.length > 3 ? s.replace(/ь$/, '') : s
+}
+
 const subseq = (t: string, w: string): boolean => {
   let i = 0
   for (const c of w) if (c === t[i]) i++
@@ -43,6 +85,8 @@ function tokenScore(t: string, ws: string[], joined: string): number {
       const max = t.length >= 8 ? 2 : t.length >= 4 ? 1 : 0
       if (max && lev(t, w.slice(0, t.length + max), max) <= max) best = Math.max(best, 45)
       else if (max && lev(t, w, max) <= max) best = Math.max(best, 40)
+      else if (CYRILLIC.test(t) && t.length >= 4 && w.length >= 4 && ruStem(t) === ruStem(w))
+        best = Math.max(best, 55)
       else if (t.length >= 3 && t[0] === w[0] && subseq(t, w)) best = Math.max(best, 20)
     }
   }

@@ -30,8 +30,8 @@ test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
   await expect(page.getByTestId('calculator-screen')).toBeVisible()
   await noHorizontalOverflow(page)
 
-  await page.getByLabel('Search recipes').fill('pickaxe head')
-  await page.locator('[data-sel="family:tfc_anvil_m_pickaxe_head"]').click()
+  await page.getByLabel('Search recipes').fill('copper pickaxe head')
+  await page.locator('[data-recipe="tfc:anvil/copper_pickaxe_head"]').click()
   await expect(page.getByTestId('target')).toHaveText(String(target))
   await noHorizontalOverflow(page)
 
@@ -82,4 +82,29 @@ test('in russian on a phone the header fits and the menu button is on screen', a
   const box = (await menu.boundingBox())!
   expect(box.x + box.width).toBeLessThanOrEqual(360)
   await noHorizontalOverflow(page)
+})
+
+test('search finds by metal and item on the real data, in both languages', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
+    localStorage.setItem(
+      'mc-tfg-anvil:v1:state',
+      JSON.stringify({
+        version: 1,
+        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
+        activeSeedId: 'a',
+      }),
+    )
+  })
+  await page.goto('./')
+  const search = page.getByLabel('Search recipes')
+  const first = page.getByTestId('recipe-item').first()
+  await search.fill('copper axe')
+  await expect(first).toHaveAttribute('data-recipe', 'tfc:anvil/copper_axe_head')
+  await search.fill('iron shovel')
+  await expect(first).toHaveAttribute('data-recipe', /iron_shovel_head$/)
+  await search.fill('медный топор')
+  await expect(first).toHaveAttribute('data-recipe', 'tfc:anvil/copper_axe_head')
+  await search.fill('tree tap')
+  await expect(first).toHaveAttribute('data-recipe', 'afc:anvil/tree_tap')
 })

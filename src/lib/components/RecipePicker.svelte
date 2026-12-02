@@ -1,5 +1,9 @@
 <script lang="ts">
-  /** Group tabs, metal chips, fuzzy search and the recipe grid. Emits "family:<key>" or "recipe:<id>". */
+  /**
+   * Group tabs, metal chips, fuzzy search and the recipe grid. Emits "family:<key>" or "recipe:<id>".
+   * While the search box has text, the search covers every tab and every metal (a match is never hidden),
+   * and metal names count as search words: "copper axe", "медь кирка".
+   */
   import { rank } from '../core/search'
   import { effectiveMetal, groupMetals } from '../data/select'
   import { GROUPS, nameIn, type Dataset, type Group, type Locale, type Recipe } from '../data/schema'
@@ -10,7 +14,14 @@
   let { dataset, locale, onselect }: { dataset: Dataset; locale: Locale; onselect: (sel: string) => void } =
     $props()
 
-  type Entry = { sel: string; recipe: Recipe; title: string; fields: string[] }
+  type Entry = {
+    sel: string
+    recipe: Recipe
+    title: string
+    fields: string[]
+    metalName?: string
+    group: Group
+  }
 
   let query = $state('')
   const groupLabel: Record<Group, () => string> = {
@@ -40,6 +51,7 @@
             recipe: r,
             title,
             fields: [r.output.name.en, r.output.name.ru ?? '', r.id],
+            group: 'other' as Group,
           }
         })
     const useMetal = metalsOf(g).some((x) => x.key === metalKey)
@@ -56,13 +68,59 @@
         recipe: r,
         title: nameIn(name, locale),
         fields: [name.en, name.ru ?? '', f.key],
+        group: g,
       })
     }
     return out
   }
 
-  const count = (g: Group) => rank(entriesFor(g, metal), query, (e) => e.fields).length
-  const entries = $derived(rank(entriesFor(group, metal), query, (e) => e.fields))
+  /** Every recipe in every tab and metal, family recipes carrying their metal's names as search words. */
+  const allEntries = $derived.by((): Entry[] => {
+    const metalByKey = new Map(dataset.metals.map((x, i) => [x.key, { metal: x, order: i }]))
+    const out: Entry[] = []
+    for (const g of GROUPS) {
+      if (g === 'other') {
+        out.push(...entriesFor('other', undefined))
+        continue
+      }
+      for (const f of dataset.families.filter((x) => x.group === g)) {
+        const name = familyName.get(f.key)!
+        const members = dataset.recipes
+          .filter((r) => r.family === f.key)
+          .sort((a, b) => (metalByKey.get(a.metal!)?.order ?? 0) - (metalByKey.get(b.metal!)?.order ?? 0))
+        for (const r of members) {
+          const mt = r.metal ? metalByKey.get(r.metal)?.metal : undefined
+          out.push({
+            sel: `family:${f.key}`,
+            recipe: r,
+            title: nameIn(name, locale),
+            metalName: mt && nameIn(mt.name, locale),
+            fields: [
+              name.en,
+              name.ru ?? '',
+              mt?.name.en ?? '',
+              mt?.name.ru ?? '',
+              r.output.name.en,
+              r.output.name.ru ?? '',
+            ],
+            group: g,
+          })
+        }
+      }
+    }
+    return out
+  })
+
+  const searching = $derived(query.trim().length > 0)
+  const results = $derived(searching ? rank(allEntries, query, (e) => e.fields) : [])
+
+  function pick(e: Entry) {
+    if (searching)
+      appState.setUi(e.recipe.metal ? { group: e.group, metal: e.recipe.metal } : { group: e.group })
+    onselect(e.sel)
+  }
+
+  const entries = $derived(searching ? results : entriesFor(group, metal))
 </script>
 
 <section class="picker">
@@ -71,53 +129,62 @@
     <input type="search" bind:value={query} placeholder={m.search_placeholder()} autocomplete="off" />
   </label>
 
-  <div class="tabs" role="tablist">
-    {#each GROUPS as g (g)}
-      {@const n = count(g)}
-      <button
-        class="tab"
-        class:zero={!n}
-        role="tab"
-        type="button"
-        aria-selected={group === g}
-        onclick={() => appState.setUi({ group: g })}
-      >
-        {groupLabel[g]()}<span class="n">{n}</span>
-      </button>
-    {/each}
-  </div>
-
-  {#if group !== 'other' && metals.length}
-    <div class="metals" role="group" aria-label={m.metal_label()}>
-      {#each metals as x (x.key)}
+  {#if searching}
+    <p class="note found" role="status">{m.search_found({ count: results.length })}</p>
+  {:else}
+    <div class="tabs" role="tablist">
+      {#each GROUPS as g (g)}
+        {@const n = entriesFor(g, metal).length}
         <button
-          class="metal"
+          class="tab"
+          class:zero={!n}
+          role="tab"
           type="button"
-          aria-pressed={metal === x.key}
-          onclick={() => appState.setUi({ metal: x.key })}
+          aria-selected={group === g}
+          onclick={() => appState.setUi({ group: g })}
         >
-          <Icon index={x.icon} size={20} />
-          <span>{nameIn(x.name, locale)}</span>
-          <span class="t">T{x.tier}</span>
+          {groupLabel[g]()}<span class="n">{n}</span>
         </button>
       {/each}
     </div>
+
+    {#if group !== 'other' && metals.length}
+      <div class="metals" role="group" aria-label={m.metal_label()}>
+        {#each metals as x (x.key)}
+          <button
+            class="metal"
+            type="button"
+            aria-pressed={metal === x.key}
+            onclick={() => appState.setUi({ metal: x.key })}
+          >
+            <Icon index={x.icon} size={20} />
+            <span>{nameIn(x.name, locale)}</span>
+            <span class="t">T{x.tier}</span>
+          </button>
+        {/each}
+      </div>
+    {/if}
   {/if}
 
   <div class="grid">
-    {#each entries as e (e.sel)}
+    {#each entries as e (e.recipe.id)}
       <button
         class="item"
         type="button"
         data-testid="recipe-item"
         data-sel={e.sel}
-        aria-pressed={appState.ui.selected === e.sel}
-        onclick={() => onselect(e.sel)}
+        data-recipe={e.recipe.id}
+        aria-pressed={appState.ui.selected === e.sel && (!e.recipe.metal || e.recipe.metal === metal)}
+        onclick={() => pick(e)}
       >
         <Icon index={e.recipe.output.icon} />
         <span class="nm">
           {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}
-          <small>{m.picker_from({ input: nameIn(e.recipe.input.name, locale) })}</small>
+          <small>
+            {searching && e.metalName ? `${e.metalName} · ` : ''}{m.picker_from({
+              input: nameIn(e.recipe.input.name, locale),
+            })}
+          </small>
         </span>
       </button>
     {:else}

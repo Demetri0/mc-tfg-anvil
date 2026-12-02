@@ -25,15 +25,40 @@ async function renderPicker(locale: 'en' | 'ru' = 'en') {
   return { ...tl, onselect }
 }
 
-const tabCount = (screen: typeof import('@testing-library/svelte').screen, name: string) =>
-  screen.getByRole('tab', { name: new RegExp(name) }).querySelector('.n')!.textContent
-
-test('tab counts follow the search text', async () => {
+test('search looks through every tab and metal, so a match is never hidden', async () => {
   const { screen, fireEvent } = await renderPicker()
-  expect(tabCount(screen, 'Tools')).toBe('2')
   await fireEvent.input(screen.getByLabelText('Search recipes'), { target: { value: 'tree tap' } })
-  expect(tabCount(screen, 'Tools')).toBe('0')
-  expect(tabCount(screen, 'Other')).toBe('1')
+  expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.recipe)).toEqual(['afc:anvil/tree_tap'])
+  expect(screen.queryByRole('tab')).toBeNull()
+})
+
+test('search by metal and item: "bronze pickaxe"', async () => {
+  const { screen, fireEvent } = await renderPicker()
+  await fireEvent.input(screen.getByLabelText('Search recipes'), { target: { value: 'bronze pickaxe' } })
+  expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.recipe)).toEqual(['tfc:anvil/bronze_pickaxe_head'])
+})
+
+test('search by metal and item in russian: "медь кирка"', async () => {
+  const { screen, fireEvent } = await renderPicker('ru')
+  await fireEvent.input(screen.getByLabelText('Search recipes'), { target: { value: 'медь кирка' } })
+  expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.recipe)).toEqual(['tfc:anvil/copper_pickaxe_head'])
+})
+
+test('picking a search result switches the tab and metal to it', async () => {
+  const { screen, fireEvent, onselect } = await renderPicker()
+  await fireEvent.input(screen.getByLabelText('Search recipes'), { target: { value: 'bronze pickaxe' } })
+  await fireEvent.click(screen.getAllByTestId('recipe-item')[0]!)
+  expect(onselect).toHaveBeenCalledWith('family:pickaxe_head')
+  const { appState } = await import('../../src/lib/state/stores.svelte')
+  expect(appState.ui).toMatchObject({ group: 'tool', metal: 'bronze' })
+})
+
+test('clearing the search brings the tabs back', async () => {
+  const { screen, fireEvent } = await renderPicker()
+  const search = screen.getByLabelText('Search recipes')
+  await fireEvent.input(search, { target: { value: 'tap' } })
+  await fireEvent.input(search, { target: { value: '' } })
+  expect(screen.getAllByRole('tab')).toHaveLength(4)
 })
 
 test('a metal filters the grid to recipes in that metal', async () => {
@@ -65,4 +90,10 @@ test('the other tab lists standalone recipes by output name', async () => {
     'recipe:afc:anvil/tree_tap',
   ])
   expect(screen.getByText('Tree Tap')).toBeInTheDocument()
+})
+
+test('russian adjective search: "медный кирка" finds the copper pickaxe', async () => {
+  const { screen, fireEvent } = await renderPicker('ru')
+  await fireEvent.input(screen.getByLabelText('Search recipes'), { target: { value: 'медный кирка' } })
+  expect(screen.getAllByTestId('recipe-item').map((x) => x.dataset.recipe)).toEqual(['tfc:anvil/copper_pickaxe_head'])
 })

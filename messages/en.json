@@ -33,7 +33,7 @@
   "data_error": "Could not load the recipe data.",
   "retry": "Retry",
   "storage_unavailable": "Your browser blocks local storage, so seeds will be forgotten when you close the page.",
-  "search_placeholder": "Search: pickaxe, sheet…",
+  "search_placeholder": "Search: copper axe, iron sheet…",
   "search_label": "Search recipes",
   "group_tool": "Tools",
   "group_armor": "Armor",
@@ -102,5 +102,15 @@
   "theme_system": "Auto",
   "theme_light": "Light",
   "theme_dark": "Dark",
-  "seed_chip": "Seed: {name}"
+  "seed_chip": "Seed: {name}",
+  "search_found": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} recipe found in all tabs",
+        "countPlural=*": "{count} recipes found in all tabs"
+      }
+    }
+  ]
 }
