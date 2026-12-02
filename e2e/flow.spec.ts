@@ -193,3 +193,31 @@ test('ctrl+k focuses the search in a real browser', async ({ page }) => {
   )
   await expect(page.getByLabel('Search recipes')).toBeFocused()
 })
+
+test('the open menu covers the sticky search bar', async ({ page }) => {
+  // Regression: the sticky search bar was drawn on top of the menu drawer.
+  await page.addInitScript(() => {
+    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
+    localStorage.setItem(
+      'mc-tfg-anvil:v1:state',
+      JSON.stringify({
+        version: 1,
+        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
+        activeSeedId: 'a',
+      }),
+    )
+  })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Menu' }).click()
+  const drawer = page.getByRole('dialog', { name: 'Menu' })
+  await expect(drawer).toBeVisible()
+  const bar = (await page.getByLabel('Search recipes').boundingBox())!
+  const d = (await drawer.boundingBox())!
+  const x = Math.max(bar.x, d.x) + 10
+  const y = bar.y + bar.height / 2
+  const insideDrawer = await page.evaluate(
+    ([px, py]) => !!document.elementFromPoint(px!, py!)?.closest('[role="dialog"]'),
+    [x, y],
+  )
+  expect(insideDrawer).toBe(true)
+})

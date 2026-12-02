@@ -65,7 +65,7 @@
     /* the plan is the main control while hammering: keep it reachable when scrolling */
     .seq {
       position: sticky;
-      top: 0;
+      top: var(--search-bar-h, 58px); /* just below the sticky search bar */
       z-index: 2;
       background: var(--panel);
       padding: 6px 0;

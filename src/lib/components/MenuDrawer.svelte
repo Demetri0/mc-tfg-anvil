@@ -223,11 +223,11 @@
     position: fixed;
     inset: 0;
     background: rgb(0 0 0 / 0.45);
-    z-index: 10;
+    z-index: 100; /* above the sticky search bar (20) */
   }
   .sheet {
     position: fixed;
-    z-index: 11;
+    z-index: 101;
     top: 0;
     right: 0;
     bottom: 0;
