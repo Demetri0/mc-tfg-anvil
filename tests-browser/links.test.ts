@@ -1,0 +1,103 @@
+import { computeTarget } from '../src/lib/core/target'
+import { renderApp } from './helpers'
+
+afterEach(() => vi.unstubAllGlobals())
+
+const ID = 'tfc:anvil/copper_pickaxe_head'
+const stored = (store: { getItem(k: string): string | null }) =>
+  JSON.parse(store.getItem('mc-tfg-anvil:v1:state')!) as { seeds: { input: string }[]; activeSeedId: string }
+
+test('choosing a recipe puts it and the seed in the address', async () => {
+  const app = await renderApp({ seeds: [{ input: '-7347267541319917241' }] })
+  await app.getByTestId('recipe-item').first().click()
+  await expect.poll(() => location.hash).toBe(`#/r/${ID}?seed=-7347267541319917241`)
+})
+
+test('a custom recipe travels with its rules', async () => {
+  const app = await renderApp({
+    seeds: [{ input: '1' }],
+    hash: '#/r/tfc:anvil/test?seed=1&rules=hit_last,draw_last',
+  })
+  await expect.element(app.getByText('No hit order meets these rules.')).toBeInTheDocument()
+})
+
+test('pasting a new link into the address bar switches to it', async () => {
+  const app = await renderApp({ seeds: [{ input: '1' }] })
+  await expect.element(app.getByTestId('recipe-item').first()).toBeInTheDocument()
+  location.hash = `#/r/${ID}?seed=777`
+  await vi.waitFor(() =>
+    expect(Number(app.getByTestId('target').element().textContent)).toBe(computeTarget(777n, ID)),
+  )
+})
+
+test('an unknown recipe in a link says so', async () => {
+  const app = await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/nope?seed=1' })
+  await expect.element(app.getByText(/tfc:anvil\/nope/)).toBeInTheDocument()
+})
+
+test('a custom recipe without rules is still shareable', async () => {
+  const app = await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/mine?seed=1&rules=' })
+  await expect.element(app.getByText('tfc:anvil/mine')).toBeInTheDocument()
+})
+
+test('a shared link uses its seed without adding it to the library', async () => {
+  const app = await renderApp({ hash: `#/r/${ID}?seed=12345` })
+  await expect
+    .poll(() => Number(app.getByTestId('target').element().textContent))
+    .toBe(computeTarget(12345n, ID))
+  expect(JSON.parse(localStorage.getItem('mc-tfg-anvil:v1:state') ?? '{"seeds":[]}').seeds).toEqual([])
+  await expect.element(app.getByRole('button', { name: /Seed 12345.*from the link/ })).toBeInTheDocument()
+})
+
+test('a link seed that is in the library shows its name and leaves the library alone', async () => {
+  const app = await renderApp({
+    seeds: [
+      { input: '1', name: 'A' },
+      { input: '12345', name: 'B' },
+    ],
+    hash: `#/r/${ID}?seed=12345`,
+  })
+  await expect
+    .poll(() => Number(app.getByTestId('target').element().textContent))
+    .toBe(computeTarget(12345n, ID))
+  await expect.element(app.getByRole('button', { name: 'B' })).toBeInTheDocument()
+  const s = stored(localStorage)
+  expect(s.seeds).toHaveLength(2)
+  expect(s.activeSeedId).toBe('s0')
+})
+
+test('the link seed can be saved to the library from the menu', async () => {
+  const app = await renderApp({ hash: `#/r/${ID}?seed=12345` })
+  await expect.element(app.getByTestId('target')).toBeInTheDocument()
+  await app.getByRole('button', { name: 'Menu' }).click()
+  await app.getByRole('button', { name: 'Save to library' }).click()
+  expect(stored(localStorage).seeds.map((s) => s.input)).toEqual(['12345'])
+})
+
+test('choosing a library seed replaces the link seed and updates the address', async () => {
+  const app = await renderApp({ seeds: [{ input: '1', name: 'Mine' }], hash: `#/r/${ID}?seed=12345` })
+  await expect.element(app.getByTestId('target')).toBeInTheDocument()
+  await app.getByRole('button', { name: 'Menu' }).click()
+  await app.getByRole('button', { name: /^Use Mine/ }).click()
+  await app.getByRole('button', { name: 'Close' }).click()
+  expect(Number(app.getByTestId('target').element().textContent)).toBe(computeTarget(1n, ID))
+  await expect.poll(() => location.hash).toBe(`#/r/${ID}?seed=1`)
+})
+
+test('deleting a library seed leaves the address as it is', async () => {
+  const app = await renderApp({
+    seeds: [
+      { input: '1', name: 'A' },
+      { input: '2', name: 'B' },
+    ],
+  })
+  await app.getByTestId('recipe-item').first().click()
+  await expect.poll(() => location.hash).toContain('seed=1')
+  const before = location.hash
+  await app.getByRole('button', { name: 'Menu' }).click()
+  const d = app.getByRole('dialog', { name: 'Menu' })
+  await d.getByRole('button', { name: 'Delete' }).all()[1]!.click()
+  await d.getByRole('button', { name: 'Delete' }).all().at(-1)!.click()
+  expect(stored(localStorage).seeds).toHaveLength(1)
+  expect(location.hash).toBe(before)
+})
