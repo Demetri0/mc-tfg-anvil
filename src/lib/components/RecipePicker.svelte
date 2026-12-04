@@ -1,7 +1,8 @@
 <script lang="ts">
   /**
-   * Browse recipes. A metal page lists all of that metal's recipes in Tools / Armor / Parts sections, each
-   * split by the input's form (Ingot, Double Ingot...); "Other" lists the recipes without a metal by input.
+   * Browse recipes. A metal page lists all of that metal's recipes by the input's form (Ingot, Double Ingot...),
+   * each split into quiet Tools / Armor / Parts / Other subgroups; "Other" lists the recipes without a metal by
+   * input.
    * Emits "family:<key>" or "recipe:<id>". Search lives in SearchBox, the metal list in MetalNav.
    */
   import { groupEntries, type Entry } from '../data/entries'
@@ -46,14 +47,24 @@
     return groups
   }
 
-  /** the sections to show: Tools / Armor / Parts of the metal (non-empty), or the single Other list */
-  const sections = $derived.by(() => {
+  /** input groups, each split by category (Tools / Armor / Parts / Other, in that order, empty ones left out);
+   * the Other page has a single unlabelled category */
+  const inputGroups = $derived.by(() => {
     if (isOther)
-      return [{ group: 'other' as Group, entries: groupEntries(dataset, locale, 'other', undefined) }]
-    // Tools / Armor / Parts of the metal, then its standalone recipes as "Other"
-    return GROUPS.filter((g) => g === 'other' || groupMetals(dataset, g).some((x) => x.key === metal))
-      .map((g) => ({ group: g, entries: groupEntries(dataset, locale, g, metal) }))
-      .filter((x) => x.entries.length)
+      return byInput(groupEntries(dataset, locale, 'other', undefined), false).map((g) => ({
+        ...g,
+        cats: [{ group: null, items: g.items }],
+      }))
+    const entries = GROUPS.filter(
+      (g) => g === 'other' || groupMetals(dataset, g).some((x) => x.key === metal),
+    ).flatMap((g) => groupEntries(dataset, locale, g, metal))
+    return byInput(entries, true).map((g) => ({
+      ...g,
+      cats: GROUPS.map((c) => ({
+        group: c as Group | null,
+        items: g.items.filter((e) => e.group === c),
+      })).filter((c) => c.items.length),
+    }))
   })
 </script>
 
@@ -70,19 +81,19 @@
     </SideDrawer>
   {/if}
 
-  {#each sections as sec (sec.group)}
-    <section class="section" aria-label={groupLabel[sec.group]()}>
-      {#if !isOther}<h3 class="section-head">
-          {groupLabel[sec.group]()}<span class="n">{sec.entries.length}</span>
-        </h3>{/if}
-      {#each byInput(sec.entries, !isOther) as g (g.key)}
-        <div class="input-group" role="group" aria-label={m.picker_from_group({ input: g.label })}>
-          <h3 class="input-head">
-            {#if g.icon !== undefined}<Icon index={g.icon} size={20} />{/if}
-            <span>{g.label}</span>
-          </h3>
+  {#each inputGroups as g (g.key)}
+    <div class="input-group" role="group" aria-label={m.picker_from_group({ input: g.label })}>
+      <h3 class="input-head">
+        {#if g.icon !== undefined}<Icon index={g.icon} size={20} />{/if}
+        <span>{g.label}</span>
+      </h3>
+      {#each g.cats as c (c.group)}
+        <div class="cat" role="group" aria-label={c.group ? groupLabel[c.group]() : undefined}>
+          {#if c.group}<h4 class="cat-head">
+              {groupLabel[c.group]()}<span class="n">{c.items.length}</span>
+            </h4>{/if}
           <div class="grid">
-            {#each g.items as e (e.recipe.id)}
+            {#each c.items as e (e.recipe.id)}
               <button
                 class="item"
                 type="button"
@@ -104,7 +115,7 @@
           </div>
         </div>
       {/each}
-    </section>
+    </div>
   {:else}
     <p class="note empty">{m.picker_empty()}</p>
   {/each}
@@ -144,30 +155,33 @@
       display: flex;
     }
   }
-  .section {
-    display: grid;
-    gap: 6px;
-  }
-  .section + .section {
-    margin-top: 12px;
-  }
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin: 4px 0 0;
-    font-family: var(--display);
-    font-size: 16px;
-    color: var(--fg);
-  }
-  .section-head .n {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--muted);
-  }
   .input-group {
     display: grid;
     gap: 6px;
+  }
+  .input-group + .input-group {
+    margin-top: 10px;
+  }
+  .cat {
+    display: grid;
+    gap: 4px;
+  }
+  /* second level: a quiet label, so the input stays the main heading */
+  .cat-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 4px 0 0 2px;
+    font-family: var(--body);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--muted) 75%, transparent);
+  }
+  .cat-head .n {
+    font-family: var(--mono);
+    letter-spacing: 0;
   }
   .input-head {
     display: flex;
@@ -175,9 +189,9 @@
     gap: 6px;
     margin: 8px 0 0;
     font-family: var(--body);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
-    color: var(--muted);
+    color: var(--fg);
   }
   .grid {
     display: grid;

@@ -141,7 +141,7 @@ test('with a known form the group heading is short: the form with the material i
   expect(head.querySelector('.ico')).not.toBeNull()
 })
 
-test('a metal page shows all its recipes in Tools / Armor / Parts sections, empty ones left out', async () => {
+test('a metal page groups recipes by input first, then into faint Tools / Armor / Parts subgroups', async () => {
   vi.resetModules()
   document.body.innerHTML = ''
   setLocalStorage(new MemoryStorage())
@@ -149,30 +149,53 @@ test('a metal page shows all its recipes in Tools / Armor / Parts sections, empt
   const { default: RecipePicker } = await import('../../src/lib/components/RecipePicker.svelte')
   const { appState } = await import('../../src/lib/state/stores.svelte')
   const d = pickerDataset()
-  d.families.push({ key: 'helmet', name: { en: 'Helmet' }, group: 'armor' })
-  d.recipes.push({
-    ...d.recipes[0]!,
-    id: 'tfc:anvil/bronze_helmet',
-    family: 'helmet',
-    metal: 'bronze',
-    group: 'armor',
-  })
+  d.families.push(
+    { key: 'helmet', name: { en: 'Helmet' }, group: 'armor' },
+    { key: 'chestplate', name: { en: 'Chestplate' }, group: 'armor' },
+  )
+  const plate = { item: '#forge:plates/bronze', name: { en: 'Bronze Plate' } }
+  d.recipes.push(
+    { ...d.recipes[0]!, id: 'tfc:anvil/bronze_helmet', family: 'helmet', metal: 'bronze', group: 'armor' },
+    {
+      ...d.recipes[0]!,
+      id: 'tfc:anvil/bronze_chestplate',
+      family: 'chestplate',
+      metal: 'bronze',
+      group: 'armor',
+      input: plate,
+    },
+  )
   appState.setUi({ metal: 'bronze', group: 'tool' })
   tl.render(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
-  const sections = tl.screen.getAllByRole('region')
-  expect(sections.map((x) => x.getAttribute('aria-label'))).toEqual(['Tools', 'Armor'])
-  expect(
+  // the input is the top level; no top-level Tools / Armor sections any more
+  expect(tl.screen.queryAllByRole('region')).toEqual([])
+  const inputs = tl.screen.getAllByRole('group', { name: /^From:/ })
+  expect(inputs.map((g) => g.getAttribute('aria-label'))).toEqual([
+    'From: Copper Ingot',
+    'From: Bronze Plate',
+  ])
+  const cats = (g: HTMLElement) =>
     tl
-      .within(sections[0]!)
-      .getAllByTestId('recipe-item')
-      .map((x) => x.dataset.recipe),
-  ).toEqual(['tfc:anvil/bronze_pickaxe_head'])
-  expect(
-    tl
-      .within(sections[1]!)
-      .getAllByTestId('recipe-item')
-      .map((x) => x.dataset.recipe),
-  ).toEqual(['tfc:anvil/bronze_helmet'])
+      .within(g)
+      .getAllByRole('group', { name: /^(Tools|Armor|Parts|Other)$/ })
+      .map((c) => [
+        c.getAttribute('aria-label'),
+        tl
+          .within(c)
+          .getAllByTestId('recipe-item')
+          .map((x) => x.dataset.recipe),
+      ])
+  expect(cats(inputs[0]!)).toEqual([
+    ['Tools', ['tfc:anvil/bronze_pickaxe_head']],
+    ['Armor', ['tfc:anvil/bronze_helmet']],
+  ])
+  expect(cats(inputs[1]!)).toEqual([['Armor', ['tfc:anvil/bronze_chestplate']]])
+  // the category is a quiet second-level label, under the input heading
+  const label = inputs[0]!.querySelector('.cat-head')!
+  expect(label.textContent!.trim()).toMatch(/^Tools/)
+  expect(inputs[0]!.querySelector('.input-head')!.compareDocumentPosition(label)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  )
 })
 
 describe('standalone recipes made from a metal', () => {
@@ -197,7 +220,7 @@ describe('standalone recipes made from a metal', () => {
 
   test('show on their metal page in an Other section', async () => {
     const tl = await render('tool')
-    const other = tl.screen.getByRole('region', { name: 'Other' })
+    const other = tl.screen.getByRole('group', { name: 'Other' })
     expect(
       tl
         .within(other)

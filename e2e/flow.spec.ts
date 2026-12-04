@@ -289,7 +289,8 @@ test('on a desktop the metals are a left column', async ({ page }, info) => {
   const nav = page.getByRole('navigation', { name: 'Metals' })
   await expect(nav).toBeVisible()
   await nav.getByRole('button', { name: /^Bronze/ }).click()
-  await expect(
-    page.getByRole('region', { name: 'Armor' }).getByTestId('recipe-item').first(),
-  ).toHaveAttribute('data-recipe', /bronze/)
+  await expect(page.getByRole('group', { name: 'Armor' }).getByTestId('recipe-item').first()).toHaveAttribute(
+    'data-recipe',
+    /bronze/,
+  )
 })
