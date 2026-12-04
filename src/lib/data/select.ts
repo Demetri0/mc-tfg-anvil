@@ -45,3 +45,10 @@ export const browseMetal = (d: Dataset, stored: string | undefined): string | un
   const metals = browseMetals(d)
   return metals.find((x) => x.key === stored)?.key ?? metals[0]?.key
 }
+
+/** The recipe that makes an item (the pack has at most one per item), if any. */
+export const producerOf = (d: Dataset, item: string): Recipe | undefined =>
+  d.recipes.find((r) => r.output.item === item)
+
+/** How a recipe is selected: by its family (so the metal chip follows) or on its own. */
+export const selectionOf = (r: Recipe): string => (r.family ? `family:${r.family}` : `recipe:${r.id}`)

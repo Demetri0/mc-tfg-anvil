@@ -5,7 +5,7 @@
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
   import { altName, nameIn, withAlt } from '../lib/data/schema'
-  import { resolveSelection } from '../lib/data/select'
+  import { browsePlace, producerOf, resolveSelection, selectionOf } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { buildHash } from '../lib/share'
@@ -23,6 +23,11 @@
     appState.setUi(custom ? { selected: sel, custom } : { selected: sel })
     pickerOpen = false
     if (narrow.current) window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  /** Open the recipe that makes the current input, browsing its metal like a search pick does. */
+  function openRecipe(r: NonNullable<typeof recipe>) {
+    appState.setUi(browsePlace(r))
+    choose(selectionOf(r))
   }
   const custom = $derived(appState.ui.selected === 'custom' ? appState.ui.custom : undefined)
 
@@ -43,6 +48,10 @@
       input: nameIn(recipe.input.name, locale),
       inputAlt: altName(recipe.input.name, locale),
       inputIcon: recipe.input.icon,
+      onopeninput: (() => {
+        const from = producerOf(dataset, recipe.input.item)
+        return from && (() => openRecipe(from))
+      })(),
       icon: recipe.output.icon,
       tier: recipe.tier,
       anvil: (() => {

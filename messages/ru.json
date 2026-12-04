@@ -121,6 +121,7 @@
   "search_shortcut_mac": "⌘ K",
   "search_shortcut": "Ctrl K",
   "card_from": "Из",
+  "card_from_open": "Открыть рецепт, который его делает",
   "link_unknown_recipe": "Рецепт из ссылки не найден в этих данных: {id}",
   "seed_use_named": "Выбрать {name}",
   "tier_short": "T{tier}",

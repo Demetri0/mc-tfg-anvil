@@ -25,6 +25,7 @@
     anvil,
     inputAlt,
     inputIcon,
+    onopeninput,
     icon,
     tier,
   }: {
@@ -41,6 +42,8 @@
     anvil?: { name: string; icon?: number }
     inputAlt?: string
     inputIcon?: number
+    /** set when a recipe in the data makes the input: the badge becomes a button that opens it */
+    onopeninput?: () => void
     icon?: number
     tier?: number
   } = $props()
@@ -88,14 +91,24 @@
 
   <div class="badges">
     {#if input}
-      <div class="input" data-testid="card-input">
+      <svelte:element
+        this={onopeninput ? 'button' : 'div'}
+        class="input"
+        class:link={!!onopeninput}
+        data-testid="card-input"
+        type={onopeninput ? 'button' : undefined}
+        title={onopeninput ? m.card_from_open() : undefined}
+        onclick={onopeninput}
+        role={onopeninput ? undefined : 'group'}
+      >
         <span class="legend">{m.card_from()}</span>
         <Icon index={inputIcon} size={32} />
         <span class="in-name">
           <b>{input}</b>
           {#if inputAlt}{SP}<span class="alt">{inputAlt}</span>{/if}
         </span>
-      </div>
+        {#if onopeninput}<span class="go" aria-hidden="true">›</span>{/if}
+      </svelte:element>
     {/if}
     {#if tier !== undefined}
       <div
@@ -243,6 +256,24 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--muted);
+  }
+  /* the input is made by another recipe: the whole badge opens it */
+  .input.link {
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    min-height: var(--tap);
+  }
+  .input.link:hover,
+  .input.link:focus-visible {
+    border-color: var(--accent);
+  }
+  .go {
+    color: var(--accent);
+    font-size: 20px;
+    line-height: 1;
+    margin-left: 2px;
   }
   .input .legend {
     color: var(--accent);

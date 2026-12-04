@@ -163,3 +163,40 @@ test('the input badge has the material icon and sits next to the anvil badge', a
   expect(input.querySelector('.ico')).not.toBeNull()
   expect(input.parentElement).toBe(screen.getByTestId('card-anvil').parentElement)
 })
+
+/** The minimal dataset plus a recipe that makes the pickaxe head's input (copper ingot). */
+async function withIngotRecipe() {
+  const { minimalDataset } = await import('../data/fixtures')
+  const d = minimalDataset()
+  d.recipes.push({
+    id: 'tfc:anvil/copper_ingot',
+    rules: ['hit_last'],
+    tier: 1,
+    input: { item: 'tfc:metal/double_ingot/copper', name: { en: 'Copper Double Ingot' } },
+    output: { item: 'tfc:metal/ingot/copper', name: { en: 'Copper Ingot' }, count: 2 },
+    metal: 'copper',
+    group: 'other',
+  })
+  const app = await freshApp({
+    seeds: [{ input: SEED }],
+    fetch: vi.fn(async () => new Response(JSON.stringify(d))),
+  })
+  app.render(app.App)
+  await app.fireEvent.click((await app.screen.findAllByTestId('recipe-item'))[0]!)
+  return app
+}
+
+test('an input that another recipe makes opens that recipe when tapped', async () => {
+  const { screen, fireEvent } = await withIngotRecipe()
+  const badge = screen.getByRole('button', { name: /From\s*Copper Ingot/ })
+  expect(badge).toBe(screen.getByTestId('card-input'))
+  await fireEvent.click(badge)
+  expect(screen.getByText('tfc:anvil/copper_ingot')).toBeInTheDocument()
+  expect(screen.getByTestId('card-input').textContent).toMatch(/Copper Double Ingot/)
+})
+
+test('an input that no recipe makes is not a button', async () => {
+  const { screen } = await openPickaxe()
+  expect(screen.getByTestId('card-input').tagName).not.toBe('BUTTON')
+  expect(screen.queryByRole('button', { name: /From\s*Copper Ingot/ })).toBeNull()
+})
