@@ -44,6 +44,7 @@
   "picker_change": "Сменить рецепт",
   "picker_from": "из: {input}",
   "card_pick": "Выберите предмет ниже.",
+  "card_not_in_metal": "Нельзя сотворить здесь. «{item}» не делается из металла «{metal}».",
   "card_target": "Цель",
   "card_target_of": "из 150 · зелёная метка на наковальне",
   "card_rules": "Правила",

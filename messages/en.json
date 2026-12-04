@@ -44,6 +44,7 @@
   "picker_change": "Change recipe",
   "picker_from": "from: {input}",
   "card_pick": "Pick an item below.",
+  "card_not_in_metal": "Unable to build there. {item} is not made from {metal}.",
   "card_target": "Target",
   "card_target_of": "of 150 · the green mark on the anvil",
   "card_rules": "Rules",

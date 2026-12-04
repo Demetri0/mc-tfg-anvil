@@ -72,3 +72,49 @@ test('on a phone the metals open in a drawer that closes once something is picke
     'afc:anvil/tree_tap',
   ])
 })
+
+test('choosing another metal keeps the open item and shows it in that metal', async () => {
+  const { freshApp } = await import('./helpers')
+  const app = await freshApp({
+    seeds: [{ input: '1' }],
+    fetch: vi.fn(async () => new Response(JSON.stringify(navDataset()))),
+  })
+  app.render(app.App)
+  const { within } = app
+  const nav = await app.screen.findByRole('navigation', { name: 'Metals' })
+  await app.fireEvent.click(within(nav).getByRole('button', { name: /^Bronze/ }))
+  const items = await app.screen.findAllByTestId('recipe-item')
+  await app.fireEvent.click(items.find((x) => /Pickaxe Head/.test(x.textContent!))!)
+  expect(app.screen.getByText('tfc:anvil/bronze_pickaxe_head')).toBeInTheDocument()
+
+  await app.fireEvent.click(within(nav).getByRole('button', { name: /^Copper/ }))
+  expect(app.screen.getByText('tfc:anvil/copper_pickaxe_head')).toBeInTheDocument()
+  expect(app.screen.getByTestId('card-title').textContent).toMatch(/Pickaxe Head/)
+})
+
+test('a metal without the open item says so, keeps the choice, and shows it again on a metal that has it', async () => {
+  const { freshApp } = await import('./helpers')
+  const app = await freshApp({
+    seeds: [{ input: '1' }],
+    fetch: vi.fn(async () => new Response(JSON.stringify(navDataset()))),
+  })
+  app.render(app.App)
+  const { within } = app
+  const nav = await app.screen.findByRole('navigation', { name: 'Metals' })
+  await app.fireEvent.click(within(nav).getByRole('button', { name: /^Bronze/ }))
+  const items = await app.screen.findAllByTestId('recipe-item')
+  await app.fireEvent.click(items.find((x) => /Helmet/.test(x.textContent!))!)
+  expect(app.screen.getByText('tfc:anvil/bronze_helmet')).toBeInTheDocument()
+
+  // copper makes no helmet: no card from some other metal, a note instead
+  await app.fireEvent.click(within(nav).getByRole('button', { name: /^Copper/ }))
+  expect(app.screen.queryByTestId('card-title')).toBeNull()
+  expect(app.screen.getByTestId('not-in-metal').textContent).toMatch(
+    /Unable to build there\..*Helmet.*Copper/,
+  )
+  const { appState } = await import('../../src/lib/state/stores.svelte')
+  expect(appState.ui.selected).toBe('family:helmet')
+
+  await app.fireEvent.click(within(nav).getByRole('button', { name: /^Bronze/ }))
+  expect(app.screen.getByText('tfc:anvil/bronze_helmet')).toBeInTheDocument()
+})

@@ -10,13 +10,10 @@ export function groupMetals(d: Dataset, group: Group): Metal[] {
   return d.metals.filter((m) => used.has(m.key))
 }
 
-/** The metal chip in effect: the stored choice when the group offers it, otherwise the group's first metal. */
-export function effectiveMetal(d: Dataset, group: Group, stored: string | undefined): string | undefined {
-  const metals = groupMetals(d, group)
-  return metals.find((m) => m.key === stored)?.key ?? metals[0]?.key
-}
-
-/** "family:<key>" → the member in the effective metal (or the first member); "recipe:<id>" → that recipe. */
+/**
+ * "family:<key>" → the member in the browsed metal, or null when that metal does not make it (the choice is kept
+ * and comes back on a metal that does); "recipe:<id>" → that recipe.
+ */
 export function resolveSelection(
   d: Dataset,
   selected: string | undefined,
@@ -28,8 +25,10 @@ export function resolveSelection(
   const family = d.families.find((f) => f.key === sel.slice(7))
   if (!family) return null
   const members = d.recipes.filter((r) => r.family === family.key)
-  const metal = effectiveMetal(d, family.group, storedMetal)
-  return members.find((r) => r.metal === metal) ?? members[0] ?? null
+  // a family without metals has one recipe; otherwise only the browsed metal's, never another metal's
+  if (!members.some((r) => r.metal)) return members[0] ?? null
+  const metal = browseMetal(d, storedMetal)
+  return members.find((r) => r.metal === metal) ?? null
 }
 
 /** Metals that have at least one recipe: the browse list, in dataset order. */

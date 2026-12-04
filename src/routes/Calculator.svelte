@@ -5,7 +5,7 @@
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
   import { altName, nameIn, withAlt } from '../lib/data/schema'
-  import { browsePlace, producerOf, resolveSelection, selectionOf } from '../lib/data/select'
+  import { browseMetal, browsePlace, producerOf, resolveSelection, selectionOf } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { buildHash } from '../lib/share'
@@ -29,6 +29,14 @@
     appState.setUi(browsePlace(r))
     choose(selectionOf(r))
   }
+  /** The chosen item when the browsed metal does not make it: its name and the metal's, for the note. */
+  const missing = $derived.by(() => {
+    const sel = appState.ui.selected ?? ''
+    if (recipe || !sel.startsWith('family:')) return null
+    const family = dataset.families.find((f) => f.key === sel.slice(7))
+    const metal = dataset.metals.find((x) => x.key === browseMetal(dataset, appState.ui.metal))
+    return family && metal ? { item: nameIn(family.name, locale), metal: nameIn(metal.name, locale) } : null
+  })
   const custom = $derived(appState.ui.selected === 'custom' ? appState.ui.custom : undefined)
 
   const card = $derived.by(() => {
@@ -82,6 +90,8 @@
         {#key `${appState.seed.value}|${card.recipeId}|${card.rules.join(',')}`}
           <ForgingCard {...card} seed={appState.seed.value} />
         {/key}
+      {:else if missing}
+        <p class="note missing" data-testid="not-in-metal">{m.card_not_in_metal(missing)}</p>
       {:else}
         <p class="note">{m.card_pick()}</p>
       {/if}
