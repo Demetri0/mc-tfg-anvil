@@ -9,8 +9,10 @@
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { buildHash } from '../lib/share'
-  import { appState, datasetState } from '../lib/state/stores.svelte'
+  import { useStores } from '../lib/state/stores.svelte'
   import { MediaQuery } from 'svelte/reactivity'
+
+  const { appState, datasetState } = useStores()
 
   const locale = currentLocale()
   const narrow = new MediaQuery('max-width: 720px')

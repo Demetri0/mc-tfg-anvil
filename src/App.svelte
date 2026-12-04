@@ -8,9 +8,14 @@
   import { m } from './lib/paraglide/messages.js'
   import { parseHash, type Link } from './lib/share'
   import { applyLinkRecipe, applyLinkSeed } from './lib/state/links'
-  import { appState, datasetState } from './lib/state/stores.svelte'
+  import { createStores, provideStores, type Stores } from './lib/state/stores.svelte'
   import Calculator from './routes/Calculator.svelte'
   import Welcome from './routes/Welcome.svelte'
+
+  /** the app's state; a test may pass its own */
+  let { stores = createStores() }: { stores?: Stores } = $props()
+  // svelte-ignore state_referenced_locally
+  const { appState, datasetState } = provideStores(stores)
 
   let menuOpen = $state(false)
 

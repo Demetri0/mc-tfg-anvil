@@ -10,8 +10,10 @@
   import { nameIn, type Dataset, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { isMacLike } from '../platform'
-  import { appState } from '../state/stores.svelte'
+  import { useStores } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
+
+  const { appState } = useStores()
 
   /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
   const SP = ' '

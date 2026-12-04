@@ -1,6 +1,8 @@
 <script lang="ts">
   /** One cell of the dataset's icon atlas, or a placeholder tile when the source has no icon for it. */
-  import { datasetState } from '../state/stores.svelte'
+  import { useStores } from '../state/stores.svelte'
+
+  const { datasetState } = useStores()
 
   let { index, size = 32 }: { index: number | undefined; size?: number } = $props()
 

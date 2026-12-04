@@ -6,8 +6,10 @@
   import { browseMetal, browseMetals } from '../data/select'
   import { altName, nameIn, type Dataset, type Locale, type Metal } from '../data/schema'
   import { m } from '../paraglide/messages.js'
-  import { appState } from '../state/stores.svelte'
+  import { useStores } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
+
+  const { appState } = useStores()
 
   let { dataset, locale, onpick }: { dataset: Dataset; locale: Locale; onpick?: () => void } = $props()
 

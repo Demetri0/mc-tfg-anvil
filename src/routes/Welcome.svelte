@@ -3,7 +3,9 @@
   import { parseSeed } from '../lib/core/seed'
   import { m } from '../lib/paraglide/messages.js'
   import { navigate } from '../lib/router.svelte'
-  import { appState, datasetState } from '../lib/state/stores.svelte'
+  import { useStores } from '../lib/state/stores.svelte'
+
+  const { appState, datasetState } = useStores()
 
   let seed = $state('')
   let name = $state('')

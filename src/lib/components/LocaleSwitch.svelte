@@ -2,7 +2,9 @@
   import { currentLocale, switchLocale } from '../i18n/locale'
   import { m } from '../paraglide/messages.js'
   import type { Locale } from '../data/schema'
-  import { appState } from '../state/stores.svelte'
+  import { useStores } from '../state/stores.svelte'
+
+  const { appState } = useStores()
 
   const options: { value: Locale; label: () => string }[] = [
     { value: 'en', label: m.lang_en },

@@ -1,3 +1,4 @@
+import { freshStores, lastStores } from './helpers'
 import type { Dataset } from '../../src/lib/data/schema'
 import { minimalDataset } from '../data/fixtures'
 import { MemoryStorage, setLocalStorage } from '../state/helpers'
@@ -21,8 +22,11 @@ export async function renderPicker(locale: 'en' | 'ru' = 'en') {
   const tl = await import('@testing-library/svelte')
   const { default: RecipePicker } = await import('../../src/lib/components/RecipePicker.svelte')
   const onselect = vi.fn()
-  tl.render(RecipePicker, { dataset: pickerDataset(), locale, onselect })
-  const { appState } = await import('../../src/lib/state/stores.svelte')
+  tl.render(RecipePicker, {
+    props: { dataset: pickerDataset(), locale, onselect },
+    context: (await freshStores()).context,
+  })
+  const { appState } = lastStores()
   return { ...tl, onselect, appState }
 }
 
@@ -91,7 +95,10 @@ test('the grid is grouped by input material, each group with its own heading', a
     family: 'mace_head',
     input: { item: '#forge:double_ingots/copper', name: { en: 'Copper Double Ingot' } },
   })
-  tl.render(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
+  tl.render(RecipePicker, {
+    props: { dataset: d, locale: 'en', onselect: vi.fn() },
+    context: (await freshStores()).context,
+  })
   const groups = tl.screen.getAllByRole('group', { name: /^From:/ })
   expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual([
     'From: Copper Ingot',
@@ -122,7 +129,10 @@ test('inputs with the same name form one group even when one is a tag and one an
   const d = pickerDataset()
   const sword = d.recipes.find((r) => r.family === 'sword_blade')!
   sword.input = { item: 'minecraft:copper_ingot', name: { en: 'Copper Ingot', ru: 'Медный слиток' } }
-  tl.render(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
+  tl.render(RecipePicker, {
+    props: { dataset: d, locale: 'en', onselect: vi.fn() },
+    context: (await freshStores()).context,
+  })
   expect(tl.screen.getAllByRole('group', { name: /^From:/ })).toHaveLength(1)
 })
 
@@ -134,7 +144,10 @@ test('with a known form the group heading is short: the form with the material i
   const { default: RecipePicker } = await import('../../src/lib/components/RecipePicker.svelte')
   const d = pickerDataset()
   for (const r of d.recipes) r.input = { ...r.input, kind: { en: 'Ingot', ru: 'Слиток' }, icon: 1 }
-  tl.render(RecipePicker, { dataset: d, locale: 'ru', onselect: vi.fn() })
+  tl.render(RecipePicker, {
+    props: { dataset: d, locale: 'ru', onselect: vi.fn() },
+    context: (await freshStores()).context,
+  })
   const group = tl.screen.getByRole('group', { name: /Слиток/ })
   const head = group.querySelector('.input-head')!
   expect(head.textContent!.replace(/\s+/g, ' ').trim()).toBe('Слиток (Ingot)')
@@ -147,7 +160,7 @@ test('a metal page groups recipes by input first, then into faint Tools / Armor 
   setLocalStorage(new MemoryStorage())
   const tl = await import('@testing-library/svelte')
   const { default: RecipePicker } = await import('../../src/lib/components/RecipePicker.svelte')
-  const { appState } = await import('../../src/lib/state/stores.svelte')
+  const { appState } = lastStores()
   const d = pickerDataset()
   d.families.push(
     { key: 'helmet', name: { en: 'Helmet' }, group: 'armor' },
@@ -166,7 +179,10 @@ test('a metal page groups recipes by input first, then into faint Tools / Armor 
     },
   )
   appState.setUi({ metal: 'bronze', group: 'tool' })
-  tl.render(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
+  tl.render(RecipePicker, {
+    props: { dataset: d, locale: 'en', onselect: vi.fn() },
+    context: (await freshStores()).context,
+  })
   // the input is the top level; no top-level Tools / Armor sections any more
   expect(tl.screen.queryAllByRole('region')).toEqual([])
   const inputs = tl.screen.getAllByRole('group', { name: /^From:/ })
@@ -205,7 +221,7 @@ describe('standalone recipes made from a metal', () => {
     setLocalStorage(new MemoryStorage())
     const tl = await import('@testing-library/svelte')
     const { default: RecipePicker } = await import('../../src/lib/components/RecipePicker.svelte')
-    const { appState } = await import('../../src/lib/state/stores.svelte')
+    const { appState } = lastStores()
     const d = pickerDataset()
     d.recipes.find((r) => r.id === 'afc:anvil/tree_tap')!.metal = 'copper'
     d.recipes.push({
@@ -214,7 +230,10 @@ describe('standalone recipes made from a metal', () => {
       metal: undefined,
     })
     appState.setUi({ metal: 'copper', group })
-    tl.render(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
+    tl.render(RecipePicker, {
+      props: { dataset: d, locale: 'en', onselect: vi.fn() },
+      context: (await freshStores()).context,
+    })
     return tl
   }
 

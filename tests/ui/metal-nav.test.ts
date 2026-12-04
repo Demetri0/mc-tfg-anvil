@@ -1,3 +1,4 @@
+import { freshApp, freshStores, lastStores } from './helpers'
 import type { Dataset } from '../../src/lib/data/schema'
 import { minimalDataset } from '../data/fixtures'
 import { MemoryStorage, setLocalStorage } from '../state/helpers'
@@ -20,9 +21,13 @@ async function renderNav(locale: 'en' | 'ru' = 'en') {
   setLocalStorage(new MemoryStorage())
   const tl = await import('@testing-library/svelte')
   const { default: MetalNav } = await import('../../src/lib/components/MetalNav.svelte')
-  const { appState } = await import('../../src/lib/state/stores.svelte')
+  const st = await freshStores()
+  const { appState } = st
   const onpick = vi.fn()
-  tl.render(MetalNav, { dataset: navDataset(), locale, onpick })
+  tl.render(MetalNav, {
+    props: { dataset: navDataset(), locale, onpick },
+    context: st.context,
+  })
   return { ...tl, appState, onpick }
 }
 
@@ -59,7 +64,6 @@ test('in russian, metals show the english name in brackets', async () => {
 })
 
 test('on a phone the metals open in a drawer that closes once something is picked', async () => {
-  const { freshApp } = await import('./helpers')
   const app = await freshApp({ seeds: [{ input: '1' }] })
   app.render(app.App)
   const toggles = await app.screen.findAllByRole('button', { name: /^Copper/ })
@@ -74,7 +78,6 @@ test('on a phone the metals open in a drawer that closes once something is picke
 })
 
 test('choosing another metal keeps the open item and shows it in that metal', async () => {
-  const { freshApp } = await import('./helpers')
   const app = await freshApp({
     seeds: [{ input: '1' }],
     fetch: vi.fn(async () => new Response(JSON.stringify(navDataset()))),
@@ -93,7 +96,6 @@ test('choosing another metal keeps the open item and shows it in that metal', as
 })
 
 test('a metal without the open item says so, keeps the choice, and shows it again on a metal that has it', async () => {
-  const { freshApp } = await import('./helpers')
   const app = await freshApp({
     seeds: [{ input: '1' }],
     fetch: vi.fn(async () => new Response(JSON.stringify(navDataset()))),
@@ -114,7 +116,7 @@ test('a metal without the open item says so, keeps the choice, and shows it agai
   // shown as an alert box, announced politely
   expect(note).toHaveAttribute('role', 'status')
   expect(note).toHaveClass('alert')
-  const { appState } = await import('../../src/lib/state/stores.svelte')
+  const { appState } = lastStores()
   expect(appState.ui.selected).toBe('family:helmet')
 
   await app.fireEvent.click(within(nav).getByRole('button', { name: /^Bronze/ }))

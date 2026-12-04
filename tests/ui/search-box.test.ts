@@ -1,3 +1,4 @@
+import { freshStores, lastStores } from './helpers'
 import type { Dataset } from '../../src/lib/data/schema'
 import { minimalDataset } from '../data/fixtures'
 import { MemoryStorage, setLocalStorage } from '../state/helpers'
@@ -21,7 +22,10 @@ async function renderSearch(locale: 'en' | 'ru' = 'en') {
   const tl = await import('@testing-library/svelte')
   const { default: SearchBox } = await import('../../src/lib/components/SearchBox.svelte')
   const onselect = vi.fn()
-  tl.render(SearchBox, { dataset: pickerDataset(), locale, onselect })
+  tl.render(SearchBox, {
+    props: { dataset: pickerDataset(), locale, onselect },
+    context: (await freshStores()).context,
+  })
   return { ...tl, onselect }
 }
 
@@ -52,7 +56,7 @@ test('picking a search result switches the tab and metal to it', async () => {
   await fireEvent.input(screen.getByLabelText('Search recipes'), { target: { value: 'bronze pickaxe' } })
   await fireEvent.click(screen.getAllByTestId('search-result')[0]!)
   expect(onselect).toHaveBeenCalledWith('family:pickaxe_head')
-  const { appState } = await import('../../src/lib/state/stores.svelte')
+  const { appState } = lastStores()
   expect(appState.ui).toMatchObject({ group: 'tool', metal: 'bronze' })
 })
 
@@ -102,7 +106,7 @@ describe('keyboard choice from search results', () => {
     expect(search.getAttribute('aria-activedescendant')).toBe(screen.getAllByRole('option')[1]!.id)
     await fireEvent.keyDown(search, { key: 'Enter' })
     expect(onselect).toHaveBeenCalledWith('family:pickaxe_head')
-    const { appState } = await import('../../src/lib/state/stores.svelte')
+    const { appState } = lastStores()
     expect(appState.ui.metal).toBe('bronze')
   })
 
@@ -168,10 +172,14 @@ test('picking a standalone recipe that has a metal opens that metal page, not Ot
   setLocalStorage(new MemoryStorage())
   const tl = await import('@testing-library/svelte')
   const { default: SearchBox } = await import('../../src/lib/components/SearchBox.svelte')
-  const { appState } = await import('../../src/lib/state/stores.svelte')
+  const st = await freshStores()
+  const { appState } = st
   const d = pickerDataset()
   d.recipes.find((r) => r.id === 'afc:anvil/tree_tap')!.metal = 'copper'
-  tl.render(SearchBox, { dataset: d, locale: 'en', onselect: vi.fn() })
+  tl.render(SearchBox, {
+    props: { dataset: d, locale: 'en', onselect: vi.fn() },
+    context: st.context,
+  })
   await tl.fireEvent.input(tl.screen.getByLabelText('Search recipes'), { target: { value: 'tree tap' } })
   await tl.fireEvent.click(tl.screen.getAllByTestId('search-result')[0]!)
   expect(appState.ui.metal).toBe('copper')

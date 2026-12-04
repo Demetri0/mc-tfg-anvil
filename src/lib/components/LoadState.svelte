@@ -1,6 +1,8 @@
 <script lang="ts">
   import { m } from '../paraglide/messages.js'
-  import { datasetState } from '../state/stores.svelte'
+  import { useStores } from '../state/stores.svelte'
+
+  const { datasetState } = useStores()
 </script>
 
 {#if datasetState.status === 'loading'}

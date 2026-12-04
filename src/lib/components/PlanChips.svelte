@@ -2,8 +2,10 @@
   /** The hit plan as chips; repeats collapse to ×N. Tapping marks the next hit; tapping a finished chip undoes it. */
   import { stepValue, type StepId } from '../core/steps'
   import { stepLabel } from '../i18n/labels'
-  import { datasetState } from '../state/stores.svelte'
+  import { useStores } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
+
+  const { datasetState } = useStores()
 
   let {
     plan,

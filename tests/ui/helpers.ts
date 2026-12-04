@@ -27,5 +27,26 @@ export async function freshApp(
   // Import Testing Library after the reset too, so it shares the same Svelte runtime as the fresh App.
   const tl = await import('@testing-library/svelte')
   const { default: App } = await import('../../src/App.svelte')
-  return { App, store, ...tl }
+  const stores = await freshStores()
+  // App gets the test's state, so a test can look at it (lastStores())
+  return { App, store, ...tl, render: (C: typeof App) => tl.render(C, { props: { stores } }) }
+}
+
+let last: { appState: unknown; datasetState: unknown } | undefined
+
+/**
+ * Fresh app state for rendering one component on its own, as App would provide it through context.
+ * Call after `vi.resetModules()` and the storage setup, so it shares the module graph with the component.
+ */
+export async function freshStores() {
+  const { createStores, STORES_KEY } = await import('../../src/lib/state/stores.svelte')
+  const stores = createStores()
+  last = stores
+  return { ...stores, context: new Map<unknown, unknown>([[STORES_KEY, stores]]) }
+}
+
+/** The state made by the latest `freshStores()`. */
+export function lastStores() {
+  if (!last) throw new Error('freshStores() was not called')
+  return last as Awaited<ReturnType<typeof freshStores>>
 }

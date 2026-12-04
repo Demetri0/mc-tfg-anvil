@@ -4,9 +4,11 @@
   import { parseSeed } from '../core/seed'
   import { m } from '../paraglide/messages.js'
   import { seedLabel } from '../state/seed-label'
-  import { appState } from '../state/stores.svelte'
+  import { useStores } from '../state/stores.svelte'
   import { getTheme, setTheme, type Theme } from '../theme'
   import LocaleSwitch from './LocaleSwitch.svelte'
+
+  const { appState } = useStores()
 
   let { onclose }: { onclose: () => void } = $props()
 

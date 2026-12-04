@@ -2,7 +2,9 @@
   /** Compact top bar: the title, a chip with the active seed, and the menu button. Both buttons open the menu. */
   import { m } from '../paraglide/messages.js'
   import { seedLabel } from '../state/seed-label'
-  import { appState } from '../state/stores.svelte'
+  import { useStores } from '../state/stores.svelte'
+
+  const { appState } = useStores()
 
   let { onmenu, brand = true }: { onmenu: () => void; brand?: boolean } = $props()
 </script>

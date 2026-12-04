@@ -9,10 +9,12 @@
   import { browseMetal, groupMetals } from '../data/select'
   import { GROUPS, withAlt, type Dataset, type Group, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
-  import { appState } from '../state/stores.svelte'
+  import { useStores } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
   import MetalNav from './MetalNav.svelte'
   import SideDrawer from './SideDrawer.svelte'
+
+  const { appState } = useStores()
 
   /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
   const SP = ' '
