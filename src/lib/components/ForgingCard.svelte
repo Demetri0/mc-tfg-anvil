@@ -3,8 +3,10 @@
   import { parseRule } from '../core/rules'
   import { formatPlan, simulate, solve } from '../core/solver'
   import { onDestroy } from 'svelte'
+  import { fly } from 'svelte/transition'
   import { computeTarget } from '../core/target'
   import { m } from '../paraglide/messages.js'
+  import { reduceMotion, watchScrolledAbove } from '../offscreen'
   import { holdWakeLock } from '../wake-lock'
   import HeatScale from './HeatScale.svelte'
   import Icon from './Icon.svelte'
@@ -60,6 +62,28 @@
   $effect(() => holdWakeLock(plan !== null && done > 0 && done < plan.length))
   onDestroy(() => holdWakeLock(false))
 
+  // Compact sticky card: shown while the hit plan is scrolled up under the search bar.
+  let article: HTMLElement | undefined = $state()
+  let planEl: HTMLElement | undefined = $state()
+  let compact = $state(false)
+  let box = $state({ left: 0, width: 0 })
+  // watch the row of chips: it is what the compact card stands in for
+  $effect(() => {
+    const row = planEl?.querySelector('.seq')
+    return row ? watchScrolledAbove(row, (above) => (compact = above)) : undefined
+  })
+  // the bar is fixed, so it copies the card's horizontal place
+  $effect(() => {
+    if (!compact || !article) return
+    const place = () => {
+      const r = article!.getBoundingClientRect()
+      box = { left: r.left, width: r.width }
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  })
+
   function mark(n: number) {
     done = n
   }
@@ -76,7 +100,7 @@
   }
 </script>
 
-<article class="card">
+<article class="card" bind:this={article}>
   <div class="what">
     <Icon index={icon} size={48} />
     <div class="nm">
@@ -133,7 +157,7 @@
 
   <RuleList {rules} {tail} />
 
-  <div class="plan">
+  <div class="plan" bind:this={planEl}>
     <div class="plan-head">
       <h2>{m.card_plan()}</h2>
       {#if plan}
@@ -161,7 +185,87 @@
   <div class="rid"><code>{recipeId}</code></div>
 </article>
 
+{#if compact && plan}
+  <div
+    class="compact"
+    data-testid="card-compact"
+    style:left="{box.left}px"
+    style:width="{box.width}px"
+    transition:fly={{ y: -14, duration: reduceMotion() ? 0 : 180 }}
+  >
+    <div class="c-head">
+      <Icon index={icon} size={28} />
+      <div class="c-name">
+        <b>{title}</b>
+        {#if subtitle}<span>{subtitle}</span>{/if}
+      </div>
+      <div class="c-target">
+        <span>{m.card_target()}</span>
+        <b data-testid="compact-target">{goal}</b>
+      </div>
+    </div>
+    <PlanChips {plan} {done} onmark={mark} compact />
+  </div>
+{/if}
+
 <style>
+  /* the compact sticky card: name, target and the hit plan, just below the search bar */
+  .compact {
+    position: fixed;
+    top: var(--search-bar-h);
+    z-index: 15;
+    display: grid;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.6);
+    min-width: 0;
+  }
+  .c-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .c-name {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.2;
+  }
+  .c-name b {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .c-name span {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .c-target {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex: none;
+  }
+  .c-target span {
+    font-family: var(--display);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .c-target b {
+    font: 700 26px/1 var(--mono);
+  }
   .card {
     background: var(--panel);
     border: 1px solid var(--line);

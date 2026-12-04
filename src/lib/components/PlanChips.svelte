@@ -5,7 +5,18 @@
   import { datasetState } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
 
-  let { plan, done, onmark }: { plan: StepId[]; done: number; onmark: (done: number) => void } = $props()
+  let {
+    plan,
+    done,
+    onmark,
+    compact = false,
+  }: {
+    plan: StepId[]
+    done: number
+    onmark: (done: number) => void
+    /** one scrollable row of smaller chips, without the legend (the sticky compact card) */
+    compact?: boolean
+  } = $props()
 
   const groups = $derived.by(() => {
     const out: { step: StepId; start: number; n: number }[] = []
@@ -25,7 +36,7 @@
   }
 </script>
 
-<div class="seq">
+<div class="seq" class:compact>
   {#each groups as g, k (g.start)}
     {#if k}<span class="sep" aria-hidden="true">›</span>{/if}
     <button
@@ -37,7 +48,7 @@
       aria-label="{stepLabel[g.step]()} {sg(stepValue(g.step))}{g.n > 1 ? ` ×${g.n}` : ''}"
       onclick={() => tap(g.start, g.n)}
     >
-      <Icon index={datasetState.dataset?.steps[g.step]?.icon} size={26} />
+      <Icon index={datasetState.dataset?.steps[g.step]?.icon} size={compact ? 20 : 26} />
       <span class="v">{sg(stepValue(g.step))}</span>
       {#if g.n > 1}<span class="x">×{g.n}</span>{/if}
       {#if g.n > 1}
@@ -48,11 +59,13 @@
     </button>
   {/each}
 </div>
-<ul class="legend">
-  {#each used as s (s)}
-    <li><b>{sg(stepValue(s))}</b> {stepLabel[s]()}</li>
-  {/each}
-</ul>
+{#if !compact}
+  <ul class="legend">
+    {#each used as s (s)}
+      <li><b>{sg(stepValue(s))}</b> {stepLabel[s]()}</li>
+    {/each}
+  </ul>
+{/if}
 
 <style>
   .seq {
@@ -61,15 +74,28 @@
     align-items: center;
     gap: 10px 6px;
   }
-  @media (max-width: 720px) {
-    /* the plan is the main control while hammering: keep it reachable when scrolling */
-    .seq {
-      position: sticky;
-      top: var(--search-bar-h); /* just below the sticky search bar */
-      z-index: 2;
-      background: var(--panel);
-      padding: 6px 0;
-    }
+  .seq.compact {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    gap: 4px;
+    padding-bottom: 2px;
+  }
+  .seq.compact .chip {
+    flex: none;
+    min-height: var(--tap);
+    padding: 0 9px 0 6px;
+    gap: 5px;
+  }
+  .seq.compact .v {
+    font-size: 17px;
+  }
+  .seq.compact .x {
+    font-size: 12px;
+  }
+  .seq.compact .dots {
+    bottom: 3px;
   }
   .sep {
     color: var(--muted);

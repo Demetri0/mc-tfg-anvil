@@ -294,3 +294,66 @@ test('on a desktop the metals are a left column', async ({ page }, info) => {
     /bronze/,
   )
 })
+
+async function withSeed(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
+    localStorage.setItem(
+      'mc-tfg-anvil:v1:state',
+      JSON.stringify({
+        version: 1,
+        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
+        activeSeedId: 'a',
+      }),
+    )
+  })
+}
+
+test('scrolling past the hit plan shows a compact sticky card that marks hits too', async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name === 'phone',
+    'the phone folds the catalog away, so the page is too short to scroll',
+  )
+  await withSeed(page)
+  await page.goto('./#/r/tfg:anvil/black_bronze_spindle_head?seed=1')
+  await expect(page.getByTestId('card-title')).toBeVisible()
+  await expect(page.getByTestId('card-compact')).toHaveCount(0)
+  await page.evaluate(() => window.scrollTo(0, 1500))
+  const bar = page.getByTestId('card-compact')
+  await expect(bar).toBeVisible()
+  // right below the sticky search bar, as wide as the card
+  // once its slide-in is over
+  await expect.poll(async () => (await bar.boundingBox())!.y).toBeGreaterThanOrEqual(50)
+  expect((await bar.boundingBox())!.y).toBeLessThan(70)
+  await expect(bar.getByTestId('compact-target')).toHaveText(await page.getByTestId('target').textContent())
+  await bar.getByTestId('chip').first().click()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(bar).toHaveCount(0)
+  await expect(page.getByTestId('progress')).toHaveText(/^Done 1 of/)
+  await noHorizontalOverflow(page)
+})
+
+test('the "not made from this metal" alert stays on screen while scrolling the list', async ({
+  page,
+}, info) => {
+  await withSeed(page)
+  await page.goto('./#/r/tfg:anvil/bronze_spindle_head?seed=1')
+  await expect(page.getByTestId('card-title')).toBeVisible()
+  // zinc makes no spindle head
+  if (info.project.name === 'phone') {
+    await page.getByRole('button', { name: 'Change recipe' }).click()
+    await page.locator('.nav-toggle').click()
+    await page.getByRole('dialog').getByRole('button', { name: /^Zinc/ }).click()
+  } else {
+    await page.getByRole('navigation', { name: 'Metals' }).getByRole('button', { name: /^Zinc/ }).click()
+  }
+  const alert = page.getByTestId('not-in-metal')
+  await expect(alert).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(alert).toBeInViewport()
+  const box = (await alert.boundingBox())!
+  expect(box.y).toBeLessThan(80) // pinned under the search bar
+  await noHorizontalOverflow(page)
+})

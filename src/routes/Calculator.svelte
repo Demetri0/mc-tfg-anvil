@@ -91,7 +91,19 @@
           <ForgingCard {...card} seed={appState.seed.value} />
         {/key}
       {:else if missing}
-        <p class="note missing" data-testid="not-in-metal">{m.card_not_in_metal(missing)}</p>
+        <div class="alert" role="status" data-testid="not-in-metal">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path
+              d="M12 3 2 20h20L12 3Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <p>{m.card_not_in_metal(missing)}</p>
+        </div>
       {:else}
         <p class="note">{m.card_pick()}</p>
       {/if}
@@ -145,6 +157,30 @@
     .side {
       display: none;
     }
+  }
+  /* the chosen item is not made from this metal */
+  .alert {
+    /* stays under the search bar while the list below it scrolls */
+    position: sticky;
+    top: var(--search-bar-h);
+    z-index: 5;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-left-width: 4px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+    color: var(--fg);
+  }
+  .alert svg {
+    flex: none;
+    color: var(--accent);
+  }
+  .alert p {
+    margin: 0;
+    line-height: 1.45;
   }
   .change {
     width: 100%;

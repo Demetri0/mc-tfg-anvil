@@ -109,9 +109,11 @@ test('a metal without the open item says so, keeps the choice, and shows it agai
   // copper makes no helmet: no card from some other metal, a note instead
   await app.fireEvent.click(within(nav).getByRole('button', { name: /^Copper/ }))
   expect(app.screen.queryByTestId('card-title')).toBeNull()
-  expect(app.screen.getByTestId('not-in-metal').textContent).toMatch(
-    /Unable to build there\..*Helmet.*Copper/,
-  )
+  const note = app.screen.getByTestId('not-in-metal')
+  expect(note.textContent).toMatch(/Unable to build there\..*Helmet.*Copper/)
+  // shown as an alert box, announced politely
+  expect(note).toHaveAttribute('role', 'status')
+  expect(note).toHaveClass('alert')
   const { appState } = await import('../../src/lib/state/stores.svelte')
   expect(appState.ui.selected).toBe('family:helmet')
 

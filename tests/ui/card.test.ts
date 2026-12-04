@@ -200,3 +200,64 @@ test('an input that no recipe makes is not a button', async () => {
   expect(screen.getByTestId('card-input').tagName).not.toBe('BUTTON')
   expect(screen.queryByRole('button', { name: /From\s*Copper Ingot/ })).toBeNull()
 })
+
+describe('compact sticky card', () => {
+  /** A stand-in IntersectionObserver: the test says when the hit plan leaves or re-enters the screen. */
+  function stubObserver() {
+    const observers: { cb: IntersectionObserverCallback; el?: Element }[] = []
+    class IO {
+      private o: { cb: IntersectionObserverCallback; el?: Element }
+      constructor(cb: IntersectionObserverCallback) {
+        this.o = { cb }
+        observers.push(this.o)
+      }
+      observe(el: Element) {
+        this.o.el = el
+      }
+      disconnect() {}
+      unobserve() {}
+    }
+    vi.stubGlobal('IntersectionObserver', IO)
+    return (visible: boolean) => {
+      for (const o of observers)
+        o.cb(
+          [
+            {
+              isIntersecting: visible,
+              boundingClientRect: { top: visible ? 100 : -400 },
+            } as IntersectionObserverEntry,
+          ],
+          {} as IntersectionObserver,
+        )
+    }
+  }
+
+  test('scrolling the hit plan off screen shows a compact bar with the main info only', async () => {
+    const setVisible = stubObserver()
+    const { screen } = await openPickaxe()
+    expect(screen.queryByTestId('card-compact')).toBeNull()
+    setVisible(false)
+    await new Promise((r) => setTimeout(r))
+    const bar = await screen.findByTestId('card-compact')
+    const { within } = await import('@testing-library/svelte')
+    expect(bar.textContent).toMatch(/Pickaxe Head/)
+    expect(within(bar).getByTestId('compact-target').textContent).toBe(
+      screen.getByTestId('target').textContent,
+    )
+    expect(within(bar).getAllByTestId('chip').length).toBeGreaterThan(0)
+    // only the main info: no rules, no badges, no legend
+    expect(within(bar).queryByTestId('card-input')).toBeNull()
+    expect(bar.querySelector('.legend')).toBeNull()
+    setVisible(true)
+    await vi.waitFor(() => expect(screen.queryByTestId('card-compact')).toBeNull())
+  })
+
+  test('marking a hit in the compact bar marks it on the card too', async () => {
+    const setVisible = stubObserver()
+    const { screen, fireEvent, within } = await openPickaxe()
+    setVisible(false)
+    const bar = await screen.findByTestId('card-compact')
+    await fireEvent.click(within(bar).getAllByTestId('chip')[0]!)
+    expect(screen.getByTestId('progress').textContent).toMatch(/^Done 1 of \d+/)
+  })
+})
