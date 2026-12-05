@@ -17,23 +17,19 @@ export default defineConfig({
   resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
   test: {
     globals: true,
-    // While the tests move to a real browser, both suites run: "jsdom" (old) and "browser" (new, Chromium).
     projects: [
       {
+        // pure logic: solver, data, links. Runs in Node, no DOM.
         extends: true,
-        test: {
-          name: 'jsdom',
-          environment: 'jsdom',
-          setupFiles: ['tests/setup.ts'],
-          include: ['tests/**/*.test.ts'],
-        },
+        test: { name: 'unit', environment: 'node', include: ['tests/unit/**/*.test.ts'] },
       },
       {
+        // components and browser APIs (storage, theme, wake lock, locale) in real Chromium
         extends: true,
         test: {
           name: 'browser',
-          setupFiles: ['tests-browser/setup.ts'],
-          include: ['tests-browser/**/*.test.ts'],
+          setupFiles: ['tests/browser/setup.ts'],
+          include: ['tests/browser/**/*.test.ts'],
           browser: {
             enabled: true,
             provider: playwright(),

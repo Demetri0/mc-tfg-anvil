@@ -3,7 +3,7 @@ public/data/
 dist/
 src/lib/paraglide/
 docs/
-tests/fixtures/
+tests/fixtures/targets/
 tools/datagen/tests/fixtures/
 .superpowers/
 package-lock.json
