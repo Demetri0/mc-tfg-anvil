@@ -1,5 +1,12 @@
 /**
- * Shareable links in the hash: "#/r/<recipe id>?seed=<seed as typed>[&rules=a,b,c]".
+ * The address describes the calculator screen (see docs/superpowers/specs/2026-12-05-address-is-the-state-design.md):
+ *
+ *   #/r/<recipe id>?seed=<seed>[&rules=a,b,c][&at=<metal>|other]   a recipe (custom when rules are given)
+ *   #/m/<metal>?seed=<seed>[&item=<family>]                         a metal page, optionally keeping an item
+ *   #/other?seed=<seed>                                             the Other page
+ *   #/?seed=<seed>                                                  a seed alone
+ *   #/welcome                                                       welcome
+ *
  * The hash keeps GitHub Pages happy (no server routes). Pure: no DOM, no state.
  */
 import { isRecipeId } from './core/ids'
@@ -11,30 +18,70 @@ export interface Link {
   seed?: string
   /** present (possibly empty) only for a custom recipe that is not in the dataset */
   rules?: string[]
+  /** the metal page being browsed */
+  metal?: string
+  /** the Other page is being browsed */
+  other?: boolean
+  /** a family kept on a metal page that does not make it */
+  item?: string
 }
 
-export function buildHash(l: { recipeId: string; seed: string; rules?: string[] }): string {
-  const q = [`seed=${encodeURIComponent(l.seed)}`]
-  if (l.rules) q.push(`rules=${l.rules.join(',')}`) // "rules=" with no rules still marks a custom recipe
-  return `#/r/${l.recipeId}?${q.join('&')}`
+export type LinkParts = Omit<Link, 'route'>
+
+const KEY = /^[a-z0-9_]+$/
+const isKey = (x: string | null | undefined): x is string => !!x && KEY.test(x)
+
+export function buildHash(l: LinkParts): string {
+  const q: string[] = []
+  if (l.seed) q.push(`seed=${encodeURIComponent(l.seed)}`)
+  let path = '#/'
+  if (l.recipeId) {
+    path = `#/r/${l.recipeId}`
+    if (l.rules) q.push(`rules=${l.rules.join(',')}`) // "rules=" with no rules still marks a custom recipe
+    if (l.other) q.push('at=other')
+    else if (l.metal) q.push(`at=${l.metal}`)
+  } else if (l.other) {
+    path = '#/other'
+  } else if (l.metal) {
+    path = `#/m/${l.metal}`
+    if (l.item) q.push(`item=${l.item}`)
+  }
+  return q.length ? `${path}?${q.join('&')}` : path
 }
 
 export function parseHash(hash: string): Link {
   if (hash === '#/welcome') return { route: 'welcome' }
-  const m = /^#\/r\/([^?]*)(?:\?(.*))?$/.exec(hash)
-  if (!m) return { route: 'calculator' }
   const out: Link = { route: 'calculator' }
-  let id = m[1]!
-  try {
-    id = decodeURIComponent(id)
-  } catch {
-    return out
+  const m = /^#\/(?:(r|m)\/([^?]*)|(other))?(?:\?(.*))?$/.exec(hash)
+  if (!m) return out
+  const [, kind, raw, other, query] = m
+  const params = new URLSearchParams(query ?? '')
+  if (kind === 'r') {
+    let id = raw!
+    try {
+      id = decodeURIComponent(id)
+    } catch {
+      return out
+    }
+    if (!isRecipeId(id)) return out
+    out.recipeId = id
   }
-  if (!isRecipeId(id)) return out
-  out.recipeId = id
-  const params = new URLSearchParams(m[2] ?? '')
   const seed = params.get('seed')?.trim()
   if (seed) out.seed = seed
-  if (params.has('rules')) out.rules = (params.get('rules') ?? '').split(',').filter((r) => r && parseRule(r))
+  if (kind === 'r') {
+    if (params.has('rules'))
+      out.rules = (params.get('rules') ?? '').split(',').filter((r) => r && parseRule(r))
+    const at = params.get('at')
+    if (at === 'other') out.other = true
+    else if (isKey(at)) out.metal = at
+  } else if (kind === 'm') {
+    if (isKey(raw)) {
+      out.metal = raw
+      const item = params.get('item')
+      if (isKey(item)) out.item = item
+    }
+  } else if (other) {
+    out.other = true
+  }
   return out
 }

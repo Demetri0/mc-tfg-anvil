@@ -55,7 +55,7 @@ export function createAppState() {
   const activeSeed = $derived(doc.seeds.find((s) => s.id === doc.activeSeedId) ?? null)
   const activeSeedValue = $derived(activeSeed ? (parseSeed(activeSeed.input)?.value ?? null) : null)
 
-  /** A seed from a shared link: used for viewing only, never saved (until the user saves it). */
+  /** A seed from the address that the library does not have: used for viewing only, never saved (until the user saves it). */
   let linkSeed = $state<string | null>(null)
   /** The seed in effect: the link's seed when there is one, otherwise the library's active seed. */
   const seed = $derived.by((): CurrentSeed | null => {
@@ -83,9 +83,17 @@ export function createAppState() {
     get seed(): CurrentSeed | null {
       return seed
     },
-    /** Show a link's seed without touching the library; null goes back to the library's seed. */
-    setLinkSeed(input: string | null) {
-      linkSeed = input !== null && parseSeed(input) ? input.trim() : null
+    /**
+     * The seed from the address. One the library has (by value) becomes the active library seed; any other valid
+     * seed is shown as temporary, never saved until the user saves it. An invalid one changes nothing.
+     */
+    openSeed(input: string) {
+      const value = parseSeed(input)?.value
+      if (value === undefined) return
+      const same = (s: SeedEntry) => parseSeed(s.input)?.value === value
+      const entry = activeSeed && same(activeSeed) ? activeSeed : doc.seeds.find(same)
+      if (entry) this.setActiveSeed(entry.id)
+      else linkSeed = input.trim()
     },
     /** Keep the link's seed: add it to the library (or reuse an equal one) and make it active. */
     saveLinkSeed() {
@@ -143,6 +151,7 @@ export function createAppState() {
     setActiveSeed(id: string) {
       if (!doc.seeds.some((s) => s.id === id)) return
       linkSeed = null // choosing from the library replaces a link's seed
+      if (doc.activeSeedId === id) return
       doc.activeSeedId = id
       save()
     },

@@ -1,5 +1,6 @@
 <script lang="ts">
   /** Compact top bar: the title, a chip with the active seed, and the menu button. Both buttons open the menu. */
+  import { reduceMotion } from '../offscreen'
   import { m } from '../paraglide/messages.js'
   import { seedLabel } from '../state/seed-label'
   import { useStores } from '../state/stores.svelte'
@@ -11,7 +12,15 @@
 
 <header class="top">
   {#if brand}
-    <a class="brand" href="#/">
+    <!-- the calculator is the only page with the title: going "home" is going to its top, not a new step -->
+    <a
+      class="brand"
+      href="#/"
+      onclick={(e) => {
+        e.preventDefault()
+        window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' })
+      }}
+    >
       <span class="title">{m.app_title()}</span>
       <span class="tag">{m.app_tagline()}</span>
     </a>

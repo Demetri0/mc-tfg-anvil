@@ -1,4 +1,4 @@
-/** Tiny hash router: #/ = calculator, #/welcome = welcome/about. GitHub Pages needs no server fallback. */
+/** Tiny hash router: #/welcome is the welcome screen, every other address is the calculator. */
 
 export type RouteName = 'welcome' | 'calculator'
 
@@ -14,11 +14,23 @@ export const route = {
   },
 }
 
+/** history.state of the welcome entry opened from inside the app: leaving it goes back to where it was opened */
+const FROM_APP = 'welcome-from-app'
+
+/**
+ * Welcome opened from the app is a step of its own, so Back closes it. Leaving welcome never adds a step: it
+ * goes back to the entry it was opened from, or else becomes the calculator in place (App fills in the address).
+ */
 export function navigate(name: RouteName): void {
+  if (name === current && name === fromHash()) return
   if (name === 'welcome') {
-    if (location.hash !== '#/welcome') location.hash = '#/welcome'
-  } else if (location.hash === '#/welcome' || !location.hash.startsWith('#/r/')) {
-    location.hash = '#/' // a shared-recipe hash (#/r/...) already means the calculator: keep it
+    history.pushState(FROM_APP, '', '#/welcome')
+    current = 'welcome'
+  } else if (history.state === FROM_APP) {
+    history.back()
+  } else {
+    if (location.hash === '#/welcome' || !location.hash) history.replaceState(history.state, '', '#/')
+    current = 'calculator'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
   }
-  current = name
 }

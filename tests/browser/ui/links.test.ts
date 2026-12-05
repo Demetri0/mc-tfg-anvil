@@ -49,7 +49,7 @@ test('a shared link uses its seed without adding it to the library', async () =>
   await expect.element(app.getByRole('button', { name: /Seed 12345.*from the link/ })).toBeInTheDocument()
 })
 
-test('a link seed that is in the library shows its name and leaves the library alone', async () => {
+test('a link seed that is in the library becomes the active library seed, with its name', async () => {
   const app = await renderApp({
     seeds: [
       { input: '1', name: 'A' },
@@ -63,7 +63,7 @@ test('a link seed that is in the library shows its name and leaves the library a
   await expect.element(app.getByRole('button', { name: 'B' })).toBeInTheDocument()
   const s = stored(localStorage)
   expect(s.seeds).toHaveLength(2)
-  expect(s.activeSeedId).toBe('s0')
+  expect(s.activeSeedId).toBe('s1')
 })
 
 test('the link seed can be saved to the library from the menu', async () => {

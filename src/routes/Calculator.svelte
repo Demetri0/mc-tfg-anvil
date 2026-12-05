@@ -8,7 +8,6 @@
   import { browseMetal, browsePlace, producerOf, resolveSelection, selectionOf } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
-  import { buildHash } from '../lib/share'
   import { useStores } from '../lib/state/stores.svelte'
   import { MediaQuery } from 'svelte/reactivity'
 
@@ -69,14 +68,6 @@
         return a && { name: withAlt(a.name, locale), icon: a.icon }
       })(),
     }
-  })
-
-  // Keep the address shareable: the chosen recipe and the active seed (replace, so Back is not flooded).
-  $effect(() => {
-    const seed = appState.seed?.input
-    if (!card || !seed) return
-    const hash = buildHash({ recipeId: card.recipeId, seed, rules: custom ? card.rules : undefined })
-    if (location.hash !== hash) history.replaceState(history.state, '', hash)
   })
 </script>
 

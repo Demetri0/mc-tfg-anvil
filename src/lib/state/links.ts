@@ -1,31 +1,60 @@
-/** Apply a shared link to the app state: activate (or add) its seed and select its recipe. */
-import { browsePlace } from '../data/select'
+/**
+ * The address and the app state, both ways: `applyLink` puts a parsed address into the state, `linkOf` gives the
+ * address of what the state shows. Pure apart from the AppState calls; App.svelte keeps the two in sync.
+ */
+import { browseMetal, browsePlace, resolveSelection } from '../data/select'
 import type { Dataset } from '../data/schema'
-import type { Link } from '../share'
+import type { Link, LinkParts } from '../share'
 import type { AppState } from './app-state.svelte'
+import type { UiState } from './storage'
 
-/** A link's seed is only shown, never added to the library (see AppState.setLinkSeed). */
+/** Use the address's seed (see AppState.openSeed); an address without one keeps the current seed. */
 export function applyLinkSeed(app: AppState, link: Link): void {
-  if (link.seed) app.setLinkSeed(link.seed)
+  if (link.seed) app.openSeed(link.seed)
 }
 
-/** 'unknown' when the link names a recipe the data does not have and it is not marked as custom. */
-export function applyLinkRecipe(app: AppState, dataset: Dataset, link: Link): 'ok' | 'unknown' {
-  if (!link.recipeId) return 'ok'
-  const r = dataset.recipes.find((x) => x.id === link.recipeId)
-  if (r?.family) {
-    const family = dataset.families.find((f) => f.key === r.family)
-    app.setUi({
-      selected: `family:${r.family}`,
-      group: family?.group ?? r.group,
-      ...(r.metal ? { metal: r.metal } : {}),
-    })
-  } else if (r) {
-    app.setUi({ selected: `recipe:${r.id}`, ...browsePlace(r) })
-  } else if (link.rules) {
-    app.setUi({ selected: 'custom', custom: { id: link.recipeId, rules: link.rules } })
-  } else {
-    return 'unknown'
+/**
+ * Show what the address names. Parts it leaves out keep their current value, so a bare address opens where the
+ * user stopped. 'unknown' when it names a recipe the data does not have and it is not marked as custom.
+ */
+export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | 'unknown' {
+  applyLinkSeed(app, link)
+  const page: Partial<UiState> = link.other
+    ? { group: 'other' }
+    : link.metal
+      ? { metal: link.metal, group: 'tool' }
+      : {}
+  if (link.recipeId) {
+    const r = dataset.recipes.find((x) => x.id === link.recipeId)
+    if (r) {
+      app.setUi({ selected: r.family ? `family:${r.family}` : `recipe:${r.id}`, ...browsePlace(r), ...page })
+    } else if (link.rules) {
+      app.setUi({ selected: 'custom', custom: { id: link.recipeId, rules: link.rules }, ...page })
+    } else {
+      return 'unknown'
+    }
+  } else if (link.other || link.metal) {
+    app.setUi({ ...page, selected: link.item ? `family:${link.item}` : undefined })
   }
   return 'ok'
+}
+
+/** The address of what the state shows: the seed, the card's recipe or else the page, and where it is browsed. */
+export function linkOf(dataset: Dataset, ui: UiState, seed: string | undefined): LinkParts {
+  const out: LinkParts = seed ? { seed } : {}
+  const other = ui.group === 'other'
+  const metal = browseMetal(dataset, ui.metal)
+  const here: LinkParts = other ? { other: true } : metal ? { metal } : {}
+
+  if (ui.selected === 'custom' && ui.custom) {
+    return { ...out, recipeId: ui.custom.id, rules: ui.custom.rules, ...here }
+  }
+  const recipe = resolveSelection(dataset, ui.selected, ui.metal)
+  if (recipe) {
+    // say where it is browsed only when that is not the recipe's own page
+    const ownPage = other ? !recipe.metal : recipe.metal === metal
+    return { ...out, recipeId: recipe.id, ...(ownPage ? {} : here) }
+  }
+  const kept = ui.selected?.startsWith('family:') ? ui.selected.slice(7) : undefined
+  return { ...out, ...here, ...(kept && !other ? { item: kept } : {}) }
 }

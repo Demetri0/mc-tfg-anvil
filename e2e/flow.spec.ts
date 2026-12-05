@@ -245,6 +245,20 @@ test('a shared link opens the same recipe and target in a fresh browser', async 
   await fresh.close()
 })
 
+test('Back after opening the input recipe returns to the item', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
+  await page.goto(`./#/r/tfg:anvil/copper_spindle_head?seed=${SEED}`)
+  await expect(page.getByText('tfg:anvil/copper_spindle_head', { exact: true })).toBeVisible()
+  await page.getByTestId('card-input').click()
+  await expect(page.getByText('tfc:anvil/copper_rod', { exact: true })).toBeVisible()
+  expect(page.url()).toContain('#/r/tfc:anvil/copper_rod?seed=')
+
+  await page.goBack()
+  await expect(page.getByText('tfg:anvil/copper_spindle_head', { exact: true })).toBeVisible()
+  await page.goForward()
+  await expect(page.getByText('tfc:anvil/copper_rod', { exact: true })).toBeVisible()
+})
+
 test('renaming and deleting in the menu stay inside the drawer', async ({ page }) => {
   // Regression: the rename field pushed the row past the drawer's right edge.
   await page.addInitScript(() => {

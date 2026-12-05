@@ -3,6 +3,7 @@
   import { onMount, tick } from 'svelte'
   import { parseSeed } from '../core/seed'
   import { m } from '../paraglide/messages.js'
+  import { navigate } from '../router.svelte'
   import { seedLabel } from '../state/seed-label'
   import { useStores } from '../state/stores.svelte'
   import { getTheme, setTheme, type Theme } from '../theme'
@@ -315,7 +316,17 @@
         {/each}
       </div>
     </fieldset>
-    <a class="about" href="#/welcome" onclick={onclose}>{m.nav_about()}</a>
+    <a
+      class="about"
+      href="#/welcome"
+      onclick={(e) => {
+        e.preventDefault()
+        onclose()
+        navigate('welcome')
+      }}
+    >
+      {m.nav_about()}
+    </a>
   </section>
 </div>
 

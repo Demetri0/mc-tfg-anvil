@@ -42,3 +42,47 @@ test('a custom recipe without rules keeps an empty rules marker', () => {
   expect(h).toBe('#/r/tfc:anvil/mine?seed=1&rules=')
   expect(parseHash(h).rules).toEqual([])
 })
+
+describe('every screen has an address', () => {
+  test('a metal page with nothing chosen', () => {
+    const h = buildHash({ seed: '1', metal: 'bronze' })
+    expect(h).toBe('#/m/bronze?seed=1')
+    expect(parseHash(h)).toEqual({ route: 'calculator', seed: '1', metal: 'bronze' })
+  })
+
+  test('a metal page keeping an item it does not make', () => {
+    const h = buildHash({ seed: '1', metal: 'copper', item: 'helmet' })
+    expect(h).toBe('#/m/copper?seed=1&item=helmet')
+    expect(parseHash(h)).toEqual({ route: 'calculator', seed: '1', metal: 'copper', item: 'helmet' })
+  })
+
+  test('the Other page', () => {
+    const h = buildHash({ seed: '1', other: true })
+    expect(h).toBe('#/other?seed=1')
+    expect(parseHash(h)).toEqual({ route: 'calculator', seed: '1', other: true })
+  })
+
+  test('a recipe browsed from another page says where', () => {
+    const at = buildHash({ recipeId: 'tfc:anvil/x', seed: '1', metal: 'bronze' })
+    expect(at).toBe('#/r/tfc:anvil/x?seed=1&at=bronze')
+    expect(parseHash(at)).toEqual({
+      route: 'calculator',
+      recipeId: 'tfc:anvil/x',
+      seed: '1',
+      metal: 'bronze',
+    })
+    const other = buildHash({ recipeId: 'tfc:anvil/x', seed: '1', other: true })
+    expect(other).toBe('#/r/tfc:anvil/x?seed=1&at=other')
+    expect(parseHash(other)).toEqual({ route: 'calculator', recipeId: 'tfc:anvil/x', seed: '1', other: true })
+  })
+
+  test('a seed alone', () => {
+    expect(buildHash({ seed: 'my world' })).toBe('#/?seed=my%20world')
+    expect(parseHash('#/?seed=my%20world')).toEqual({ route: 'calculator', seed: 'my world' })
+  })
+
+  test('bad metal and item keys are ignored', () => {
+    expect(parseHash('#/m/Not%20a%20key?seed=1')).toEqual({ route: 'calculator', seed: '1' })
+    expect(parseHash('#/m/copper?item=<b>')).toEqual({ route: 'calculator', metal: 'copper' })
+  })
+})
