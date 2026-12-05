@@ -20,7 +20,7 @@ The design is in `docs/superpowers/specs/2026-12-02-anvil-calculator-design.md`.
 | `npm run check`                                          | `svelte-check` + `tsc` (strict)                                                      |
 | `npm run lint`                                           | ESLint + Prettier check (`npm run format` fixes formatting)                          |
 | `npm run i18n:check`                                     | `messages/en.json` and `messages/ru.json` have the same keys                         |
-| `npm test`                                               | all Vitest tests: `unit` (Node) and `browser` (real Chromium)                        |
+| `npm test`                                               | all Vitest tests: `unit` (Node) and `browser` (real Chromium and Firefox)            |
 | `npm run test:unit` / `npm run test:browser`             | one Vitest project only                                                              |
 | `npm run e2e`                                            | Playwright on phone (360×740), desktop Chrome and Firefox; run `npm run build` first |
 | `npx playwright install chromium firefox`                | one-time browser download for e2e and the browser test suite                         |
@@ -51,7 +51,7 @@ public/data/<ver>/   generated dataset.json + icons.png (items and step icons, 3
 tools/datagen/       Python generator of public/data from a TFG instance
 tools/java-oracle/   Java program that produced the target fixtures from the game's own code
 tests/unit/          Vitest in Node: pure logic (core, data, share links); no DOM
-tests/browser/       Vitest Browser Mode in real Chromium: components (ui/), storage, theme, locale, wake lock;
+tests/browser/       Vitest Browser Mode in real Chromium and Firefox: components (ui/), storage, theme, locale, wake lock;
                      helpers.ts renders the App or one component with fresh state, storage.ts blocks storage
 tests/fixtures/      shared test data: datasets.ts (minimal dataset), targets/ = ground-truth targets from the game
 e2e/                 Playwright tests

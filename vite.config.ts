@@ -24,7 +24,7 @@ export default defineConfig({
         test: { name: 'unit', environment: 'node', include: ['tests/unit/**/*.test.ts'] },
       },
       {
-        // components and browser APIs (storage, theme, wake lock, locale) in real Chromium
+        // components and browser APIs (storage, theme, wake lock, locale) in real Chromium and Firefox
         extends: true,
         test: {
           name: 'browser',
@@ -35,7 +35,7 @@ export default defineConfig({
             provider: playwright(),
             headless: true,
             screenshotFailures: false,
-            instances: [{ browser: 'chromium' }],
+            instances: [{ browser: 'chromium' }, { browser: 'firefox' }],
           },
         },
       },
