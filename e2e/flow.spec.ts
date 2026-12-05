@@ -132,7 +132,7 @@ test('arrow keys and enter choose a search result', async ({ page }, info) => {
   })
   await page.goto('./')
   const search = page.getByRole('combobox', { name: 'Search recipes' })
-  await search.fill('bronze hammer')
+  await search.fill('bronze head')
   const third = await page.getByRole('option').nth(2).getAttribute('data-recipe')
   await search.press('ArrowDown')
   await search.press('ArrowDown')

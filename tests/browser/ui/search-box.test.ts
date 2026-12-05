@@ -110,17 +110,17 @@ describe('keyboard choice from search results', () => {
       .getAttribute('data-recipe')
 
   test('arrow down moves through the results and enter picks one', async () => {
-    const { search, screen, onselect, appState } = await typed()
+    const { search, screen, onselect, appState } = await typed('copper')
     await userEvent.keyboard('{ArrowDown}')
     expect(active(screen)).toBe('tfc:anvil/copper_pickaxe_head')
     await userEvent.keyboard('{ArrowDown}')
-    expect(active(screen)).toBe('tfc:anvil/bronze_pickaxe_head')
+    expect(active(screen)).toBe('tfc:anvil/copper_sword_blade')
     expect(search.element().getAttribute('aria-activedescendant')).toBe(
       screen.getByRole('option').all()[1]!.element().id,
     )
     await userEvent.keyboard('{Enter}')
-    expect(onselect).toHaveBeenCalledWith('family:pickaxe_head')
-    expect(appState.ui.metal).toBe('bronze')
+    expect(onselect).toHaveBeenCalledWith('family:sword_blade')
+    expect(appState.ui.metal).toBe('copper')
   })
 
   test('arrow up from the top wraps to the last result, and down from the last wraps to the first', async () => {
@@ -194,4 +194,67 @@ test('picking a standalone recipe that has a metal opens that metal page, not Ot
   await tl.getByTestId('search-result').all()[0]!.click()
   expect(appState.ui.metal).toBe('copper')
   expect(appState.ui.group).not.toBe('other')
+})
+
+describe('one row per item', () => {
+  const recipes = (screen: Pick<typeof page, 'getByTestId'>) =>
+    screen
+      .getByTestId('search-result')
+      .all()
+      .map((x) => (x.element() as HTMLElement).dataset.recipe)
+
+  test('an item made of several metals is one row that says how many', async () => {
+    const { screen } = await renderSearch()
+    await screen.getByLabelText('Search recipes').fill('pickaxe')
+    expect(recipes(screen)).toEqual(['tfc:anvil/copper_pickaxe_head'])
+    await expect.poll(() => screen.getByTestId('search-result').element().textContent).toMatch(/2 metals/)
+  })
+
+  test('the row opens the metal being browsed', async () => {
+    const { screen, appState } = await renderSearch()
+    appState.setUi({ metal: 'bronze', group: 'tool' })
+    await screen.getByLabelText('Search recipes').fill('pickaxe')
+    expect(recipes(screen)).toEqual(['tfc:anvil/bronze_pickaxe_head'])
+    await expect.poll(() => screen.getByTestId('search-result').element().textContent).toMatch(/Bronze/)
+  })
+
+  test('a metal named in the query wins over the browsed one', async () => {
+    const { screen, appState } = await renderSearch()
+    appState.setUi({ metal: 'bronze', group: 'tool' })
+    await screen.getByLabelText('Search recipes').fill('copper pickaxe')
+    expect(recipes(screen)).toEqual(['tfc:anvil/copper_pickaxe_head'])
+  })
+
+  test('among equal matches, items made of the browsed metal come first', async () => {
+    const d = pickerDataset()
+    // a bronze-only blade: on the bronze page it comes before the copper-only sword blade
+    d.families.push({ key: 'saw_blade', name: { en: 'Saw Blade' }, group: 'tool' })
+    d.recipes.push({
+      ...d.recipes[0]!,
+      id: 'tfc:anvil/bronze_saw_blade',
+      family: 'saw_blade',
+      metal: 'bronze',
+    })
+    const tl = await renderWith(SearchBox, { dataset: d, locale: 'en', onselect: vi.fn() })
+    await tl.getByLabelText('Search recipes').fill('blade')
+    expect(recipes(tl)).toEqual(['tfc:anvil/copper_sword_blade', 'tfc:anvil/bronze_saw_blade'])
+    tl.stores.appState.setUi({ metal: 'bronze', group: 'tool' })
+    await expect
+      .poll(() => recipes(tl))
+      .toEqual(['tfc:anvil/bronze_saw_blade', 'tfc:anvil/copper_sword_blade'])
+  })
+
+  test('results are a list, one under another', async () => {
+    const { screen } = await renderSearch()
+    await screen.getByLabelText('Search recipes').fill('copper')
+    const boxes = screen
+      .getByTestId('search-result')
+      .all()
+      .map((x) => x.element().getBoundingClientRect())
+    expect(boxes.length).toBeGreaterThan(1)
+    for (const b of boxes.slice(1)) {
+      expect(b.left).toBe(boxes[0]!.left)
+      expect(b.top).toBeGreaterThan(boxes[0]!.top)
+    }
+  })
 })

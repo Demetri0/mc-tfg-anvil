@@ -1,11 +1,9 @@
 /**
- * Fuzzy recipe search, ported from the legacy page. Every query word must match some word of the item's
- * fields: exact (100) > prefix (80) > substring (60) > joined-words substring (50) > Russian stem (55, Cyrillic only) > small typo (45/40) >
- * letters in order within a word starting with the same letter (20). A single query word may also match the
- * initials of a field (90): "rib" finds "Refined Iron Bloom". 0 = no match.
+ * Fuzzy item search. A query word matches a word: exact (100) > prefix (80) > substring (60) > Russian stem (55,
+ * Cyrillic only) > joined-words substring (50) > small typo (45/40) > letters in order within a word starting
+ * with the same letter (20). A single query word may also be the initials of a name (90): "rib" finds "Refined
+ * Iron Bloom". matchDoc weighs where the words matched and how much of a name they cover.
  */
-
-import { isRecipeId } from './ids'
 
 const norm = (x: string): string => x.toLowerCase().replace(/ё/g, 'е')
 const words = (x: string): string[] =>
@@ -96,37 +94,82 @@ function tokenScore(t: string, ws: string[], joined: string): number {
   return best
 }
 
-export function score(query: string, ...fields: string[]): number {
-  const ts = words(query)
-  if (!ts.length) return 1
-  if (ts.length === 1 && ts[0]!.length >= 2) {
-    // initials of names only: a recipe id ("tfc:anvil/...") would make every "ta…" query match it
-    const initials = fields
-      .filter((f) => !isRecipeId(f))
-      .map((f) =>
-        words(f)
-          .map((w) => w[0])
-          .join(''),
-      )
-    if (initials.some((x) => x.length >= 2 && x.startsWith(ts[0]!))) return 90
-  }
-  const ws = fields.flatMap(words)
-  const joined = ws.join('')
-  let total = 0
-  for (const t of ts) {
-    const sc = tokenScore(t, ws, joined)
-    if (!sc) return 0
-    total += sc
-  }
-  return total
+/** One searchable item: its names, the metals it is made of, and weaker words (input material, recipe id). */
+export interface SearchDoc {
+  names: string[]
+  /** names of each metal (every locale); a query word may name one of them */
+  metals: string[][]
+  extra: string[]
 }
 
-/** Matching items, best first; ties keep the original order. An empty query returns the list unchanged. */
-export function rank<T>(list: readonly T[], query: string, fields: (x: T) => string[]): T[] {
-  if (!words(query).length) return [...list]
-  return list
-    .map((x, i) => [x, score(query, ...fields(x)), i] as const)
-    .filter((e) => e[1] > 0)
-    .sort((a, b) => b[1] - a[1] || a[2] - b[2])
-    .map((e) => e[0])
+export interface DocMatch {
+  /** 0 = no match; higher is better */
+  score: number
+  /** index of the metal the query names, -1 when it names none */
+  metal: number
+}
+
+const METAL_WEIGHT = 0.9
+const EXTRA_WEIGHT = 0.5
+
+/**
+ * Rank a whole item. Every query word must match its names, one of its metals or its extra words (in that order
+ * of weight). On top: a name equal to the query (+60), a name starting with it (+30), and the share of a name's
+ * words the query covers (up to +30), so "rod" puts "Rod" above "Long Rod".
+ */
+export function matchDoc(query: string, doc: SearchDoc): DocMatch {
+  const ts = words(query)
+  if (!ts.length) return { score: 1, metal: -1 }
+  const names = doc.names.filter(Boolean)
+  const nameWs = names.flatMap(words)
+  const nameJoined = nameWs.join('')
+  const metalWs = doc.metals.map((ms) => ms.flatMap(words))
+  const extraWs = doc.extra.flatMap(words)
+  const extraJoined = extraWs.join('')
+  const perMetal = doc.metals.map(() => 0)
+
+  let total = 0
+  let inName = false
+  for (const t of ts) {
+    const n = tokenScore(t, nameWs, nameJoined)
+    const ms = metalWs.map((ws) => tokenScore(t, ws, ws.join('')))
+    const m = Math.max(0, ...ms)
+    const e = tokenScore(t, extraWs, extraJoined)
+    const best = Math.max(n, m * METAL_WEIGHT, e * EXTRA_WEIGHT)
+    if (!best) {
+      // a single word may be the initials of a name: "rib" → "Refined Iron Bloom"
+      const q = ts.length === 1 && t.length >= 2 ? t : ''
+      if (
+        q &&
+        names.some(
+          (x) =>
+            words(x).length >= 2 &&
+            words(x)
+              .map((w) => w[0])
+              .join('')
+              .startsWith(q),
+        )
+      )
+        return { score: 90, metal: -1 }
+      return { score: 0, metal: -1 }
+    }
+    if (n === best) inName = true
+    else ms.forEach((s, i) => (perMetal[i]! += s))
+    total += best
+  }
+
+  if (inName) {
+    const q = ts.join(' ')
+    let bonus = 0
+    for (const name of names) {
+      const ws = words(name)
+      const covered = ws.filter((w) => ts.some((t) => tokenScore(t, [w], w) > 0)).length / ws.length
+      const whole = ws.join(' ')
+      bonus = Math.max(bonus, (whole === q ? 60 : whole.startsWith(q) ? 30 : 0) + 30 * covered)
+    }
+    total += bonus
+  }
+
+  const top = Math.max(0, ...perMetal)
+  return { score: total, metal: top > 0 ? perMetal.indexOf(top) : -1 }
 }

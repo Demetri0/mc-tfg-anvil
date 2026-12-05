@@ -4,9 +4,8 @@
    * every tab and every metal, metal names count as search words ("copper axe", "медный топор").
    * Arrows move, Enter picks (the first result when none is highlighted), Escape or a click outside closes.
    */
-  import { rank } from '../core/search'
-  import { allEntries, type Entry } from '../data/entries'
-  import { browsePlace } from '../data/select'
+  import { searchEntries, searchResults, type SearchResult } from '../data/entries'
+  import { browseMetal, browsePlace } from '../data/select'
   import { nameIn, type Dataset, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { isMacLike } from '../platform'
@@ -38,18 +37,20 @@
     }
   }
   let activeIndex = $state(-1)
-  const all = $derived(allEntries(dataset, locale))
+  const all = $derived(searchEntries(dataset, locale))
   const open = $derived(query.trim().length > 0)
-  const results = $derived(open ? rank(all, query, (e) => e.fields) : [])
+  /** the metal being browsed: results made of it come first and open in it */
+  const here = $derived(appState.ui.group === 'other' ? undefined : browseMetal(dataset, appState.ui.metal))
+  const results = $derived(open ? searchResults(all, query, here) : [])
 
   function close() {
     query = ''
     activeIndex = -1
   }
 
-  function pick(e: Entry) {
-    appState.setUi(browsePlace(e.recipe))
-    onselect(e.sel)
+  function pick({ entry, option }: SearchResult) {
+    appState.setUi(browsePlace(option.recipe))
+    onselect(entry.sel)
     close()
   }
 
@@ -106,7 +107,9 @@
     <div class="panel">
       <p class="found" role="status">{m.search_found({ count: results.length })}</p>
       <div class="list" id="recipe-results" role="listbox" aria-label={m.search_results()}>
-        {#each results as e, i (e.recipe.id)}
+        {#each results as res, i (res.entry.sel)}
+          {@const r = res.option.recipe}
+          {@const n = res.entry.options.length}
           <button
             class="item"
             class:active={i === activeIndex}
@@ -116,21 +119,22 @@
             aria-selected={i === activeIndex}
             tabindex="-1"
             data-testid="search-result"
-            data-recipe={e.recipe.id}
-            onclick={() => pick(e)}
+            data-recipe={r.id}
+            onclick={() => pick(res)}
           >
-            <Icon index={e.recipe.output.icon} />
+            <Icon index={r.output.icon} />
             <span class="nm">
               <span class="title">
-                {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}
+                {res.entry.title}{r.output.count > 1 ? ` ×${r.output.count}` : ''}
               </span>
-              {#if e.alt}{SP}<span class="alt">{e.alt}</span>{/if}
+              {#if res.entry.alt}{SP}<span class="alt">{res.entry.alt}</span>{/if}
               <small>
-                {e.metalName ? `${e.metalName} · ` : ''}{m.picker_from({
-                  input: nameIn(e.recipe.input.name, locale),
-                })}
+                {m.picker_from({ input: nameIn(r.input.name, locale) })}{n > 1
+                  ? ` · ${m.search_metals({ count: n })}`
+                  : ''}
               </small>
             </span>
+            {#if res.option.metalName}<span class="metal">{res.option.metalName}</span>{/if}
           </button>
         {:else}
           <p class="note empty">{m.picker_empty()}</p>
@@ -229,8 +233,7 @@
     overscroll-behavior: contain;
     padding: 6px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-    gap: 6px;
+    gap: 2px;
     align-content: start;
   }
   .item {
@@ -254,6 +257,7 @@
     background: color-mix(in srgb, var(--accent) 14%, var(--panel));
   }
   .nm {
+    flex: 1;
     min-width: 0;
     line-height: 1.2;
     font-size: 13.5px;
@@ -272,8 +276,15 @@
     color: var(--muted);
     font-size: 12px;
   }
+  .metal {
+    flex: none;
+    max-width: 40%;
+    text-align: right;
+    font-size: 12.5px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
   .empty {
-    grid-column: 1 / -1;
     padding: 8px;
   }
 </style>

@@ -131,5 +131,15 @@
   "nav_choose": "Metal and type",
   "card_tier_plus": "T{tier}+",
   "card_anvil_label": "Needs an anvil of tier {tier} or higher: {anvil}",
-  "card_tier_legend": "Tier"
+  "card_tier_legend": "Tier",
+  "search_metals": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} metal",
+        "countPlural=*": "{count} metals"
+      }
+    }
+  ]
 }

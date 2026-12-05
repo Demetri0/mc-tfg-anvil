@@ -135,5 +135,17 @@
   "nav_choose": "Металл и тип",
   "card_tier_plus": "T{tier}+",
   "card_anvil_label": "Нужна наковальня уровня {tier} или выше: {anvil}",
-  "card_tier_legend": "Уровень"
+  "card_tier_legend": "Уровень",
+  "search_metals": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} металл",
+        "countPlural=few": "{count} металла",
+        "countPlural=many": "{count} металлов",
+        "countPlural=*": "{count} металла"
+      }
+    }
+  ]
 }

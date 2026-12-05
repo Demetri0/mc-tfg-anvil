@@ -1,4 +1,5 @@
-/** Recipe list entries for the browser (one tab + metal) and for search (every recipe). Pure. */
+/** Recipe list entries for the picker (one tab + metal) and for search (every item once, in all its metals). Pure. */
+import { matchDoc, type SearchDoc } from '../core/search'
 import { groupMetals } from './select'
 import {
   GROUPS,
@@ -18,31 +19,20 @@ export interface Entry {
   title: string
   /** English name shown in brackets after a translated title */
   alt?: string
-  /** metal name, for search results of family recipes */
-  metalName?: string
-  /** search words */
-  fields: string[]
   group: Group
 }
 
-/** Standalone recipes: of one metal, without a metal (metal === undefined), or all of them (metal === null). */
-const otherEntries = (d: Dataset, locale: Locale, metal: string | undefined | null): Entry[] => {
-  const metals = new Map(d.metals.map((x) => [x.key, x]))
-  return d.recipes
-    .filter((r) => r.group === 'other' && (metal === null || r.metal === metal))
-    .map((r) => {
-      const mt = r.metal ? metals.get(r.metal) : undefined
-      return {
-        sel: `recipe:${r.id}`,
-        recipe: r,
-        title: nameIn(r.output.name, locale),
-        alt: altName(r.output.name, locale),
-        metalName: mt && withAlt(mt.name, locale),
-        fields: [r.output.name.en, r.output.name.ru ?? '', mt?.name.en ?? '', mt?.name.ru ?? '', r.id],
-        group: 'other' as Group,
-      }
-    })
-}
+/** Standalone recipes of one metal, or without a metal (metal === undefined). */
+const otherEntries = (d: Dataset, locale: Locale, metal: string | undefined): Entry[] =>
+  d.recipes
+    .filter((r) => r.group === 'other' && r.metal === metal)
+    .map((r) => ({
+      sel: `recipe:${r.id}`,
+      recipe: r,
+      title: nameIn(r.output.name, locale),
+      alt: altName(r.output.name, locale),
+      group: 'other' as Group,
+    }))
 
 /** One entry per family of a tab, in the given metal (or the family's first recipe when the tab has no metals). */
 export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: string | undefined): Entry[] {
@@ -61,46 +51,101 @@ export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: str
       recipe: r,
       title: nameIn(f.name, locale),
       alt: altName(f.name, locale),
-      fields: [f.name.en, f.name.ru ?? '', f.key],
       group: g,
     })
   }
   return out
 }
 
-/** Every recipe of every tab and metal; family recipes carry their metal's names as search words. */
-export function allEntries(d: Dataset, locale: Locale): Entry[] {
-  const metalByKey = new Map(d.metals.map((x, i) => [x.key, { metal: x, order: i }]))
-  const out: Entry[] = []
-  for (const g of GROUPS) {
-    if (g === 'other') {
-      out.push(...otherEntries(d, locale, null))
-      continue
-    }
-    for (const f of d.families.filter((x) => x.group === g)) {
-      const members = d.recipes
-        .filter((r) => r.family === f.key)
-        .sort((a, b) => (metalByKey.get(a.metal!)?.order ?? 0) - (metalByKey.get(b.metal!)?.order ?? 0))
-      for (const r of members) {
-        const mt = r.metal ? metalByKey.get(r.metal)?.metal : undefined
-        out.push({
-          sel: `family:${f.key}`,
-          recipe: r,
-          title: nameIn(f.name, locale),
-          alt: altName(f.name, locale),
-          metalName: mt && withAlt(mt.name, locale),
-          fields: [
-            f.name.en,
-            f.name.ru ?? '',
-            mt?.name.en ?? '',
-            mt?.name.ru ?? '',
-            r.output.name.en,
-            r.output.name.ru ?? '',
-          ],
-          group: g,
-        })
-      }
-    }
+/** One metal of a search result: the recipe it opens. */
+export interface SearchOption {
+  recipe: Recipe
+  /** the metal's name in the UI language (with the English one in brackets), for display */
+  metalName?: string
+}
+
+/** A search result: one item, in every metal it is made of. */
+export interface SearchEntry {
+  /** "family:<key>" or "recipe:<id>" */
+  sel: string
+  title: string
+  alt?: string
+  /** one per metal, cheapest anvil first; a single one for a standalone recipe */
+  options: SearchOption[]
+  doc: SearchDoc
+}
+
+/** Every item once, for search: a family lists its metals as options; a standalone recipe is its own item. */
+export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
+  const metals = new Map(d.metals.map((x, i) => [x.key, { metal: x, order: i }]))
+  const byCost = (a: Recipe, b: Recipe) =>
+    a.tier - b.tier || (metals.get(a.metal!)?.order ?? 0) - (metals.get(b.metal!)?.order ?? 0)
+  const metalOf = (r: Recipe) => (r.metal ? metals.get(r.metal)?.metal : undefined)
+  const option = (r: Recipe): SearchOption => {
+    const mt = metalOf(r)
+    return mt ? { recipe: r, metalName: withAlt(mt.name, locale) } : { recipe: r }
+  }
+  /** aligned with the options: one list of names per recipe, empty for a recipe without a metal */
+  const metalNames = (rs: Recipe[]) =>
+    rs.map((r) => {
+      const mt = metalOf(r)
+      return mt ? [mt.name.en, mt.name.ru ?? ''] : []
+    })
+  const inputs = (rs: Recipe[]) => [...new Set(rs.flatMap((r) => [r.input.name.en, r.input.name.ru ?? '']))]
+
+  const out: SearchEntry[] = []
+  // tabs in their usual order, so equal matches keep the order the picker shows
+  const families = [...d.families].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
+  for (const f of families) {
+    const rs = d.recipes.filter((r) => r.family === f.key).sort(byCost)
+    if (!rs.length) continue
+    out.push({
+      sel: `family:${f.key}`,
+      title: nameIn(f.name, locale),
+      alt: altName(f.name, locale),
+      options: rs.map(option),
+      doc: { names: [f.name.en, f.name.ru ?? ''], metals: metalNames(rs), extra: [...inputs(rs), f.key] },
+    })
+  }
+  for (const r of d.recipes.filter((x) => !x.family)) {
+    out.push({
+      sel: `recipe:${r.id}`,
+      title: nameIn(r.output.name, locale),
+      alt: altName(r.output.name, locale),
+      options: [option(r)],
+      doc: {
+        names: [r.output.name.en, r.output.name.ru ?? ''],
+        metals: metalNames([r]),
+        extra: [...inputs([r]), r.id],
+      },
+    })
   }
   return out
+}
+
+export interface SearchResult {
+  entry: SearchEntry
+  /** the metal a pick opens */
+  option: SearchOption
+}
+
+/**
+ * Search results, best first. The metal a result opens: the one the query names, else the browsed one, else the
+ * cheapest. Ties: items made of the browsed metal first, then the cheaper anvil, then data order.
+ */
+export function searchResults(
+  entries: readonly SearchEntry[],
+  query: string,
+  browsedMetal: string | undefined,
+): SearchResult[] {
+  const browsed = (o: SearchOption) => !!browsedMetal && o.recipe.metal === browsedMetal
+  return entries
+    .map((entry, i) => {
+      const m = matchDoc(query, entry.doc)
+      const option = entry.options[m.metal] ?? entry.options.find(browsed) ?? entry.options[0]!
+      return { entry, option, score: m.score, here: browsed(option), tier: entry.options[0]!.recipe.tier, i }
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || Number(b.here) - Number(a.here) || a.tier - b.tier || a.i - b.i)
+    .map(({ entry, option }) => ({ entry, option }))
 }
