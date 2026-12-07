@@ -342,7 +342,10 @@ test('scrolling past the hit plan shows a compact sticky card that marks hits to
   await expect.poll(async () => (await bar.boundingBox())!.y).toBeGreaterThanOrEqual(50)
   expect((await bar.boundingBox())!.y).toBeLessThan(70)
   await expect(bar.getByTestId('compact-target')).toHaveText(await page.getByTestId('target').textContent())
-  await bar.getByTestId('chip').first().click()
+  // the spindle head is made from a rod: the rod's stage comes first in the bar, the card's own chips after it
+  const stageChips = await bar.getByTestId('chain-stage').getByTestId('chip').count()
+  expect(stageChips).toBeGreaterThan(0)
+  await bar.getByTestId('chip').nth(stageChips).click()
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect(bar).toHaveCount(0)
   await expect(page.getByTestId('progress')).toHaveText(/^Done 1 of/)
