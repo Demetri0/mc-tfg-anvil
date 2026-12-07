@@ -8,6 +8,7 @@
   import { m } from '../paraglide/messages.js'
   import { reduceMotion, watchScrolledAbove } from '../offscreen'
   import { holdWakeLock } from '../wake-lock'
+  import ChainStages, { type Stage } from './ChainStages.svelte'
   import HeatScale from './HeatScale.svelte'
   import Icon from './Icon.svelte'
   import PlanChips from './PlanChips.svelte'
@@ -30,6 +31,8 @@
     onopeninput,
     icon,
     tier,
+    stages = [],
+    onopenstage = () => {},
   }: {
     recipeId: string
     rules: string[]
@@ -48,7 +51,13 @@
     onopeninput?: () => void
     icon?: number
     tier?: number
+    /** the anvil stages before this recipe, earliest first, shown above the card and in the compact card */
+    stages?: Stage[]
+    onopenstage?: (i: number) => void
   } = $props()
+
+  /** hits marked on each earlier stage */
+  let stageDone = $state<number[]>([])
 
   let done = $state(0)
   let copied = $state(false)
@@ -99,6 +108,10 @@
     }
   }
 </script>
+
+{#if stages.length}
+  <ChainStages {stages} {seed} onopen={onopenstage} bind:done={stageDone} />
+{/if}
 
 <article class="card" bind:this={article}>
   <div class="what">
@@ -193,6 +206,9 @@
     style:width="{box.width}px"
     transition:fly={{ y: -14, duration: reduceMotion() ? 0 : 180 }}
   >
+    {#if stages.length}
+      <ChainStages {stages} {seed} onopen={onopenstage} bind:done={stageDone} compact />
+    {/if}
     <div class="c-head">
       <Icon index={icon} size={28} />
       <div class="c-name">

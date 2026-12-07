@@ -141,5 +141,7 @@
         "countPlural=*": "{count} metals"
       }
     }
-  ]
+  ],
+  "chain_title": "Earlier stages",
+  "chain_open": "Open this stage"
 }

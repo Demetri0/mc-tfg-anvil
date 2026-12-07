@@ -51,3 +51,22 @@ export const producerOf = (d: Dataset, item: string): Recipe | undefined =>
 
 /** How a recipe is selected: by its family (so the metal chip follows) or on its own. */
 export const selectionOf = (r: Recipe): string => (r.family ? `family:${r.family}` : `recipe:${r.id}`)
+
+/**
+ * The anvil stages before a recipe, earliest first: while its input is made on the anvil, the recipe that makes
+ * it, and so on back. Where several recipes make an input, the one with the fewest stages wins (data order on a
+ * tie). A loop in the data ends the chain.
+ */
+export function chainOf(d: Dataset, r: Recipe): Recipe[] {
+  const makers = new Map<string, Recipe[]>()
+  for (const x of d.recipes) makers.set(x.output.item, [...(makers.get(x.output.item) ?? []), x])
+  const back = (item: string, seen: Set<string>): Recipe[] => {
+    let best: Recipe[] | null = null
+    for (const p of makers.get(item) ?? []) {
+      const before = seen.has(p.input.item) ? [] : back(p.input.item, new Set(seen).add(p.input.item))
+      if (!best || before.length + 1 < best.length) best = [...before, p]
+    }
+    return best ?? []
+  }
+  return back(r.input.item, new Set([r.input.item, r.output.item]))
+}

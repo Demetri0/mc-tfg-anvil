@@ -6,6 +6,10 @@ Not planned yet: each one gets a design and a plan before it is built.
 
 Searching for a spindle head should show the whole path at once: copper ingot → rod ×2 → spindle head.
 
+**Built (2026-12-07), first part:** the earlier stages show above the card as compact rows (`ChainStages.svelte`,
+`chainOf` in `select.ts`), each with its own target and hit chips; tapping a stage's name opens it. Still open:
+adding a next stage forward ("+ next step", `&then=` in the address), fork switches, quantities.
+
 What the data says (0.13.19):
 
 - 213 of 780 anvil recipes have an input made on the anvil too: one step before (157), two (47), three (9).

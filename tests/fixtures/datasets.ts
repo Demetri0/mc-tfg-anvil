@@ -40,3 +40,40 @@ export function minimalDataset(): Dataset {
     ],
   }
 }
+
+/** The minimal dataset plus the bloom chain: raw bloom → refined bloom → wrought iron ingot → rod (×2). */
+export function bloomDataset(): Dataset {
+  const d = minimalDataset()
+  const hits = ['hit_last', 'hit_second_last', 'hit_third_last']
+  const item = (id: string, en: string, ru?: string) => ({ item: id, name: ru ? { en, ru } : { en } })
+  d.recipes.push(
+    {
+      id: 'tfc:anvil/refined_iron_bloom',
+      rules: hits,
+      tier: 2,
+      input: item('tfc:raw_iron_bloom', 'Raw Iron Bloom', 'Сырая крица'),
+      output: { ...item('tfc:refined_iron_bloom', 'Refined Iron Bloom', 'Очищенная крица'), count: 1 },
+      group: 'other',
+    },
+    {
+      id: 'tfc:anvil/wrought_iron_from_bloom',
+      rules: hits,
+      tier: 2,
+      input: item('tfc:refined_iron_bloom', 'Refined Iron Bloom', 'Очищенная крица'),
+      output: {
+        ...item('gtceu:wrought_iron_ingot', 'Wrought Iron Ingot', 'Слиток кованого железа'),
+        count: 1,
+      },
+      group: 'other',
+    },
+    {
+      id: 'tfc:anvil/wrought_iron_rod',
+      rules: ['draw_last'],
+      tier: 2,
+      input: item('gtceu:wrought_iron_ingot', 'Wrought Iron Ingot', 'Слиток кованого железа'),
+      output: { ...item('gtceu:wrought_iron_rod', 'Wrought Iron Rod'), count: 2 },
+      group: 'other',
+    },
+  )
+  return d
+}
