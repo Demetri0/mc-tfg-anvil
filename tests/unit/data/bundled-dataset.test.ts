@@ -1,3 +1,6 @@
+import { chainView } from '../../../src/lib/data/chain-view'
+import { goalsOf, graphOf, producerOfGoal } from '../../../src/lib/data/select'
+import { chainTo } from '../../../src/lib/core/chain'
 import { readFileSync, readdirSync } from 'node:fs'
 import { parseRule } from '../../../src/lib/core/rules'
 import { solve } from '../../../src/lib/core/solver'
@@ -56,3 +59,24 @@ for (const v of versions) {
     })
   })
 }
+
+test('bundled families all have Russian names', () => {
+  const d = DatasetSchema.parse(JSON.parse(readFileSync('public/data/0.13.19/dataset.json', 'utf8')))
+  expect(d.families.filter((f) => !f.name.ru).map((f) => f.key)).toEqual([])
+})
+
+test('every bundled goal resolves and weld materials are base items', () => {
+  const d = DatasetSchema.parse(JSON.parse(readFileSync('public/data/0.13.19/dataset.json', 'utf8')))
+  for (const goal of goalsOf(d)) expect(() => chainView(d, goal, {}), goal.id).not.toThrow()
+  const graph = graphOf(d)
+  for (const goal of d.welds) {
+    for (const material of chainTo(graph, producerOfGoal(goal)).materials) {
+      expect(
+        d.items[material.item]?.form === 'ingot' ||
+          !(graph.producers.get(material.item) ?? []).some((p) => p.metal === goal.metal),
+        `${goal.id}: ${material.item}`,
+      ).toBe(true)
+    }
+  }
+  expect(d.recipes.find((r) => r.id === 'tfc:anvil/high_carbon_steel_ingot')?.metal).toBe('steel')
+})

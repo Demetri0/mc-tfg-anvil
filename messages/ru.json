@@ -132,17 +132,6 @@
   "hit_tile_count": "×{count}",
   "hit_tiles_continuation": "↳",
   "chain_need": "Нужно",
-  "chain_ingots": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} слиток",
-        "countPlural=few": "{count} слитка",
-        "countPlural=*": "{count} слитков"
-      }
-    }
-  ],
   "chain_welds": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -155,12 +144,37 @@
     }
   ],
   "chain_flux": "флюс {count}",
-  "chain_spare": "Лишних: {count} {item}",
+  "chain_spare": [
+    {
+      "declarations": ["input count", "input item", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Лишняя: {count} шт. {item}",
+        "countPlural=few": "Лишние: {count} шт. {item}",
+        "countPlural=*": "Лишних: {count} шт. {item}"
+      }
+    }
+  ],
   "chain_quantity": "Количество",
   "chain_quantity_less": "Уменьшить количество",
   "chain_quantity_more": "Увеличить количество",
   "chain_weld_step": "Сварка",
-  "chain_variant": "из {input} · {forgings} · по {perRun}",
+  "chain_variant": [
+    {
+      "declarations": [
+        "input input",
+        "input forgings",
+        "input perRun",
+        "local countPlural = forgings: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "из {input} · {forgings} ковка · по {perRun}",
+        "countPlural=few": "из {input} · {forgings} ковки · по {perRun}",
+        "countPlural=*": "из {input} · {forgings} ковок · по {perRun}"
+      }
+    }
+  ],
   "chain_details": "Подробности шага",
   "search_weld": "Сварка: {a} + {b}",
   "hits_count": [
@@ -174,5 +188,6 @@
         "countPlural=*": "{count} удара"
       }
     }
-  ]
+  ],
+  "chain_target_details": "Цель {target}, подробности шага"
 }

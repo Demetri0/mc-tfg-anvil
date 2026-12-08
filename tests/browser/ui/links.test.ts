@@ -40,7 +40,7 @@ test('an unknown recipe in a link says so', async () => {
 
 test('a custom recipe without rules is still shareable', async () => {
   const app = await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/mine?seed=1&rules=' })
-  await app.getByRole('button', { name: 'Step details' }).click()
+  await app.getByRole('button', { name: /Target \d+, step details/ }).click()
   await expect.element(app.getByText('tfc:anvil/mine')).toBeInTheDocument()
 })
 

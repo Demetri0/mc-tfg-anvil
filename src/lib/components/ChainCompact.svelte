@@ -25,6 +25,8 @@
       <div class="item">
         <Icon index={step.icon} size={22} />
         {#if step.times > 1}<b class="count">{m.hit_tile_count({ count: step.times })}</b>{/if}
+      </div>
+      <div class="target-column">
         {#if step.kind === 'forge'}<b class="target" data-testid="compact-target">{targets[step.id]}</b>{/if}
       </div>
       {#if step.kind === 'forge'}
@@ -56,8 +58,8 @@
   }
   .step {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 2px;
+    grid-template-columns: 40px 38px minmax(0, 1fr);
+    column-gap: 6px;
     align-items: center;
     padding: 5px 0;
     min-width: 0;
@@ -92,7 +94,7 @@
   }
   @media (min-width: 721px) {
     .step {
-      grid-template-columns: 72px minmax(0, 1fr);
+      grid-template-columns: 48px 44px minmax(0, 1fr);
     }
   }
 </style>

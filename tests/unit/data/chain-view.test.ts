@@ -32,8 +32,8 @@ test("options of the bolt-from-rod chain's rod step carry costs", () => {
     { quantity: 20 },
   )
   expect(view.steps[0]?.options).toEqual([
-    { id: rod.id, via: 'Wrought Iron Ingot', ingots: 3, forgings: 3, perRun: 2 },
-    { id: 'test:alternate_rod', via: 'Wrought Iron Ingot', ingots: 5, forgings: 5, perRun: 1 },
+    { id: rod.id, via: 'Wrought Iron Ingot', forgings: 3, perRun: 2 },
+    { id: 'test:alternate_rod', via: 'Wrought Iron Ingot', forgings: 5, perRun: 1 },
   ])
   expect(view.steps.at(-1)?.options).toEqual([])
 })

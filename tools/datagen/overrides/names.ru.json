@@ -128,5 +128,15 @@
   "recipe:tfg:anvil/createdeco_industrial_iron_bars_overlay_double": "Прутья с панелью из стали",
   "recipe:tfg:anvil/createdeco_industrial_iron_door": "Дверь из стали",
   "recipe:tfg:anvil/soaked_unrefined_paper": "мокрая бумага-сырец",
-  "recipe:tfg:anvil/steel_support": "стальная опора"
+  "recipe:tfg:anvil/steel_support": "стальная опора",
+  "family:tfc_welding_m_boots": "Ботинки",
+  "family:tfc_welding_m_chestplate": "Нагрудник",
+  "family:tfc_welding_m_doubleingot": "Двойной слиток",
+  "family:tfc_welding_m_doubleplate": "Двойная пластина",
+  "family:tfc_welding_m_gear": "Шестерня",
+  "family:tfc_welding_m_greaves": "Поножи",
+  "family:tfc_welding_m_helmet": "Шлем",
+  "family:tfc_welding_m_longrod": "Длинный стержень",
+  "family:tfc_welding_m_shears": "Ножницы",
+  "family:tfg_welding_high_carbon_m_ingot": "Высокоуглеродистый слиток"
 }

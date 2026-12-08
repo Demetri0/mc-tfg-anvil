@@ -182,7 +182,7 @@ second rail.
 - `#/r/<producer id>?seed=…` opens a goal; a weld id (`tfc:welding/…`) is accepted as well as an anvil recipe id.
   Old links keep working.
 - `&n=<quantity>` only when it is not 1.
-- `&via=<item>:<producer id>,…` only for variants (steps before the goal) that differ from the default; entries
+- `&via=<producer id>,…` only for variants (steps before the goal) that differ from the default; entries
   that no longer apply are dropped when the goal changes. Switching the goal's own recipe changes the path.
 - Marks are never in the address. The stored document does not change (`ui.selected` already holds
   `recipe:<id>`), so no new `version`; quantity and variants live only in the address.

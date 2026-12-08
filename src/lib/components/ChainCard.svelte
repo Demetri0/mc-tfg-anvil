@@ -24,6 +24,7 @@
     tier,
     seed,
     quantity,
+    progressKey,
     onquantity,
     onvia,
     siblings,
@@ -36,6 +37,7 @@
     tier?: number
     seed: bigint
     quantity: number
+    progressKey: string
     onquantity: (n: number) => void
     onvia: (id: string) => void
     siblings: { id: string; name: LocalizedName }[]
@@ -44,6 +46,10 @@
   const { datasetState } = useStores()
   const narrow = new MediaQuery('max-width: 720px')
   let done = $state<Record<string, number>>({})
+  $effect(() => {
+    void progressKey
+    done = {}
+  })
   let editing = $state(false)
   let article = $state<HTMLElement>()
   let rows = $state<HTMLElement>()
@@ -147,14 +153,15 @@
       </button>
     </div>
   </header>
-  <div class="need" data-testid="chain-need">
-    <span>{m.chain_need()}</span>{#each view.materials as material, i (i)}<span>
-        <Icon index={material.icon} size={18} /><b>{material.count}</b>
-        {nameIn(material.name, currentLocale())}
-      </span>{/each}{#if view.welds}<span>{m.chain_welds({ count: view.welds })}</span><span>
-        {m.chain_flux({ count: view.flux })}
-      </span>{/if}
-  </div>
+  {#if view.materials.length || view.welds}<div class="need" data-testid="chain-need">
+      <span>{m.chain_need()}</span>{#each view.materials as material, i (i)}<span>
+          <Icon index={material.icon} size={18} /><b>{material.count}</b>
+          {nameIn(material.name, currentLocale())}
+        </span>{/each}{#if view.welds}<span>{m.chain_welds({ count: view.welds })}</span><span>
+          {m.chain_flux({ count: view.flux })}
+        </span>{/if}
+    </div>
+  {/if}
   {#each view.steps.filter((s) => s.spare > 0) as step (step.id)}<div class="spare">
       {m.chain_spare({ count: step.spare, item: nameIn(step.name, currentLocale()) })}
     </div>{/each}

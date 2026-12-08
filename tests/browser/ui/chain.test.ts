@@ -127,6 +127,9 @@ test('a variant rebuilds the earlier steps and clears marks', async () => {
   expect(app.getByTestId('chain-step').elements()[0]!.getAttribute('data-id')).toBe(
     'tfc:anvil/wrought_iron_rod',
   )
+  await app.getByRole('button', { name: /from Wrought Iron Ingot/ }).click()
+  await expect.poll(() => app.stores.appState.chain.via).toEqual([])
+  expect(location.hash).not.toContain('via=')
 })
 
 test('quantity editing clamps to 999 and changing quantity clears marks', async () => {
@@ -149,4 +152,105 @@ test('search opens a weld goal as a full chain', async () => {
   expect(app.getByTestId('chain-step').elements().at(-1)?.getAttribute('data-id')).toBe(
     'tfc:welding/wrought_iron_chestplate',
   )
+})
+
+test('sibling keeps twenty bolts in one history entry', async () => {
+  const app = await renderApp({
+    dataset: chainDataset(),
+    hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=12345&n=20',
+    locale: 'en',
+  })
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  await expect.poll(() => location.hash).toContain('n=20')
+  const before = history.length
+  await app.getByRole('button', { name: /Wrought Iron bolt.*from Wrought Iron Ingot/ }).click()
+  await expect.poll(() => location.hash).toContain('bolt_from_ingot')
+  expect(app.stores.appState.chain.quantity).toBe(20)
+  await expect.element(app.getByRole('button', { name: 'Quantity', exact: true })).toHaveTextContent('20')
+  expect(location.hash).toContain('n=20')
+  expect(history.length).toBe(before + 1)
+})
+
+test('quantity keyboard changes preserve focus and details and clear marks', async () => {
+  const app = await open()
+  await app.getByTestId('hit-tiles').first().getByRole('button').first().click()
+  await expect.element(app.getByTestId('target').first()).toBeInTheDocument()
+  const target = app.getByTestId('target').first().element().closest('button')!
+  await userEvent.click(target)
+  const increase = app.getByRole('button', { name: 'Increase quantity' }).element() as HTMLButtonElement
+  increase.focus()
+  await userEvent.keyboard('{Enter}{Enter}')
+  expect(document.activeElement).toBe(increase)
+  expect(app.stores.appState.chain.quantity).toBe(3)
+  expect(target.getAttribute('aria-expanded')).toBe('true')
+  expect(app.getByTestId('chain').element().querySelector('.tile.done')).toBeNull()
+})
+
+test('target accessible name includes its number', async () => {
+  const app = await open()
+  await expect.element(app.getByTestId('target').first()).toBeInTheDocument()
+  const target = app.getByTestId('target').first().element()
+  await expect
+    .element(target.closest('button')!)
+    .toHaveAccessibleName(`Target ${target.textContent}, step details`)
+})
+
+test('custom recipes omit the empty materials line', async () => {
+  const app = await renderApp({
+    dataset: chainDataset(),
+    hash: '#/r/test:custom?seed=12345&rules=hit_last',
+    locale: 'en',
+  })
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  expect(app.container.querySelector('[data-testid="chain-need"]')).toBeNull()
+})
+
+test('long Russian weld titles reserve room for the badge at 360px', async () => {
+  await page.viewport(360, 740)
+  try {
+    const d = chainDataset()
+    const weld = d.welds.at(-1)!
+    d.families.find((f) => f.key === weld.family)!.name.ru = 'Очень длинное название кованого нагрудника'
+    const app = await renderApp({ dataset: d, hash: '#/m/wrought_iron?seed=12345', locale: 'ru' })
+    await expect.element(app.getByTestId('recipe-item').first()).toBeInTheDocument()
+    const tile = app.container.querySelector(`[data-recipe="${weld.id}"]`)!
+    const title = tile.querySelector('.title')!.getBoundingClientRect()
+    const badge = tile.querySelector('.weld-badge')!.getBoundingClientRect()
+    expect(title.right).toBeLessThanOrEqual(badge.left)
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360)
+  } finally {
+    await page.viewport(1280, 720)
+  }
+})
+
+test('chain cost and spare messages pluralize in both languages', async () => {
+  const { m } = await import('../../../src/lib/paraglide/messages.js')
+  expect(m.chain_variant({ input: 'Ingot', forgings: 1, perRun: 2 }, { locale: 'en' })).toContain('1 forging')
+  expect(m.chain_variant({ input: 'Ingot', forgings: 8, perRun: 2 }, { locale: 'en' })).toContain(
+    '8 forgings',
+  )
+  for (const [count, word] of [
+    [1, 'ковка'],
+    [2, 'ковки'],
+    [8, 'ковок'],
+    [21, 'ковка'],
+  ] as const) {
+    expect(m.chain_variant({ input: '', forgings: count, perRun: 1 }, { locale: 'ru' })).toContain(
+      `${count} ${word}`,
+    )
+  }
+})
+
+test('spare messages pluralize in both languages', async () => {
+  const { m } = await import('../../../src/lib/paraglide/messages.js')
+  expect(m.chain_spare({ count: 1, item: 'Bolt' }, { locale: 'en' })).toBe('1 spare: Bolt')
+  expect(m.chain_spare({ count: 2, item: 'Bolt' }, { locale: 'en' })).toBe('2 spares: Bolt')
+  for (const [count, word] of [
+    [1, 'Лишняя'],
+    [2, 'Лишние'],
+    [5, 'Лишних'],
+    [21, 'Лишняя'],
+  ] as const) {
+    expect(m.chain_spare({ count, item: '' }, { locale: 'ru' })).toBe(`${word}: ${count} шт. `)
+  }
 })

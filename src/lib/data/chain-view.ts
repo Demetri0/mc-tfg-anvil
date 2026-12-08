@@ -13,7 +13,7 @@ export interface StepView {
   made: number
   spare: number
   inputs: { name: LocalizedName; icon?: number }[]
-  options: { id: string; via: string; ingots: number; forgings: number; perRun: number }[]
+  options: { id: string; via: string; forgings: number; perRun: number }[]
   isGoal: boolean
 }
 export interface ChainView {
@@ -52,10 +52,6 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
         return {
           id: p.id,
           via: inputs.map((i) => (i.kind ?? i.name).en).join(' + '),
-          ingots: cost.materials.reduce(
-            (sum, m) => sum + (d.items[m.item]?.form === 'ingot' ? m.count : 0),
-            0,
-          ),
           forgings: cost.forgings,
           perRun: p.count,
         }

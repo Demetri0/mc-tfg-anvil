@@ -40,7 +40,7 @@
   <button
     type="button"
     class="target"
-    aria-label={m.chain_details()}
+    aria-label={m.chain_target_details({ target })}
     aria-expanded={details}
     onclick={() => (details = !details)}
   >

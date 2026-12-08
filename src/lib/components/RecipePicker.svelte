@@ -108,6 +108,7 @@
             {#each c.items as e (e.goal.id)}
               <button
                 class="item"
+                class:weld={isWeld(e.goal)}
                 type="button"
                 data-testid="recipe-item"
                 data-sel={e.sel}
@@ -236,6 +237,9 @@
     cursor: pointer;
     text-align: left;
     min-width: 0;
+  }
+  .item.weld {
+    padding-right: 26px;
   }
   .item:hover {
     border-color: var(--line);

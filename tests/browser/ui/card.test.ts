@@ -104,7 +104,7 @@ test.each(['single', 'intermediate'] as const)(
 
 test('the recipe id is shown but has no copy button', async () => {
   const app = await openPickaxe()
-  await app.getByRole('button', { name: 'Step details' }).click()
+  await app.getByRole('button', { name: /Target \d+, step details/ }).click()
   await expect.element(app.getByText('tfc:anvil/copper_pickaxe_head')).toBeInTheDocument()
   await expect.element(app.getByRole('button', { name: 'copy' })).not.toBeInTheDocument()
 })
@@ -163,7 +163,7 @@ describe('compact sticky card', () => {
 
 test('target details contain the localized input, anvil and recipe id and close by keyboard', async () => {
   const app = await openPickaxe([{ input: SEED }], { locale: 'ru' })
-  const details = app.getByRole('button', { name: 'Подробности шага' })
+  const details = app.getByRole('button', { name: /Цель \d+, подробности шага/ })
   await details.click()
   await expect.element(app.getByTestId('card-input')).toBeInTheDocument()
   expect(app.getByTestId('card-input').element().textContent).toContain('Медный слиток')

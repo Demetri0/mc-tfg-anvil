@@ -128,16 +128,6 @@
   "hit_tile_count": "×{count}",
   "hit_tiles_continuation": "↳",
   "chain_need": "Need",
-  "chain_ingots": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} ingot",
-        "countPlural=*": "{count} ingots"
-      }
-    }
-  ],
   "chain_welds": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -149,12 +139,35 @@
     }
   ],
   "chain_flux": "flux {count}",
-  "chain_spare": "Spare: {count} {item}",
+  "chain_spare": [
+    {
+      "declarations": ["input count", "input item", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} spare: {item}",
+        "countPlural=*": "{count} spares: {item}"
+      }
+    }
+  ],
   "chain_quantity": "Quantity",
   "chain_quantity_less": "Decrease quantity",
   "chain_quantity_more": "Increase quantity",
   "chain_weld_step": "Weld",
-  "chain_variant": "from {input} · {forgings} · per {perRun}",
+  "chain_variant": [
+    {
+      "declarations": [
+        "input input",
+        "input forgings",
+        "input perRun",
+        "local countPlural = forgings: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "from {input} · {forgings} forging · per {perRun}",
+        "countPlural=*": "from {input} · {forgings} forgings · per {perRun}"
+      }
+    }
+  ],
   "chain_details": "Step details",
   "search_weld": "Weld: {a} + {b}",
   "hits_count": [
@@ -166,5 +179,6 @@
         "countPlural=*": "{count} hits"
       }
     }
-  ]
+  ],
+  "chain_target_details": "Target {target}, step details"
 }

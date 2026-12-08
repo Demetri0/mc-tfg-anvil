@@ -614,70 +614,80 @@
    "group": "armor",
    "key": "tfc_welding_m_boots",
    "name": {
-    "en": "Boots"
+    "en": "Boots",
+    "ru": "Ботинки"
    }
   },
   {
    "group": "armor",
    "key": "tfc_welding_m_chestplate",
    "name": {
-    "en": "Chestplate"
+    "en": "Chestplate",
+    "ru": "Нагрудник"
    }
   },
   {
    "group": "part",
    "key": "tfc_welding_m_doubleingot",
    "name": {
-    "en": "Double Ingot"
+    "en": "Double Ingot",
+    "ru": "Двойной слиток"
    }
   },
   {
    "group": "part",
    "key": "tfc_welding_m_doubleplate",
    "name": {
-    "en": "Double Plate"
+    "en": "Double Plate",
+    "ru": "Двойная пластина"
    }
   },
   {
    "group": "part",
    "key": "tfc_welding_m_gear",
    "name": {
-    "en": "Gear"
+    "en": "Gear",
+    "ru": "Шестерня"
    }
   },
   {
    "group": "armor",
    "key": "tfc_welding_m_greaves",
    "name": {
-    "en": "Greaves"
+    "en": "Greaves",
+    "ru": "Поножи"
    }
   },
   {
    "group": "armor",
    "key": "tfc_welding_m_helmet",
    "name": {
-    "en": "Helmet"
+    "en": "Helmet",
+    "ru": "Шлем"
    }
   },
   {
    "group": "part",
    "key": "tfc_welding_m_longrod",
    "name": {
-    "en": "Long Rod"
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
    }
   },
   {
    "group": "tool",
    "key": "tfc_welding_m_shears",
    "name": {
-    "en": "Shears"
+    "en": "Shears",
+    "ru": "Ножницы"
    }
   },
   {
    "group": "part",
    "key": "tfg_welding_high_carbon_m_ingot",
    "name": {
-    "en": "High Carbon Ingot"
+    "en": "High Carbon Ingot",
+    "ru": "Высокоуглеродистый слиток"
    }
   }
  ],

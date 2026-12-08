@@ -1,11 +1,14 @@
 /**
  * The address describes the calculator screen (see docs/superpowers/specs/2026-12-05-address-is-the-state-design.md):
  *
- *   #/r/<recipe id>?seed=<seed>[&rules=a,b,c][&at=<metal>|other]   a recipe (custom when rules are given)
+ *   #/r/<recipe id>?seed=<seed>[&rules=a,b,c][&at=<metal>|other][&n=<quantity>][&via=<producer ids>]   a recipe (custom when rules are given)
  *   #/m/<metal>?seed=<seed>[&item=<family>]                         a metal page, optionally keeping an item
  *   #/other?seed=<seed>                                             the Other page
  *   #/?seed=<seed>                                                  a seed alone
  *   #/welcome                                                       welcome
+ *
+ * n is goal output quantity (1–999, omitted at 1); via is a comma-separated list of
+ * non-default producer ids for intermediate steps.
  *
  * The hash keeps GitHub Pages happy (no server routes). Pure: no DOM, no state.
  */

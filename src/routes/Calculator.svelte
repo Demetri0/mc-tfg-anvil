@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { buildHash } from '../lib/share'
+  import { chainTo } from '../lib/core/chain'
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ChainCard from '../lib/components/ChainCard.svelte'
   import { chainView, type ChainView } from '../lib/data/chain-view'
@@ -8,10 +10,10 @@
   import { nameIn } from '../lib/data/schema'
   import {
     browseMetal,
-    browsePlace,
     goalsOf,
+    graphOf,
+    producerOfGoal,
     resolveSelection,
-    selectionOf,
     siblingsOf,
   } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
@@ -33,10 +35,15 @@
     pickerOpen = false
     if (narrow.current) window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  /** Open the recipe that makes the current input, browsing its metal like a search pick does. */
+  /** Siblings make the same item: navigate once with the current output quantity. */
   function openRecipe(r: NonNullable<typeof recipe>) {
-    appState.setUi(browsePlace(r))
-    choose(selectionOf(r))
+    location.hash = buildHash({
+      recipeId: r.id,
+      seed: appState.seed!.input,
+      quantity: appState.chain.quantity,
+    })
+    pickerOpen = false
+    if (narrow.current) window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   /** The chosen item when the browsed metal does not make it: its name and the metal's, for the note. */
   const missing = $derived.by(() => {
@@ -91,7 +98,13 @@
     const keep = appState.chain.via.filter(
       (v) => goalsOf(dataset).find((g) => g.id === v)?.output.item !== selected.output.item,
     )
-    appState.setChain({ via: [...keep, id] })
+    const goal = recipe
+    if (!goal) return
+    const defaultStep = chainTo(graphOf(dataset), producerOfGoal(goal), {
+      quantity: appState.chain.quantity,
+      via: keep,
+    }).steps.find((s) => s.producer.output === selected.output.item)
+    appState.setChain({ via: defaultStep?.producer.id === id ? keep : [...keep, id] })
   }
 </script>
 
@@ -104,11 +117,12 @@
     </aside>
     <div class="content">
       {#if card && appState.seed}
-        {#key `${appState.seed.value}|${recipe?.id ?? custom?.id}|${custom?.rules.join(',')}|${appState.chain.quantity}|${appState.chain.via.join(',')}`}
+        {#key `${appState.seed.value}|${recipe?.id ?? custom?.id}|${custom?.rules.join(',')}`}
           <ChainCard
             {...card}
             seed={appState.seed.value}
             quantity={appState.chain.quantity}
+            progressKey={`${appState.chain.quantity}|${appState.chain.via.join(',')}`}
             onquantity={(quantity) => appState.setChain({ quantity })}
             onvia={via}
             onsibling={(id) => {

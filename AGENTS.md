@@ -33,7 +33,7 @@ The design is in `docs/superpowers/specs/2026-12-02-anvil-calculator-design.md`.
 src/lib/core/        pure logic, no DOM, no Svelte: target formula, rules, solver, seed parsing, search, recipe-id check;
                      chain.ts builds the producer graph (buildGraph) and resolves quantities and variants (chainTo)
 src/lib/data/        DataSource interface, async source registry, Zod dataset schema, bundled source,
-                     selection rules shared by picker and calculator (select.ts: goals, producerOfGoal, graphOf, siblingsOf);
+                     selection rules shared by picker and calculator (select.ts: goalsOf, producerOfGoal, graphOf, siblingsOf);
                      chain-view.ts turns the core chain into named steps, materials and variant choices
 src/lib/state/       versioned localStorage document, seed library, UI state (Svelte 5 runes); stores.svelte.ts: App
                      creates the state and hands it down by context (useStores()), so each App or test has its own;
@@ -87,7 +87,6 @@ legacy/              the original single-page artifact and scratch scripts; read
 - **Tabs share only the seed library.** The chosen recipe, metal and active seed stay per tab, so another tab or a shared link opened elsewhere never resets a plan in progress.
 - **The menu is a modal:** focus moves in, Tab stays inside, the page behind is `inert`, Ctrl+K is ignored while it is open.
 - **The address is the screen's state** (`docs/superpowers/specs/2026-12-05-address-is-the-state-design.md`): `#/r/<recipe id>?seed=…[&rules=…][&at=<metal>|other][&n=<quantity>][&via=<producer ids>]`, `#/m/<metal>?seed=…[&item=<family>]`, `#/other?seed=…`. Every change is a history entry (`pushState`), so Back and Forward undo and redo; `App.svelte` applies the address on load and on `hashchange`, `src/lib/state/links.ts` converts both ways. Storage only remembers where the user stopped, for an address without a seed or page. A seed in the address that the library has becomes the active one (`AppState.openSeed`); any other is temporary, never added to the library unless the user presses "Save to library" in the menu.
-
 - **The chain card shows every step** in working order, including welds, with a separate target and hit plan for each forging. The quantity stepper updates runs, materials and spares. Intermediate variants change the route; a goal sibling opens a new goal. `n` is the goal output quantity (1…999, omitted at 1); `via` is a comma-separated list of non-default producer ids. Both live only in runtime state and the address, never storage. Hit marks stay in tab memory and clear when seed, goal, quantity or variants change. Sticky compact rows reflect marks but are display-only; marking happens in the full card.
 
 ## CI

@@ -52,6 +52,13 @@ test.each([360, 1280])(
         )
         expect(grid.scrollWidth).toBeLessThanOrEqual(grid.clientWidth)
       }
+      for (const target of bar.getByTestId('compact-target').elements()) {
+        const item = target.closest('.step')!.querySelector('.item')!
+        expect(target.parentElement).not.toBe(item)
+        expect(
+          target.getBoundingClientRect().left - item.getBoundingClientRect().right,
+        ).toBeGreaterThanOrEqual(6)
+      }
       expect(bar.element().textContent).toContain('×2')
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width)
       await scrollTo(0)
