@@ -2,7 +2,7 @@
  * The address and the app state, both ways: `applyLink` puts a parsed address into the state, `linkOf` gives the
  * address of what the state shows. Pure apart from the AppState calls; App.svelte keeps the two in sync.
  */
-import { browseMetal, browsePlace, resolveSelection } from '../data/select'
+import { browseMetal, browsePlace, goalsOf, resolveSelection } from '../data/select'
 import type { Dataset } from '../data/schema'
 import type { Link, LinkParts } from '../share'
 import type { AppState } from './app-state.svelte'
@@ -25,7 +25,7 @@ export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | '
       ? { metal: link.metal, group: 'tool' }
       : {}
   if (link.recipeId) {
-    const r = dataset.recipes.find((x) => x.id === link.recipeId)
+    const r = goalsOf(dataset).find((x) => x.id === link.recipeId)
     if (r) {
       app.setUi({ selected: r.family ? `family:${r.family}` : `recipe:${r.id}`, ...browsePlace(r), ...page })
     } else if (link.rules) {

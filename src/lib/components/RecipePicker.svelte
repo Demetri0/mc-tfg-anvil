@@ -7,7 +7,7 @@
    */
   import { groupEntries, type Entry } from '../data/entries'
   import { browseMetal, groupMetals } from '../data/select'
-  import { GROUPS, withAlt, type Dataset, type Group, type Locale } from '../data/schema'
+  import { GROUPS, isWeld, withAlt, type Dataset, type Group, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
@@ -40,10 +40,11 @@
   function byInput(entries: Entry[], formOnly: boolean) {
     const groups: { key: string; label: string; icon?: number; items: Entry[] }[] = []
     for (const e of entries) {
-      const kind = formOnly ? e.recipe.input.kind : undefined
-      const label = withAlt(kind ?? e.recipe.input.name, locale)
+      const input = isWeld(e.goal) ? (e.goal.inputs.find((i) => i.kind) ?? e.goal.inputs[0]) : e.goal.input
+      const kind = formOnly ? input.kind : undefined
+      const label = formOnly ? (kind ? withAlt(kind, locale) : '') : withAlt(input.name, locale)
       let g = groups.find((x) => x.key === label)
-      if (!g) groups.push((g = { key: label, label, icon: e.recipe.input.icon, items: [] }))
+      if (!g) groups.push((g = { key: label, label, icon: input.icon, items: [] }))
       g.items.push(e)
     }
     return groups
@@ -84,31 +85,35 @@
   {/if}
 
   {#each inputGroups as g (g.key)}
-    <div class="input-group" role="group" aria-label={m.picker_from_group({ input: g.label })}>
-      <h3 class="input-head">
-        {#if g.icon !== undefined}<Icon index={g.icon} size={20} />{/if}
-        <span>{g.label}</span>
-      </h3>
+    <div
+      class="input-group"
+      role="group"
+      aria-label={g.label ? m.picker_from_group({ input: g.label }) : undefined}
+    >
+      {#if g.label}<h3 class="input-head">
+          {#if g.icon !== undefined}<Icon index={g.icon} size={20} />{/if}
+          <span>{g.label}</span>
+        </h3>{/if}
       {#each g.cats as c (c.group)}
         <div class="cat" role="group" aria-label={c.group ? groupLabel[c.group]() : undefined}>
           {#if c.group}<h4 class="cat-head">
               {groupLabel[c.group]()}<span class="n">{c.items.length}</span>
             </h4>{/if}
           <div class="grid">
-            {#each c.items as e (e.recipe.id)}
+            {#each c.items as e (e.goal.id)}
               <button
                 class="item"
                 type="button"
                 data-testid="recipe-item"
                 data-sel={e.sel}
-                data-recipe={e.recipe.id}
-                aria-pressed={appState.ui.selected === e.sel && (!e.recipe.metal || e.recipe.metal === metal)}
+                data-recipe={e.goal.id}
+                aria-pressed={appState.ui.selected === e.sel && (!e.goal.metal || e.goal.metal === metal)}
                 onclick={() => onselect(e.sel)}
               >
-                <Icon index={e.recipe.output.icon} />
+                <Icon index={e.goal.output.icon} />
                 <span class="nm">
                   <span class="title">
-                    {e.title}{e.recipe.output.count > 1 ? ` ×${e.recipe.output.count}` : ''}
+                    {e.title}{e.goal.output.count > 1 ? ` ×${e.goal.output.count}` : ''}
                   </span>
                   {#if e.alt}{SP}<span class="alt">{e.alt}</span>{/if}
                 </span>

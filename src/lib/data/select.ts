@@ -1,11 +1,15 @@
 /** Pure selection rules shared by the picker and the calculator, so both always agree on the metal. */
-import type { Dataset, Group, Metal, Recipe } from './schema'
+import { isWeld, type Dataset, type Group, type Metal, type Goal } from './schema'
+import { buildGraph, type Graph, type Producer } from '../core/chain'
+
+export const goalsOf = (d: Dataset): Goal[] => [...d.recipes, ...d.welds]
 
 /** Metals used by the families of a group, in dataset order. */
 export function groupMetals(d: Dataset, group: Group): Metal[] {
-  const groupOf = new Map(d.families.map((f) => [f.key, f.group]))
   const used = new Set(
-    d.recipes.filter((r) => r.family && groupOf.get(r.family) === group).map((r) => r.metal),
+    goalsOf(d)
+      .filter((r) => r.group === group)
+      .map((r) => r.metal),
   )
   return d.metals.filter((m) => used.has(m.key))
 }
@@ -18,13 +22,13 @@ export function resolveSelection(
   d: Dataset,
   selected: string | undefined,
   storedMetal: string | undefined,
-): Recipe | null {
+): Goal | null {
   const sel = selected ?? ''
-  if (sel.startsWith('recipe:')) return d.recipes.find((r) => r.id === sel.slice(7)) ?? null
+  if (sel.startsWith('recipe:')) return goalsOf(d).find((r) => r.id === sel.slice(7)) ?? null
   if (!sel.startsWith('family:')) return null
   const family = d.families.find((f) => f.key === sel.slice(7))
   if (!family) return null
-  const members = d.recipes.filter((r) => r.family === family.key)
+  const members = goalsOf(d).filter((r) => r.family === family.key)
   // a family without metals has one recipe; otherwise only the browsed metal's, never another metal's
   if (!members.some((r) => r.metal)) return members[0] ?? null
   const metal = browseMetal(d, storedMetal)
@@ -33,10 +37,10 @@ export function resolveSelection(
 
 /** Metals that have at least one recipe: the browse list, in dataset order. */
 export const browseMetals = (d: Dataset): Metal[] =>
-  d.metals.filter((x) => d.recipes.some((r) => r.metal === x.key))
+  d.metals.filter((x) => goalsOf(d).some((r) => r.metal === x.key))
 
 /** Where a recipe is browsed: its metal's page, or the Other page ("other" group without a metal). */
-export const browsePlace = (r: Recipe): { metal?: string; group: Group } =>
+export const browsePlace = (r: Goal): { metal?: string; group: Group } =>
   r.metal ? { metal: r.metal, group: r.group === 'other' ? 'tool' : r.group } : { group: r.group }
 
 /** The metal being browsed: the stored one when it has recipes, otherwise the first. */
@@ -45,28 +49,31 @@ export const browseMetal = (d: Dataset, stored: string | undefined): string | un
   return metals.find((x) => x.key === stored)?.key ?? metals[0]?.key
 }
 
-/** The recipe that makes an item (the pack has at most one per item), if any. */
-export const producerOf = (d: Dataset, item: string): Recipe | undefined =>
-  d.recipes.find((r) => r.output.item === item)
-
 /** How a recipe is selected: by its family (so the metal chip follows) or on its own. */
-export const selectionOf = (r: Recipe): string => (r.family ? `family:${r.family}` : `recipe:${r.id}`)
+export const selectionOf = (r: Goal): string => (r.family ? `family:${r.family}` : `recipe:${r.id}`)
 
-/**
- * The anvil stages before a recipe, earliest first: while its input is made on the anvil, the recipe that makes
- * it, and so on back. Where several recipes make an input, the one with the fewest stages wins (data order on a
- * tie). A loop in the data ends the chain.
- */
-export function chainOf(d: Dataset, r: Recipe): Recipe[] {
-  const makers = new Map<string, Recipe[]>()
-  for (const x of d.recipes) makers.set(x.output.item, [...(makers.get(x.output.item) ?? []), x])
-  const back = (item: string, seen: Set<string>): Recipe[] => {
-    let best: Recipe[] | null = null
-    for (const p of makers.get(item) ?? []) {
-      const before = seen.has(p.input.item) ? [] : back(p.input.item, new Set(seen).add(p.input.item))
-      if (!best || before.length + 1 < best.length) best = [...before, p]
-    }
-    return best ?? []
+/** Adapt dataset goals without inferring metal from item metadata. */
+export const producerOfGoal = (g: Goal): Producer => ({
+  kind: isWeld(g) ? 'weld' : 'forge',
+  id: g.id,
+  inputs: (isWeld(g) ? g.inputs : [g.input]).map((i) => i.item),
+  output: g.output.item,
+  count: g.output.count,
+  metal: g.metal,
+})
+
+const graphs = new WeakMap<Dataset, Graph>()
+/** Dataset objects are immutable once loaded; share their adapted graph. */
+export function graphOf(d: Dataset): Graph {
+  let graph = graphs.get(d)
+  if (!graph) {
+    graph = buildGraph(goalsOf(d).map(producerOfGoal), d.items)
+    graphs.set(d, graph)
   }
-  return back(r.input.item, new Set([r.input.item, r.output.item]))
+  return graph
 }
+
+export const siblingsOf = (d: Dataset, g: Goal): Goal[] =>
+  goalsOf(d).filter(
+    (other) => other.id !== g.id && other.output.item === g.output.item && other.metal === g.metal,
+  )

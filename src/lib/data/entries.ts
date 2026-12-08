@@ -1,6 +1,6 @@
-/** Recipe list entries for the picker (one tab + metal) and for search (every item once, in all its metals). Pure. */
+/** Goal list entries for the picker (one tab + metal) and for search (every item once, in all its metals). Pure. */
 import { matchDoc, type SearchDoc } from '../core/search'
-import { groupMetals } from './select'
+import { goalsOf, groupMetals } from './select'
 import {
   GROUPS,
   altName,
@@ -9,13 +9,14 @@ import {
   type Dataset,
   type Group,
   type Locale,
-  type Recipe,
+  type Goal,
+  isWeld,
 } from './schema'
 
 export interface Entry {
   /** "family:<key>" or "recipe:<id>" */
   sel: string
-  recipe: Recipe
+  goal: Goal
   title: string
   /** English name shown in brackets after a translated title */
   alt?: string
@@ -24,11 +25,11 @@ export interface Entry {
 
 /** Standalone recipes of one metal, or without a metal (metal === undefined). */
 const otherEntries = (d: Dataset, locale: Locale, metal: string | undefined): Entry[] =>
-  d.recipes
+  goalsOf(d)
     .filter((r) => r.group === 'other' && r.metal === metal)
     .map((r) => ({
       sel: `recipe:${r.id}`,
-      recipe: r,
+      goal: r,
       title: nameIn(r.output.name, locale),
       alt: altName(r.output.name, locale),
       group: 'other' as Group,
@@ -43,14 +44,25 @@ export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: str
   for (const f of d.families) {
     if (f.group !== g) continue
     const r =
-      d.recipes.find((x) => x.family === f.key && (!useMetal || x.metal === metalKey)) ??
-      (useMetal ? undefined : d.recipes.find((x) => x.family === f.key))
+      goalsOf(d).find((x) => x.family === f.key && (!useMetal || x.metal === metalKey)) ??
+      (useMetal ? undefined : goalsOf(d).find((x) => x.family === f.key))
     if (!r) continue
     out.push({
       sel: `family:${f.key}`,
-      recipe: r,
+      goal: r,
       title: nameIn(f.name, locale),
       alt: altName(f.name, locale),
+      group: g,
+    })
+  }
+  for (const r of goalsOf(d).filter(
+    (r) => !r.family && r.group === g && (!useMetal || r.metal === metalKey),
+  )) {
+    out.push({
+      sel: `recipe:${r.id}`,
+      goal: r,
+      title: nameIn(r.output.name, locale),
+      alt: altName(r.output.name, locale),
       group: g,
     })
   }
@@ -59,7 +71,7 @@ export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: str
 
 /** One metal of a search result: the recipe it opens. */
 export interface SearchOption {
-  recipe: Recipe
+  goal: Goal
   /** the metal's name in the UI language (with the English one in brackets), for display */
   metalName?: string
 }
@@ -78,26 +90,32 @@ export interface SearchEntry {
 /** Every item once, for search: a family lists its metals as options; a standalone recipe is its own item. */
 export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
   const metals = new Map(d.metals.map((x, i) => [x.key, { metal: x, order: i }]))
-  const byCost = (a: Recipe, b: Recipe) =>
+  const byCost = (a: Goal, b: Goal) =>
     a.tier - b.tier || (metals.get(a.metal!)?.order ?? 0) - (metals.get(b.metal!)?.order ?? 0)
-  const metalOf = (r: Recipe) => (r.metal ? metals.get(r.metal)?.metal : undefined)
-  const option = (r: Recipe): SearchOption => {
+  const metalOf = (r: Goal) => (r.metal ? metals.get(r.metal)?.metal : undefined)
+  const option = (r: Goal): SearchOption => {
     const mt = metalOf(r)
-    return mt ? { recipe: r, metalName: withAlt(mt.name, locale) } : { recipe: r }
+    return mt ? { goal: r, metalName: withAlt(mt.name, locale) } : { goal: r }
   }
   /** aligned with the options: one list of names per recipe, empty for a recipe without a metal */
-  const metalNames = (rs: Recipe[]) =>
+  const metalNames = (rs: Goal[]) =>
     rs.map((r) => {
       const mt = metalOf(r)
       return mt ? [mt.name.en, mt.name.ru ?? ''] : []
     })
-  const inputs = (rs: Recipe[]) => [...new Set(rs.flatMap((r) => [r.input.name.en, r.input.name.ru ?? '']))]
+  const inputs = (rs: Goal[]) => [
+    ...new Set(
+      rs.flatMap((r) => (isWeld(r) ? r.inputs : [r.input]).flatMap((i) => [i.name.en, i.name.ru ?? ''])),
+    ),
+  ]
 
   const out: SearchEntry[] = []
   // tabs in their usual order, so equal matches keep the order the picker shows
   const families = [...d.families].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   for (const f of families) {
-    const rs = d.recipes.filter((r) => r.family === f.key).sort(byCost)
+    const rs = goalsOf(d)
+      .filter((r) => r.family === f.key)
+      .sort(byCost)
     if (!rs.length) continue
     out.push({
       sel: `family:${f.key}`,
@@ -107,7 +125,7 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
       doc: { names: [f.name.en, f.name.ru ?? ''], metals: metalNames(rs), extra: [...inputs(rs), f.key] },
     })
   }
-  for (const r of d.recipes.filter((x) => !x.family)) {
+  for (const r of goalsOf(d).filter((x) => !x.family)) {
     out.push({
       sel: `recipe:${r.id}`,
       title: nameIn(r.output.name, locale),
@@ -138,12 +156,12 @@ export function searchResults(
   query: string,
   browsedMetal: string | undefined,
 ): SearchResult[] {
-  const browsed = (o: SearchOption) => !!browsedMetal && o.recipe.metal === browsedMetal
+  const browsed = (o: SearchOption) => !!browsedMetal && o.goal.metal === browsedMetal
   return entries
     .map((entry, i) => {
       const m = matchDoc(query, entry.doc)
       const option = entry.options[m.metal] ?? entry.options.find(browsed) ?? entry.options[0]!
-      return { entry, option, score: m.score, here: browsed(option), tier: entry.options[0]!.recipe.tier, i }
+      return { entry, option, score: m.score, here: browsed(option), tier: entry.options[0]!.goal.tier, i }
     })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || Number(b.here) - Number(a.here) || a.tier - b.tier || a.i - b.i)

@@ -3,12 +3,14 @@ import RecipePicker from '../../../src/lib/components/RecipePicker.svelte'
 import { page } from 'vitest/browser'
 import { renderWith } from '../helpers'
 import type { Dataset } from '../../../src/lib/data/schema'
-import { minimalDataset } from '../../fixtures/datasets'
+import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 
 function pickerDataset(): Dataset {
   const d = minimalDataset()
   d.metals.push({ key: 'bronze', name: { en: 'Bronze', ru: 'бронза' }, tier: 2 })
   d.families.push({ key: 'sword_blade', name: { en: 'Sword Blade' }, group: 'tool' })
+  // These grouping fixtures explicitly supply forms; missing forms use the unheaded bucket.
+  for (const r of d.recipes) r.input.kind = r.input.name
   const base = d.recipes[0]!
   d.recipes.push(
     { ...base, id: 'tfc:anvil/bronze_pickaxe_head', metal: 'bronze', tier: 2 },
@@ -93,7 +95,11 @@ test('the grid is grouped by input material, each group with its own heading', a
     ...d.recipes[0]!,
     id: 'tfc:anvil/copper_mace_head',
     family: 'mace_head',
-    input: { item: '#forge:double_ingots/copper', name: { en: 'Copper Double Ingot' } },
+    input: {
+      item: '#forge:double_ingots/copper',
+      name: { en: 'Copper Double Ingot' },
+      kind: { en: 'Copper Double Ingot' },
+    },
   })
   const tl = await renderWith(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
   const groups = tl.getByRole('group', { name: /^From:/ }).all()
@@ -121,7 +127,11 @@ test('inputs with the same name form one group even when one is a tag and one an
 
   const d = pickerDataset()
   const sword = d.recipes.find((r) => r.family === 'sword_blade')!
-  sword.input = { item: 'minecraft:copper_ingot', name: { en: 'Copper Ingot', ru: 'Медный слиток' } }
+  sword.input = {
+    item: 'minecraft:copper_ingot',
+    name: { en: 'Copper Ingot', ru: 'Медный слиток' },
+    kind: { en: 'Copper Ingot', ru: 'Медный слиток' },
+  }
   const tl = await renderWith(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
   expect(tl.getByRole('group', { name: /^From:/ }).all()).toHaveLength(1)
 })
@@ -142,7 +152,7 @@ test('a metal page groups recipes by input first, then into faint Tools / Armor 
     { key: 'helmet', name: { en: 'Helmet' }, group: 'armor' },
     { key: 'chestplate', name: { en: 'Chestplate' }, group: 'armor' },
   )
-  const plate = { item: '#forge:plates/bronze', name: { en: 'Bronze Plate' } }
+  const plate = { item: '#forge:plates/bronze', name: { en: 'Bronze Plate' }, kind: { en: 'Bronze Plate' } }
   d.recipes.push(
     { ...d.recipes[0]!, id: 'tfc:anvil/bronze_helmet', family: 'helmet', metal: 'bronze', group: 'armor' },
     {
@@ -229,4 +239,19 @@ describe('standalone recipes made from a metal', () => {
         .map((x) => (x.element() as HTMLElement).dataset.recipe),
     ).toEqual(['tfc:anvil/paper'])
   })
+})
+
+test('a weld uses its first input with a kind for the metal-page heading; unknown forms share an unheaded bucket', async () => {
+  const d = chainDataset()
+  const chestplate = d.welds.find((w) => w.family === 'chestplate')!
+  chestplate.inputs[1].kind = { en: 'Double Plate' }
+  const tl = await renderWith(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
+  const group = tl.getByRole('group', { name: 'From: Double Plate' })
+  await expect.element(group.getByText('chestplate', { exact: true })).toBeInTheDocument()
+  const unheaded = [...tl.container.querySelectorAll('.input-group')].filter(
+    (g) => !g.querySelector('.input-head'),
+  )
+  expect(unheaded).toHaveLength(1)
+  expect(unheaded[0]!.querySelector('[data-recipe="tfc:welding/wrought_iron_double_ingot"]')).not.toBeNull()
+  expect(unheaded[0]!.querySelector('[data-recipe="tfc:anvil/wrought_iron_shield"]')).not.toBeNull()
 })

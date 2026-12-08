@@ -1,5 +1,5 @@
-import { chainOf, resolveSelection } from '../../../src/lib/data/select'
-import { bloomDataset, minimalDataset } from '../../fixtures/datasets'
+import { graphOf, producerOfGoal, siblingsOf, resolveSelection } from '../../../src/lib/data/select'
+import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 
 function twoMetals() {
   const d = minimalDataset()
@@ -23,51 +23,34 @@ test('a family the browsed metal does not make resolves to nothing, not to anoth
   expect(resolveSelection(twoMetals(), 'family:helmet', 'copper')).toBeNull()
 })
 
-describe('chainOf: the anvil stages before a recipe', () => {
-  const byId = (d: ReturnType<typeof bloomDataset>, id: string) => d.recipes.find((r) => r.id === id)!
-  const ids = (rs: { id: string }[]) => rs.map((r) => r.id)
+test('resolveSelection returns the chestplate weld for recipe:tfc:welding/wrought_iron_chestplate', () => {
+  const d = chainDataset()
+  expect(resolveSelection(d, 'recipe:tfc:welding/wrought_iron_chestplate', 'wrought_iron')).toBe(
+    d.welds.at(-1),
+  )
+  expect(resolveSelection(d, 'family:chestplate', 'wrought_iron')).toBe(d.welds.at(-1))
+})
 
-  test('walks back while the input is made on the anvil, earliest stage first', () => {
-    const d = bloomDataset()
-    expect(ids(chainOf(d, byId(d, 'tfc:anvil/wrought_iron_rod')))).toEqual([
-      'tfc:anvil/refined_iron_bloom',
-      'tfc:anvil/wrought_iron_from_bloom',
-    ])
-    expect(ids(chainOf(d, byId(d, 'tfc:anvil/wrought_iron_from_bloom')))).toEqual([
-      'tfc:anvil/refined_iron_bloom',
-    ])
-  })
+test('siblingsOf(bolt from ingot) = [bolt from rod]', () => {
+  const d = chainDataset()
+  const bolt = d.recipes.find((r) => r.id.endsWith('bolt_from_ingot'))!
+  expect(siblingsOf(d, bolt)).toEqual([d.recipes.find((r) => r.id.endsWith('bolt_from_rod'))])
+  expect(producerOfGoal(bolt)).toMatchObject({ kind: 'forge', metal: 'wrought_iron' })
+})
 
-  test('a recipe whose input is not made on the anvil has no earlier stages', () => {
-    const d = bloomDataset()
-    expect(chainOf(d, byId(d, 'tfc:anvil/refined_iron_bloom'))).toEqual([])
-    expect(chainOf(d, byId(d, 'tfc:anvil/copper_pickaxe_head'))).toEqual([])
+test('graphOf is memoised per dataset object and adapts weld inputs', () => {
+  const d = chainDataset()
+  expect(graphOf(d)).toBe(graphOf(d))
+  expect(graphOf(d)).not.toBe(graphOf(chainDataset()))
+  expect(producerOfGoal(d.welds[0]!)).toMatchObject({
+    kind: 'weld',
+    inputs: ['gtceu:wrought_iron_ingot', 'gtceu:wrought_iron_ingot'],
   })
+})
 
-  test('a loop in the data ends the chain instead of hanging', () => {
-    const d = bloomDataset()
-    // a made-up recipe that turns the ingot back into a raw bloom
-    d.recipes.push({
-      ...byId(d, 'tfc:anvil/refined_iron_bloom'),
-      id: 'x:anvil/loop',
-      input: { item: 'gtceu:wrought_iron_ingot', name: { en: 'Ingot' } },
-      output: { item: 'tfc:raw_iron_bloom', name: { en: 'Raw' }, count: 1 },
-    })
-    expect(ids(chainOf(d, byId(d, 'tfc:anvil/wrought_iron_rod')))).toEqual([
-      'x:anvil/loop',
-      'tfc:anvil/refined_iron_bloom',
-      'tfc:anvil/wrought_iron_from_bloom',
-    ])
-  })
-
-  test('when several recipes make the input, the one with the fewest stages is used', () => {
-    const d = bloomDataset()
-    // a second way to the ingot, straight from scrap (not made on the anvil): one stage instead of two
-    d.recipes.push({
-      ...byId(d, 'tfc:anvil/wrought_iron_from_bloom'),
-      id: 'x:anvil/ingot_from_scrap',
-      input: { item: 'x:scrap', name: { en: 'Scrap' } },
-    })
-    expect(ids(chainOf(d, byId(d, 'tfc:anvil/wrought_iron_rod')))).toEqual(['x:anvil/ingot_from_scrap'])
-  })
+test('siblings exclude another metal even when its canonical output is shared', () => {
+  const d = chainDataset()
+  const bolt = d.recipes.find((r) => r.id.endsWith('bolt_from_ingot'))!
+  d.recipes.push({ ...bolt, id: 'test:copper_bolt', metal: 'copper' })
+  expect(siblingsOf(d, bolt).map((g) => g.id)).toEqual(['tfc:anvil/wrought_iron_bolt_from_rod'])
 })

@@ -6,7 +6,7 @@
    */
   import { searchEntries, searchResults, type SearchResult } from '../data/entries'
   import { browseMetal, browsePlace } from '../data/select'
-  import { nameIn, type Dataset, type Locale } from '../data/schema'
+  import { isWeld, nameIn, type Dataset, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { isMacLike } from '../platform'
   import { useStores } from '../state/stores.svelte'
@@ -49,7 +49,7 @@
   }
 
   function pick({ entry, option }: SearchResult) {
-    appState.setUi(browsePlace(option.recipe))
+    appState.setUi(browsePlace(option.goal))
     onselect(entry.sel)
     close()
   }
@@ -108,7 +108,7 @@
       <p class="found" role="status">{m.search_found({ count: results.length })}</p>
       <div class="list" id="recipe-results" role="listbox" aria-label={m.search_results()}>
         {#each results as res, i (res.entry.sel)}
-          {@const r = res.option.recipe}
+          {@const r = res.option.goal}
           {@const n = res.entry.options.length}
           <button
             class="item"
@@ -129,9 +129,9 @@
               </span>
               {#if res.entry.alt}{SP}<span class="alt">{res.entry.alt}</span>{/if}
               <small>
-                {m.picker_from({ input: nameIn(r.input.name, locale) })}{n > 1
-                  ? ` · ${m.search_metals({ count: n })}`
-                  : ''}
+                {m.picker_from({
+                  input: (isWeld(r) ? r.inputs : [r.input]).map((i) => nameIn(i.name, locale)).join(' + '),
+                })}{n > 1 ? ` · ${m.search_metals({ count: n })}` : ''}
               </small>
             </span>
             {#if res.option.metalName}<span class="metal">{res.option.metalName}</span>{/if}

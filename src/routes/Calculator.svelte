@@ -1,19 +1,11 @@
 <script lang="ts">
-  import type { Stage } from '../lib/components/ChainStages.svelte'
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ForgingCard from '../lib/components/ForgingCard.svelte'
   import MetalNav from '../lib/components/MetalNav.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
-  import { altName, nameIn, withAlt } from '../lib/data/schema'
-  import {
-    browseMetal,
-    browsePlace,
-    chainOf,
-    producerOf,
-    resolveSelection,
-    selectionOf,
-  } from '../lib/data/select'
+  import { altName, isWeld, nameIn, withAlt } from '../lib/data/schema'
+  import { browseMetal, browsePlace, goalsOf, resolveSelection, selectionOf } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { useStores } from '../lib/state/stores.svelte'
@@ -48,21 +40,9 @@
   })
   const custom = $derived(appState.ui.selected === 'custom' ? appState.ui.custom : undefined)
 
-  /** the anvil stages before the open recipe, earliest first (none for a custom recipe) */
-  const chain = $derived(recipe && !custom ? chainOf(dataset, recipe) : [])
-  const stages = $derived(
-    chain.map((r): Stage => ({
-      recipeId: r.id,
-      rules: r.rules,
-      title: nameIn(r.output.name, locale) + (r.output.count > 1 ? ` ×${r.output.count}` : ''),
-      input: nameIn(r.input.name, locale),
-      icon: r.output.icon,
-    })),
-  )
-
   const card = $derived.by(() => {
     if (custom) return { recipeId: custom.id, rules: custom.rules, title: m.custom_title(), subtitle: '' }
-    if (!recipe) return null
+    if (!recipe || isWeld(recipe)) return null
     const family = recipe.family ? dataset.families.find((f) => f.key === recipe.family) : undefined
     const metal = recipe.metal ? dataset.metals.find((x) => x.key === recipe.metal) : undefined
     const named = family ? family.name : recipe.output.name
@@ -78,7 +58,7 @@
       inputAlt: altName(recipe.input.name, locale),
       inputIcon: recipe.input.icon,
       onopeninput: (() => {
-        const from = producerOf(dataset, recipe.input.item)
+        const from = goalsOf(dataset).find((g) => g.output.item === recipe.input.item)
         return from && (() => openRecipe(from))
       })(),
       icon: recipe.output.icon,
@@ -101,12 +81,7 @@
     <div class="content">
       {#if card && appState.seed}
         {#key `${appState.seed.value}|${card.recipeId}|${card.rules.join(',')}`}
-          <ForgingCard
-            {...card}
-            seed={appState.seed.value}
-            {stages}
-            onopenstage={(i) => openRecipe(chain[i]!)}
-          />
+          <ForgingCard {...card} seed={appState.seed.value} stages={[]} />
         {/key}
       {:else if missing}
         <div class="alert" role="status" data-testid="not-in-metal">
