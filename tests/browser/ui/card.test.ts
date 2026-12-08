@@ -25,9 +25,6 @@ async function openPickaxe(seeds: Setup['seeds'] = [{ input: SEED, name: 'TFGM1'
 }
 
 const text = async (l: { element(): Element }) => l.element().textContent ?? ''
-/** waits until the element's text matches (`toHaveTextContent(regex)` is unreliable with anchors) */
-const textMatches = (l: { element(): Element }, re: RegExp) =>
-  expect.poll(() => l.element().textContent ?? '').toMatch(re)
 
 test('the target matches the game for the chosen recipe and seed', async () => {
   const app = await openPickaxe()
@@ -149,11 +146,11 @@ describe('compact sticky card', () => {
     window.scrollTo(0, 2000)
     const bar = app.getByTestId('card-compact')
     await expect.element(bar).toBeVisible()
-    await textMatches(bar, /Pickaxe Head/)
+    expect(bar.element().textContent).not.toContain('Pickaxe Head')
     await expect
       .element(bar.getByTestId('compact-target'))
       .toHaveTextContent(await text(app.getByTestId('target')))
-    expect(bar.getByTestId('chip').elements().length).toBeGreaterThan(0)
+    expect(bar.element().querySelectorAll('.tile').length).toBeGreaterThan(0)
     // only the main info: no rules, no badges, no legend
     await expect.element(bar.getByTestId('card-input')).not.toBeInTheDocument()
     expect(bar.element().querySelector('.legend')).toBeNull()
@@ -161,15 +158,6 @@ describe('compact sticky card', () => {
     await expect.poll(() => Math.round(bar.element().getBoundingClientRect().top)).toBe(58)
     window.scrollTo(0, 0)
     await expect.element(app.getByTestId('card-compact')).not.toBeInTheDocument()
-  })
-
-  test('marking a hit in the compact bar marks it on the card too', async () => {
-    const app = await scrollable()
-    window.scrollTo(0, 2000)
-    const bar = app.getByTestId('card-compact')
-    await expect.element(bar).toBeVisible()
-    await bar.getByTestId('chip').last().click()
-    expect(app.getByTestId('hit-tiles').element().querySelector('.done')).not.toBeNull()
   })
 })
 

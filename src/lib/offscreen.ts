@@ -6,12 +6,20 @@
 export function watchScrolledAbove(el: Element, onchange: (above: boolean) => void): () => void {
   if (typeof IntersectionObserver === 'undefined') return () => {}
   const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--search-bar-h')) || 0
-  const io = new IntersectionObserver(
-    ([e]) => onchange(!!e && !e.isIntersecting && e.boundingClientRect.top < bar),
-    { rootMargin: `-${bar}px 0px 0px 0px` },
-  )
+  const update = () => onchange(el.getBoundingClientRect().bottom <= bar)
+  const io = new IntersectionObserver(update, { rootMargin: `-${bar}px 0px 0px 0px` })
   io.observe(el)
-  return () => io.disconnect()
+  // Firefox can miss an intersection transition during the first observation's
+  // layout. Scroll events also cover jumps from below the viewport to above it,
+  // which do not cross an IntersectionObserver threshold.
+  window.addEventListener('scroll', update, { passive: true })
+  window.addEventListener('resize', update)
+  update()
+  return () => {
+    io.disconnect()
+    window.removeEventListener('scroll', update)
+    window.removeEventListener('resize', update)
+  }
 }
 
 /** Whether the user asked for less motion. */

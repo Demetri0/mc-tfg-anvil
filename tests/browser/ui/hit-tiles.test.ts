@@ -42,7 +42,7 @@ describe('hit tiles', () => {
     expect(buttons[1]).toHaveAttribute('aria-label', `${stepLabel.draw()} −15 ×1`)
   })
 
-  it.each([0, 1, 3])('uses PlanChips tap semantics with done=%i', async (done) => {
+  it.each([0, 1, 3])('advances or undoes a repeated group with done=%i', async (done) => {
     const { root, onmark } = await setup(['shrink', 'shrink', 'shrink', 'draw'], done)
     await page.getByRole('button', { name: `${stepLabel.shrink()} +16 ×3`, exact: true }).click()
     expect(onmark).toHaveBeenCalledExactlyOnceWith(done >= 3 ? 0 : done + 1)
@@ -68,6 +68,7 @@ describe('hit tiles', () => {
     expect(tiles).toHaveLength(2)
     expect(Number(getComputedStyle(tiles[0]!).opacity)).toBe(0.3)
     expect(Number(getComputedStyle(tiles[1]!).opacity)).toBe(1)
+    expect(tiles[0]!.getBoundingClientRect().height).toBeLessThan(44)
     expect(tiles[0]!.textContent).toContain('×2')
     expect(tiles[1]).toHaveAttribute('data-last')
   })

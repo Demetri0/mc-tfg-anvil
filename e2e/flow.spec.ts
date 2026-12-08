@@ -38,13 +38,14 @@ test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
   await expect(page.getByTestId('target')).toHaveText(String(target))
   await noHorizontalOverflow(page)
 
-  const chips = page.getByTestId('chip')
+  const chips = page.getByTestId('chain').locator('button.tile')
   for (const box of await chips.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
     expect(box.width).toBeGreaterThanOrEqual(44)
     expect(box.height).toBeGreaterThanOrEqual(44)
   }
-  await chips.first().click()
-  await expect(page.getByTestId('progress')).toHaveText(/^Done 1 of \d+, work \d+$/)
+  for (let n = 0; n < 30 && !(await chips.first().getAttribute('class'))!.includes('done'); n++)
+    await chips.first().click()
+  await expect(chips.first()).toHaveClass(/done/)
   await page.screenshot({ path: `test-results/${info.project.name}-2-card.png`, fullPage: true })
 
   await page.getByRole('button', { name: 'Menu' }).click()
@@ -139,7 +140,7 @@ test('arrow keys and enter choose a search result', async ({ page }, info) => {
   await search.press('ArrowDown')
   await expect(page.getByRole('option').nth(2)).toHaveAttribute('aria-selected', 'true')
   await search.press('Enter')
-  await expect(page.locator('.rid code')).toHaveText(third!)
+  await expect(page.getByTestId('chain-step').last()).toHaveAttribute('data-id', third!)
 })
 
 test('the search bar stays on screen while scrolling', async ({ page }) => {
@@ -245,18 +246,19 @@ test('a shared link opens the same recipe and target in a fresh browser', async 
   await fresh.close()
 })
 
-test('Back after opening the input recipe returns to the item', async ({ page }) => {
+test('Back after choosing another chain returns to the item', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
   await page.goto(`./#/r/tfg:anvil/copper_spindle_head?seed=${SEED}`)
-  await expect(page.getByText('tfg:anvil/copper_spindle_head', { exact: true })).toBeVisible()
-  await page.getByTestId('card-input').click()
-  await expect(page.getByText('tfc:anvil/copper_rod', { exact: true })).toBeVisible()
+  const goal = page.getByTestId('chain-step').last()
+  await expect(goal).toHaveAttribute('data-id', 'tfg:anvil/copper_spindle_head')
+  await page.getByLabel('Search recipes').fill('copper rod')
+  await page.getByTestId('search-result').and(page.locator('[data-recipe="tfc:anvil/copper_rod"]')).click()
+  await expect(goal).toHaveAttribute('data-id', 'tfc:anvil/copper_rod')
   expect(page.url()).toContain('#/r/tfc:anvil/copper_rod?seed=')
-
   await page.goBack()
-  await expect(page.getByText('tfg:anvil/copper_spindle_head', { exact: true })).toBeVisible()
+  await expect(goal).toHaveAttribute('data-id', 'tfg:anvil/copper_spindle_head')
   await page.goForward()
-  await expect(page.getByText('tfc:anvil/copper_rod', { exact: true })).toBeVisible()
+  await expect(goal).toHaveAttribute('data-id', 'tfc:anvil/copper_rod')
 })
 
 test('renaming and deleting in the menu stay inside the drawer', async ({ page }) => {
@@ -323,33 +325,41 @@ async function withSeed(page: Page) {
   })
 }
 
-test('scrolling past the hit plan shows a compact sticky card that marks hits too', async ({
-  page,
-}, info) => {
-  test.skip(
-    info.project.name === 'phone',
-    'the phone folds the catalog away, so the page is too short to scroll',
-  )
+test('scrolling past the chain shows display-only sticky rows with shared progress', async ({ page }) => {
   await withSeed(page)
   await page.goto('./#/r/tfg:anvil/black_bronze_spindle_head?seed=1')
   await expect(page.getByTestId('card-title')).toBeVisible()
   await expect(page.getByTestId('card-compact')).toHaveCount(0)
-  await page.evaluate(() => window.scrollTo(0, 1500))
+  const full = page.getByTestId('chain')
+  const tile = full.locator('button.tile').first()
+  for (let n = 0; n < 30 && !(await tile.getAttribute('class'))!.includes('done'); n++) await tile.click()
+  const targets = await full.getByTestId('target').allTextContents()
+  const ids = await full
+    .getByTestId('chain-step')
+    .evaluateAll((rows) => rows.map((r) => r.getAttribute('data-id')))
+  await page.evaluate(() => {
+    const pad = document.createElement('div')
+    pad.style.height = '3000px'
+    document.body.append(pad)
+    window.scrollTo(0, 2000)
+  })
   const bar = page.getByTestId('card-compact')
   await expect(bar).toBeVisible()
-  // right below the sticky search bar, as wide as the card
-  // once its slide-in is over
   await expect.poll(async () => (await bar.boundingBox())!.y).toBeGreaterThanOrEqual(50)
   expect((await bar.boundingBox())!.y).toBeLessThan(70)
-  await expect(bar.getByTestId('compact-target')).toHaveText(await page.getByTestId('target').textContent())
-  // the spindle head is made from a rod: the rod's stage comes first in the bar, the card's own chips after it
-  const stageChips = await bar.getByTestId('chain-stage').getByTestId('chip').count()
-  expect(stageChips).toBeGreaterThan(0)
-  await bar.getByTestId('chip').nth(stageChips).click()
+  expect(await bar.getByTestId('compact-target').allTextContents()).toEqual(targets)
+  expect(
+    await bar.getByTestId('compact-step').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-id'))),
+  ).toEqual(ids)
+  await expect(bar.locator('button')).toHaveCount(0)
+  await expect(bar.locator('.tile').first()).toHaveClass(/done/)
+  const cardBox = (await full.boundingBox())!
+  const barBox = (await bar.boundingBox())!
+  expect(barBox.x).toBeCloseTo(cardBox.x)
+  expect(barBox.width).toBeCloseTo(cardBox.width)
+  await noHorizontalOverflow(page)
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect(bar).toHaveCount(0)
-  await expect(page.getByTestId('progress')).toHaveText(/^Done 1 of/)
-  await noHorizontalOverflow(page)
 })
 
 test('the "not made from this metal" alert stays on screen while scrolling the list', async ({

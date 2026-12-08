@@ -175,6 +175,12 @@
     padding-top: 4px;
     gap: 2px;
   }
+  .compact div.tile {
+    min-height: 0;
+  }
+  .compact .tile :global(.ico) {
+    display: none;
+  }
   .compact .value {
     font-size: 18px;
   }

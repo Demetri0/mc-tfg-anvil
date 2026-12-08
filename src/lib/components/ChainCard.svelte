@@ -15,7 +15,7 @@
   import Icon from './Icon.svelte'
   import ForgeStep from './ForgeStep.svelte'
   import WeldStep from './WeldStep.svelte'
-  import PlanChips from './PlanChips.svelte'
+  import ChainCompact from './ChainCompact.svelte'
   let {
     view,
     goalName,
@@ -59,6 +59,9 @@
           s.rules.map(parseRule).filter((r) => r !== null),
         ),
       })),
+  )
+  const targets = $derived(
+    Object.fromEntries(plans.map(({ step }) => [step.id, computeTarget(seed, step.id)])),
   )
   const active = $derived(
     plans.some(({ step, plan }) => plan && (done[step.id] ?? 0) > 0 && (done[step.id] ?? 0) < plan.length),
@@ -203,12 +206,7 @@
 </article>
 {#if compact && plans.length}
   <div class="compact" data-testid="card-compact" style:left="{box.left}px" style:width="{box.width}px">
-    <b>{nameIn(goalName, currentLocale())}</b>
-    {#each plans as { step, plan } (step.id)}{#if plan}<div class="compact-row">
-          <Icon index={step.icon} size={24} /><b data-testid="compact-target">
-            {computeTarget(seed, step.id)}
-          </b><PlanChips {plan} done={done[step.id] ?? 0} onmark={(n) => (done[step.id] = n)} compact />
-        </div>{/if}{/each}
+    <ChainCompact {view} {targets} {done} />
   </div>
 {/if}
 
@@ -343,18 +341,9 @@
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--panel);
-    padding: 10px 12px;
+    padding: 0 8px;
     display: grid;
     gap: 8px;
-  }
-  .compact-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  .compact-row :global(.seq) {
-    flex: 1;
   }
   @media (max-width: 400px) {
     .card {
