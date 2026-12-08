@@ -303,8 +303,9 @@
     border-style: dashed;
     background: none;
   }
+  /* the goal stands out by a slightly lighter fill, not by a contrasting frame */
   .step.goal {
-    border-color: var(--muted);
+    background: color-mix(in srgb, var(--fg) 7%, var(--panel));
   }
   .arrow {
     display: block;
