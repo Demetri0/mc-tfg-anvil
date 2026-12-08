@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Плитки удара — итог: ↳ + финиш</title>
+<link rel="stylesheet" href="fonts.css" />
+<style>
+  :root {
+    --bg: #14161a; --panel: #1c1f24; --sunk: #111316; --line: #2e333b;
+    --fg: #e6e8eb; --muted: #959cab; --accent: #ff8a3d;
+    --neg: #f08d82; --neg-bg: #3a1f1d; --pos: #86d095; --pos-bg: #1b3221;
+    --display: 'Oswald', 'Arial Narrow', sans-serif;
+    --body: 'IBM Plex Sans', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d0e11; color: var(--fg); font: 15px/1.45 var(--body); }
+  header.top, section { max-width: 1100px; margin: 0 auto; padding: 22px 16px; }
+  section { border-top: 1px solid #1f2329; }
+  h1 { font: 600 26px/1.2 var(--display); margin: 0 0 6px; }
+  h2 { font: 600 22px/1.2 var(--display); margin: 0 0 12px; }
+  header.top p { margin: 0 0 4px; color: var(--muted); max-width: 800px; }
+  .pair { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .col h3 { font: 600 17px/1.2 var(--display); margin: 0 0 4px; }
+  .col h3 b { color: var(--accent); margin-right: 6px; }
+  .col p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; max-width: 360px; }
+
+  .phone { width: 360px; flex: none; background: var(--bg); padding: 12px; border-radius: 4px; outline: 1px solid #262a31; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 8px; margin-top: 10px; }
+  .lbl { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .lbl:first-child { margin-top: 0; }
+  .sticky { background: var(--panel); border-bottom: 1px solid var(--line); box-shadow: 0 6px 14px rgba(0,0,0,.45); margin: 0 -12px; padding: 6px 12px 8px; display: grid; gap: 5px; }
+  .sticky + .sticky { margin-top: 10px; }
+  .st { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+  .st b { color: var(--fg); font-weight: 600; }
+  .stage { display: grid; gap: 6px; }
+  .stage + .stage { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; }
+  .stage .st { font-size: 13px; }
+
+  /* ===== variant-1 tile (count band) ===== */
+  .plan { --u: 1; --gap: 5px; --lead: 14px; display: grid; gap: 6px; }
+  .plan.c { --u: .8; --gap: 4px; --lead: 0px; gap: 4px; }
+  .plan.c.multi { --lead: 12px; }
+  .r { display: grid; grid-template-columns: var(--lead) repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gap); }
+  .plan.c:not(.multi) .r { column-gap: 0; }
+  .plan.c:not(.multi) .r .t + .t { margin-left: var(--gap); }
+  .lead { display: grid; place-items: center; color: var(--muted); font: 600 15px/1 var(--body); }
+  .c .lead { font-size: 13px; }
+  .t { position: relative; min-width: 0; min-height: 44px; margin: 0; padding: calc(var(--u) * 6px) 0 0; border: 0; font: inherit; color: var(--pos);
+       background: var(--pos-bg); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4px);
+       cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .t.neg { color: var(--neg); background: var(--neg-bg); }
+  .t.done { opacity: .3; }
+  .val { font: 600 calc(var(--u) * 24px)/1 var(--display); letter-spacing: -.01em; white-space: nowrap; }
+  .val .sg { font-size: .8em; margin-right: .02em; position: relative; top: -.06em; }
+  .band { align-self: stretch; margin-top: auto; height: calc(var(--u) * 25px); display: grid; place-items: center; background: rgba(0,0,0,.5); color: var(--fg); }
+  .band:empty { background: transparent; }
+  .cnt { font: 600 calc(var(--u) * 19px)/1 var(--display); white-space: nowrap; }
+  .cnt .x { font-size: .7em; opacity: .7; margin-right: .04em; position: relative; top: -.08em; }
+  .ic { --is: calc(var(--u) * 18px); display: block; flex: none; width: var(--is); height: var(--is); background: url(icons.png) no-repeat;
+        background-size: calc(16 * var(--is)) calc(55 * var(--is)); background-position: calc(var(--ix) * -1 * var(--is)) calc(var(--iy) * -1 * var(--is)); image-rendering: pixelated; }
+  .c .ic { display: none; }
+  .c .t { padding-top: 4px; gap: 2px; }
+  .c .val { font-size: 18px; }
+  .c .band { height: 17px; }
+  .c .cnt { font-size: 14px; }
+
+  /* ===== calm finish flag: a small folded corner on the last tile ===== */
+  .t.last::after { content: ''; position: absolute; top: 0; right: 0; width: 0; height: 0;
+                   border-style: solid; border-width: 0 10px 10px 0; border-color: transparent var(--accent) transparent transparent; opacity: .8; }
+  .c .t.last::after { border-width: 0 7px 7px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Итог: плитка «Count band» + колонка ↳ + флажок финиша</h1>
+  <p>Слева от каждой строки — узкая колонка; в строке-продолжении в ней стоит ↳. Последняя плитка плана помечена маленьким загнутым уголком. Нажатие на плитку отмечает её выполненной.</p>
+  <p>Два режима сетки рядом: <b>1 — сбалансированный</b> (строки делятся поровну, плитки растягиваются: 8 → 4 + 4) и <b>2 — общая ширина колонки</b> (всегда 6 колонок, у всех шагов цепочки: 8 → 6 + 2).</p>
+</header>
+<section><h2>Планы: 6, 8, 11 групп, компактная панель, отметки</h2><div class="pair" id="plans"></div></section>
+<section><h2>Цепочка из трёх шагов: 5, 8, 11 групп</h2><div class="pair" id="chain"></div></section>
+
+<script>
+  const STEPS = {
+    shrink: { v: 16, icon: 870 }, upset: { v: 13, icon: 869 }, bend: { v: 7, icon: 868 }, punch: { v: 2, icon: 867 },
+    hit_light: { v: -3, icon: 871 }, hit_medium: { v: -6, icon: 872 }, hit_hard: { v: -9, icon: 873 }, draw: { v: -15, icon: 874 },
+  }
+  const P5 = [['shrink', 2], ['upset', 1], ['bend', 2], ['hit_light', 1], ['punch', 1]]
+  const P6 = [['shrink', 3], ['upset', 2], ['bend', 1], ['hit_light', 3], ['hit_medium', 1], ['draw', 2]]
+  const P8 = [['shrink', 3], ['upset', 2], ['bend', 1], ['punch', 1], ['hit_light', 3], ['hit_medium', 1], ['shrink', 1], ['draw', 2]]
+  const P11 = [...P8, ['hit_hard', 1], ['punch', 2], ['hit_light', 1]]
+
+  const icon = (id) => { const i = STEPS[id].icon; return `<i class="ic" style="--ix:${i % 16};--iy:${Math.floor(i / 16)}"></i>` }
+  const val = (v) => `<b class="val"><span class="sg">${v > 0 ? '+' : '−'}</span>${Math.abs(v)}</b>`
+  const cnt = (n) => (n > 1 ? `<b class="cnt"><span class="x">×</span>${n}</b>` : '')
+
+  // mode 1: balanced rows (cols = per row); mode 2: fixed column count shared by every plan
+  function plan(mode, groups, { compact = false, done = 0 } = {}) {
+    const max = compact ? 8 : 6
+    const rows = Math.ceil(groups.length / max)
+    const per = mode === 1 ? Math.ceil(groups.length / rows) : max
+    const cols = mode === 1 ? per : max
+    const out = []
+    for (let r = 0; r < rows; r++) {
+      const cells = groups.slice(r * per, (r + 1) * per).map(([id, n], j) => {
+        const v = STEPS[id].v, i = r * per + j
+        const cls = `t${v < 0 ? ' neg' : ''}${i < done ? ' done' : ''}${i === groups.length - 1 ? ' last' : ''}`
+        return `<button type="button" class="${cls}" aria-label="${v} ×${n}">${compact ? '' : icon(id)}${val(v)}<span class="band">${cnt(n)}</span></button>`
+      })
+      out.push(`<div class="r" style="--cols:${cols}"><span class="lead">${r ? '↳' : ''}</span>${cells.join('')}</div>`)
+    }
+    return `<div class="plan${compact ? ' c' : ''}${rows > 1 ? ' multi' : ''}" data-rows="${rows}">${out.join('')}</div>`
+  }
+
+  const MODES = [
+    { m: 1, name: 'Сбалансированный', idea: 'Строки делятся поровну, плитки растягиваются на всю ширину: 8 → 4 + 4, 11 → 6 + 5. Ширина плитки зависит от плана.' },
+    { m: 2, name: 'Общая ширина колонки', idea: 'Всегда 6 колонок (в компактной панели — 8): 8 → 6 + 2, 11 → 6 + 5. Плитки одной ширины во всех шагах цепочки, колонки совпадают.' },
+  ]
+  const bar = (m, g, cap, done) => `<div class="sticky"><div class="st"><span><b>Наконечник кирки</b> · медь</span><span>цель 87 · ${cap}</span></div>${plan(m, g, { compact: true, done })}</div>`
+  const head = (x) => `<div class="col"><h3><b>${x.m}</b>${x.name}</h3><p>${x.idea}</p>`
+
+  document.getElementById('plans').innerHTML = MODES.map((x) => `${head(x)}
+    <div class="phone" data-shot="final-plans-${x.m}">
+      ${bar(x.m, P8, '8 групп', 2)}
+      ${bar(x.m, P11, '11 групп', 2)}
+      <div class="card">
+        <div class="lbl">6 групп</div>${plan(x.m, P6)}
+        <div class="lbl">8 групп</div>${plan(x.m, P8)}
+        <div class="lbl">11 групп, первые три отмечены</div>${plan(x.m, P11, { done: 3 })}
+      </div>
+    </div></div>`).join('')
+
+  const STAGES = [['1 · Двойной слиток', 'цель 52', P5, 5], ['2 · Пластина', 'цель 64', P8, 3], ['3 · Наконечник кирки', 'цель 87', P11, 0]]
+  document.getElementById('chain').innerHTML = MODES.map((x) => `${head(x)}
+    <div class="phone" data-shot="final-chain-${x.m}">
+      <div class="card" style="margin-top:0">
+        ${STAGES.map(([n, t, g, d]) => `<div class="stage"><div class="st"><span><b>${n}</b> · ${g.length} групп</span><span>${t}</span></div>${plan(x.m, g, { done: d })}</div>`).join('')}
+      </div>
+    </div></div>`).join('')
+
+  document.addEventListener('click', (e) => { const t = e.target.closest('.t'); if (t) t.classList.toggle('done') })
+</script>
+</body>
+</html>
