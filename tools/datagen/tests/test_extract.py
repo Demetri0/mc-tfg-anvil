@@ -38,18 +38,45 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual(tap['group'], 'other')
         self.assertNotIn('family', tap)
 
-    def test_bloom_recipes_go_to_iron(self):
-        # The bloom is iron in TFC: refining it and drawing wrought iron from it belong on the Iron page.
+    def test_bloom_under_wrought_iron(self):
+        # Both bloom steps inherit the metal of the final wrought iron ingot.
         recipes = {
             'tfc:anvil/refined_iron_bloom': {'type': 'tfc:anvil', 'input': {'item': 'tfc:raw_iron_bloom'},
                                              'result': {'item': 'tfc:refined_iron_bloom'}, 'tier': 2, 'rules': []},
             'tfc:anvil/wrought_iron_from_bloom': {'type': 'tfc:anvil', 'input': {'item': 'tfc:refined_iron_bloom'},
-                                                  'result': {'item': 'tfc:metal/ingot/wrought_iron'}, 'tier': 2,
+                                                  'result': {'item': 'gtceu:wrought_iron_ingot'}, 'tier': 2,
                                                   'rules': []},
         }
-        d = X.build_dataset(recipes, X.Names(EN, RU, MATERIALS), MATERIALS, lambda item: None, {}, '0.13.19', 'x')
-        self.assertEqual([r.get('metal') for r in d['recipes']], ['iron', 'iron'])
-        self.assertIn('iron', [m['key'] for m in d['metals']])
+        mats = {**MATERIALS, 'wrought_iron': {'c': 4}}
+        d = X.build_dataset(recipes, X.Names(EN, RU, mats), mats, lambda item: None, {}, '0.13.19', 'x')
+        self.assertEqual([r.get('metal') for r in d['recipes']], ['wrought_iron', 'wrought_iron'])
+        self.assertEqual([m['key'] for m in d['metals']], ['wrought_iron'])
+
+    def metal_family_data(self, template, id_metal, input_metal, kind):
+        mats = {**MATERIALS, id_metal: {'c': 3}, input_metal: {'c': 4}}
+        recipes = {}
+        for named, actual in ((id_metal, input_metal), ('copper', 'copper')):
+            recipes[template.format(m=named)] = {
+                'input': {'tag': f'forge:{kind}/{actual}'},
+                'result': {'item': f'test:{named}_part'}, 'rules': [], 'tier': 2}
+        return X.build_dataset(recipes, X.Names(EN, RU, mats), mats, lambda item: None, {}, 'test', 'x')
+
+    def test_flask_files_under_wrought_iron(self):
+        d = self.metal_family_data('waterflasks:anvil/unfinished_{m}_flask', 'iron', 'wrought_iron', 'sheets')
+        r = next(r for r in d['recipes'] if r['id'] == 'waterflasks:anvil/unfinished_iron_flask')
+        self.assertEqual(r['metal'], 'wrought_iron')
+        self.assertIn('family', r)
+
+    def test_bars_overlay_under_wrought_iron(self):
+        d = self.metal_family_data('tfg:anvil/createdeco_{m}_bars_overlay', 'iron', 'wrought_iron', 'ingots')
+        r = next(r for r in d['recipes'] if r['id'] == 'tfg:anvil/createdeco_iron_bars_overlay')
+        self.assertEqual(r['metal'], 'wrought_iron')
+
+    def test_andesite_recipes_under_tin_alloy(self):
+        d = self.metal_family_data('tfg:anvil/create_{m}_bars', 'andesite', 'tin_alloy', 'ingots')
+        r = next(r for r in d['recipes'] if r['id'] == 'tfg:anvil/create_andesite_bars')
+        self.assertEqual(r['metal'], 'tin_alloy')
+        self.assertNotIn('andesite', [m['key'] for m in d['metals']])
 
     def test_a_standalone_recipe_does_not_lower_a_metal_tier(self):
         # Regression: the tier-2 cannon barrel made wrought iron (tier 3) show as T2 and moved it in the list.
@@ -63,14 +90,14 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual(next(m for m in d['metals'] if m['key'] == 'copper')['tier'], 1)
 
     def test_iron_comes_right_before_wrought_iron(self):
-        mats = {**MATERIALS, 'wrought_iron': {'c': 4}, 'steel': {'c': 5}}
+        mats = {**MATERIALS, 'iron': {'c': 3}, 'wrought_iron': {'c': 4}, 'steel': {'c': 5}}
         mk = lambda rid, item, tier: (rid, {'type': 'tfc:anvil', 'input': {'item': item}, 'result': {'item': 'x:y'},
                                             'tier': tier, 'rules': []})
         recipes = dict([
             mk('tfc:anvil/wrought_iron_a', 'tfc:metal/ingot/wrought_iron', 3),
             mk('tfc:anvil/steel_a', 'tfc:metal/ingot/steel', 3),
             mk('tfc:anvil/steel_b', 'tfc:metal/ingot/steel', 3),
-            mk('tfc:anvil/bloom', 'tfc:raw_iron_bloom', 4),
+            mk('tfc:anvil/iron_part', 'minecraft:iron_ingot', 4),
         ])
         d = X.build_dataset(recipes, X.Names(EN, RU, mats), mats, lambda item: None, {}, '0.13.19', 'x')
         keys = [m['key'] for m in d['metals']]

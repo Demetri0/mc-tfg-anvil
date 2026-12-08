@@ -20,8 +20,6 @@ GROUP_TOOL = re.compile(r'(head|blade|tip|tong_part|fish_hook|horseshoe)')
 GROUP_ARMOR = re.compile(r'(unfinished_(helmet|chestplate|greaves|boots)|shield)$|/(helmet|chestplate|greaves|boots)/[^/]+$')
 EN_FAMILY_OVERRIDE = {'tfc:anvil/{m}_ingot': 'Ingot from High Carbon'}
 REPRESENTATIVE_METALS = ['wrought_iron', 'copper', 'bronze', 'steel']
-# Inputs that are a metal without saying so in their id: the TFC bloom is iron.
-INPUT_METAL = {'tfc:raw_iron_bloom': 'iron', 'tfc:refined_iron_bloom': 'iron'}
 # Metals that must sit right before another in the browse list (iron leads to wrought iron in TFC).
 METAL_RIGHT_BEFORE = {'iron': 'wrought_iron'}
 
@@ -252,13 +250,19 @@ def find_metal(rid, keys):
     return None
 
 
-def group_families(recipes, keys):
-    """{(id template with {m}, sorted rules): {metal: recipe id}} for templates shared by at least 2 metals."""
+def group_families(recipes, keys, metal_fn=None):
+    """{(id template with {m}, sorted rules): {metal: recipe id}} for templates shared by at least 2 metals.
+
+    The template comes from the metal in the recipe id; the member's metal is `metal_fn(rid)` (what it is made
+    of), so waterflasks:anvil/unfinished_iron_flask sits under wrought iron. A recipe whose real metal is taken
+    in its family already stays out of it."""
+    metal_fn = metal_fn or (lambda rid: find_metal(rid, keys))
     fam = collections.defaultdict(dict)
-    for rid, j in recipes.items():
+    for rid in sorted(recipes, key=lambda r: (metal_fn(r) != find_metal(r, keys), r)):
         m = find_metal(rid, keys)
         if m:
-            fam[(rid.replace(m, '{m}', 1), tuple(sorted(j['rules'])))][m] = rid
+            mm = fam[(rid.replace(m, '{m}', 1), tuple(sorted(recipes[rid]['rules'])))]
+            mm.setdefault(metal_fn(rid) or m, rid)
     return {k: v for k, v in fam.items() if len(v) >= 2}
 
 
@@ -270,8 +274,6 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
     produced = {j['result']['item'] for j in recipes.values()} | {j['result']['stack']['item'] for j in welds.values()}
     items = Items(tags, materials, produced)
     keys = metal_keys(materials)
-    families = group_families(recipes, keys)
-    templates = collections.Counter(t for t, _ in families)
 
     def metal_ru(m):
         v = ov['ru'].get(f'metal:{m}') or names.material(m, 'ru')
@@ -337,14 +339,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         if 'tag' in i:
             m = re.match(r'^forge:([a-z_]+)/([a-z0-9_]+)$', i['tag'])
             return m.group(2) if m and m.group(1) in TAG_KINDS and m.group(2) in materials else None
-        item = i.get('item', '')
-        if item in INPUT_METAL:
-            return INPUT_METAL[item]
-        m = re.match(r'^tfc:metal/[a-z_]+/([a-z0-9_]+)$', item)
-        if m and m.group(1) in materials:
-            return m.group(1)
-        m = re.match(r'^[a-z_]+:([a-z0-9_]+?)_(?:double_ingot|ingot|plate|sheet|rod|nugget|block)$', item)
-        return m.group(1) if m and m.group(1) in materials else None
+        return items.metal(i.get('item', ''))
 
     def recipe_entry(rid, j, extra):
         out = j['result']['item']
@@ -370,6 +365,27 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         e.update(extra)
         return e
 
+    consumers = collections.defaultdict(list)  # canonical item -> anvil recipes that take it
+    for rid in sorted(recipes):
+        consumers[items.canon_input(recipes[rid]['input'])].append(rid)
+
+    def recipe_metal(rid, seen=(), by_id=True):
+        """What a recipe is made of: its input's metal, else its output's, else that of the recipe its output goes
+        into (raw bloom -> refined bloom -> wrought iron ingot), else the metal in its id."""
+        j = recipes[rid]
+        out_metal = items.metal(items.canon(j['result']['item']))
+        m = input_metal(j) or (out_metal if out_metal in keys else None)  # metals only: no 'paper' page
+        if m:
+            return m
+        for c in consumers[items.canon(j['result']['item'])]:
+            if c not in seen and c != rid:
+                m = recipe_metal(c, seen + (rid,))
+                if m:
+                    return m
+        return find_metal(rid, keys) if by_id and not seen else None
+
+    families = group_families(recipes, keys, recipe_metal)
+    templates = collections.Counter(t for t, _ in families)
     out_recipes, out_families, in_family = [], [], set()
     for (tmpl, rules), mm in sorted(families.items()):
         key = slug(tmpl.replace('{m}', 'm')) + ('_' + '_'.join(rules) if templates[tmpl] > 1 else '')
@@ -390,7 +406,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
     for rid in sorted(recipes):
         if rid not in in_family:
             # a standalone recipe made from a metal goes on that metal's page; the rest stay in "Other"
-            mt = input_metal(recipes[rid])
+            mt = recipe_metal(rid, by_id=False)  # a standalone id names no metal reliably
             out_recipes.append(recipe_entry(rid, recipes[rid], {'group': 'other', **({'metal': mt} if mt else {})}))
 
     def weld_group(j):
