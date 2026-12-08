@@ -356,3 +356,12 @@ test('goal variants keep dataset order, equal geometry and exclusive selection',
     geometry,
   )
 })
+
+test('a weld row shows the anvil tier it needs, named for screen readers', async () => {
+  const app = await open()
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  const row = app.container.querySelector('[data-id="tfc:welding/wrought_iron_double_plate"]')!
+  const badge = row.querySelector('[data-testid="weld-anvil"]')!
+  expect(badge.textContent).toBe('T2+')
+  expect(badge.getAttribute('aria-label')).toBe('Needs an anvil of tier 2 or higher: Wrought Iron Anvil')
+})

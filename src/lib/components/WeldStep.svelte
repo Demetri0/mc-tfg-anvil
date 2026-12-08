@@ -21,7 +21,20 @@
       b: nameIn(step.inputs[1]!.name, currentLocale()),
     })}
   >
-    <Icon index={anvil?.icon} size={18} />
+    {#if goal}<span
+        class="anvil"
+        data-testid="weld-anvil"
+        role="img"
+        aria-label={m.card_anvil_label({
+          anvil: anvil ? nameIn(anvil.name, currentLocale()) : '',
+          tier: goal.tier,
+        })}
+        title={anvil ? nameIn(anvil.name, currentLocale()) : undefined}
+      >
+        <Icon index={anvil?.icon} size={18} /><b aria-hidden="true">
+          {m.card_tier_plus({ tier: goal.tier })}
+        </b>
+      </span>{/if}
     {#each step.inputs as input, i (i)}{#if i}<span aria-hidden="true">+</span>{/if}<Icon
         index={input.icon}
         size={18}
@@ -48,6 +61,21 @@
     border-radius: 5px;
     padding: 1px 4px;
     font: 600 12px var(--mono);
+  }
+  /* the anvil the weld needs at least: the card's old tier badge, smaller */
+  .anvil {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 6px;
+    padding: 2px 6px 2px 4px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--bg);
+  }
+  .anvil b {
+    font: 700 12px/1 var(--mono);
+    color: var(--fg);
   }
   .inputs {
     display: flex;
