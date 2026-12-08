@@ -97,6 +97,13 @@
       ? (isWeld(g) ? g.inputs : [g.input]).map((i) => nameIn(i.kind ?? i.name, currentLocale())).join(' + ')
       : fallback
   }
+  const goalOptions = $derived(
+    datasetState.dataset
+      ? goalsOf(datasetState.dataset).filter(
+          (g) => g.id === view.steps.find((s) => s.isGoal)?.id || siblings.some((s) => s.id === g.id),
+        )
+      : [],
+  )
   function goalVariant(id: string) {
     const d = datasetState.dataset
     const g = d && goalsOf(d).find((g) => g.id === id)
@@ -178,16 +185,15 @@
             {seed}
             done={done[step.id] ?? 0}
             onmark={(n) => (done[step.id] = n)}
-            single={view.steps.length === 1}
           />{:else}<WeldStep {step} />{/if}
         {#if step.isGoal && siblings.length}<div class="variants">
-            <button type="button" class="selected" aria-pressed="true">
-              {nameIn(goalName, currentLocale())}<small>{goalVariant(step.id)}</small>
-            </button>{#each siblings as sibling (sibling.id)}<button
+            {#each goalOptions as option (option.id)}<button
                 type="button"
-                onclick={() => onsibling(sibling.id)}
+                class:selected={option.id === step.id}
+                aria-pressed={option.id === step.id}
+                onclick={() => onsibling(option.id)}
               >
-                {nameIn(sibling.name, currentLocale())}<small>{goalVariant(sibling.id)}</small>
+                {nameIn(option.output.name, currentLocale())}<small>{goalVariant(option.id)}</small>
               </button>{/each}
           </div>
         {:else if !step.isGoal && step.options.length > 1}<div class="variants">
@@ -301,6 +307,7 @@
   }
   .step.weld {
     border-style: dashed;
+    border-color: var(--muted);
     background: none;
   }
   /* the goal stands out by a slightly lighter fill, not by a contrasting frame */
@@ -325,7 +332,7 @@
     min-width: 0;
     min-height: 44px;
     padding: 5px;
-    border: 0;
+    border: 1px solid transparent;
     background: var(--sunk);
     color: var(--muted);
     font-size: 12px;
@@ -336,7 +343,8 @@
     display: block;
   }
   .variants button.selected {
-    background: var(--line);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--panel));
     color: var(--fg);
   }
   .compact {

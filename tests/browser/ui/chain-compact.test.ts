@@ -45,6 +45,11 @@ test.each([360, 1280])(
       const sequences = bar.element().querySelectorAll('.seq.compact')
       expect(sequences).toHaveLength(2)
       expect(bar.element().querySelector('.legend')).toBeNull()
+      expect(bar.element().querySelector('[role="meter"]')).toBeNull()
+      for (const chip of bar.getByTestId('chip').elements()) {
+        expect(chip.getAttribute('title')).toBe(chip.getAttribute('aria-label'))
+        expect(chip.getAttribute('title')).toMatch(/[A-Za-z]+ [＋+−]/)
+      }
       for (const sequence of sequences) {
         expect(getComputedStyle(sequence).flexWrap).toBe('nowrap')
         expect(getComputedStyle(sequence).overflowX).toBe('auto')

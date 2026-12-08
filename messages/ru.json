@@ -186,5 +186,6 @@
       }
     }
   ],
+  "chain_work": "Работа {current}, цель {target}",
   "chain_target_details": "Цель {target}, подробности шага"
 }

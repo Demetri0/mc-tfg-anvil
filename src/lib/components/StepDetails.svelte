@@ -5,7 +5,8 @@
   import { currentLocale } from '../i18n/locale'
   import { parseRule } from '../core/rules'
   import { formatPlan } from '../core/solver'
-  import type { StepId } from '../core/steps'
+  import { stepValue, type StepId } from '../core/steps'
+  import { stepLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
   import RuleList from './RuleList.svelte'
@@ -32,6 +33,13 @@
 </script>
 
 <div class="details">
+  {#if plan}<ul class="legend">
+      {#each [...new Set(plan)] as hit (hit)}<li>
+          <Icon index={datasetState.dataset?.steps[hit]?.icon} size={24} />
+          <b>{stepValue(hit) > 0 ? '+' : '−'}{Math.abs(stepValue(hit))}</b>
+          {stepLabel[hit]()}
+        </li>{/each}
+    </ul>{/if}
   <RuleList {rules} tail={plan?.slice(-3).reverse() ?? null} />
   {#each step.inputs as input, i (i)}<div data-testid="card-input">
       {m.card_from()}
@@ -68,6 +76,22 @@
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
+  }
+  .legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend b {
+    font-family: var(--mono);
   }
   code {
     overflow-wrap: anywhere;

@@ -117,9 +117,14 @@ test('a variant rebuilds the earlier steps and clears marks', async () => {
   const app = await open('test:goal', d)
   await expect.element(app.getByTestId('chain')).toBeInTheDocument()
   await app.getByTestId('chip').first().click()
+  const variants = () => [...app.container.querySelectorAll<HTMLButtonElement>('.variants button')]
+  const order = variants().map((b) => b.textContent)
+  expect(variants().map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false'])
   await app.getByRole('button', { name: /from Wrought Iron Rod/ }).click()
   await expect.poll(() => app.getByTestId('chain-step').elements().length).toBe(3)
   expect(location.hash).toContain('via=')
+  expect(variants().map((b) => b.textContent)).toEqual(order)
+  expect(variants().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true'])
   expect(app.getByTestId('chain').element().querySelector('.chip.done')).toBeNull()
   expect(app.getByTestId('chain-step').elements()[0]!.getAttribute('data-id')).toBe(
     'tfc:anvil/wrought_iron_rod',
@@ -250,4 +255,104 @@ test('spare messages pluralize in both languages', async () => {
   ] as const) {
     expect(m.chain_spare({ count, item: '' }, { locale: 'ru' })).toBe(`${word}: ${count} шт. `)
   }
+})
+
+test.each(['light', 'dark'])(
+  'weld outlines stay dashed and stronger than the divider in %s',
+  async (theme) => {
+    document.documentElement.dataset.theme = theme
+    try {
+      const app = await open()
+      await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+      const row = app.container.querySelector('.step.weld')!
+      const probe = document.createElement('div')
+      probe.style.border = '1px solid var(--line)'
+      row.append(probe)
+      expect(getComputedStyle(row).borderTopStyle).toBe('dashed')
+      expect(getComputedStyle(row).borderTopColor).not.toBe(getComputedStyle(probe).borderTopColor)
+      probe.remove()
+    } finally {
+      delete document.documentElement.dataset.theme
+    }
+  },
+)
+
+test('every forge meter follows marked hits through completion', async () => {
+  const app = await open()
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  const rows = app
+    .getByTestId('chain-step')
+    .elements()
+    .filter((row) => row.querySelector('.chip'))
+  expect(rows).toHaveLength(2)
+  for (const row of rows) {
+    const meter = row.querySelector('[role="meter"]')!
+    expect(meter.getAttribute('aria-valuemin')).toBe('0')
+    expect(meter.getAttribute('aria-valuemax')).toBe('150')
+    expect(meter.getAttribute('aria-valuenow')).toBe('0')
+    expect((meter.querySelector('.marker') as HTMLElement).style.left).toBe('0%')
+    let work = 0
+    for (const tile of row.querySelectorAll<HTMLButtonElement>('.chip')) {
+      const value = Number(tile.querySelector('.v')!.textContent!.replace('−', '-'))
+      const count = Number(tile.querySelector('.x')?.textContent?.replace('×', '') ?? 1)
+      for (let i = 0; i < count; i++) {
+        await userEvent.click(tile)
+        work += value
+        expect(meter.getAttribute('aria-valuenow')).toBe(String(work))
+        expect(meter.getAttribute('aria-valuetext')).toBe(
+          `Work ${work} of target ${row.querySelector('[data-testid="target"]')!.textContent}`,
+        )
+      }
+    }
+    expect(work).toBe(Number(row.querySelector('[data-testid="target"]')!.textContent))
+    expect(meter.classList.contains('complete')).toBe(true)
+    expect(getComputedStyle(meter.querySelector('.fill')!).backgroundColor).toBe(
+      getComputedStyle(meter.querySelector('.notch')!).backgroundColor,
+    )
+  }
+})
+
+test('chip tooltips and tap-open details share the hit legend', async () => {
+  const app = await open()
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  const card = app.getByTestId('chain').element()
+  expect(card.querySelector('.legend')).toBeNull()
+  const row = card.querySelector('.step:not(.weld)')!
+  const button = row.querySelector<HTMLButtonElement>('.target')!
+  expect(button.getAttribute('aria-expanded')).toBe('false')
+  expect(button.querySelector('.chevron')?.textContent).toBe('▾')
+  await userEvent.click(button)
+  expect(button.getAttribute('aria-expanded')).toBe('true')
+  expect(button.querySelector('.chevron')?.classList.contains('open')).toBe(true)
+  const legend = row.querySelectorAll('.details .legend li')
+  expect(legend.length).toBe(
+    new Set([...row.querySelectorAll('.chip')].map((c) => c.getAttribute('title')!.replace(/ ×\d+$/, '')))
+      .size,
+  )
+  for (const chip of row.querySelectorAll('.chip')) {
+    expect(chip.getAttribute('title')).toBe(chip.getAttribute('aria-label'))
+    const name = chip.getAttribute('title')!.split(/ [＋+−]/)[0]!
+    expect([...legend].some((li) => li.textContent!.includes(name) && li.querySelector('b'))).toBe(true)
+  }
+  await userEvent.click(button)
+  expect(button.getAttribute('aria-expanded')).toBe('false')
+  expect(row.querySelector('.legend')).toBeNull()
+})
+
+test('goal variants keep dataset order, equal geometry and exclusive selection', async () => {
+  const app = await open('tfc:anvil/wrought_iron_bolt_from_rod')
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  const options = () => [...app.container.querySelectorAll<HTMLButtonElement>('.variants button')]
+  const before = options().map((b) => b.textContent)
+  const geometry = options().map((b) => [b.getBoundingClientRect().width, b.getBoundingClientRect().height])
+  const selected = options().findIndex((b) => b.getAttribute('aria-pressed') === 'true')
+  const next = options().findIndex((b) => b.getAttribute('aria-pressed') === 'false')
+  expect(next).toBeGreaterThanOrEqual(0)
+  await userEvent.click(options()[next]!)
+  await expect.poll(() => options()[next]?.getAttribute('aria-pressed')).toBe('true')
+  expect(options()[selected]!.getAttribute('aria-pressed')).toBe('false')
+  expect(options().map((b) => b.textContent)).toEqual(before)
+  expect(options().map((b) => [b.getBoundingClientRect().width, b.getBoundingClientRect().height])).toEqual(
+    geometry,
+  )
 })

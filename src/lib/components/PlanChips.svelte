@@ -16,7 +16,7 @@
     plan: StepId[]
     done: number
     onmark: (done: number) => void
-    /** one scrollable row of smaller chips, without the legend (the sticky compact card) */
+    /** one scrollable row of smaller chips (the sticky compact card) */
     compact?: boolean
   } = $props()
 
@@ -29,7 +29,6 @@
     })
     return out
   })
-  const used = $derived([...new Set(plan)])
   const sg = (v: number) => (v > 0 ? '+' : '−') + Math.abs(v)
 
   function tap(start: number, n: number) {
@@ -47,6 +46,7 @@
       class:done={done >= g.start + g.n}
       type="button"
       data-testid="chip"
+      title="{stepLabel[g.step]()} {sg(stepValue(g.step))}{g.n > 1 ? ` ×${g.n}` : ''}"
       aria-label="{stepLabel[g.step]()} {sg(stepValue(g.step))}{g.n > 1 ? ` ×${g.n}` : ''}"
       onclick={() => tap(g.start, g.n)}
     >
@@ -61,13 +61,6 @@
     </button>
   {/each}
 </div>
-{#if !compact}
-  <ul class="legend">
-    {#each used as s (s)}
-      <li><b>{sg(stepValue(s))}</b> {stepLabel[s]()}</li>
-    {/each}
-  </ul>
-{/if}
 
 <style>
   .seq {
@@ -152,20 +145,5 @@
   }
   .dot.on {
     opacity: 0.9;
-  }
-  .legend {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .legend b {
-    color: var(--fg);
-    font-family: var(--mono);
-    font-weight: 600;
   }
 </style>

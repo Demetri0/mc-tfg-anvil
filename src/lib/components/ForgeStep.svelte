@@ -4,6 +4,7 @@
   import { currentLocale } from '../i18n/locale'
   import { computeTarget } from '../core/target'
   import { parseRule } from '../core/rules'
+  import { stepValue } from '../core/steps'
   import { solve } from '../core/solver'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
@@ -14,13 +15,11 @@
     seed,
     done,
     onmark,
-    single = false,
   }: {
     step: StepView
     seed: bigint
     done: number
     onmark: (n: number) => void
-    single?: boolean
   } = $props()
   const target = $derived(computeTarget(seed, step.id))
   const plan = $derived(
@@ -29,6 +28,8 @@
       step.rules.map(parseRule).filter((r) => r !== null),
     ),
   )
+  const current = $derived(plan?.slice(0, done).reduce((work, hit) => work + stepValue(hit), 0) ?? 0)
+  const complete = $derived(!!plan && done === plan.length && current === target)
   let details = $state(false)
 </script>
 
@@ -42,10 +43,25 @@
     aria-expanded={details}
     onclick={() => (details = !details)}
   >
-    <i></i><b data-testid="target">{target}</b>
+    <i></i><b data-testid="target">{target}</b><span class="chevron" class:open={details} aria-hidden="true">
+      ▾
+    </span>
   </button>
 </div>
-{#if single}<div class="track"><i style:left="{(target / 150) * 100}%"></i></div>{/if}
+<div
+  class="track"
+  class:complete
+  role="meter"
+  aria-label={m.chain_work({ current, target })}
+  aria-valuemin="0"
+  aria-valuemax="150"
+  aria-valuenow={current}
+  aria-valuetext={m.chain_work({ current, target })}
+>
+  <span class="fill" style:width="{(current / 150) * 100}%"></span>
+  <span class="notch" style:left="{(target / 150) * 100}%"></span>
+  <span class="marker" style:left="{(current / 150) * 100}%"></span>
+</div>
 {#if plan}<PlanChips {plan} {done} {onmark} />{:else}<p class="err">{m.no_plan()}</p>{/if}
 {#if details}<StepDetails {step} {plan} />{/if}
 
@@ -80,6 +96,21 @@
     cursor: pointer;
     padding: 0 2px;
   }
+  .target:hover,
+  .target:focus-visible {
+    background: var(--line);
+  }
+  .target {
+    border-radius: 6px;
+    color: var(--fg);
+  }
+  .chevron {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .chevron.open {
+    transform: rotate(180deg);
+  }
   .target b {
     font: 700 25px var(--mono);
   }
@@ -96,10 +127,33 @@
     background: var(--line);
     margin: 4px 0 8px;
   }
-  .track i {
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--muted);
+    border-radius: inherit;
+  }
+  .notch,
+  .marker {
     position: absolute;
-    top: -3px;
-    height: 10px;
+    transform: translateX(-50%);
+  }
+  .notch {
+    top: -4px;
+    width: 3px;
+    height: 12px;
+    background: var(--pos);
+  }
+  .marker {
+    top: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fg);
+  }
+  .complete .fill,
+  .complete .marker {
+    background: var(--pos);
   }
   .err {
     color: var(--neg);

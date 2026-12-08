@@ -177,5 +177,6 @@
       }
     }
   ],
+  "chain_work": "Work {current} of target {target}",
   "chain_target_details": "Target {target}, step details"
 }
