@@ -123,6 +123,9 @@
     background: var(--pos-bg);
     color: var(--pos);
   }
+  .tile :global(.ico) {
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 90%)) drop-shadow(0 0 1px rgb(0 0 0 / 80%));
+  }
   button.tile {
     cursor: pointer;
     touch-action: manipulation;

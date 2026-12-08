@@ -160,5 +160,32 @@ export function chainDataset(): Dataset {
   forge('bolt_from_ingot', ingot, bolt, 8)
   forge('bolt_from_rod', rod, bolt, 4)
   for (const r of d.recipes) r.metal = 'wrought_iron'
+  const russian: Record<string, string> = {
+    'Wrought Iron': 'Кованое железо',
+    'Wrought Iron Anvil': 'Наковальня из кованого железа',
+    'Raw Iron Bloom': 'Сырая железная крица',
+    'Refined Iron Bloom': 'Очищенная железная крица',
+    'Wrought Iron Ingot': 'Слиток кованого железа',
+    'Wrought Iron Rod': 'Стержень из кованого железа',
+    'Wrought Iron double ingot': 'Двойной слиток из кованого железа',
+    'Wrought Iron sheet': 'Лист кованого железа',
+    'Wrought Iron double sheet': 'Двойной лист кованого железа',
+    'Wrought Iron unfinished chestplate': 'Незаконченный кованый нагрудник',
+    'Wrought Iron chestplate': 'Кованый нагрудник',
+    'Wrought Iron shield': 'Щит из кованого железа',
+    'Wrought Iron bolt': 'Болт из кованого железа',
+    double_ingot: 'Двойной слиток',
+    double_plate: 'Двойной лист',
+    chestplate: 'Нагрудник',
+  }
+  function localize(value: unknown): void {
+    if (!value || typeof value !== 'object') return
+    const object = value as Record<string, unknown>
+    if (typeof object.en === 'string') {
+      if (!russian[object.en]) throw new Error(`Missing Russian chain name: ${object.en}`)
+      object.ru = russian[object.en]
+    } else for (const child of Object.values(object)) localize(child)
+  }
+  localize(d)
   return d
 }

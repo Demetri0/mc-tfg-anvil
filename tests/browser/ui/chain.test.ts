@@ -55,9 +55,22 @@ test('Russian chestplate at 360 px has no horizontal overflow', async () => {
     const app = await open('tfc:welding/wrought_iron_chestplate', chainDataset(), 'ru')
     await expect.element(app.getByTestId('chain')).toBeInTheDocument()
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360)
-    const tiles = app.getByTestId('hit-tiles').first()
-    expect((tiles.element() as HTMLElement).style.getPropertyValue('--cols')).toBe('6')
-    for (const tile of tiles.getByRole('button').elements()) {
+    const card = app.getByTestId('chain').element()
+    for (const name of [
+      'Кованый нагрудник',
+      'Незаконченный кованый нагрудник',
+      'Двойной лист кованого железа',
+      'Лист кованого железа',
+      'Двойной слиток из кованого железа',
+      'Слиток кованого железа',
+      'Кованое железо',
+    ]) {
+      expect(card.textContent).toContain(name)
+    }
+    for (const grid of app.getByTestId('hit-tiles').elements()) {
+      expect((grid as HTMLElement).style.getPropertyValue('--cols')).toBe('6')
+    }
+    for (const tile of card.querySelectorAll('button')) {
       expect(tile.getBoundingClientRect().width).toBeGreaterThanOrEqual(44)
       expect(tile.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
     }
@@ -66,14 +79,32 @@ test('Russian chestplate at 360 px has no horizontal overflow', async () => {
   }
 })
 
-test('marking a tile changes no other element classes', async () => {
+test('marking later tiles and undoing affect only their own step', async () => {
   const app = await open()
   await expect.element(app.getByTestId('chain')).toBeInTheDocument()
-  const elements = [...app.getByTestId('chain').element().querySelectorAll('*')]
-  const before = elements.map((e) => e.className)
-  const tile = app.getByTestId('hit-tiles').first().getByRole('button').first()
-  await tile.click()
-  expect(elements.filter((e, i) => e.className !== before[i])).toEqual([tile.element()])
+  const card = app.getByTestId('chain').element()
+  expect(card.querySelector('.meta')?.textContent).toBe('Wrought Iron · T2')
+  const steps = app.getByTestId('chain-step').elements()
+  for (const step of steps.filter((s) => s.querySelector('.tile'))) {
+    const untouched = [
+      card.querySelector('header')!,
+      app.getByTestId('chain-need').element(),
+      ...steps.filter((s) => s !== step),
+    ]
+    const before = untouched.map((e) => e.outerHTML)
+    const tiles = [...step.querySelectorAll<HTMLButtonElement>('.tile')]
+    expect(tiles.length).toBeGreaterThan(1)
+    const later = tiles[1]!
+    for (let n = 0; n < 30 && !later.classList.contains('done'); n++) {
+      await userEvent.click(later)
+      expect(untouched.map((e) => e.outerHTML)).toEqual(before)
+    }
+    expect(later.classList.contains('done')).toBe(true)
+    expect(tiles[0]!.classList.contains('done')).toBe(true)
+    await userEvent.click(tiles[0]!)
+    expect(tiles.every((tile) => !tile.classList.contains('done'))).toBe(true)
+    expect(untouched.map((e) => e.outerHTML)).toEqual(before)
+  }
 })
 
 test('a variant rebuilds the earlier steps and clears marks', async () => {

@@ -108,8 +108,9 @@
     <div class="name">
       <b data-testid="card-title">{nameIn(goalName, currentLocale())}</b>
       <div class="meta">
-        {metalName ? nameIn(metalName, currentLocale()) : ''}{#if tier !== undefined}
-          · {m.card_tier_plus({ tier }).replace('+', '')}{/if}
+        {metalName ? nameIn(metalName, currentLocale()) : ''}{#if tier !== undefined}{metalName
+            ? ' · '
+            : ''}{m.tier_short({ tier })}{/if}
       </div>
     </div>
     <div class="quantity">
@@ -252,7 +253,8 @@
     border: 0;
     background: none;
     cursor: pointer;
-    font: 600 16px var(--mono);
+    color: var(--fg);
+    font: 700 24px var(--mono);
   }
   .quantity input {
     width: 54px;

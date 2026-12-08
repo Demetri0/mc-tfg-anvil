@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte'
   import type { StepView } from '../data/chain-view'
   import { nameIn } from '../data/schema'
   import { currentLocale } from '../i18n/locale'
@@ -15,11 +16,15 @@
   const anvil = $derived(datasetState.dataset?.anvils?.[String(goal?.tier)])
   const rules = $derived(step.rules.map(parseRule).filter((r) => r !== null))
   let copied = $state(false)
+  let resetCopy: ReturnType<typeof setTimeout> | undefined
+  onDestroy(() => clearTimeout(resetCopy))
   async function copy() {
     if (!plan) return
     try {
       await navigator.clipboard.writeText(formatPlan(plan))
       copied = true
+      clearTimeout(resetCopy)
+      resetCopy = setTimeout(() => (copied = false), 1200)
     } catch {
       /* Clipboard may be unavailable. */
     }

@@ -1,6 +1,6 @@
 import { page, userEvent } from 'vitest/browser'
 import { computeTarget } from '../../../src/lib/core/target'
-import { minimalDataset } from '../../fixtures/datasets'
+import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 import targets from '../../fixtures/targets/seed_-7347267541319917241.txt?raw'
 import { renderApp, type Setup } from '../helpers'
 
@@ -70,17 +70,40 @@ test('switching the seed updates the target and resets progress', async () => {
   expect(app.getByTestId('hit-tiles').element().querySelector('.done')).toBeNull()
 })
 
-test('copy puts the hit plan on the clipboard as short text', async () => {
-  const writeText = vi.fn(async (_: string) => {})
-  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
-  const app = await openPickaxe()
-  await app.getByRole('button', { name: 'Step details' }).click()
-  await app.getByRole('button', { name: 'Copy hits' }).click()
-  await expect.poll(() => writeText.mock.calls.length).toBe(1)
-  const copied = writeText.mock.calls[0]![0]
-  expect(copied).toMatch(/^[+-]\d+(x\d+)?( [+-]\d+(x\d+)?)*$/)
-  await expect.element(app.getByRole('button', { name: 'Copied' })).toBeInTheDocument()
-})
+test.each(['single', 'intermediate'] as const)(
+  'copy matches the displayed %s step and success resets',
+  async (kind) => {
+    const writeText = vi.fn(async (_: string) => {})
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    const app =
+      kind === 'single'
+        ? await openPickaxe()
+        : await renderApp({
+            dataset: chainDataset(),
+            hash: '#/r/tfc:anvil/wrought_iron_shield?seed=12345',
+            locale: 'en',
+          })
+    await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+    const step = app
+      .getByTestId('chain-step')
+      .elements()
+      .find((s) => s.querySelector('.tile'))!
+    const displayed = [...step.querySelectorAll('.tile')]
+      .map((tile) => {
+        const value = tile.querySelector('.value')!.textContent!.replace('−', '-')
+        const count = tile.querySelector('.band')!.textContent!.trim().replace('×', 'x')
+        return value + count
+      })
+      .join(' ')
+    await userEvent.click(step.querySelector<HTMLButtonElement>('.target')!)
+    await app.getByRole('button', { name: 'Copy hits' }).click()
+    await expect.poll(() => writeText.mock.calls.length).toBe(1)
+    expect(writeText.mock.calls[0]![0]).toMatch(/^[+-]\d+(x\d+)?( [+-]\d+(x\d+)?)*$/)
+    expect(writeText.mock.calls[0]![0]).toBe(displayed)
+    await expect.element(app.getByRole('button', { name: 'Copied' })).toBeInTheDocument()
+    await expect.element(app.getByRole('button', { name: 'Copy hits' })).toBeInTheDocument()
+  },
+)
 
 test('the recipe id is shown but has no copy button', async () => {
   const app = await openPickaxe()
