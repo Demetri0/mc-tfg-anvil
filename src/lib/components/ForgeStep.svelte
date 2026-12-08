@@ -7,21 +7,19 @@
   import { solve } from '../core/solver'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
-  import HitTiles from './HitTiles.svelte'
+  import PlanChips from './PlanChips.svelte'
   import StepDetails from './StepDetails.svelte'
   let {
     step,
     seed,
     done,
     onmark,
-    cols,
     single = false,
   }: {
     step: StepView
     seed: bigint
     done: number
     onmark: (n: number) => void
-    cols: number
     single?: boolean
   } = $props()
   const target = $derived(computeTarget(seed, step.id))
@@ -48,7 +46,7 @@
   </button>
 </div>
 {#if single}<div class="track"><i style:left="{(target / 150) * 100}%"></i></div>{/if}
-{#if plan}<HitTiles {plan} {done} {onmark} {cols} size="full" />{:else}<p class="err">{m.no_plan()}</p>{/if}
+{#if plan}<PlanChips {plan} {done} {onmark} />{:else}<p class="err">{m.no_plan()}</p>{/if}
 {#if details}<StepDetails {step} {plan} />{/if}
 
 <style>

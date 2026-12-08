@@ -38,7 +38,7 @@ test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
   await expect(page.getByTestId('target')).toHaveText(String(target))
   await noHorizontalOverflow(page)
 
-  const chips = page.getByTestId('chain').locator('button.tile')
+  const chips = page.getByTestId('chain').locator('button.chip')
   for (const box of await chips.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
     expect(box.width).toBeGreaterThanOrEqual(44)
     expect(box.height).toBeGreaterThanOrEqual(44)
@@ -325,13 +325,13 @@ async function withSeed(page: Page) {
   })
 }
 
-test('scrolling past the chain shows display-only sticky rows with shared progress', async ({ page }) => {
+test('scrolling past the chain shows tappable sticky rows with shared progress', async ({ page }) => {
   await withSeed(page)
   await page.goto('./#/r/tfg:anvil/black_bronze_spindle_head?seed=1')
   await expect(page.getByTestId('card-title')).toBeVisible()
   await expect(page.getByTestId('card-compact')).toHaveCount(0)
   const full = page.getByTestId('chain')
-  const tile = full.locator('button.tile').first()
+  const tile = full.locator('button.chip').first()
   for (let n = 0; n < 30 && !(await tile.getAttribute('class'))!.includes('done'); n++) await tile.click()
   const targets = await full.getByTestId('target').allTextContents()
   const ids = await full
@@ -351,8 +351,10 @@ test('scrolling past the chain shows display-only sticky rows with shared progre
   expect(
     await bar.getByTestId('compact-step').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-id'))),
   ).toEqual(ids)
-  await expect(bar.locator('button')).toHaveCount(0)
-  await expect(bar.locator('.tile').first()).toHaveClass(/done/)
+  await expect(bar.getByTestId('chip').first()).toHaveClass(/done/)
+  await bar.getByTestId('chip').first().click()
+  await expect(full.getByTestId('chip').first()).not.toHaveClass(/done/)
+  await expect(bar.getByTestId('chip').first()).not.toHaveClass(/done/)
   const cardBox = (await full.boundingBox())!
   const barBox = (await bar.boundingBox())!
   expect(barBox.x).toBeCloseTo(cardBox.x)

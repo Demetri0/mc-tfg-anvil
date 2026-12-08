@@ -23,7 +23,7 @@ async function open() {
 }
 
 test.each([360, 1280])(
-  'compact chain at %i px preserves all steps without names or controls',
+  'compact chain at %i px preserves all steps with tappable chips and no names',
   async (width) => {
     await page.viewport(width, 740)
     try {
@@ -40,17 +40,17 @@ test.each([360, 1280])(
       )
       expect(rows).toHaveLength(4)
       expect(bar.element().querySelectorAll('.weld')).toHaveLength(2)
-      expect(bar.element().querySelectorAll('button, [tabindex]')).toHaveLength(0)
+      expect(bar.getByTestId('chip').elements().length).toBeGreaterThan(0)
       expect(bar.element().textContent).not.toMatch(/Wrought|shield|plate|Need|Flux/)
-      const grids = bar.getByTestId('hit-tiles').elements()
-      expect(grids).toHaveLength(2)
-      for (const grid of grids) {
-        expect((grid as HTMLElement).style.getPropertyValue('--cols')).toBe(width === 360 ? '8' : '12')
-        expect(grid.getBoundingClientRect().right).toBeCloseTo(
-          bar.element().getBoundingClientRect().right - 9,
-          0,
-        )
-        expect(grid.scrollWidth).toBeLessThanOrEqual(grid.clientWidth)
+      const sequences = bar.element().querySelectorAll('.seq.compact')
+      expect(sequences).toHaveLength(2)
+      expect(bar.element().querySelector('.legend')).toBeNull()
+      for (const sequence of sequences) {
+        expect(getComputedStyle(sequence).flexWrap).toBe('nowrap')
+        expect(getComputedStyle(sequence).overflowX).toBe('auto')
+        for (const chip of sequence.querySelectorAll('[data-testid="chip"]')) {
+          expect(chip.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
+        }
       }
       for (const target of bar.getByTestId('compact-target').elements()) {
         const item = target.closest('.step')!.querySelector('.item')!
@@ -70,15 +70,23 @@ test.each([360, 1280])(
   },
 )
 
-test('marking a full-view tile dims the same compact tile only', async () => {
+test('marking a full-view chip dims the same compact chip only', async () => {
   const app = await open()
-  const tiles = app.getByTestId('hit-tiles').first().element().querySelectorAll<HTMLButtonElement>('button')
+  const tiles = app.getByTestId('chain').element().querySelectorAll<HTMLButtonElement>('[data-testid="chip"]')
   for (let n = 0; n < 30 && !tiles[0]!.classList.contains('done'); n++) await userEvent.click(tiles[0]!)
   await scrollTo(2000)
   const bar = app.getByTestId('card-compact')
   await expect.element(bar).toBeVisible()
-  expect(bar.getByTestId('hit-tiles').first().element().querySelector('.tile.done')).not.toBeNull()
-  expect(bar.getByTestId('hit-tiles').last().element().querySelector('.done')).toBeNull()
+  expect(bar.element().querySelector('.chip.done')).not.toBeNull()
+  expect(bar.getByTestId('compact-step').last().element().querySelector('.done')).toBeNull()
+  await bar.getByTestId('chip').first().click()
+  expect(tiles[0]!.classList.contains('done')).toBe(false)
+  const compactLast = bar.getByTestId('chip').last()
+  for (let n = 0; n < 30 && !compactLast.element().classList.contains('done'); n++) {
+    await compactLast.click()
+  }
+  const fullLast = app.getByTestId('chain').getByTestId('chip').last()
+  expect(fullLast.element().classList.contains('done')).toBe(true)
 })
 
 test('a jump from below the viewport to above it updates the compact watcher', async () => {

@@ -14,7 +14,7 @@ Built ideas are recorded below; new ideas get a design and a plan before impleme
 
 Remaining open points:
 
-- Compact tiles are display-only and reflect full-card marks. The owner may revisit marking from compact rows.
+- The card and compact view use the existing PlanChips chips; compact chips are tappable and share full-card marks (owner’s decision, 2026-12-08).
 - Better Russian names for weld inputs and intermediate items remain a separate data task.
 - Casting, alloying, bloomery costs and machine alternatives are outside the current chain graph.
 - Reusing one chain's spares in another chain is not implemented.

@@ -46,7 +46,7 @@ test('an unsolvable step shows no-plan while the other steps still render', asyn
   const app = await open(undefined, d)
   await expect.element(app.getByText('No hit order meets these rules.')).toBeInTheDocument()
   expect(app.getByTestId('chain-step').elements()).toHaveLength(4)
-  expect(app.getByTestId('hit-tiles').elements()).toHaveLength(1)
+  expect(app.container.querySelectorAll('.seq')).toHaveLength(1)
 })
 
 test('Russian chestplate at 360 px has no horizontal overflow', async () => {
@@ -67,9 +67,6 @@ test('Russian chestplate at 360 px has no horizontal overflow', async () => {
     ]) {
       expect(card.textContent).toContain(name)
     }
-    for (const grid of app.getByTestId('hit-tiles').elements()) {
-      expect((grid as HTMLElement).style.getPropertyValue('--cols')).toBe('6')
-    }
     for (const tile of card.querySelectorAll('button')) {
       expect(tile.getBoundingClientRect().width).toBeGreaterThanOrEqual(44)
       expect(tile.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
@@ -85,14 +82,14 @@ test('marking later tiles and undoing affect only their own step', async () => {
   const card = app.getByTestId('chain').element()
   expect(card.querySelector('.meta')?.textContent).toBe('Wrought Iron · T2')
   const steps = app.getByTestId('chain-step').elements()
-  for (const step of steps.filter((s) => s.querySelector('.tile'))) {
+  for (const step of steps.filter((s) => s.querySelector('.chip'))) {
     const untouched = [
       card.querySelector('header')!,
       app.getByTestId('chain-need').element(),
       ...steps.filter((s) => s !== step),
     ]
     const before = untouched.map((e) => e.outerHTML)
-    const tiles = [...step.querySelectorAll<HTMLButtonElement>('.tile')]
+    const tiles = [...step.querySelectorAll<HTMLButtonElement>('.chip')]
     expect(tiles.length).toBeGreaterThan(1)
     const later = tiles[1]!
     for (let n = 0; n < 30 && !later.classList.contains('done'); n++) {
@@ -119,11 +116,11 @@ test('a variant rebuilds the earlier steps and clears marks', async () => {
   d.items['test:goal'] = { name: { en: 'Goal' }, metal: 'wrought_iron' }
   const app = await open('test:goal', d)
   await expect.element(app.getByTestId('chain')).toBeInTheDocument()
-  await app.getByTestId('hit-tiles').first().getByRole('button').first().click()
+  await app.getByTestId('chip').first().click()
   await app.getByRole('button', { name: /from Wrought Iron Rod/ }).click()
   await expect.poll(() => app.getByTestId('chain-step').elements().length).toBe(3)
   expect(location.hash).toContain('via=')
-  expect(app.getByTestId('chain').element().querySelector('.tile.done')).toBeNull()
+  expect(app.getByTestId('chain').element().querySelector('.chip.done')).toBeNull()
   expect(app.getByTestId('chain-step').elements()[0]!.getAttribute('data-id')).toBe(
     'tfc:anvil/wrought_iron_rod',
   )
@@ -134,14 +131,14 @@ test('a variant rebuilds the earlier steps and clears marks', async () => {
 
 test('quantity editing clamps to 999 and changing quantity clears marks', async () => {
   const app = await open()
-  await app.getByTestId('hit-tiles').first().getByRole('button').first().click()
+  await app.getByTestId('chip').first().click()
   await app.getByRole('button', { name: 'Quantity', exact: true }).click()
   const input = app.getByRole('spinbutton', { name: 'Quantity' })
   await input.fill('1200')
   await userEvent.keyboard('{Enter}')
   await expect.element(app.getByRole('button', { name: 'Increase quantity' })).toBeDisabled()
   expect(app.stores.appState.chain.quantity).toBe(999)
-  expect(app.getByTestId('chain').element().querySelector('.tile.done')).toBeNull()
+  expect(app.getByTestId('chain').element().querySelector('.chip.done')).toBeNull()
 })
 
 test('search opens a weld goal as a full chain', async () => {
@@ -173,7 +170,7 @@ test('sibling keeps twenty bolts in one history entry', async () => {
 
 test('quantity keyboard changes preserve focus and details and clear marks', async () => {
   const app = await open()
-  await app.getByTestId('hit-tiles').first().getByRole('button').first().click()
+  await app.getByTestId('chip').first().click()
   await expect.element(app.getByTestId('target').first()).toBeInTheDocument()
   const target = app.getByTestId('target').first().element().closest('button')!
   await userEvent.click(target)
@@ -183,7 +180,7 @@ test('quantity keyboard changes preserve focus and details and clear marks', asy
   expect(document.activeElement).toBe(increase)
   expect(app.stores.appState.chain.quantity).toBe(3)
   expect(target.getAttribute('aria-expanded')).toBe('true')
-  expect(app.getByTestId('chain').element().querySelector('.tile.done')).toBeNull()
+  expect(app.getByTestId('chain').element().querySelector('.chip.done')).toBeNull()
 })
 
 test('target accessible name includes its number', async () => {

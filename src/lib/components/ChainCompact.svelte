@@ -1,22 +1,22 @@
 <script lang="ts">
-  import { MediaQuery } from 'svelte/reactivity'
   import type { ChainView } from '../data/chain-view'
   import { parseRule } from '../core/rules'
   import { solve } from '../core/solver'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
-  import HitTiles from './HitTiles.svelte'
+  import PlanChips from './PlanChips.svelte'
 
   let {
     view,
     targets,
     done,
+    onmark,
   }: {
     view: ChainView
     targets: Record<string, number>
+    onmark: (id: string, n: number) => void
     done: Record<string, number>
   } = $props()
-  const narrow = new MediaQuery('max-width: 720px')
 </script>
 
 <div class="chain-compact">
@@ -24,7 +24,7 @@
     <div class="step" class:weld={step.kind === 'weld'} data-testid="compact-step" data-id={step.id}>
       <div class="item">
         <Icon index={step.icon} size={22} />
-        {#if step.times > 1}<b class="count">{m.hit_tile_count({ count: step.times })}</b>{/if}
+        {#if step.times > 1}<b class="count">×{step.times}</b>{/if}
       </div>
       <div class="target-column">
         {#if step.kind === 'forge'}<b class="target" data-testid="compact-target">{targets[step.id]}</b>{/if}
@@ -34,11 +34,11 @@
           targets[step.id]!,
           step.rules.map(parseRule).filter((r) => r !== null),
         )}
-        {#if plan}<HitTiles
+        {#if plan}<PlanChips
             {plan}
             done={done[step.id] ?? 0}
-            cols={narrow.current ? 8 : 12}
-            size="compact"
+            compact
+            onmark={(n) => onmark(step.id, n)}
           />{:else}<span>{m.no_plan()}</span>{/if}
       {:else}
         <div class="inputs" aria-label={m.chain_weld_step()}>

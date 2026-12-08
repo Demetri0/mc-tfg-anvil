@@ -128,9 +128,6 @@
       }
     }
   ],
-  "hit_tile_label": "{step} {value} ×{count}",
-  "hit_tile_count": "×{count}",
-  "hit_tiles_continuation": "↳",
   "chain_need": "Нужно",
   "chain_welds": [
     {

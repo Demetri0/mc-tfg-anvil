@@ -56,7 +56,7 @@ test('switching the seed updates the target and resets progress', async () => {
     { input: SEED, name: 'A' },
     { input: '12345', name: 'B' },
   ])
-  await app.getByTestId('hit-tiles').first().getByRole('button').first().click()
+  await app.getByTestId('chip').first().click()
   await app.getByRole('button', { name: 'Menu' }).click()
   const menu = page.getByRole('dialog', { name: 'Menu' })
   await menu.getByRole('listitem').nth(1).getByRole('button', { name: /^Use/ }).click()
@@ -64,7 +64,7 @@ test('switching the seed updates the target and resets progress', async () => {
   await expect
     .element(app.getByTestId('target'))
     .toHaveTextContent(String(computeTarget(12345n, 'tfc:anvil/copper_pickaxe_head')))
-  expect(app.getByTestId('hit-tiles').element().querySelector('.done')).toBeNull()
+  expect(app.getByTestId('chain').element().querySelector('.done')).toBeNull()
 })
 
 test.each(['single', 'intermediate'] as const)(
@@ -84,11 +84,11 @@ test.each(['single', 'intermediate'] as const)(
     const step = app
       .getByTestId('chain-step')
       .elements()
-      .find((s) => s.querySelector('.tile'))!
-    const displayed = [...step.querySelectorAll('.tile')]
+      .find((s) => s.querySelector('.chip'))!
+    const displayed = [...step.querySelectorAll('.chip')]
       .map((tile) => {
-        const value = tile.querySelector('.value')!.textContent!.replace('−', '-')
-        const count = tile.querySelector('.band')!.textContent!.trim().replace('×', 'x')
+        const value = tile.querySelector('.v')!.textContent!.replace('−', '-')
+        const count = (tile.querySelector('.x')?.textContent ?? '').trim().replace('×', 'x')
         return value + count
       })
       .join(' ')
@@ -122,7 +122,7 @@ test('the wake lock is not released between hits', async () => {
   // Regression (review M-3): every chip tap released and re-requested the screen lock.
   const app = await openPickaxe()
   wake.calls.length = 0
-  const chips = app.getByTestId('hit-tiles').first().getByRole('button')
+  const chips = app.getByTestId('chip')
   await chips.first().click()
   await chips.nth(1).click()
   const afterFirstHit = wake.calls.slice(wake.calls.indexOf(true))
@@ -131,6 +131,19 @@ test('the wake lock is not released between hits', async () => {
 })
 
 describe('compact sticky card', () => {
+  test('marking a chip in the compact bar marks the same chip on the card', async () => {
+    const app = await scrollable()
+    window.scrollTo(0, 2000)
+    const bar = app.getByTestId('card-compact')
+    await expect.element(bar).toBeVisible()
+    const compactChip = bar.getByTestId('chip').last()
+    await compactChip.click()
+    await expect.element(app.getByTestId('chain').getByTestId('chip').last()).toHaveClass(/done/)
+    await compactChip.click()
+    await expect.element(app.getByTestId('chain').getByTestId('chip').last()).not.toHaveClass(/done/)
+    window.scrollTo(0, 0)
+  })
+
   /** room to scroll the card away: the fixture's page is short */
   async function scrollable() {
     const app = await openPickaxe()
@@ -150,7 +163,7 @@ describe('compact sticky card', () => {
     await expect
       .element(bar.getByTestId('compact-target'))
       .toHaveTextContent(await text(app.getByTestId('target')))
-    expect(bar.element().querySelectorAll('.tile').length).toBeGreaterThan(0)
+    expect(bar.element().querySelectorAll('.chip').length).toBeGreaterThan(0)
     // only the main info: no rules, no badges, no legend
     await expect.element(bar.getByTestId('card-input')).not.toBeInTheDocument()
     expect(bar.element().querySelector('.legend')).toBeNull()
@@ -173,9 +186,9 @@ test('target details contain the localized input, anvil and recipe id and close 
   await expect.element(app.getByTestId('card-input')).not.toBeInTheDocument()
 })
 
-test('tapping a marked tile undoes it', async () => {
+test('tapping a marked chip undoes it', async () => {
   const app = await openPickaxe()
-  const tile = app.getByTestId('hit-tiles').getByRole('button').last()
+  const tile = app.getByTestId('chip').last()
   for (let i = 0; i < 4 && !tile.element().classList.contains('done'); i++) await tile.click()
   expect(tile.element().classList.contains('done')).toBe(true)
   await tile.click()

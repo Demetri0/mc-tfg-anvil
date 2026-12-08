@@ -2,8 +2,8 @@
 
 Status: draft for review, 2026-12-08. Builder check done; owner answers folded in.
 
-Mockups (open in a browser): `assets/2026-12-08-crafting-chains/chain-mockup.html` (the card, screens a–g) and
-`assets/2026-12-08-crafting-chains/hit-tile.html` (the hit tile, grid mode 2 is the chosen one). Screenshots in
+Mockups (open in a browser): `assets/2026-12-08-crafting-chains/chain-mockup.html` (the card, screens a–g).
+The hit plan uses the existing PlanChips chips (owner’s decision, 2026-12-08). Screenshots in
 `assets/2026-12-08-crafting-chains/shots/`. The spike this builds on: branch `worktree-agent-aaf20cdec871e52b2`
 ("spike: chains approach A"), throwaway code but a working reference.
 
@@ -138,34 +138,27 @@ The chosen mockup is `chain-mockup.html`; screen letters below refer to it.
 2. One line "Нужно": base items with counts, welds, flux. A muted spare line when there are spares.
 3. The steps, each its own compact card, in working order, separated by a small ▼. No numbered rail on the left.
    - **Forging step:** item icon, short name, run count as a "×N" pill (only when N > 1), target on the right
-     (green marker + number, like the game). Below, the hit plan as tiles.
+     (green marker + number, like the game). Below, the hit plan as existing PlanChips chips.
    - **Weld step:** one line, dashed outline: output icon and name, ×N, on the right a small anvil glyph and the
-     two input icons. No tiles, no target.
+     two input icons. No hit chips, no target.
    - **Goal step:** the last card, with a lighter outline. No other accent.
    - **Variant switch:** a segmented control on the step it affects (a step before the goal), each part with its
      cost, e.g. "из слитка · 3 ковки · по 8" | "из стержня · 8 ковок · по 4"; the steps before it rebuild. On the
      goal step the same control switches to the sibling recipe as a new goal (screen b shows it there).
 4. Details that today's goal card shows (rules, recipe id, copy, input, tier) move into a small panel that opens
-   when the step's target is tapped. No legend, no "9 ударов", no hint text, no 0–150 gradient bar inside a chain.
+   when the step's target is tapped. The hit chips retain their legend; no "9 ударов", no hint text, no 0–150 gradient bar inside a chain.
    A single-step recipe (screen f) keeps a thin track with the green marker.
 
-**Hit tile** (`hit-tile.html`, variant "Count band", grid mode 2):
+**Hit plan** (owner’s decision, 2026-12-08): use the existing PlanChips chips exactly as before,
+with an icon, signed value, ×N for consecutive repeats, progress dots, › separators and a legend.
+Tapping advances a hit; tapping a finished chip undoes it. Marks live in tab memory per step and clear
+when the seed, goal, quantity or a variant changes.
 
-- Tinted tile (green for +, red for −): small step icon on top, the large value in the middle, and a dark band at
-  the bottom with a large white "×N" when N > 1. The value is the first thing read, the count second, the icon is
-  a helper.
-- **Grid:** a fixed column width shared by all steps of the chain, so columns line up across steps: 6 columns on a
-  360 px phone, 8 on desktop. A longer plan wraps on the same grid (8 groups → 6 + 2, 11 → 6 + 5).
-- **Continuation:** a narrow "↳" column is reserved on the left of every row and shows ↳ only on continuation
-  rows. The last tile of a plan has a small finish corner (a calm orange folded corner).
-- **Marked** tiles (optional tap) are dimmed. Marks live in the tab's memory per step and are cleared when the
-  seed, goal, quantity or a variant changes.
-
-**Compact view** (sticky while the metal page below scrolls; screens e-1…e-3): only what we are making and the
-hits. One row per forging step: item icon with its run count, the target, the hit tiles (compact size, values and
-×N, up to 8 per row on a phone). Weld steps stay in their place in the sequence as one thin line (output icon,
-×N, the two input icons), so the order of work is complete (owner's decision). No bill, no names. On desktop the block spans the content column, rows
-stacked, tiles on a shared grid stretched to the right edge (not a single horizontal strip).
+**Compact view** (sticky while the metal page below scrolls; screens e-1…e-3): one row per forging step,
+with item icon and run count, target column and existing PlanChips in compact mode: one scrollable row
+of smaller chips without a legend. Compact chips are tappable and share the full card’s marks.
+Weld steps remain thin rows with output icon, run count and input icons. No bill or names.
+On desktop the block spans the content column with one row per step.
 
 **Desktop** (screen d): the existing metal list stays on the left; the chain card is in the content column. No
 second rail.
@@ -191,7 +184,7 @@ second rail.
 
 - `ChainStages.svelte` and `chainOf` (replaced by the chain card and `chainTo`).
 - From today's goal card: the "ИЗ" badge (the previous step is the input), the big tier block (now "T3" by the
-  metal), the wide gradient bar inside chains, the rules list, the legend, the hit count, the hint text, the
+  metal), the wide gradient bar inside chains, the rules list, the hit count, the hint text, the
   recipe id line (all but the first three go into the details panel).
 
 ## Tests
@@ -202,8 +195,8 @@ second rail.
   20 bolts), wrought iron ingot from bloom, steel ingot; default independent of quantity.
 - Bundled data: the expected metal page moves; every weld goal reaches base ingots.
 - Browser: chain card renders all steps; weld row has no target; variant switch rebuilds earlier steps; quantity
-  updates runs and bill; no horizontal overflow at 360 px; tiles 6 per row and wrap with ↳; compact view shows
-  forgings only; marking a tile changes nothing else.
+  updates runs and bill; no horizontal overflow at 360 px; hit chips wrap in the card and scroll in compact rows; compact view shows
+  all steps; marking a chip in either view updates the same step only.
 - e2e: the shield and chestplate flows on phone and desktop.
 
 ## Left to the builder

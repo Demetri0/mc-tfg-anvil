@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { MediaQuery } from 'svelte/reactivity'
   import { chainView, type ChainView } from '../data/chain-view'
   import { isWeld, nameIn, type LocalizedName } from '../data/schema'
   import { goalsOf } from '../data/select'
@@ -44,7 +43,6 @@
     onsibling: (id: string) => void
   } = $props()
   const { datasetState } = useStores()
-  const narrow = new MediaQuery('max-width: 720px')
   let done = $state<Record<string, number>>({})
   $effect(() => {
     void progressKey
@@ -180,7 +178,6 @@
             {seed}
             done={done[step.id] ?? 0}
             onmark={(n) => (done[step.id] = n)}
-            cols={narrow.current ? 6 : 8}
             single={view.steps.length === 1}
           />{:else}<WeldStep {step} />{/if}
         {#if step.isGoal && siblings.length}<div class="variants">
@@ -213,7 +210,7 @@
 </article>
 {#if compact && plans.length}
   <div class="compact" data-testid="card-compact" style:left="{box.left}px" style:width="{box.width}px">
-    <ChainCompact {view} {targets} {done} />
+    <ChainCompact {view} {targets} {done} onmark={(id, n) => (done[id] = n)} />
   </div>
 {/if}
 
