@@ -282,6 +282,64 @@ class ChainDataTests(unittest.TestCase):
             self.assertEqual(family['name']['en'], X.title(form))
             self.assertEqual(w['output']['count'], 2)
 
+    def test_shears_weld_inherits_knife_head_recipe_metal(self):
+        recipes, welds = {}, {}
+        for metal in MATERIALS:
+            head = f'gtceu:{metal}_knife_head'
+            recipes[f'test:anvil/{metal}_head'] = {
+                'input': {'tag': f'forge:ingots/{metal}'},
+                'result': {'item': head}, 'rules': []}
+            welds[f'tfc:welding/{metal}_shears'] = {
+                'first_input': {'item': head}, 'second_input': {'item': head},
+                'result': {'stack': {'item': f'test:{metal}_shears'}}}
+        # A mismatched id proves the producer takes priority over the id fallback.
+        welds['test:welding/bronze_blades'] = welds['tfc:welding/copper_shears']
+        d = X.build_dataset(recipes, X.Names(EN, RU, MATERIALS), MATERIALS,
+                            lambda item: None, {}, 'x', 'x', welds=welds)
+        by_id = {w['id']: w for w in d['welds']}
+        for metal in MATERIALS:
+            w = by_id[f'tfc:welding/{metal}_shears']
+            self.assertEqual(w.get('metal'), metal)
+            self.assertEqual(w.get('family'), 'tfc_welding_m_shears')
+        self.assertEqual(by_id['test:welding/bronze_blades'].get('metal'), 'copper')
+
+    def test_refining_weld_uses_black_steel_from_id(self):
+        mats = {**MATERIALS, **{metal: {'c': 3} for metal in
+                               ('steel', 'black_steel', 'weak_steel', 'pig_iron')}}
+        welds = {'tfg:welding/high_carbon_black_steel_ingot': {
+            'first_input': {'item': 'tfc:metal/ingot/weak_steel'},
+            'second_input': {'item': 'tfc:metal/ingot/pig_iron'},
+            'result': {'stack': {'item': 'tfc:metal/ingot/high_carbon_black_steel'}}}}
+        d = X.build_dataset({}, X.Names(EN, RU, mats), mats, lambda item: None,
+                            {}, 'x', 'x', welds=welds)
+        self.assertEqual(d['welds'][0].get('metal'), 'black_steel')
+
+    def test_cast_iron_double_ingot_weld_inherits_iron_consumer_metal(self):
+        mats = {**MATERIALS, 'iron': {'c': 3}}
+        recipes = {'test:anvil/iron_part': {
+            'input': {'item': 'minecraft:iron_ingot'},
+            'result': {'item': 'test:iron_part'}, 'rules': []}}
+        welds = {'tfc:welding/iron_doubleingot': {
+            'first_input': {'item': 'minecraft:iron_ingot'},
+            'second_input': {'item': 'minecraft:iron_ingot'},
+            'result': {'stack': {'item': 'tfc:metal/double_ingot/cast_iron'}}}}
+        tags = {'forge:ingots/cast_iron': ['minecraft:iron_ingot', 'tfc:metal/ingot/cast_iron']}
+        d = X.build_dataset(recipes, X.Names(EN, RU, mats), mats, lambda item: None,
+                            {}, 'x', 'x', tags=tags, welds=welds)
+        self.assertEqual(d['welds'][0]['inputs'][0]['item'], 'tfc:metal/ingot/cast_iron')
+        self.assertEqual(d['welds'][0].get('metal'), 'iron')
+
+    def test_weld_metal_falls_back_to_output_then_id(self):
+        welds = {}
+        for suffix, output in [('output', 'tfc:metal/sheet/bronze'), ('id', 'test:unknown')]:
+            welds[f'tfc:welding/copper_{suffix}'] = {
+                'first_input': {'item': 'test:unknown'}, 'second_input': {'item': 'test:unknown'},
+                'result': {'stack': {'item': output}}}
+        d = X.build_dataset({}, X.Names(EN, RU, MATERIALS), MATERIALS,
+                            lambda item: None, {}, 'x', 'x', welds=welds)
+        self.assertEqual({w['id']: w.get('metal') for w in d['welds']},
+                         {'tfc:welding/copper_output': 'bronze', 'tfc:welding/copper_id': 'copper'})
+
     def test_canonical_rank(self):
         members = ['other:plate', 'tfc:plate', 'gtceu:z_plate', 'gtceu:a_plate']
         tags = {'forge:sheets/copper': members}

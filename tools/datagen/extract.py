@@ -413,7 +413,32 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         out = j['result']['stack']['item']
         return 'armor' if GROUP_ARMOR.search(out) else 'tool' if 'shears' in out else 'part'
 
-    weld_families = group_families({rid: {**j, 'rules': []} for rid, j in welds.items()}, keys)
+    producers = collections.defaultdict(list)
+    for rid in sorted(recipes):
+        producers[items.canon(recipes[rid]['result']['item'])].append(rid)
+
+    def weld_metal(rid):
+        """Refining ingots use the id metal; other welds resolve inputs before output and related recipes."""
+        j = welds[rid]
+        out = items.canon(j['result']['stack']['item'])
+        if items.form(out) == 'ingot':
+            return find_metal(rid, keys)
+        inputs = [j['first_input'], j['second_input']]
+        for i in inputs:
+            m = input_metal({'input': i})
+            if m in keys:
+                return m
+        m = items.metal(out)
+        if m in keys:
+            return m
+        for item in [items.canon_input(i) for i in inputs] + [out]:
+            for related in producers[item] + consumers[item]:
+                m = recipe_metal(related, by_id=False)
+                if m:
+                    return m
+        return find_metal(rid, keys)
+
+    weld_families = group_families({rid: {**j, 'rules': []} for rid, j in welds.items()}, keys, weld_metal)
     weld_family = {}
     for (tmpl, _), mm in sorted(weld_families.items()):
         key = slug(tmpl.replace('{m}', 'm'))
@@ -451,7 +476,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         icon = icon_fn(out)
         if icon is not None:
             e['output']['icon'] = icon
-        mt = next((items.metal(i['item']) for i in e['inputs'] if items.metal(i['item'])), None)
+        mt = weld_metal(rid)
         if mt:
             e['metal'] = mt
         if rid in weld_family:
