@@ -197,6 +197,8 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
 
 ### Task 7: Hit tiles
 
+> Superseded by the owner on 2026-12-08: the hit plan uses the existing PlanChips chips in the card and the compact view; HitTiles was removed.
+
 **Files:**
 - Create: `src/lib/components/HitTiles.svelte`
 - Delete: `src/lib/components/PlanChips.svelte` (after Task 8/9 stop using it; delete in Task 9)
