@@ -27,6 +27,11 @@ function dataset(): Dataset {
       group: 'other',
     },
   )
+  d.items['tfc:metal/double_ingot/copper'] = {
+    name: { en: 'Copper Double Ingot' },
+    metal: 'copper',
+    form: 'double_ingot',
+  }
   return d
 }
 
@@ -44,7 +49,7 @@ type App = Awaited<ReturnType<typeof start>>
 
 const hash = () => location.hash
 const recipeShown = (app: App, id: string) =>
-  expect.element(app.getByText(id, { exact: true })).toBeInTheDocument()
+  expect.element(app.getByTestId('chain-step').last()).toHaveAttribute('data-id', id)
 const nav = (app: App) => app.getByRole('navigation', { name: 'Metals' })
 const pick = async (app: App, name: RegExp) => {
   await expect.element(app.getByTestId('recipe-item').first()).toBeInTheDocument()
@@ -55,11 +60,21 @@ const pick = async (app: App, name: RegExp) => {
   await item!.click()
 }
 
-test('Back after opening the input recipe returns to the item', async () => {
+async function openIngot(app: App) {
+  await app.getByRole('combobox').fill('Copper Ingot')
+  await expect.poll(() => app.getByTestId('search-result').elements().length).toBeGreaterThan(0)
+  const result = app
+    .getByTestId('search-result')
+    .all()
+    .find((r) => r.element().getAttribute('data-recipe') === 'tfc:anvil/copper_ingot')
+  await result!.click()
+}
+
+test('Back after searching for another goal returns to the item', async () => {
   const app = await start()
   await pick(app, /Pickaxe Head/)
   await recipeShown(app, 'tfc:anvil/copper_pickaxe_head')
-  await app.getByRole('button', { name: /From\s*Copper Ingot/ }).click()
+  await openIngot(app)
   await recipeShown(app, 'tfc:anvil/copper_ingot')
 
   history.back()
@@ -127,8 +142,8 @@ test('each change is one history entry', async () => {
   const push = vi.spyOn(history, 'pushState')
   await pick(app, /Pickaxe Head/)
   await expect.poll(() => push.mock.calls.length).toBe(1)
-  // opening the input recipe changes the page and the recipe at once: still one step
-  await app.getByRole('button', { name: /From\s*Copper Ingot/ }).click()
+  // A search pick changes the page and the recipe at once: still one step.
+  await openIngot(app)
   await recipeShown(app, 'tfc:anvil/copper_ingot')
   expect(push.mock.calls.length).toBe(2)
 })

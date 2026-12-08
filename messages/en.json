@@ -45,14 +45,8 @@
   "picker_from": "from: {input}",
   "card_pick": "Pick an item below.",
   "card_not_in_metal": "Unable to build there. {item} is not made from {metal}.",
-  "card_target": "Target",
-  "card_target_of": "of 150 · the green mark on the anvil",
   "card_rules": "Rules",
   "card_no_rules": "No rules",
-  "card_plan": "Hits",
-  "card_progress_hint": "Tap a tile after each hit; marks go in order.",
-  "card_progress": "Done {done} of {total}, work {work}",
-  "card_reset": "Reset",
   "no_plan": "No hit order meets these rules.",
   "copied": "Copied",
   "custom_title": "Custom recipe",
@@ -79,16 +73,6 @@
   "footer_formula": "Target = 40 + Xoroshiro(seed).forkPositional().fromHashOf(recipe id).nextInt(74), as in TFC's AnvilRecipe.computeTarget; checked against the game's own output.",
   "footer_limits": "Plans never take the work below 0 or above 150, where the workpiece breaks.",
   "footer_credits": "Unofficial. Icons and names belong to the mods' authors.",
-  "hits_count": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} hit",
-        "countPlural=*": "{count} hits"
-      }
-    }
-  ],
   "state_newer": "A newer version of this site is open in another tab. Reload this page; changes made here are not saved.",
   "welcome_tagline": "for TerraFirmaGreg-Modern",
   "welcome_step_seed": "Add your world seed",
@@ -118,7 +102,6 @@
   "search_shortcut_mac": "⌘ K",
   "search_shortcut": "Ctrl K",
   "card_from": "From",
-  "card_from_open": "Open the recipe that makes it",
   "link_unknown_recipe": "The recipe from the link was not found in this data: {id}",
   "seed_use_named": "Use {name}",
   "tier_short": "T{tier}",
@@ -131,7 +114,6 @@
   "nav_choose": "Metal and type",
   "card_tier_plus": "T{tier}+",
   "card_anvil_label": "Needs an anvil of tier {tier} or higher: {anvil}",
-  "card_tier_legend": "Tier",
   "search_metals": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -142,9 +124,47 @@
       }
     }
   ],
-  "chain_title": "Earlier stages",
-  "chain_open": "Open this stage",
   "hit_tile_label": "{step} {value} ×{count}",
   "hit_tile_count": "×{count}",
-  "hit_tiles_continuation": "↳"
+  "hit_tiles_continuation": "↳",
+  "chain_need": "Need",
+  "chain_ingots": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} ingot",
+        "countPlural=*": "{count} ingots"
+      }
+    }
+  ],
+  "chain_welds": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} weld",
+        "countPlural=*": "{count} welds"
+      }
+    }
+  ],
+  "chain_flux": "flux {count}",
+  "chain_spare": "Spare: {count} {item}",
+  "chain_quantity": "Quantity",
+  "chain_quantity_less": "Decrease quantity",
+  "chain_quantity_more": "Increase quantity",
+  "chain_weld_step": "Weld",
+  "chain_variant": "from {input} · {forgings} · per {perRun}",
+  "chain_details": "Step details",
+  "search_weld": "Weld: {a} + {b}",
+  "hits_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} hit",
+        "countPlural=*": "{count} hits"
+      }
+    }
+  ]
 }

@@ -1,11 +1,19 @@
 <script lang="ts">
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
-  import ForgingCard from '../lib/components/ForgingCard.svelte'
+  import ChainCard from '../lib/components/ChainCard.svelte'
+  import { chainView, type ChainView } from '../lib/data/chain-view'
   import MetalNav from '../lib/components/MetalNav.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
-  import { altName, isWeld, nameIn, withAlt } from '../lib/data/schema'
-  import { browseMetal, browsePlace, goalsOf, resolveSelection, selectionOf } from '../lib/data/select'
+  import { nameIn } from '../lib/data/schema'
+  import {
+    browseMetal,
+    browsePlace,
+    goalsOf,
+    resolveSelection,
+    selectionOf,
+    siblingsOf,
+  } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { useStores } from '../lib/state/stores.svelte'
@@ -41,34 +49,50 @@
   const custom = $derived(appState.ui.selected === 'custom' ? appState.ui.custom : undefined)
 
   const card = $derived.by(() => {
-    if (custom) return { recipeId: custom.id, rules: custom.rules, title: m.custom_title(), subtitle: '' }
-    if (!recipe || isWeld(recipe)) return null
-    const family = recipe.family ? dataset.families.find((f) => f.key === recipe.family) : undefined
-    const metal = recipe.metal ? dataset.metals.find((x) => x.key === recipe.metal) : undefined
-    const named = family ? family.name : recipe.output.name
-    const name = nameIn(named, locale)
-    const count = recipe.output.count > 1 ? ` ×${recipe.output.count}` : ''
+    if (custom)
+      return {
+        goalName: { en: m.custom_title() },
+        view: {
+          steps: [
+            {
+              kind: 'forge',
+              id: custom.id,
+              rules: custom.rules,
+              name: { en: m.custom_title() },
+              times: appState.chain.quantity,
+              made: appState.chain.quantity,
+              spare: 0,
+              inputs: [],
+              options: [],
+              isGoal: true,
+            },
+          ],
+          materials: [],
+          welds: 0,
+          forgings: appState.chain.quantity,
+          flux: 0,
+        } as ChainView,
+        siblings: [],
+      }
+    if (!recipe) return null
+    const family = dataset.families.find((f) => f.key === recipe.family)
     return {
-      recipeId: recipe.id,
-      rules: recipe.rules,
-      title: name + count,
-      titleAlt: altName(named, locale),
-      subtitle: metal ? withAlt(metal.name, locale) : '',
-      input: nameIn(recipe.input.name, locale),
-      inputAlt: altName(recipe.input.name, locale),
-      inputIcon: recipe.input.icon,
-      onopeninput: (() => {
-        const from = goalsOf(dataset).find((g) => g.output.item === recipe.input.item)
-        return from && (() => openRecipe(from))
-      })(),
-      icon: recipe.output.icon,
+      goalName: family?.name ?? recipe.output.name,
+      goalIcon: recipe.output.icon,
+      metalName: dataset.metals.find((m) => m.key === recipe.metal)?.name,
       tier: recipe.tier,
-      anvil: (() => {
-        const a = dataset.anvils?.[String(recipe.tier)]
-        return a && { name: withAlt(a.name, locale), icon: a.icon }
-      })(),
+      view: chainView(dataset, recipe, appState.chain),
+      siblings: siblingsOf(dataset, recipe).map((g) => ({ id: g.id, name: g.output.name })),
     }
   })
+  function via(id: string) {
+    const selected = goalsOf(dataset).find((g) => g.id === id)
+    if (!selected) return
+    const keep = appState.chain.via.filter(
+      (v) => goalsOf(dataset).find((g) => g.id === v)?.output.item !== selected.output.item,
+    )
+    appState.setChain({ via: [...keep, id] })
+  }
 </script>
 
 <div class="calc" data-testid="calculator-screen">
@@ -80,8 +104,18 @@
     </aside>
     <div class="content">
       {#if card && appState.seed}
-        {#key `${appState.seed.value}|${card.recipeId}|${card.rules.join(',')}`}
-          <ForgingCard {...card} seed={appState.seed.value} stages={[]} />
+        {#key `${appState.seed.value}|${recipe?.id ?? custom?.id}|${custom?.rules.join(',')}|${appState.chain.quantity}|${appState.chain.via.join(',')}`}
+          <ChainCard
+            {...card}
+            seed={appState.seed.value}
+            quantity={appState.chain.quantity}
+            onquantity={(quantity) => appState.setChain({ quantity })}
+            onvia={via}
+            onsibling={(id) => {
+              const g = goalsOf(dataset).find((g) => g.id === id)
+              if (g) openRecipe(g)
+            }}
+          />
         {/key}
       {:else if missing}
         <div class="alert" role="status" data-testid="not-in-metal">

@@ -86,10 +86,14 @@ test('choosing another metal keeps the open item and shows it in that metal', as
   await nav.getByRole('button', { name: /^Bronze/ }).click()
   const items = app.getByTestId('recipe-item').all()
   await items.find((x) => /Pickaxe Head/.test(x.element().textContent!))!.click()
-  await expect.element(app.getByText('tfc:anvil/bronze_pickaxe_head')).toBeInTheDocument()
+  await expect
+    .element(app.getByTestId('chain-step'))
+    .toHaveAttribute('data-id', 'tfc:anvil/bronze_pickaxe_head')
 
   await nav.getByRole('button', { name: /^Copper/ }).click()
-  await expect.element(app.getByText('tfc:anvil/copper_pickaxe_head')).toBeInTheDocument()
+  await expect
+    .element(app.getByTestId('chain-step'))
+    .toHaveAttribute('data-id', 'tfc:anvil/copper_pickaxe_head')
   await expect.poll(() => app.getByTestId('card-title').element().textContent ?? '').toMatch(/Pickaxe Head/)
 })
 
@@ -102,7 +106,7 @@ test('a metal without the open item says so, keeps the choice, and shows it agai
   await nav.getByRole('button', { name: /^Bronze/ }).click()
   const items = app.getByTestId('recipe-item').all()
   await items.find((x) => /Helmet/.test(x.element().textContent!))!.click()
-  await expect.element(app.getByText('tfc:anvil/bronze_helmet')).toBeInTheDocument()
+  await expect.element(app.getByTestId('chain-step')).toHaveAttribute('data-id', 'tfc:anvil/bronze_helmet')
 
   // copper makes no helmet: no card from some other metal, a note instead
   await nav.getByRole('button', { name: /^Copper/ }).click()
@@ -115,7 +119,7 @@ test('a metal without the open item says so, keeps the choice, and shows it agai
   expect(app.stores.appState.ui.selected).toBe('family:helmet')
 
   await nav.getByRole('button', { name: /^Bronze/ }).click()
-  await expect.element(app.getByText('tfc:anvil/bronze_helmet')).toBeInTheDocument()
+  await expect.element(app.getByTestId('chain-step')).toHaveAttribute('data-id', 'tfc:anvil/bronze_helmet')
 })
 
 afterEach(async () => {

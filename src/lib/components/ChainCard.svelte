@@ -1,0 +1,368 @@
+<script lang="ts">
+  import { onDestroy } from 'svelte'
+  import { MediaQuery } from 'svelte/reactivity'
+  import { chainView, type ChainView } from '../data/chain-view'
+  import { isWeld, nameIn, type LocalizedName } from '../data/schema'
+  import { goalsOf } from '../data/select'
+  import { currentLocale } from '../i18n/locale'
+  import { m } from '../paraglide/messages.js'
+  import { useStores } from '../state/stores.svelte'
+  import { computeTarget } from '../core/target'
+  import { parseRule } from '../core/rules'
+  import { solve } from '../core/solver'
+  import { holdWakeLock } from '../wake-lock'
+  import { watchScrolledAbove } from '../offscreen'
+  import Icon from './Icon.svelte'
+  import ForgeStep from './ForgeStep.svelte'
+  import WeldStep from './WeldStep.svelte'
+  import PlanChips from './PlanChips.svelte'
+  let {
+    view,
+    goalName,
+    goalIcon,
+    metalName,
+    tier,
+    seed,
+    quantity,
+    onquantity,
+    onvia,
+    siblings,
+    onsibling,
+  }: {
+    view: ChainView
+    goalName: LocalizedName
+    goalIcon?: number
+    metalName?: LocalizedName
+    tier?: number
+    seed: bigint
+    quantity: number
+    onquantity: (n: number) => void
+    onvia: (id: string) => void
+    siblings: { id: string; name: LocalizedName }[]
+    onsibling: (id: string) => void
+  } = $props()
+  const { datasetState } = useStores()
+  const narrow = new MediaQuery('max-width: 720px')
+  let done = $state<Record<string, number>>({})
+  let editing = $state(false)
+  let article = $state<HTMLElement>()
+  let rows = $state<HTMLElement>()
+  let compact = $state(false)
+  let box = $state({ left: 0, width: 0 })
+  const plans = $derived(
+    view.steps
+      .filter((s) => s.kind === 'forge')
+      .map((s) => ({
+        step: s,
+        plan: solve(
+          computeTarget(seed, s.id),
+          s.rules.map(parseRule).filter((r) => r !== null),
+        ),
+      })),
+  )
+  const active = $derived(
+    plans.some(({ step, plan }) => plan && (done[step.id] ?? 0) > 0 && (done[step.id] ?? 0) < plan.length),
+  )
+  $effect(() => holdWakeLock(active))
+  onDestroy(() => holdWakeLock(false))
+  $effect(() => (rows ? watchScrolledAbove(rows, (above) => (compact = above)) : undefined))
+  $effect(() => {
+    if (!compact || !article) return
+    const place = () => {
+      const r = article!.getBoundingClientRect()
+      box = { left: r.left, width: r.width }
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  })
+  function focusQuantity(input: HTMLInputElement) {
+    input.focus()
+    input.select()
+  }
+  function change(n: number) {
+    if (Number.isFinite(n)) onquantity(Math.max(1, Math.min(999, Math.trunc(n))))
+    editing = false
+  }
+  function variant(id: string, fallback: string) {
+    const g = datasetState.dataset && goalsOf(datasetState.dataset).find((g) => g.id === id)
+    return g
+      ? (isWeld(g) ? g.inputs : [g.input]).map((i) => nameIn(i.kind ?? i.name, currentLocale())).join(' + ')
+      : fallback
+  }
+  function goalVariant(id: string) {
+    const d = datasetState.dataset
+    const g = d && goalsOf(d).find((g) => g.id === id)
+    if (!g || !d) return ''
+    return m.chain_variant({
+      input: variant(id, ''),
+      forgings: chainView(d, g, { quantity }).forgings,
+      perRun: g.output.count,
+    })
+  }
+</script>
+
+<article class="card" data-testid="chain" bind:this={article}>
+  <header>
+    <Icon index={goalIcon} size={40} />
+    <div class="name">
+      <b data-testid="card-title">{nameIn(goalName, currentLocale())}</b>
+      <div class="meta">
+        {metalName ? nameIn(metalName, currentLocale()) : ''}{#if tier !== undefined}
+          · {m.card_tier_plus({ tier }).replace('+', '')}{/if}
+      </div>
+    </div>
+    <div class="quantity">
+      <button
+        type="button"
+        aria-label={m.chain_quantity_less()}
+        disabled={quantity <= 1}
+        onclick={() => change(quantity - 1)}
+      >
+        −
+      </button>{#if editing}<input
+          use:focusQuantity
+          aria-label={m.chain_quantity()}
+          type="number"
+          min="1"
+          max="999"
+          value={quantity}
+          onchange={(e) => change(e.currentTarget.valueAsNumber)}
+          onkeydown={(e) => {
+            if (e.key === 'Enter') change(e.currentTarget.valueAsNumber)
+          }}
+        />{:else}<button type="button" aria-label={m.chain_quantity()} onclick={() => (editing = true)}>
+          {quantity}
+        </button>{/if}<button
+        type="button"
+        aria-label={m.chain_quantity_more()}
+        disabled={quantity >= 999}
+        onclick={() => change(quantity + 1)}
+      >
+        +
+      </button>
+    </div>
+  </header>
+  <div class="need" data-testid="chain-need">
+    <span>{m.chain_need()}</span>{#each view.materials as material, i (i)}<span>
+        <Icon index={material.icon} size={18} /><b>{material.count}</b>
+        {nameIn(material.name, currentLocale())}
+      </span>{/each}{#if view.welds}<span>{m.chain_welds({ count: view.welds })}</span><span>
+        {m.chain_flux({ count: view.flux })}
+      </span>{/if}
+  </div>
+  {#each view.steps.filter((s) => s.spare > 0) as step (step.id)}<div class="spare">
+      {m.chain_spare({ count: step.spare, item: nameIn(step.name, currentLocale()) })}
+    </div>{/each}
+  <div class="steps" bind:this={rows}>
+    {#each view.steps as step, i (step.id)}
+      {#if i}<span class="arrow" aria-hidden="true">▼</span>{/if}
+      <section
+        class="step"
+        class:weld={step.kind === 'weld'}
+        class:goal={step.isGoal}
+        data-testid="chain-step"
+        data-id={step.id}
+      >
+        {#if step.kind === 'forge'}<ForgeStep
+            {step}
+            {seed}
+            done={done[step.id] ?? 0}
+            onmark={(n) => (done[step.id] = n)}
+            cols={narrow.current ? 6 : 8}
+            single={view.steps.length === 1}
+          />{:else}<WeldStep {step} />{/if}
+        {#if step.isGoal && siblings.length}<div class="variants">
+            <button type="button" class="selected" aria-pressed="true">
+              {nameIn(goalName, currentLocale())}<small>{goalVariant(step.id)}</small>
+            </button>{#each siblings as sibling (sibling.id)}<button
+                type="button"
+                onclick={() => onsibling(sibling.id)}
+              >
+                {nameIn(sibling.name, currentLocale())}<small>{goalVariant(sibling.id)}</small>
+              </button>{/each}
+          </div>
+        {:else if !step.isGoal && step.options.length > 1}<div class="variants">
+            {#each step.options as option (option.id)}<button
+                type="button"
+                class:selected={option.id === step.id}
+                aria-pressed={option.id === step.id}
+                onclick={() => onvia(option.id)}
+              >
+                {m.chain_variant({
+                  input: variant(option.id, option.via),
+                  forgings: option.forgings,
+                  perRun: option.perRun,
+                })}
+              </button>{/each}
+          </div>{/if}
+      </section>
+    {/each}
+  </div>
+</article>
+{#if compact && plans.length}
+  <div class="compact" data-testid="card-compact" style:left="{box.left}px" style:width="{box.width}px">
+    <b>{nameIn(goalName, currentLocale())}</b>
+    {#each plans as { step, plan } (step.id)}{#if plan}<div class="compact-row">
+          <Icon index={step.icon} size={24} /><b data-testid="compact-target">
+            {computeTarget(seed, step.id)}
+          </b><PlanChips {plan} done={done[step.id] ?? 0} onmark={(n) => (done[step.id] = n)} compact />
+        </div>{/if}{/each}
+  </div>
+{/if}
+
+<style>
+  .card {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+    min-width: 0;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+  }
+  .name {
+    min-width: 0;
+    flex: 1;
+  }
+  .name > b {
+    font: 500 22px/1.15 var(--display);
+    overflow-wrap: anywhere;
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .quantity {
+    display: flex;
+    border: 1px solid var(--line);
+    background: var(--sunk);
+    border-radius: 8px;
+    flex: none;
+  }
+  .quantity button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font: 600 16px var(--mono);
+  }
+  .quantity input {
+    width: 54px;
+    padding: 2px;
+  }
+  .quantity button:disabled {
+    opacity: 0.4;
+  }
+  .need {
+    border-top: 1px solid var(--line);
+    padding: 8px 0 10px;
+    display: flex;
+    gap: 5px 12px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .need > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .need b {
+    color: var(--fg);
+  }
+  .spare {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .steps {
+    min-width: 0;
+  }
+  .step {
+    padding: 9px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--fg) 3%, var(--panel));
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .step.weld {
+    border-style: dashed;
+    background: none;
+  }
+  .step.goal {
+    border-color: var(--muted);
+  }
+  .arrow {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    height: 14px;
+    padding-left: 16px;
+  }
+  .variants {
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .variants button {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 5px;
+    border: 0;
+    background: var(--sunk);
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .variants small {
+    display: block;
+  }
+  .variants button.selected {
+    background: var(--line);
+    color: var(--fg);
+  }
+  .compact {
+    position: fixed;
+    top: var(--search-bar-h);
+    z-index: 15;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    padding: 10px 12px;
+    display: grid;
+    gap: 8px;
+  }
+  .compact-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .compact-row :global(.seq) {
+    flex: 1;
+  }
+  @media (max-width: 400px) {
+    .card {
+      padding: 8px;
+    }
+    .step {
+      padding: 4px;
+    }
+    .quantity {
+      margin-left: auto;
+    }
+  }
+</style>
