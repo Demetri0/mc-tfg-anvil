@@ -143,5 +143,8 @@
     }
   ],
   "chain_title": "Earlier stages",
-  "chain_open": "Open this stage"
+  "chain_open": "Open this stage",
+  "hit_tile_label": "{step} {value} ×{count}",
+  "hit_tile_count": "×{count}",
+  "hit_tiles_continuation": "↳"
 }

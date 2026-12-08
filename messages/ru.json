@@ -149,5 +149,8 @@
     }
   ],
   "chain_title": "Предыдущие этапы",
-  "chain_open": "Открыть этот этап"
+  "chain_open": "Открыть этот этап",
+  "hit_tile_label": "{step} {value} ×{count}",
+  "hit_tile_count": "×{count}",
+  "hit_tiles_continuation": "↳"
 }
