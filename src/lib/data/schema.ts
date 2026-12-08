@@ -1,4 +1,4 @@
-/** Dataset format v1 (spec §6.4): what every DataSource must produce. Validated with Zod on every load. */
+/** Dataset format v2 (spec §6.4): what every DataSource must produce. Validated with Zod on every load. */
 import { z } from 'zod'
 import { RECIPE_ID_RE } from '../core/ids'
 import { parseRule } from '../core/rules'
@@ -20,6 +20,7 @@ const RecipeSchema = z.object({
   tier: z.number().int().nonnegative(),
   input: z.object({
     item: z.string().min(1),
+    tag: z.string().min(1).optional(),
     name: LocalizedNameSchema,
     count: z.number().int().positive().optional(),
     /** the form of a metal material ("Ingot", "Double Ingot", "Plate"...) for short group headings */
@@ -37,6 +38,31 @@ const RecipeSchema = z.object({
   group: z.enum(GROUPS),
 })
 
+const WeldInputSchema = z.object({
+  item: z.string().min(1),
+  name: LocalizedNameSchema,
+  icon: IconIndex.optional(),
+  kind: LocalizedNameSchema.optional(),
+})
+
+export const WeldSchema = z.object({
+  id: z.string().regex(RECIPE_ID_RE),
+  inputs: z.tuple([WeldInputSchema, WeldInputSchema]),
+  output: RecipeSchema.shape.output,
+  tier: z.number().int().nonnegative(),
+  family: z.string().min(1).optional(),
+  metal: z.string().min(1).optional(),
+  group: z.enum(GROUPS),
+})
+
+export const ItemSchema = z.object({
+  name: LocalizedNameSchema,
+  icon: IconIndex.optional(),
+  metal: z.string().min(1).optional(),
+  form: z.string().min(1).optional(),
+  kind: LocalizedNameSchema.optional(),
+})
+
 const MetalSchema = z.object({
   key: z.string().min(1),
   name: LocalizedNameSchema,
@@ -48,7 +74,7 @@ const FamilySchema = z.object({ key: z.string().min(1), name: LocalizedNameSchem
 
 export const DatasetSchema = z
   .object({
-    schema: z.literal(1),
+    schema: z.literal(2),
     packVersion: z.string().min(1),
     generatedAt: z.string().min(1),
     icons: z
@@ -70,6 +96,8 @@ export const DatasetSchema = z
     metals: z.array(MetalSchema),
     families: z.array(FamilySchema),
     recipes: z.array(RecipeSchema),
+    welds: z.array(WeldSchema),
+    items: z.record(z.string().min(1), ItemSchema),
   })
   .superRefine((d, ctx) => {
     const families = new Set(d.families.map((f) => f.key))
@@ -91,12 +119,29 @@ export const DatasetSchema = z
       checkIcon(r.output.icon, ['recipes', i, 'output', 'icon'])
       checkIcon(r.input.icon, ['recipes', i, 'input', 'icon'])
     })
+    d.welds.forEach((w, i) => {
+      if (w.family && !families.has(w.family))
+        ctx.addIssue({ code: 'custom', message: `unknown family ${w.family}`, path: ['welds', i, 'family'] })
+      if (w.metal && !metals.has(w.metal))
+        ctx.addIssue({ code: 'custom', message: `unknown metal ${w.metal}`, path: ['welds', i, 'metal'] })
+      w.inputs.forEach((input, j) => checkIcon(input.icon, ['welds', i, 'inputs', j, 'icon']))
+      checkIcon(w.output.icon, ['welds', i, 'output', 'icon'])
+    })
+    Object.entries(d.items).forEach(([id, item]) => {
+      checkIcon(item.icon, ['items', id, 'icon'])
+    })
+    Object.entries(d.steps).forEach(([step, value]) => checkIcon(value.icon, ['steps', step, 'icon']))
     d.metals.forEach((m, i) => checkIcon(m.icon, ['metals', i, 'icon']))
     Object.entries(d.anvils ?? {}).forEach(([t, a]) => checkIcon(a.icon, ['anvils', t, 'icon']))
   })
 
 export type Dataset = z.infer<typeof DatasetSchema>
 export type Recipe = Dataset['recipes'][number]
+export type Weld = Dataset['welds'][number]
+export type Item = Dataset['items'][string]
+export type Goal = Recipe | Weld
+
+export const isWeld = (goal: Goal): goal is Weld => 'inputs' in goal
 export type Family = Dataset['families'][number]
 export type Metal = Dataset['metals'][number]
 export type Group = (typeof GROUPS)[number]

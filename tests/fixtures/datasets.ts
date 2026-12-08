@@ -3,7 +3,7 @@ import type { Dataset } from '../../src/lib/data/schema'
 /** The smallest valid dataset: one metal, one family, one family recipe and one standalone recipe. */
 export function minimalDataset(): Dataset {
   return {
-    schema: 1,
+    schema: 2,
     packVersion: '0.13.19',
     generatedAt: '2026-12-02T00:00:00Z',
     icons: { atlas: 'icons.png', cell: 32, cols: 4, rows: 2 },
@@ -38,12 +38,20 @@ export function minimalDataset(): Dataset {
         group: 'other',
       },
     ],
+    welds: [],
+    items: {
+      'tfc:metal/ingot/copper': { name: { en: 'Copper Ingot' }, metal: 'copper', form: 'ingot' },
+      'minecraft:copper_ingot': { name: { en: 'Copper Ingot' }, metal: 'copper', form: 'ingot' },
+      'tfc:metal/pickaxe_head/copper': { name: { en: 'Copper Pickaxe Head' } },
+      'afc:tree_tap': { name: { en: 'Tree Tap' } },
+    },
   }
 }
 
 /** The minimal dataset plus the bloom chain: raw bloom → refined bloom → wrought iron ingot → rod (×2). */
 export function bloomDataset(): Dataset {
   const d = minimalDataset()
+  d.metals.push({ key: 'wrought_iron', name: { en: 'Wrought Iron' }, tier: 2 })
   const hits = ['hit_last', 'hit_second_last', 'hit_third_last']
   const item = (id: string, en: string, ru?: string) => ({ item: id, name: ru ? { en, ru } : { en } })
   d.recipes.push(
@@ -75,5 +83,82 @@ export function bloomDataset(): Dataset {
       group: 'other',
     },
   )
+  d.items['tfc:raw_iron_bloom'] = { name: { en: 'Raw Iron Bloom' } }
+  d.items['tfc:refined_iron_bloom'] = { name: { en: 'Refined Iron Bloom' } }
+  d.items['gtceu:wrought_iron_ingot'] = {
+    name: { en: 'Wrought Iron Ingot' },
+    metal: 'wrought_iron',
+    form: 'ingot',
+  }
+  d.items['gtceu:wrought_iron_rod'] = { name: { en: 'Wrought Iron Rod' } }
+  return d
+}
+
+/** Wrought iron producers for chain tests, including weld goals and alternate bolt routes. */
+export function chainDataset(): Dataset {
+  const d = bloomDataset()
+  d.metals = d.metals.filter((m) => m.key === 'wrought_iron')
+  d.anvils = { '2': { item: 'tfc:metal/anvil/wrought_iron', name: { en: 'Wrought Iron Anvil' } } }
+  d.families = []
+  d.recipes = d.recipes.filter((r) => r.id.includes('bloom') || r.id === 'tfc:anvil/wrought_iron_rod')
+  d.items = Object.fromEntries(
+    Object.entries(d.items).filter(([id]) => !id.includes('copper') && id !== 'afc:tree_tap'),
+  )
+  const item = (form: string) => {
+    const id = `tfc:metal/${form}/wrought_iron`
+    const name = { en: `Wrought Iron ${form.replaceAll('_', ' ')}` }
+    d.items[id] = { name, metal: 'wrought_iron', form }
+    return { item: id, name }
+  }
+  const ingot = { item: 'gtceu:wrought_iron_ingot', name: { en: 'Wrought Iron Ingot' } }
+  const rod = { item: 'gtceu:wrought_iron_rod', name: { en: 'Wrought Iron Rod' } }
+  const doubleIngot = item('double_ingot')
+  const plate = item('sheet')
+  const doublePlate = item('double_sheet')
+  const unfinished = item('unfinished_chestplate')
+  const weld = (
+    form: string,
+    inputs: [typeof ingot, typeof ingot],
+    output: typeof ingot,
+    group: 'part' | 'armor' = 'part',
+  ) => {
+    d.families.push({ key: form, name: { en: form }, group })
+    d.welds.push({
+      id: `tfc:welding/wrought_iron_${form}`,
+      inputs: [{ ...inputs[0] }, { ...inputs[1] }],
+      output: { ...output, count: 1 },
+      tier: 2,
+      family: form,
+      metal: 'wrought_iron',
+      group,
+    })
+  }
+  const forge = (
+    form: string,
+    input: typeof ingot,
+    output: typeof ingot,
+    count = 1,
+    group: 'part' | 'armor' = 'part',
+  ) => {
+    d.recipes.push({
+      id: `tfc:anvil/wrought_iron_${form}`,
+      input,
+      output: { ...output, count },
+      rules: ['hit_last', 'hit_second_last', 'hit_third_last'],
+      tier: 2,
+      metal: 'wrought_iron',
+      group,
+    })
+  }
+  weld('double_ingot', [ingot, ingot], doubleIngot)
+  forge('plate', doubleIngot, plate)
+  weld('double_plate', [plate, plate], doublePlate)
+  forge('shield', doublePlate, item('shield'), 1, 'armor')
+  forge('unfinished_chestplate', doublePlate, unfinished, 1, 'armor')
+  weld('chestplate', [unfinished, doublePlate], item('chestplate'), 'armor')
+  const bolt = item('bolt')
+  forge('bolt_from_ingot', ingot, bolt, 8)
+  forge('bolt_from_rod', rod, bolt, 4)
+  for (const r of d.recipes) r.metal = 'wrought_iron'
   return d
 }

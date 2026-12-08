@@ -48,7 +48,7 @@ test('broken json is a parse error', async () => {
 })
 
 test('a schema violation is a schema error', async () => {
-  respond(JSON.stringify({ ...minimalDataset(), schema: 2 }))
+  respond(JSON.stringify({ ...minimalDataset(), schema: 3 }))
   expect((await loadError()).kind).toBe('schema')
 })
 

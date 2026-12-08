@@ -1,5 +1,5 @@
-import { DatasetSchema, nameIn } from '../../../src/lib/data/schema'
-import { minimalDataset } from '../../fixtures/datasets'
+import { DatasetSchema, isWeld, nameIn } from '../../../src/lib/data/schema'
+import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 
 test('the minimal dataset parses', () => {
   expect(DatasetSchema.safeParse(minimalDataset()).success).toBe(true)
@@ -22,8 +22,8 @@ test('an unknown rule is rejected', () => {
   expect(DatasetSchema.safeParse(d).success).toBe(false)
 })
 
-test('an unknown schema version is rejected', () => {
-  expect(DatasetSchema.safeParse({ ...minimalDataset(), schema: 2 }).success).toBe(false)
+test.each([1, 3])('schema version %s is rejected', (schema) => {
+  expect(DatasetSchema.safeParse({ ...minimalDataset(), schema }).success).toBe(false)
 })
 
 test('a recipe pointing at a missing family or metal is rejected', () => {
@@ -61,4 +61,77 @@ test('anvils by tier are optional and their icons are range-checked', () => {
   expect(DatasetSchema.safeParse(d).success).toBe(true)
   d.anvils['1']!.icon = 99
   expect(DatasetSchema.safeParse(d).success).toBe(false)
+})
+
+test('the chain fixture parses as schema 2', () => {
+  const d = chainDataset()
+  expect(d.schema).toBe(2)
+  expect(DatasetSchema.safeParse(d).success).toBe(true)
+})
+
+test('a weld pointing at an unknown family is rejected', () => {
+  const d = chainDataset()
+  d.welds[0]!.family = 'missing'
+  const result = DatasetSchema.safeParse(d)
+  expect(result.success).toBe(false)
+  if (!result.success)
+    expect(result.error.issues.some((i) => i.message.includes('unknown family'))).toBe(true)
+})
+
+test('recipe tags and localized weld and item metadata survive parsing', () => {
+  const d = chainDataset()
+  d.recipes[0]!.input.tag = 'forge:blooms'
+  d.welds[0]!.inputs[0].kind = { en: 'Ingot' }
+  d.items['gtceu:wrought_iron_ingot']!.kind = { en: 'Ingot' }
+  const parsed = DatasetSchema.parse(d)
+  expect(parsed.recipes[0]!.input.tag).toBe('forge:blooms')
+  expect(parsed.welds[0]!.inputs[0].kind).toEqual({ en: 'Ingot' })
+  expect(parsed.items['gtceu:wrought_iron_ingot']!.kind).toEqual({ en: 'Ingot' })
+})
+
+test('weld metals must be known', () => {
+  const d = chainDataset()
+  d.welds[0]!.metal = 'missing'
+  const result = DatasetSchema.safeParse(d)
+  expect(result.success).toBe(false)
+  if (!result.success) expect(result.error.issues.some((i) => i.message.includes('unknown metal'))).toBe(true)
+})
+
+test('item metadata may describe an intermediate metal without a metal page', () => {
+  const d = chainDataset()
+  d.items['tfc:metal/ingot/weak_steel'] = {
+    name: { en: 'Weak Steel Ingot' },
+    metal: 'weak_steel',
+    form: 'ingot',
+  }
+  expect(DatasetSchema.safeParse(d).success).toBe(true)
+})
+
+test.each(['first input', 'second input', 'output', 'item', 'step'])(
+  '%s icons must be inside the atlas',
+  (location) => {
+    const d = chainDataset()
+    if (location === 'first input') d.welds[0]!.inputs[0].icon = 8
+    if (location === 'second input') d.welds[0]!.inputs[1].icon = 8
+    if (location === 'output') d.welds[0]!.output.icon = 8
+    if (location === 'item') d.items['gtceu:wrought_iron_ingot']!.icon = 8
+    if (location === 'step') d.steps.hit_light!.icon = 8
+    const result = DatasetSchema.safeParse(d)
+    expect(result.success).toBe(false)
+    if (!result.success)
+      expect(result.error.issues.some((i) => i.message.includes('outside the atlas'))).toBe(true)
+  },
+)
+
+test('welds require exactly two localized item inputs', () => {
+  const weld = chainDataset().welds[0]!
+  for (const inputs of [[], [weld.inputs[0]], [...weld.inputs, weld.inputs[0]], ['a', 'b']]) {
+    expect(DatasetSchema.safeParse({ ...chainDataset(), welds: [{ ...weld, inputs }] }).success).toBe(false)
+  }
+})
+
+test('isWeld distinguishes weld goals from forging recipes', () => {
+  const d = chainDataset()
+  expect(isWeld(d.welds[0]!)).toBe(true)
+  expect(isWeld(d.recipes[0]!)).toBe(false)
 })

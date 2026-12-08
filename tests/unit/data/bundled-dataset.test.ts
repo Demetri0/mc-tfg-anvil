@@ -36,3 +36,23 @@ for (const v of versions) {
     }
   }, 60_000)
 }
+
+for (const v of versions) {
+  test(`${v}: schema 2 includes welds and corrected input metals`, () => {
+    const d = DatasetSchema.parse(JSON.parse(readFileSync(`${dir}/${v}/dataset.json`, 'utf8')))
+    const moved = d.recipes.filter(
+      (r) =>
+        r.id === 'waterflasks:anvil/unfinished_iron_flask' ||
+        r.id.includes('createdeco_iron_bars_overlay') ||
+        ['tfc:anvil/refined_iron_bloom', 'tfc:anvil/wrought_iron_from_bloom'].includes(r.id),
+    )
+    expect(moved).toHaveLength(5)
+    for (const r of moved) expect(r.metal, r.id).toBe('wrought_iron')
+    expect(d.metals.some((m) => m.key === 'andesite')).toBe(false)
+    expect(d.welds.length).toBeGreaterThanOrEqual(160)
+    expect(d.welds.find((w) => w.id === 'tfc:welding/wrought_iron_chestplate')).toMatchObject({
+      group: 'armor',
+      metal: 'wrought_iron',
+    })
+  })
+}
