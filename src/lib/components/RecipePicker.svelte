@@ -42,7 +42,12 @@
     for (const e of entries) {
       const input = isWeld(e.goal) ? (e.goal.inputs.find((i) => i.kind) ?? e.goal.inputs[0]) : e.goal.input
       const kind = formOnly ? input.kind : undefined
-      const label = formOnly ? (kind ? withAlt(kind, locale) : '') : withAlt(input.name, locale)
+      const label =
+        formOnly && kind
+          ? withAlt(kind, locale)
+          : formOnly && isWeld(e.goal)
+            ? ''
+            : withAlt(input.name, locale)
       let g = groups.find((x) => x.key === label)
       if (!g) groups.push((g = { key: label, label, icon: input.icon, items: [] }))
       g.items.push(e)
