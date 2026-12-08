@@ -81,7 +81,7 @@ class ExtractTests(unittest.TestCase):
         r = next(r for r in d['recipes'] if r['id'] == 'afc:anvil/tree_tap')
         self.assertEqual(r['rules'], ['hit_last', 'upset_second_last', 'upset_third_last'])
         self.assertEqual(r['tier'], 1)
-        self.assertEqual(r['input']['item'], 'minecraft:copper_ingot')
+        self.assertEqual(r['input']['item'], 'tfc:metal/ingot/copper')
         self.assertEqual(r['output'], {'item': 'afc:tree_tap', 'name': {'en': 'Tree Tap', 'ru': 'Кран'}, 'count': 2, 'icon': 0})
         self.assertEqual(r['group'], 'other')
         self.assertNotIn('family', r)
@@ -101,7 +101,8 @@ class ExtractTests(unittest.TestCase):
         # Regression: a tag input got a made-up name ("Медь (Слиток)") while the game shows "Медный слиток".
         d = build(ru={**RU, 'item.minecraft.copper_ingot': 'Медный слиток'})
         r = next(r for r in d['recipes'] if r['id'] == 'tfc:anvil/copper_pickaxe_head')
-        self.assertEqual(r['input']['item'], '#forge:ingots/copper')
+        self.assertEqual(r['input']['item'], 'tfc:metal/ingot/copper')
+        self.assertEqual(r['input']['tag'], 'forge:ingots/copper')
         self.assertEqual(r['input']['name'], {'en': 'Copper Ingot', 'ru': 'Медный слиток'})
 
     def test_inputs_carry_their_form_and_icon(self):
@@ -171,6 +172,94 @@ class ExtractTests(unittest.TestCase):
 
     def test_output_is_deterministic(self):
         self.assertEqual(json.dumps(build(), sort_keys=True), json.dumps(build(), sort_keys=True))
+
+
+
+class ChainDataTests(unittest.TestCase):
+    def chain_data(self, icon=lambda item: 7):
+        mats = {**MATERIALS, 'wrought_iron': {'c': 3}}
+        recipes = {
+            'tfc:anvil/plate': {'input': {'item': 'tfc:metal/ingot/wrought_iron'},
+                                'result': {'item': 'gtceu:wrought_iron_plate'}, 'rules': [], 'tier': 2},
+            'tfc:anvil/part': {'input': {'tag': 'forge:sheets/wrought_iron'},
+                               'result': {'item': 'test:part'}, 'rules': [], 'tier': 2},
+        }
+        tags = {'forge:sheets/wrought_iron': ['tfc:metal/sheet/wrought_iron', 'gtceu:wrought_iron_plate']}
+        welds = X.load_weld_recipes(EXPORT)
+        return X.build_dataset(recipes, X.Names({}, {}, mats), mats, icon, {}, 'test', 'x', tags=tags, welds=welds)
+
+    def test_weld_recipes_loaded(self):
+        welds = X.load_weld_recipes(EXPORT)
+        self.assertEqual(list(welds), ['tfc:welding/wrought_iron_doubleplate'])
+        self.assertEqual(welds['tfc:welding/wrought_iron_doubleplate']['result']['stack'],
+                         {'item': 'gtceu:double_wrought_iron_plate'})
+
+    def test_tag_input_links_to_producer(self):
+        d = self.chain_data()
+        b = next(r for r in d['recipes'] if r['id'] == 'tfc:anvil/part')
+        self.assertEqual(b['input']['item'], 'gtceu:wrought_iron_plate')
+        self.assertEqual(b['input']['tag'], 'forge:sheets/wrought_iron')
+
+    def test_any_bronze_does_not_merge_metals(self):
+        a, b = 'tfc:metal/ingot/bronze', 'tfc:metal/ingot/bismuth_bronze'
+        tags = {'forge:ingots/any_bronze': [a, b], 'forge:ingots/bronze': [a],
+                'forge:ingots/bismuth_bronze': [b]}
+        items = X.Items(tags, {**MATERIALS, 'bismuth_bronze': {'c': 3}}, {b})
+        self.assertEqual(items.canon(a), a)
+        self.assertEqual(items.canon(b), b)
+        self.assertEqual(items.metal(a), 'bronze')
+        self.assertEqual(items.metal(b), 'bismuth_bronze')
+
+    def test_items_table(self):
+        d = self.chain_data()
+        self.assertEqual(d['schema'], 2)
+        entries = [r[k] for r in d['recipes'] for k in ('input', 'output')]
+        entries += [i for w in d['welds'] for i in w['inputs'] + [w['output']]]
+        for entry in entries:
+            self.assertIn('name', d['items'][entry['item']])
+        ingot = d['items']['tfc:metal/ingot/wrought_iron']
+        self.assertEqual((ingot['metal'], ingot['form']), ('wrought_iron', 'ingot'))
+        self.assertEqual(d['items']['gtceu:wrought_iron_plate']['kind'],
+                         {'en': 'Plate', 'ru': X.capital(X.KINDS['sheet'][1])})
+
+    def test_welds_in_dataset(self):
+        w = self.chain_data()['welds'][0]
+        plate = {'item': 'gtceu:wrought_iron_plate', 'name': {'en': 'Wrought Iron Plate'},
+                 'icon': 7, 'kind': X.localized(*X.KINDS['sheet'])}
+        self.assertEqual(w, {'id': 'tfc:welding/wrought_iron_doubleplate', 'inputs': [plate, plate],
+                            'output': {'item': 'gtceu:double_wrought_iron_plate',
+                                       'name': {'en': 'Double Wrought Iron Plate'}, 'count': 1, 'icon': 7},
+                            'tier': 3, 'group': 'part', 'metal': 'wrought_iron'})
+        w = self.chain_data(lambda item: None)['welds'][0]
+        self.assertNotIn('icon', w['output'])
+        self.assertTrue(all('icon' not in i for i in w['inputs']))
+
+    def test_weld_families_groups_and_weld_only_metals(self):
+        welds, en = {}, dict(EN)
+        for metal in MATERIALS:
+            for form in ('chestplate', 'shears', 'doubleplate'):
+                out = f'tfc:metal/{form}/{metal}'
+                en['item.' + out.replace(':', '.').replace('/', '.')] = X.title(metal) + ' ' + X.title(form)
+                welds[f'tfc:welding/{metal}_{form}'] = {
+                    'first_input': {'item': f'tfc:metal/ingot/{metal}'},
+                    'second_input': {'item': f'tfc:metal/ingot/{metal}'},
+                    'result': {'stack': {'item': out, 'count': 2}}, 'tier': 2}
+        d = X.build_dataset({}, X.Names(en, RU, MATERIALS), MATERIALS, lambda item: None, {}, 'x', 'x', welds=welds)
+        self.assertEqual(len(d['families']), 3)
+        self.assertEqual({m['key'] for m in d['metals']}, set(MATERIALS))
+        for w in d['welds']:
+            form = w['id'].rsplit('_', 1)[1]
+            self.assertEqual(w['group'], {'chestplate': 'armor', 'shears': 'tool', 'doubleplate': 'part'}[form])
+            self.assertEqual(w['family'], f'tfc_welding_m_{form}')
+            family = next(f for f in d['families'] if f['key'] == w['family'])
+            self.assertEqual(family['name']['en'], X.title(form))
+            self.assertEqual(w['output']['count'], 2)
+
+    def test_canonical_rank(self):
+        members = ['other:plate', 'tfc:plate', 'gtceu:z_plate', 'gtceu:a_plate']
+        tags = {'forge:sheets/copper': members}
+        self.assertEqual(X.Items(tags, MATERIALS, set()).canon(members[0]), 'gtceu:a_plate')
+        self.assertEqual(X.Items(tags, MATERIALS, {'other:plate'}).canon(members[-1]), 'other:plate')
 
 
 if __name__ == '__main__':

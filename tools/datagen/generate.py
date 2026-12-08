@@ -88,7 +88,7 @@ def main():
 
     generated_at = a.generated_at or datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
     data = X.build_dataset(recipes, names, materials, icon_fn, load_overrides(), a.pack_version, generated_at, gt_parse,
-                           tags)
+                           tags, X.load_weld_recipes(export))
 
     data['anvils'] = X.anvils_by_tier(names, lambda item: atlas.add('anvil:' + item, renderer.render_anvil(item)))
 
@@ -108,7 +108,7 @@ def main():
     missing = sorted(r['output']['item'] for r in data['recipes'] if 'icon' not in r['output'])
     fams = len(data['families'])
     other = sum(1 for r in data['recipes'] if r['group'] == 'other')
-    print(f'recipes {len(data["recipes"])}, families {fams}, other {other}, metals {len(data["metals"])}, '
+    print(f'recipes {len(data["recipes"])}, welds {len(data["welds"])}, items {len(data["items"])}, families {fams}, other {other}, metals {len(data["metals"])}, '
           f'icons {len(atlas.cells)}, missing icons {len(set(missing))}: {sorted(set(missing))[:20]}')
 
 

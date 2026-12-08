@@ -1,6 +1,6 @@
 """Pure extraction rules: kubejs-exported anvil recipes + lang + materials -> dataset dict (spec §6.4).
 
-No file system access except `load_anvil_recipes`, no images: icons come in through `icon_fn`.
+File system access only in the load helpers, no images: icons come in through `icon_fn`.
 """
 import collections
 import json
@@ -17,7 +17,7 @@ TAG_KINDS = {'ingots': 'ingot', 'double_ingots': 'double_ingot', 'plates': 'shee
              'double_plates': 'double_sheet', 'double_sheets': 'double_sheet', 'rods': 'rod', 'long_rods': 'long_rod',
              'storage_blocks': 'block', 'nuggets': 'nugget'}
 GROUP_TOOL = re.compile(r'(head|blade|tip|tong_part|fish_hook|horseshoe)')
-GROUP_ARMOR = re.compile(r'(unfinished_(helmet|chestplate|greaves|boots)|shield)$')
+GROUP_ARMOR = re.compile(r'(unfinished_(helmet|chestplate|greaves|boots)|shield)$|/(helmet|chestplate|greaves|boots)/[^/]+$')
 EN_FAMILY_OVERRIDE = {'tfc:anvil/{m}_ingot': 'Ingot from High Carbon'}
 REPRESENTATIVE_METALS = ['wrought_iron', 'copper', 'bronze', 'steel']
 # Inputs that are a metal without saying so in their id: the TFC bloom is iron.
@@ -36,6 +36,15 @@ def slug(s):
 
 def load_anvil_recipes(export_dir):
     """{recipe id: recipe json} for every `tfc:anvil` recipe under <export>/recipes/<ns>/<path>.json."""
+    return load_recipes(export_dir, 'tfc:anvil')
+
+
+def load_weld_recipes(export_dir):
+    """{recipe id: recipe json} for every `tfc:welding` recipe."""
+    return load_recipes(export_dir, 'tfc:welding')
+
+
+def load_recipes(export_dir, kind):
     base = os.path.join(export_dir, 'recipes')
     out = {}
     for root, _, files in os.walk(base):
@@ -47,7 +56,7 @@ def load_anvil_recipes(export_dir):
                     j = json.load(f)
             except (OSError, ValueError):
                 continue
-            if j.get('type') != 'tfc:anvil':
+            if j.get('type') != kind:
                 continue
             rel = os.path.relpath(os.path.join(root, fn), base)[:-5].replace(os.sep, '/')
             ns, _, rest = rel.partition('/')
@@ -157,6 +166,85 @@ def anvils_by_tier(names, icon_fn, table=ANVIL_BY_TIER):
     return out
 
 
+ITEM_KINDS = [  # (regex on an item id, kind)
+    (r'^tfc:metal/(ingot|double_ingot|sheet|double_sheet|rod)/', None),
+    (r'^[a-z_]+:double_[a-z0-9_]+_plate$', 'double_sheet'), (r'^[a-z_]+:long_[a-z0-9_]+_rod$', 'long_rod'),
+    (r'^[a-z_]+:[a-z0-9_]+_double_ingot$', 'double_ingot'), (r'^[a-z_]+:[a-z0-9_]+_ingot$', 'ingot'),
+    (r'^[a-z_]+:[a-z0-9_]+_(plate|sheet)$', 'sheet'), (r'^[a-z_]+:[a-z0-9_]+_rod$', 'rod'),
+    (r'^[a-z_]+:[a-z0-9_]+_nugget$', 'nugget'), (r'^[a-z_]+:[a-z0-9_]+_block$', 'block'),
+]
+FORM_TAG = re.compile(r'^forge:([a-z_]+)/([a-z0-9_]+)$')
+
+
+class Items:
+    """Canonical item ids and each item's metal and form.
+
+    Items that share a forge material tag (forge:sheets/wrought_iron = gtceu:wrought_iron_plate +
+    tfc:metal/sheet/wrought_iron) are one item for the recipe graph; the canonical one is the one a recipe makes
+    (then a gtceu, then a tfc one), so a recipe's tag input links to the recipe that makes it."""
+
+    def __init__(self, tags, materials, produced):
+        self.tags, self.materials = tags or {}, materials
+        parent, self.form_of, self.metal_of = {}, {}, {}
+
+        def find(x):
+            while parent.setdefault(x, x) != x:
+                x = parent[x]
+            return x
+        # Assign each member to its narrowest tag first. Broad alternative tags must
+        # not join already established material classes (notably any_bronze).
+        for tag, members in sorted(self.tags.items(), key=lambda pair: (len(pair[1]), pair[0])):
+            m = FORM_TAG.match(tag)
+            if not m or m.group(1) not in TAG_KINDS or not members:
+                continue
+            kind, mat = TAG_KINDS[m.group(1)], m.group(2)
+            first = find(members[0])
+            for it in members:
+                self.form_of.setdefault(it, kind)
+                if materials.get(mat, {}).get('c') is not None:
+                    self.metal_of.setdefault(it, mat)
+                if it not in parent:
+                    parent[it] = first
+        classes = collections.defaultdict(list)
+        for it in list(parent):
+            classes[find(it)].append(it)
+        rank = lambda it: (it not in produced, not it.startswith('gtceu:'), not it.startswith('tfc:'), it)
+        self.canon_of = {}
+        for members in classes.values():
+            best = min(members, key=rank)
+            for it in members:
+                self.canon_of[it] = best
+
+    def canon(self, item):
+        return self.canon_of.get(item, item)
+
+    def canon_input(self, i):
+        """{'item'} | {'tag'} -> the canonical item id ('#tag' for a tag with no items)."""
+        if 'tag' in i:
+            members = self.tags.get(i['tag'])
+            return self.canon(members[0]) if members else '#' + i['tag']
+        return self.canon(i.get('item', '?'))
+
+    def metal(self, item):
+        if item in self.metal_of:
+            return self.metal_of[item]
+        m = re.match(r'^tfc:metal/[a-z_]+/([a-z0-9_]+)$', item)
+        if m and m.group(1) in self.materials:
+            return m.group(1)
+        m = re.match(r'^[a-z_]+:(?:double_|long_)?([a-z0-9_]+?)_(?:double_ingot|ingot|plate|sheet|rod|nugget|block)$',
+                     item)
+        return m.group(1) if m and m.group(1) in self.materials else None
+
+    def form(self, item):
+        if item in self.form_of:
+            return self.form_of[item]
+        for rx, kind in ITEM_KINDS:
+            m = re.match(rx, item)
+            if m:
+                return kind or m.group(1)
+        return None
+
+
 def find_metal(rid, keys):
     for m in keys:
         if re.search(r'(?:^|[:/_])' + m + r'(?:$|[/_])', rid):
@@ -175,9 +263,12 @@ def group_families(recipes, keys):
 
 
 def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, generated_at, gt_parse=lambda item: None,
-                  tags=None):
+                  tags=None, welds=None):
     """overrides = {'ru': {'family:<key>' | 'recipe:<id>' | 'metal:<key>': name}, 'en': {...}}"""
     ov = {loc: overrides.get(loc, {}) for loc in ('en', 'ru')}
+    welds = welds or {}
+    produced = {j['result']['item'] for j in recipes.values()} | {j['result']['stack']['item'] for j in welds.values()}
+    items = Items(tags, materials, produced)
     keys = metal_keys(materials)
     families = group_families(recipes, keys)
     templates = collections.Counter(t for t, _ in families)
@@ -187,6 +278,8 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         return v.lower() if v else None
 
     def item_name(item, locale):
+        if item.startswith('#'):
+            return item if locale == 'en' else None
         gt = gt_parse(item)
         name = names.item(item, locale, gt)
         if name is None and locale == 'ru' and gt:
@@ -216,14 +309,6 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
             return '#' + i['tag'], {'en': '#' + i['tag']}
         item = i.get('item', '?')
         return item, localized(item_name(item, 'en'), item_name(item, 'ru'))
-
-    ITEM_KINDS = [  # (regex on an item id, kind)
-        (r'^tfc:metal/(ingot|double_ingot|sheet|double_sheet|rod)/', None),
-        (r'^[a-z_]+:double_[a-z0-9_]+_plate$', 'double_sheet'), (r'^[a-z_]+:long_[a-z0-9_]+_rod$', 'long_rod'),
-        (r'^[a-z_]+:[a-z0-9_]+_double_ingot$', 'double_ingot'), (r'^[a-z_]+:[a-z0-9_]+_ingot$', 'ingot'),
-        (r'^[a-z_]+:[a-z0-9_]+_(plate|sheet)$', 'sheet'), (r'^[a-z_]+:[a-z0-9_]+_rod$', 'rod'),
-        (r'^[a-z_]+:[a-z0-9_]+_nugget$', 'nugget'), (r'^[a-z_]+:[a-z0-9_]+_block$', 'block'),
-    ]
 
     def input_item(j):
         """The item to show for an input: itself, or a tag's first item."""
@@ -270,8 +355,11 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         icon = icon_fn(out)
         if icon is not None:
             output['icon'] = icon
+        output['item'] = items.canon(out)
         e = {'id': rid, 'rules': list(j['rules']), 'tier': j.get('tier', 0),
-             'input': {'item': in_item, 'name': in_name}, 'output': output}
+             'input': {'item': items.canon_input(j['input']), 'name': in_name}, 'output': output}
+        if in_item.startswith('#'):
+            e['input']['tag'] = in_item[1:]
         kind = input_kind(j)
         if kind:
             e['input']['kind'] = kind
@@ -305,13 +393,64 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
             mt = input_metal(recipes[rid])
             out_recipes.append(recipe_entry(rid, recipes[rid], {'group': 'other', **({'metal': mt} if mt else {})}))
 
-    used = collections.Counter(r['metal'] for r in out_recipes if 'metal' in r)
+    def weld_group(j):
+        out = j['result']['stack']['item']
+        return 'armor' if GROUP_ARMOR.search(out) else 'tool' if 'shears' in out else 'part'
+
+    weld_families = group_families({rid: {**j, 'rules': []} for rid, j in welds.items()}, keys)
+    weld_family = {}
+    for (tmpl, _), mm in sorted(weld_families.items()):
+        key = slug(tmpl.replace('{m}', 'm'))
+        rep = next(m for m in REPRESENTATIVE_METALS + sorted(mm) if m in mm)
+        j = welds[mm[rep]]
+        rep_name = item_name(j['result']['stack']['item'], 'en')
+        generic = rep_name.replace(names.material(rep, 'en'), '').replace('  ', ' ').strip()
+        out_families.append({'key': key,
+                             'name': localized(ov['en'].get(f'family:{key}') or generic,
+                                               ov['ru'].get(f'family:{key}')),
+                             'group': weld_group(j)})
+        for rid in mm.values():
+            weld_family[rid] = key
+
+    def weld_input(i):
+        item = items.canon_input(i)
+        e = {'item': item, 'name': localized(item_name(item, 'en'), item_name(item, 'ru'))}
+        icon = icon_fn(item) if not item.startswith('#') else None
+        if icon is not None:
+            e['icon'] = icon
+        form = items.form(item)
+        if form:
+            e['kind'] = localized(*KINDS[form])
+        return e
+
+    out_welds = []
+    for rid, j in sorted(welds.items()):
+        output = j['result']['stack']
+        out = items.canon(output['item'])
+        e = {'id': rid, 'inputs': [weld_input(j['first_input']), weld_input(j['second_input'])],
+             'output': {'item': out, 'name': localized(ov['en'].get(f'recipe:{rid}') or item_name(out, 'en'),
+                                                       ov['ru'].get(f'recipe:{rid}') or item_name(out, 'ru')),
+                        'count': output.get('count', 1)},
+             'tier': j.get('tier', 0), 'group': weld_group(j)}
+        icon = icon_fn(out)
+        if icon is not None:
+            e['output']['icon'] = icon
+        mt = next((items.metal(i['item']) for i in e['inputs'] if items.metal(i['item'])), None)
+        if mt:
+            e['metal'] = mt
+        if rid in weld_family:
+            e['family'] = weld_family[rid]
+        out_welds.append(e)
+
+    graph_recipes = out_recipes + out_welds
+    used = collections.Counter(r['metal'] for r in graph_recipes if 'metal' in r)
+
 
     def metal_tier(m):
         """Lowest tier of the metal's family recipes (its tools and parts); standalone ones only if it has none,
         so a cheap one-off recipe never makes wrought iron look like a tier-2 metal."""
-        own = [r['tier'] for r in out_recipes if r.get('metal') == m]
-        fam = [r['tier'] for r in out_recipes if r.get('metal') == m and 'family' in r]
+        own = [r['tier'] for r in graph_recipes if r.get('metal') == m]
+        fam = [r['tier'] for r in graph_recipes if r.get('metal') == m and 'family' in r]
         return min(fam or own)
     metals = []
     for m in used:
@@ -331,5 +470,21 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
             metals.insert([x['key'] for x in metals].index(then), moved)
 
     out_recipes.sort(key=lambda r: r['id'])
-    return {'schema': 1, 'packVersion': pack_version, 'generatedAt': generated_at, 'steps': {},
-            'metals': metals, 'families': out_families, 'recipes': out_recipes}
+    out_items = {}
+    used_items = ({r['input']['item'] for r in out_recipes} | {r['output']['item'] for r in out_recipes}
+                  | {i['item'] for w in out_welds for i in w['inputs'] + [w['output']]})
+    for item in sorted(used_items):
+        e = {'name': localized(item_name(item, 'en'), item_name(item, 'ru'))}
+        icon = icon_fn(item) if not item.startswith('#') else None
+        if icon is not None:
+            e['icon'] = icon
+        mt, form = items.metal(item), items.form(item)
+        if mt:
+            e['metal'] = mt
+        if form:
+            e['form'] = form
+            e['kind'] = localized(*KINDS[form])
+        out_items[item] = e
+    return {'schema': 2, 'packVersion': pack_version, 'generatedAt': generated_at, 'steps': {},
+            'metals': metals, 'families': out_families, 'recipes': out_recipes,
+            'welds': out_welds, 'items': out_items}
