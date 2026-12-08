@@ -41,9 +41,12 @@
   /** the next address write replaces the entry instead of adding one (not reactive on purpose) */
   let rewriteInPlace = true
 
+  let previousGoal: string | undefined
+
   function apply(link: Link) {
     const d = datasetState.dataset!
     unknownRecipe = applyLink(appState, d, link) === 'unknown' ? link.recipeId! : null
+    previousGoal = linkOf(d, appState.ui, appState.seed?.input).recipeId
     rewriteInPlace = true
   }
 
@@ -59,7 +62,12 @@
     if (screen !== 'calculator' || pending || datasetState.status !== 'ready' || !datasetState.dataset) return
     const seed = appState.seed?.input
     if (!seed) return
-    const hash = buildHash(linkOf(datasetState.dataset, appState.ui, seed))
+    const goal = linkOf(datasetState.dataset, appState.ui, seed).recipeId
+    if (goal !== previousGoal) {
+      untrack(() => appState.setChain({ quantity: 1, via: [] }))
+      previousGoal = goal
+    }
+    const hash = buildHash(linkOf(datasetState.dataset, appState.ui, seed, appState.chain))
     if (location.hash !== hash) {
       if (rewriteInPlace) history.replaceState(history.state, '', hash)
       else history.pushState(null, '', hash)

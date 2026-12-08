@@ -1,7 +1,7 @@
 /** The address is the screen's state: every change is a history entry, and Back / Forward walk through them. */
 import { page } from 'vitest/browser'
 import type { Dataset } from '../../../src/lib/data/schema'
-import { minimalDataset } from '../../fixtures/datasets'
+import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 import { renderApp, type Setup } from '../helpers'
 
 // A floor entry: if the app ever stops adding history entries, Back lands here (a plain failure) instead of
@@ -194,4 +194,47 @@ describe('no step that Back would bounce off', () => {
     expect(hash()).toBe('#/m/copper?seed=1')
     expect(stillMarked()).toBe('here')
   })
+})
+
+test('changing quantity pushes a history entry and Back restores the previous quantity', async () => {
+  const app = await start({ hash: '#/r/tfc:anvil/copper_pickaxe_head?seed=1' })
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_pickaxe_head?seed=1')
+  await recipeShown(app, 'tfc:anvil/copper_pickaxe_head')
+  const push = vi.spyOn(history, 'pushState')
+  app.stores.appState.setChain({ quantity: 20 })
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_pickaxe_head?seed=1&n=20')
+  expect(push).toHaveBeenCalledTimes(1)
+  history.back()
+  await expect.poll(() => app.stores.appState.chain.quantity).toBe(1)
+  history.forward()
+  await expect.poll(() => app.stores.appState.chain.quantity).toBe(20)
+})
+
+test('changing via pushes a history entry and Back restores the previous variants', async () => {
+  const app = await start({
+    dataset: chainDataset(),
+    hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=1',
+  })
+  await expect.element(app.getByTestId('calculator-screen')).toBeInTheDocument()
+  const state = app.stores.appState
+  const push = vi.spyOn(history, 'pushState')
+  state.setChain({ via: ['tfc:anvil/wrought_iron_rod'] })
+  await expect.poll(hash).toContain('&via=tfc%3Aanvil%2Fwrought_iron_rod')
+  expect(push).toHaveBeenCalledTimes(1)
+  history.back()
+  await expect.poll(() => state.chain.via).toEqual([])
+  history.forward()
+  await expect.poll(() => state.chain.via).toEqual(['tfc:anvil/wrought_iron_rod'])
+})
+
+test('changing the metal of a family resets quantity and Back restores it', async () => {
+  const app = await start({ hash: '#/r/tfc:anvil/copper_pickaxe_head?seed=1&n=20' })
+  await recipeShown(app, 'tfc:anvil/copper_pickaxe_head')
+  await nav(app)
+    .getByRole('button', { name: /^Bronze/ })
+    .click()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/bronze_pickaxe_head?seed=1')
+  expect(app.stores.appState.chain).toEqual({ quantity: 1, via: [] })
+  history.back()
+  await expect.poll(() => app.stores.appState.chain.quantity).toBe(20)
 })

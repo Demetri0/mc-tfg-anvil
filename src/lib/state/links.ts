@@ -2,10 +2,11 @@
  * The address and the app state, both ways: `applyLink` puts a parsed address into the state, `linkOf` gives the
  * address of what the state shows. Pure apart from the AppState calls; App.svelte keeps the two in sync.
  */
-import { browseMetal, browsePlace, goalsOf, resolveSelection } from '../data/select'
+import { chainTo } from '../core/chain'
+import { browseMetal, browsePlace, goalsOf, graphOf, producerOfGoal, resolveSelection } from '../data/select'
 import type { Dataset } from '../data/schema'
 import type { Link, LinkParts } from '../share'
-import type { AppState } from './app-state.svelte'
+import type { AppState, ChainState } from './app-state.svelte'
 import type { UiState } from './storage'
 
 /** Use the address's seed (see AppState.openSeed); an address without one keeps the current seed. */
@@ -36,12 +37,30 @@ export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | '
   } else if (link.other || link.metal) {
     app.setUi({ ...page, selected: link.item ? `family:${link.item}` : undefined })
   }
+  const goal = resolveSelection(dataset, app.ui.selected, app.ui.metal)
+  const options = { quantity: link.quantity ?? 1, via: link.via ?? [] }
+  const allowed = new Set(
+    goal
+      ? chainTo(graphOf(dataset), producerOfGoal(goal), options).steps.flatMap((step) =>
+          step.options.map((p) => p.id),
+        )
+      : [],
+  )
+  app.setChain({ quantity: options.quantity, via: options.via.filter((id) => allowed.has(id)) })
   return 'ok'
 }
 
 /** The address of what the state shows: the seed, the card's recipe or else the page, and where it is browsed. */
-export function linkOf(dataset: Dataset, ui: UiState, seed: string | undefined): LinkParts {
-  const out: LinkParts = seed ? { seed } : {}
+export function linkOf(
+  dataset: Dataset,
+  ui: UiState,
+  seed: string | undefined,
+  chain?: ChainState,
+): LinkParts {
+  const out: LinkParts = {
+    ...(seed ? { seed } : {}),
+    ...(chain ? { quantity: chain.quantity, via: chain.via } : {}),
+  }
   const other = ui.group === 'other'
   const metal = browseMetal(dataset, ui.metal)
   const here: LinkParts = other ? { other: true } : metal ? { metal } : {}

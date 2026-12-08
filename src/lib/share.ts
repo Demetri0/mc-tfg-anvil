@@ -14,6 +14,8 @@ import { parseRule } from './core/rules'
 
 export interface Link {
   route: 'welcome' | 'calculator'
+  quantity?: number
+  via?: string[]
   recipeId?: string
   seed?: string
   /** present (possibly empty) only for a custom recipe that is not in the dataset */
@@ -46,6 +48,8 @@ export function buildHash(l: LinkParts): string {
     path = `#/m/${l.metal}`
     if (l.item) q.push(`item=${l.item}`)
   }
+  if (l.quantity !== undefined && l.quantity !== 1) q.push(`n=${l.quantity}`)
+  if (l.via?.length) q.push(`via=${l.via.map((id) => encodeURIComponent(id)).join(',')}`)
   return q.length ? `${path}?${q.join('&')}` : path
 }
 
@@ -66,6 +70,10 @@ export function parseHash(hash: string): Link {
     if (!isRecipeId(id)) return out
     out.recipeId = id
   }
+  const n = params.get('n')
+  if (n && /^\d+$/.test(n) && Number(n) >= 1 && Number(n) <= 999) out.quantity = Number(n)
+  const via = params.get('via')?.split(',').filter(isRecipeId)
+  if (via?.length) out.via = via
   const seed = params.get('seed')?.trim()
   if (seed) out.seed = seed
   if (kind === 'r') {

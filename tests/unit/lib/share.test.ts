@@ -86,3 +86,22 @@ describe('every screen has an address', () => {
     expect(parseHash('#/m/copper?item=<b>')).toEqual({ route: 'calculator', metal: 'copper' })
   })
 })
+
+test('quantity and producer ids round-trip', () => {
+  const link = {
+    recipeId: 'tfc:anvil/wrought_iron_bolt_from_rod',
+    seed: '1',
+    quantity: 20,
+    via: ['tfc:anvil/wrought_iron_rod'],
+  }
+  expect(parseHash(buildHash(link))).toEqual({ route: 'calculator', ...link })
+  expect(buildHash(link)).toContain('&via=tfc%3Aanvil%2Fwrought_iron_rod')
+})
+test.each(['0', '-3', 'abc', '100000', '1000', '1.5'])('bad n=%s is ignored', (n) => {
+  expect(parseHash(`#/r/tfc:anvil/x?n=${n}`).quantity).toBeUndefined()
+})
+test('default quantity and empty variants are omitted', () => {
+  expect(buildHash({ recipeId: 'tfc:anvil/x', quantity: 1, via: [] })).toBe('#/r/tfc:anvil/x')
+  expect(parseHash('#/r/tfc:anvil/x?n=999&via=bad,tfc%3Aanvil%2Fx').via).toEqual(['tfc:anvil/x'])
+  expect(parseHash('#/r/tfc:anvil/x?n=999').quantity).toBe(999)
+})
