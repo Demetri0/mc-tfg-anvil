@@ -28,15 +28,22 @@ stored active seed was another one).
 
 ## Address format
 
-| Screen                                         | Hash                                           |
-| ---------------------------------------------- | ---------------------------------------------- |
-| a recipe (old links keep working)              | `#/r/<recipe id>?seed=<seed>`                  |
-| a custom recipe                                | `#/r/<recipe id>?seed=<seed>&rules=a,b,c`      |
-| a recipe browsed from another page             | `…&at=<metal key>` or `…&at=other`             |
-| a metal page, nothing chosen                   | `#/m/<metal key>?seed=<seed>`                  |
-| a metal page keeping an item it does not make  | `#/m/<metal key>?seed=<seed>&item=<family>`    |
-| the Other page                                 | `#/other?seed=<seed>`                          |
-| welcome                                        | `#/welcome`                                    |
+| Screen                                                | Hash                                        |
+| ----------------------------------------------------- | ------------------------------------------- |
+| a goal: anvil recipe or weld (old links keep working) | `#/r/<recipe id>?seed=<seed>`               |
+| a custom recipe                                       | `#/r/<recipe id>?seed=<seed>&rules=a,b,c`   |
+| a recipe browsed from another page                    | `…&at=<metal key>` or `…&at=other`          |
+| a metal page, nothing chosen                          | `#/m/<metal key>?seed=<seed>`               |
+| a metal page keeping an item it does not make         | `#/m/<metal key>?seed=<seed>&item=<family>` |
+| the Other page                                        | `#/other?seed=<seed>`                       |
+| goal output quantity (1…999; omitted at 1)            | `…&n=<quantity>`                            |
+| intermediate producer variants                        | `…&via=<producer id>,<producer id>,…`       |
+| welcome                                               | `#/welcome`                                 |
+
+`via` contains URL-encoded non-default producer ids, not item/producer pairs. Entries that no longer apply
+are dropped when the goal changes. Switching the goal's own producer changes the path instead of `via`.
+Quantity and variants live only in runtime state and the address, never in the stored document; hit marks
+remain in tab memory and are never shared. Back and Forward restore quantity and variant changes too.
 
 Missing parts (no seed, no place) are taken from the current state, which starts from storage.
 

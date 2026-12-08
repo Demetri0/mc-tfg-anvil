@@ -384,3 +384,36 @@ test('the "not made from this metal" alert stays on screen while scrolling the l
   expect(box.y).toBeLessThan(80) // pinned under the search bar
   await noHorizontalOverflow(page)
 })
+
+test('crafting chains show the chestplate steps and materials for three shields', async ({ page }, info) => {
+  await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
+  await page.goto('./#/r/tfc:welding/wrought_iron_chestplate?seed=12345')
+  const steps = page.getByTestId('chain-step')
+  await expect(steps).toHaveCount(5)
+  const ids = await steps.evaluateAll((rows) => rows.map((row) => row.getAttribute('data-id')))
+  expect(ids).toEqual([
+    'tfc:welding/wrought_iron_doubleingot',
+    'tfc:anvil/wrought_iron_sheet',
+    'tfc:welding/wrought_iron_doubleplate',
+    'tfc:anvil/wrought_iron_unfinished_chestplate',
+    'tfc:welding/wrought_iron_chestplate',
+  ])
+  const plate = steps.and(page.locator('[data-id="tfc:anvil/wrought_iron_sheet"]'))
+  await expect(plate.getByTestId('target')).toHaveText('74')
+  await expect(steps.filter({ has: page.getByTestId('target') })).toHaveCount(2)
+  await noHorizontalOverflow(page)
+  await page.screenshot({ path: `test-results/${info.project.name}-4-chestplate.png`, fullPage: true })
+
+  await page.getByLabel('Search recipes').fill('wrought iron shield')
+  await page
+    .getByTestId('search-result')
+    .and(page.locator('[data-recipe="tfc:anvil/wrought_iron_shield"]'))
+    .click()
+  await page.getByRole('button', { name: 'Increase quantity' }).click()
+  await page.getByRole('button', { name: 'Increase quantity' }).click()
+  await expect(page.getByRole('button', { name: 'Quantity', exact: true })).toHaveText('3')
+  await expect(page.getByTestId('chain-need')).toContainText(/12\s+Wrought Iron ingot/i)
+  await expect(page).toHaveURL(/n=3/)
+  await noHorizontalOverflow(page)
+  await page.screenshot({ path: `test-results/${info.project.name}-5-shields.png`, fullPage: true })
+})

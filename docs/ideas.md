@@ -1,36 +1,23 @@
 # Ideas
 
-Not planned yet: each one gets a design and a plan before it is built.
+Built ideas are recorded below; new ideas get a design and a plan before implementation.
 
 ## 1. Recipe chains: from the ingot to the item
 
-Searching for a spindle head should show the whole path at once: copper ingot → rod ×2 → spindle head.
+**Built (2026-12-08):** the full crafting chain replaces the earlier-stage rows. See
+[the design](superpowers/specs/2026-12-08-crafting-chains-design.md).
 
-**Built (2026-12-07), first part:** the earlier stages show above the card as compact rows (`ChainStages.svelte`,
-`chainOf` in `select.ts`), each with its own target and hit chips; tapping a stage's name opens it. Still open:
-adding a next stage forward ("+ next step", `&then=` in the address), fork switches, quantities.
+- Forging and welding steps stay expanded in working order, each forging with its own target and hit plan.
+- The goal can be a forged item or a weld result. Quantities update runs, base materials, welds, flux and spares.
+- Intermediate producer variants reshape the route; sibling recipes open as separate goals.
+- Quantity and variants are shareable in the address. Optional hit marks never advance the chain automatically.
 
-What the data says (0.13.19):
+Remaining open points:
 
-- 213 of 780 anvil recipes have an input made on the anvil too: one step before (157), two (47), three (9).
-- Every step has its own target (seed + recipe id), so a chain is several anvil sessions, never one
-  merged hit plan.
-- 113 items have more than one anvil recipe, e.g. a ring straight from an ingot (×4) or from a rod (×2).
-
-Proposal:
-
-- **Always visible on the card** when the recipe has a chain: a row of stages above the hit plan, the
-  current one highlighted. Tapping a stage shows its plan; finishing a stage's last hit moves to the next.
-  It generalises the clickable input badge.
-- Alternative: a separate "Whole chain" button, with the card unchanged by default. One more tap exactly
-  where the chain is wanted, so it is the weaker option.
-- **Forks:** default to the path with the fewest anvil sessions (a ring straight from the ingot), with a
-  switch to the other path.
-- **Quantity (later):** "3 spindle heads" → 3 rods → 2 ingots, one rod spare.
-- **Off-anvil steps** (welding, casting) end the chain: shown greyed out as "not on the anvil".
-
-Open question: does the player work the whole chain in one go at the anvil? That decides whether the
-card moves on to the next stage by itself.
+- Compact tiles are display-only and reflect full-card marks. The owner may revisit marking from compact rows.
+- Better Russian names for weld inputs and intermediate items remain a separate data task.
+- Casting, alloying, bloomery costs and machine alternatives are outside the current chain graph.
+- Reusing one chain's spares in another chain is not implemented.
 
 ## 2. Favourites / bookmarks
 
