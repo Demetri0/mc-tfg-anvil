@@ -116,6 +116,11 @@
                 onclick={() => onselect(e.sel)}
               >
                 <Icon index={e.goal.output.icon} />
+                {#if isWeld(e.goal)}
+                  <span class="weld-badge" role="img" aria-label={m.chain_weld_step()}>
+                    <Icon index={dataset.anvils?.[String(e.goal.tier)]?.icon} size={18} />
+                  </span>
+                {/if}
                 <span class="nm">
                   <span class="title">
                     {e.title}{e.goal.output.count > 1 ? ` ×${e.goal.output.count}` : ''}
@@ -211,7 +216,15 @@
     grid-template-columns: repeat(auto-fill, minmax(max(170px, (100% - 4 * 6px) / 5), 1fr));
     gap: 6px;
   }
+  .weld-badge {
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    display: flex;
+    pointer-events: none;
+  }
   .item {
+    position: relative;
     min-height: 52px;
     display: flex;
     align-items: center;

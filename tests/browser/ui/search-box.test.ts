@@ -2,7 +2,7 @@ import SearchBox from '../../../src/lib/components/SearchBox.svelte'
 import { page, userEvent } from 'vitest/browser'
 import { renderWith } from '../helpers'
 import type { Dataset } from '../../../src/lib/data/schema'
-import { minimalDataset } from '../../fixtures/datasets'
+import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 
 function pickerDataset(): Dataset {
   const d = minimalDataset()
@@ -258,3 +258,31 @@ describe('one row per item', () => {
     }
   })
 })
+
+test.each(['en', 'ru'] as const)(
+  'weld search subtitles name both localized inputs at 360 px (%s)',
+  async (locale) => {
+    await page.viewport(360, 740)
+    try {
+      const tl = await renderWith(
+        SearchBox,
+        { dataset: chainDataset(), locale, onselect: vi.fn() },
+        { locale },
+      )
+      await tl.getByRole('combobox').fill('chestplate')
+      const row = tl.getByRole('option', { name: locale === 'en' ? /^chestplate/ : /^Нагрудник/ })
+      await expect.element(row).toBeInTheDocument()
+      expect(row.element().querySelector('small')?.textContent?.trim()).toBe(
+        locale === 'en'
+          ? 'Weld: Wrought Iron unfinished chestplate + Wrought Iron double sheet'
+          : 'Сварка: Незаконченный кованый нагрудник + Двойной лист кованого железа',
+      )
+      const box = row.element().getBoundingClientRect()
+      expect(box.width).toBeGreaterThanOrEqual(44)
+      expect(box.height).toBeGreaterThanOrEqual(44)
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360)
+    } finally {
+      await page.viewport(1280, 720)
+    }
+  },
+)

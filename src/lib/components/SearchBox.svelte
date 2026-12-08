@@ -129,9 +129,14 @@
               </span>
               {#if res.entry.alt}{SP}<span class="alt">{res.entry.alt}</span>{/if}
               <small>
-                {m.picker_from({
-                  input: (isWeld(r) ? r.inputs : [r.input]).map((i) => nameIn(i.name, locale)).join(' + '),
-                })}{n > 1 ? ` · ${m.search_metals({ count: n })}` : ''}
+                {isWeld(r)
+                  ? m.search_weld({
+                      a: nameIn(r.inputs[0].name, locale),
+                      b: nameIn(r.inputs[1].name, locale),
+                    })
+                  : m.picker_from({ input: nameIn(r.input.name, locale) })}{n > 1
+                  ? ` · ${m.search_metals({ count: n })}`
+                  : ''}
               </small>
             </span>
             {#if res.option.metalName}<span class="metal">{res.option.metalName}</span>{/if}

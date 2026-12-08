@@ -1,7 +1,7 @@
 import { tick } from 'svelte'
 import RecipePicker from '../../../src/lib/components/RecipePicker.svelte'
 import { page } from 'vitest/browser'
-import { renderWith } from '../helpers'
+import { renderApp, renderWith } from '../helpers'
 import type { Dataset } from '../../../src/lib/data/schema'
 import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 
@@ -254,3 +254,37 @@ test('a recipe input without a kind keeps its input-name heading on a metal page
   await expect.element(group.getByRole('heading', { name: 'Copper Ingot' })).toBeInTheDocument()
   await expect.element(group.getByTestId('recipe-item')).toBeInTheDocument()
 })
+
+test.each(['en', 'ru'] as const)(
+  'weld tiles in Armor have a corner badge and open the chain at 360 px (%s)',
+  async (locale) => {
+    await page.viewport(360, 740)
+    try {
+      const d = chainDataset()
+      d.anvils!['2']!.icon = 1
+      const app = await renderApp({ dataset: d, locale, hash: '#/m/wrought_iron?seed=12345' })
+      const armor = app.getByRole('group', { name: locale === 'en' ? 'Armor' : 'Броня', exact: true })
+      const tile = armor.getByRole('button', {
+        name: locale === 'en' ? /^(Weld )?chestplate/ : /^(Сварка )?Нагрудник/,
+      })
+      await expect.element(tile).toBeInTheDocument()
+      const badge = tile.element().querySelector('[role="img"]')!
+      expect(badge).not.toBeNull()
+      expect(badge.getAttribute('aria-label')).toBe(locale === 'en' ? 'Weld' : 'Сварка')
+      expect(badge.querySelector('.ico')?.getAttribute('style')).toContain('18px')
+      expect(badge.querySelector('.ico')?.getAttribute('style')).toContain('background-position: -18px 0px')
+      expect(getComputedStyle(badge).position).toBe('absolute')
+      const box = tile.element().getBoundingClientRect()
+      expect(box.width).toBeGreaterThanOrEqual(44)
+      expect(box.height).toBeGreaterThanOrEqual(44)
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360)
+      await tile.click()
+      await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+      expect(app.getByTestId('chain-step').elements().at(-1)?.getAttribute('data-id')).toBe(
+        'tfc:welding/wrought_iron_chestplate',
+      )
+    } finally {
+      await page.viewport(1280, 720)
+    }
+  },
+)
