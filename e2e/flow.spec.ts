@@ -41,7 +41,8 @@ test('favourites', async ({ page }, info) => {
     .getByTestId('search-result')
     .and(page.locator('[data-recipe="tfc:anvil/copper_pickaxe_head"]'))
   await expect(favourite).toBeVisible()
-  await expect(favourite.getByRole('img', { name: 'Favourite', exact: true })).toBeVisible()
+  // every row of the favourites-only list is a favourite: no per-row mark there (designer's spec)
+  await expect(favourite).not.toHaveAttribute('data-favourite', 'true')
   await favourite.click()
   await expect(page.getByRole('listbox')).toBeHidden()
   await expect(goal).toHaveAttribute('data-id', 'tfc:anvil/copper_pickaxe_head')
@@ -66,7 +67,7 @@ test('favourites', async ({ page }, info) => {
     .getByTestId('recipe-item')
     .and(page.locator('[data-recipe="tfc:anvil/copper_pickaxe_head"]'))
   await expect(listed).toBeVisible()
-  await expect(listed.getByRole('img', { name: 'Favourite', exact: true })).toBeVisible()
+  await expect(listed).not.toHaveAttribute('data-favourite', 'true')
 })
 
 test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
