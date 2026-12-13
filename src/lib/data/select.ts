@@ -77,3 +77,15 @@ export const siblingsOf = (d: Dataset, g: Goal): Goal[] =>
   goalsOf(d).filter(
     (other) => other.id !== g.id && other.output.item === g.output.item && other.metal === g.metal,
   )
+
+/** Known favourite goals in the supplied order; unknown ids are ignored. */
+export function favouriteGoals(d: Dataset, ids: readonly string[]): Goal[] {
+  const goals = new Map(goalsOf(d).map((goal) => [goal.id, goal]))
+  return ids.flatMap((id) => {
+    const goal = goals.get(id)
+    return goal ? [goal] : []
+  })
+}
+
+/** Shared selection key for a goal. */
+export const selOf = (goal: Goal): string => selectionOf(goal)

@@ -1,4 +1,11 @@
-import { graphOf, producerOfGoal, siblingsOf, resolveSelection } from '../../../src/lib/data/select'
+import {
+  favouriteGoals,
+  selOf,
+  graphOf,
+  producerOfGoal,
+  siblingsOf,
+  resolveSelection,
+} from '../../../src/lib/data/select'
 import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 
 function twoMetals() {
@@ -53,4 +60,14 @@ test('siblings exclude another metal even when its canonical output is shared', 
   const bolt = d.recipes.find((r) => r.id.endsWith('bolt_from_ingot'))!
   d.recipes.push({ ...bolt, id: 'test:copper_bolt', metal: 'copper' })
   expect(siblingsOf(d, bolt).map((g) => g.id)).toEqual(['tfc:anvil/wrought_iron_bolt_from_rod'])
+})
+
+test('favourites preserve id order, skip unknown ids and select families or standalone goals', () => {
+  const d = minimalDataset()
+  expect(favouriteGoals(d, [d.recipes[1]!.id, 'missing', d.recipes[0]!.id])).toEqual([
+    d.recipes[1],
+    d.recipes[0],
+  ])
+  expect(selOf(d.recipes[0]!)).toBe('family:pickaxe_head')
+  expect(selOf(d.recipes[1]!)).toBe('recipe:afc:anvil/tree_tap')
 })

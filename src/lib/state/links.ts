@@ -3,7 +3,15 @@
  * address of what the state shows. Pure apart from the AppState calls; App.svelte keeps the two in sync.
  */
 import { chainTo } from '../core/chain'
-import { browseMetal, browsePlace, goalsOf, graphOf, producerOfGoal, resolveSelection } from '../data/select'
+import {
+  selOf,
+  browseMetal,
+  browsePlace,
+  goalsOf,
+  graphOf,
+  producerOfGoal,
+  resolveSelection,
+} from '../data/select'
 import type { Dataset } from '../data/schema'
 import type { Link, LinkParts } from '../share'
 import type { AppState, ChainState } from './app-state.svelte'
@@ -28,7 +36,7 @@ export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | '
   if (link.recipeId) {
     const r = goalsOf(dataset).find((x) => x.id === link.recipeId)
     if (r) {
-      app.setUi({ selected: r.family ? `family:${r.family}` : `recipe:${r.id}`, ...browsePlace(r), ...page })
+      app.setUi({ selected: selOf(r), ...browsePlace(r), ...page })
     } else if (link.rules) {
       app.setUi({ selected: 'custom', custom: { id: link.recipeId, rules: link.rules }, ...page })
     } else {

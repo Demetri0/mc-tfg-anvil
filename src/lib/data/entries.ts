@@ -1,6 +1,6 @@
 /** Goal list entries for the picker (one tab + metal) and for search (every item once, in all its metals). Pure. */
 import { matchDoc, type SearchDoc } from '../core/search'
-import { goalsOf, groupMetals } from './select'
+import { favouriteGoals, selOf, goalsOf, groupMetals } from './select'
 import {
   GROUPS,
   altName,
@@ -155,15 +155,55 @@ export function searchResults(
   entries: readonly SearchEntry[],
   query: string,
   browsedMetal: string | undefined,
+  favourites: readonly string[] = [],
 ): SearchResult[] {
+  const favouriteIds = new Set(favourites)
   const browsed = (o: SearchOption) => !!browsedMetal && o.goal.metal === browsedMetal
   return entries
     .map((entry, i) => {
       const m = matchDoc(query, entry.doc)
-      const option = entry.options[m.metal] ?? entry.options.find(browsed) ?? entry.options[0]!
-      return { entry, option, score: m.score, here: browsed(option), tier: entry.options[0]!.goal.tier, i }
+      const favourite = entry.options.find((option) => favouriteIds.has(option.goal.id))
+      const option = favourite ?? entry.options[m.metal] ?? entry.options.find(browsed) ?? entry.options[0]!
+      return {
+        favourite: !!favourite,
+        entry,
+        option,
+        score: m.score,
+        here: browsed(option),
+        tier: entry.options[0]!.goal.tier,
+        i,
+      }
     })
     .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || Number(b.here) - Number(a.here) || a.tier - b.tier || a.i - b.i)
+    .sort(
+      (a, b) =>
+        Number(b.favourite) - Number(a.favourite) ||
+        b.score - a.score ||
+        Number(b.here) - Number(a.here) ||
+        a.tier - b.tier ||
+        a.i - b.i,
+    )
     .map(({ entry, option }) => ({ entry, option }))
+}
+
+/** One entry per known favourite, named by its output including its metal. */
+export function favouriteEntries(d: Dataset, locale: Locale, ids: readonly string[]): Entry[] {
+  return favouriteGoals(d, ids).map((goal) => ({
+    sel: selOf(goal),
+    goal,
+    title: nameIn(goal.output.name, locale),
+    alt: altName(goal.output.name, locale),
+    group: goal.group,
+  }))
+}
+
+/** Resolve favourites to their search entries and exact goal options. */
+export function favouriteResults(entries: readonly SearchEntry[], ids: readonly string[]): SearchResult[] {
+  return ids.flatMap((id) => {
+    for (const entry of entries) {
+      const option = entry.options.find((option) => option.goal.id === id)
+      if (option) return [{ entry, option }]
+    }
+    return []
+  })
 }
