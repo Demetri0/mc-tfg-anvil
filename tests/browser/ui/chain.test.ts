@@ -36,7 +36,7 @@ test('bolt from rod has no rod switch and the goal sibling opens another address
   const app = await open('tfc:anvil/wrought_iron_bolt_from_rod')
   await expect.element(app.getByTestId('chain')).toBeInTheDocument()
   expect(app.container.querySelector('[data-id="tfc:anvil/wrought_iron_rod"] .variants')).toBeNull()
-  await app.getByRole('button', { name: /Wrought Iron bolt.*from Wrought Iron Ingot/ }).click()
+  await app.getByRole('button', { name: /^Wrought Iron Ingot.*from Wrought Iron Ingot/ }).click()
   await expect.poll(() => location.hash).toContain('tfc:anvil/wrought_iron_bolt_from_ingot')
 })
 
@@ -165,7 +165,7 @@ test('sibling keeps twenty bolts in one history entry', async () => {
   await expect.element(app.getByTestId('chain')).toBeInTheDocument()
   await expect.poll(() => location.hash).toContain('n=20')
   const before = history.length
-  await app.getByRole('button', { name: /Wrought Iron bolt.*from Wrought Iron Ingot/ }).click()
+  await app.getByRole('button', { name: /^Wrought Iron Ingot.*from Wrought Iron Ingot/ }).click()
   await expect.poll(() => location.hash).toContain('bolt_from_ingot')
   expect(app.stores.appState.chain.quantity).toBe(20)
   await expect.element(app.getByRole('button', { name: 'Quantity', exact: true })).toHaveTextContent('20')
@@ -392,3 +392,15 @@ test.each(['tfc:anvil/wrought_iron_shield', 'tfc:welding/wrought_iron_chestplate
     expect(state.favourites).toEqual([other])
   },
 )
+
+test('goal siblings that make the same item are labelled by their input', async () => {
+  // Regression: bolts from an ingot and from a rod (bars from an ingot or a double ingot) shared one name.
+  const app = await open('tfc:anvil/wrought_iron_bolt_from_rod')
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  const labels = [...app.container.querySelectorAll<HTMLButtonElement>('.variants button')].map((b) =>
+    b.childNodes[0]?.textContent?.trim(),
+  )
+  expect(labels.length).toBeGreaterThan(1)
+  expect(new Set(labels).size).toBe(labels.length)
+  expect(labels.some((l) => /bolt/i.test(l ?? ''))).toBe(false)
+})

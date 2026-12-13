@@ -111,6 +111,10 @@
         )
       : [],
   )
+  /** siblings that all make the same item (bars from an ingot or a double ingot) are told apart by their input */
+  const sameOutput = $derived(
+    new Set(goalOptions.map((g) => nameIn(g.output.name, currentLocale()))).size === 1,
+  )
   function goalVariant(id: string) {
     const d = datasetState.dataset
     const g = d && goalsOf(d).find((g) => g.id === id)
@@ -221,7 +225,9 @@
                 aria-pressed={option.id === step.id}
                 onclick={() => onsibling(option.id)}
               >
-                {nameIn(option.output.name, currentLocale())}<small>{goalVariant(option.id)}</small>
+                {sameOutput ? variant(option.id, '') : nameIn(option.output.name, currentLocale())}<small>
+                  {goalVariant(option.id)}
+                </small>
               </button>{/each}
           </div>
         {:else if !step.isGoal && step.options.length > 1}<div class="variants">
