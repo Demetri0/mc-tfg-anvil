@@ -344,3 +344,18 @@ describe('favourites panel', () => {
     await expect.element(screen.getByRole('img', { name: 'Favourite' })).toBeInTheDocument()
   })
 })
+
+test.each(['Control', 'Meta'])(
+  '%s+K reopens favourites while search retains focus after Escape',
+  async (modifier) => {
+    const { screen, appState } = await renderSearch()
+    appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+    const search = screen.getByRole('combobox')
+    await search.click()
+    await userEvent.keyboard('{Escape}')
+    await expect.element(search).toHaveFocus()
+    await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument()
+    await userEvent.keyboard(`{${modifier}>}k{/${modifier}}`)
+    await expect.element(screen.getByRole('listbox')).toBeInTheDocument()
+  },
+)

@@ -46,6 +46,9 @@
   } = $props()
   const { datasetState, appState } = useStores()
   const goalId = $derived(view.steps.find((step) => step.isGoal)?.id)
+  const canFavourite = $derived(
+    datasetState.dataset && goalsOf(datasetState.dataset).some((goal) => goal.id === goalId),
+  )
   const favourite = $derived(goalId !== undefined && appState.isFavourite(goalId))
   let done = $state<Record<string, number>>({})
   $effect(() => {
@@ -161,15 +164,15 @@
         +
       </button>
     </div>
-    <button
-      type="button"
-      class="favourite"
-      aria-label={favourite ? m.fav_remove() : m.fav_add()}
-      aria-pressed={favourite}
-      onclick={() => goalId && appState.toggleFavourite(goalId)}
-    >
-      {favourite ? '★' : '☆'}
-    </button>
+    {#if canFavourite}<button
+        type="button"
+        class="favourite"
+        aria-label={favourite ? m.fav_remove() : m.fav_add()}
+        aria-pressed={favourite}
+        onclick={() => goalId && appState.toggleFavourite(goalId)}
+      >
+        {favourite ? '★' : '☆'}
+      </button>{/if}
   </header>
   {#if view.materials.length || view.welds}<div class="need" data-testid="chain-need">
       <span>{m.chain_need()}</span>{#each view.materials as material, i (i)}
@@ -316,7 +319,7 @@
     border-top: 1px solid var(--line);
     padding: 8px 0 10px;
     display: flex;
-    gap: 5px 12px;
+    gap: 20px 12px;
     flex-wrap: wrap;
     color: var(--muted);
     font-size: 12px;

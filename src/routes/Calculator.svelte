@@ -40,7 +40,8 @@
     location.hash = buildHash({
       recipeId: r.id,
       seed: appState.seed!.input,
-      quantity,
+      quantity: Math.max(1, Math.min(999, quantity)),
+      fav: appState.ui.group === 'fav',
     })
     pickerOpen = false
     if (narrow.current) window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -93,12 +94,10 @@
     }
   })
   $effect(() => {
-    const name = card && appState.seed ? nameIn(card.goalName, currentLocale()) : undefined
-    const metal = card?.metalName && nameIn(card.metalName, currentLocale())
     const goal =
-      name && metal && !name.toLocaleLowerCase().includes(metal.toLocaleLowerCase())
-        ? `${name} · ${metal}`
-        : name
+      card && appState.seed
+        ? nameIn(custom ? card.goalName : recipe!.output.name, currentLocale())
+        : undefined
     document.title = goal ? m.title_with_goal({ goal, app: m.app_title() }) : m.app_title()
     return () => {
       document.title = m.app_title()

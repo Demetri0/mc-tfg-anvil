@@ -33,6 +33,7 @@
     if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.code === 'KeyK' || ev.key.toLowerCase() === 'k')) {
       if (document.querySelector('[aria-modal="true"]')) return // a modal (the menu) is open: leave the page alone
       ev.preventDefault()
+      showing = true
       input?.focus()
       input?.select()
     }
