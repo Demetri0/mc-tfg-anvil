@@ -17,6 +17,58 @@ async function noHorizontalOverflow(page: Page) {
   expect(scroll, 'page scrolls sideways').toBeLessThanOrEqual(width)
 }
 
+test('favourites', async ({ page }, info) => {
+  await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
+  await page.goto(`./#/r/tfc:anvil/copper_pickaxe_head?seed=${SEED}`)
+  const goal = page.getByTestId('chain-step').last()
+  await expect(goal).toHaveAttribute('data-id', 'tfc:anvil/copper_pickaxe_head')
+  await page.getByRole('button', { name: 'Add to favourites', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Remove from favourites' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Remove from favourites' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  const search = page.getByLabel('Search recipes')
+  await expect(search).toHaveValue('')
+  await search.focus()
+  await expect(page.getByRole('status')).toHaveText('Favourites')
+  const favourite = page
+    .getByTestId('search-result')
+    .and(page.locator('[data-recipe="tfc:anvil/copper_pickaxe_head"]'))
+  await expect(favourite).toBeVisible()
+  await expect(favourite.getByRole('img', { name: 'Favourite', exact: true })).toBeVisible()
+  await favourite.click()
+  await expect(page.getByRole('listbox')).toBeHidden()
+  await expect(goal).toHaveAttribute('data-id', 'tfc:anvil/copper_pickaxe_head')
+  await noHorizontalOverflow(page)
+
+  if (info.project.name === 'phone') {
+    await page.getByRole('button', { name: 'Change recipe' }).click()
+    await page.locator('.nav-toggle').click()
+    await page
+      .getByRole('dialog', { name: 'Metals' })
+      .getByRole('button', { name: /^Favourites/ })
+      .click()
+  } else {
+    await page
+      .getByRole('navigation', { name: 'Metals' })
+      .getByRole('button', { name: /^Favourites/ })
+      .click()
+  }
+  await expect(page).toHaveURL(new RegExp(`#/fav\\?seed=${SEED}$`))
+  const listed = page
+    .getByRole('group', { name: 'Favourites', exact: true })
+    .getByTestId('recipe-item')
+    .and(page.locator('[data-recipe="tfc:anvil/copper_pickaxe_head"]'))
+  await expect(listed).toBeVisible()
+  await expect(listed.getByRole('img', { name: 'Favourite', exact: true })).toBeVisible()
+})
+
 test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
   await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
   await page.goto('./')

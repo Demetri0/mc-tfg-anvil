@@ -21,10 +21,12 @@ Remaining open points:
 
 ## 2. Favourites / bookmarks
 
-Mark recipes to reach them in one tap: a star on the card and in the picker, and a Favourites list
-(e.g. a page beside the metals, or at the top of the picker). Stored in the versioned localStorage
-document, so it needs a new `version` and a `migrate()` step. Open: per seed (world) or global;
-whether a bookmark holds a recipe or a whole family (the item in any metal).
+**Built (2026-12-13):** concrete recipe and weld goals can be starred in the chain card header. See
+[the design](superpowers/specs/2026-12-13-favourites-design.md).
+
+- Favourites appear in empty search, first in matching search results, on their own page and above the metal and Other lists.
+- List rows carry a ★ marker; the toggle lives only in the card header.
+- Goal ids are global, shared between tabs and stored in the version 2 localStorage document; missing ids are kept but hidden.
 
 ## 3. "I slipped": recover after a wrong hit
 
