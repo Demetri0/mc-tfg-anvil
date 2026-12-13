@@ -64,7 +64,7 @@ test('with storage blocked the language switch is disabled, so a reload cannot w
 
 test('a newer version in another tab shows a reload notice', async () => {
   const app = await renderApp()
-  localStorage.setItem('mc-tfg-anvil:v1:state', JSON.stringify({ version: 2, seeds: [] }))
+  localStorage.setItem('mc-tfg-anvil:v1:state', JSON.stringify({ version: 3, seeds: [] }))
   await app.unmount()
   const reloaded = await renderApp({ keepStorage: true })
   await expect.element(reloaded.getByText(/newer version of this site/)).toBeInTheDocument()
