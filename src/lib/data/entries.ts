@@ -162,8 +162,14 @@ export function searchResults(
   return entries
     .map((entry, i) => {
       const m = matchDoc(query, entry.doc)
-      const favourite = entry.options.find((option) => favouriteIds.has(option.goal.id))
-      const option = favourite ?? entry.options[m.metal] ?? entry.options.find(browsed) ?? entry.options[0]!
+      const named = entry.options[m.metal]
+      // a metal named in the query wins: a starred copper pickaxe never answers "bronze pickaxe"
+      const favourite = named
+        ? favouriteIds.has(named.goal.id)
+          ? named
+          : undefined
+        : entry.options.find((option) => favouriteIds.has(option.goal.id))
+      const option = favourite ?? named ?? entry.options.find(browsed) ?? entry.options[0]!
       return {
         favourite: !!favourite,
         entry,

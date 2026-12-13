@@ -58,3 +58,18 @@ test('favourite results select the starred option and outrank stronger matches',
   expect(searchResults(entries, 'pickaxe', 'copper', [starred.id])[0]!.option.goal).toBe(starred)
   expect(searchResults(entries, 'unmatchablexyz', 'copper', [starred.id])).toEqual([])
 })
+
+test('a metal named in the query wins over a starred metal of the same item', () => {
+  const d = minimalDataset()
+  d.metals.push({ key: 'bronze', name: { en: 'Bronze' }, tier: 2, icon: 1 })
+  const copper = d.recipes[0]!
+  const bronze = { ...copper, id: 'test:bronze_variant', metal: 'bronze' }
+  d.recipes.push(bronze)
+  const entries = searchEntries(d, 'en')
+  const named = searchResults(entries, 'copper', undefined, [bronze.id]).find((r) =>
+    r.entry.options.some((o) => o.goal === bronze),
+  )!
+  expect(named.option.goal).toBe(copper)
+  const plain = searchResults(entries, 'bronze', undefined, [bronze.id])[0]!
+  expect(plain.option.goal).toBe(bronze)
+})
