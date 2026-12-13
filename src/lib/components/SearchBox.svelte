@@ -4,7 +4,7 @@
    * every tab and every metal, metal names count as search words ("copper axe", "медный топор").
    * Arrows move, Enter picks (the first result when none is highlighted), Escape or a click outside closes.
    */
-  import { searchEntries, searchResults, type SearchResult } from '../data/entries'
+  import { favouriteResults, searchEntries, searchResults, type SearchResult } from '../data/entries'
   import { browseMetal, browsePlace } from '../data/select'
   import { isWeld, nameIn, type Dataset, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
@@ -21,6 +21,7 @@
     $props()
 
   let query = $state('')
+  let showing = $state(false)
   let input: HTMLInputElement | undefined = $state()
   const isMac = isMacLike()
 
@@ -38,15 +39,18 @@
   }
   let activeIndex = $state(-1)
   const all = $derived(searchEntries(dataset, locale))
-  const open = $derived(query.trim().length > 0)
+  const typing = $derived(query.trim().length > 0)
+  const favourites = $derived(favouriteResults(all, appState.favourites))
+  const open = $derived(showing && (typing || favourites.length > 0))
   /** the metal being browsed: results made of it come first and open in it */
   const here = $derived(
     ['other', 'fav'].includes(appState.ui.group ?? '') ? undefined : browseMetal(dataset, appState.ui.metal),
   )
-  const results = $derived(open ? searchResults(all, query, here) : [])
+  const results = $derived(typing ? searchResults(all, query, here, appState.favourites) : favourites)
 
   function close() {
     query = ''
+    showing = false
     activeIndex = -1
   }
 
@@ -74,7 +78,14 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<div class="searchbar">
+<div
+  class="searchbar"
+  onfocusout={(ev) => {
+    // null: a click on something unfocusable (Safari never focuses buttons on click); the backdrop handles those
+    const to = ev.relatedTarget as Node | null
+    if (to && !ev.currentTarget.contains(to)) close()
+  }}
+>
   <div class="field">
     <label>
       <span class="sr-only">{m.search_label()}</span>
@@ -92,7 +103,12 @@
         bind:this={input}
         bind:value={query}
         aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
-        oninput={() => (activeIndex = -1)}
+        onfocus={() => (showing = true)}
+        onclick={() => (showing = true)}
+        oninput={() => {
+          showing = true
+          activeIndex = -1
+        }}
         {onkeydown}
         placeholder={m.search_placeholder()}
         autocomplete="off"
@@ -107,7 +123,7 @@
   {#if open}
     <div class="backdrop" role="presentation" onclick={close}></div>
     <div class="panel">
-      <p class="found" role="status">{m.search_found({ count: results.length })}</p>
+      <p class="found" role="status">{typing ? m.search_found({ count: results.length }) : m.fav_title()}</p>
       <div class="list" id="recipe-results" role="listbox" aria-label={m.search_results()}>
         {#each results as res, i (res.entry.sel)}
           {@const r = res.option.goal}
@@ -125,6 +141,9 @@
             onclick={() => pick(res)}
           >
             <Icon index={r.output.icon} />
+            {#if appState.isFavourite(r.id)}
+              <span role="img" aria-label={m.fav_marker()}>★</span>
+            {/if}
             <span class="nm">
               <span class="title">
                 {res.entry.title}{r.output.count > 1 ? ` ×${r.output.count}` : ''}

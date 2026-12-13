@@ -286,3 +286,61 @@ test.each(['en', 'ru'] as const)(
     }
   },
 )
+
+describe('favourites panel', () => {
+  async function starred() {
+    const r = await renderSearch()
+    r.appState.toggleFavourite('tfc:anvil/copper_sword_blade')
+    r.appState.toggleFavourite('tfc:anvil/bronze_pickaxe_head')
+    return r
+  }
+
+  test('empty focus lists newest favourites and keyboard picks the second', async () => {
+    const { screen, onselect, appState } = await starred()
+    await screen.getByRole('combobox').click()
+    await expect.element(screen.getByRole('status')).toHaveTextContent('Favourites')
+    expect(
+      screen
+        .getByRole('option')
+        .all()
+        .map((o) => o.element().getAttribute('data-recipe')),
+    ).toEqual(['tfc:anvil/bronze_pickaxe_head', 'tfc:anvil/copper_sword_blade'])
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+    expect(onselect).toHaveBeenCalledWith('family:sword_blade')
+    expect(appState.ui.metal).toBe('copper')
+    await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument()
+  })
+
+  test('empty focus without favourites opens nothing', async () => {
+    const { screen } = await renderSearch()
+    await screen.getByRole('combobox').click()
+    await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument()
+  })
+
+  test('escape, backdrop and leaving the bar close favourites; typing shows ranked marked results', async () => {
+    const { screen } = await starred()
+    const search = screen.getByRole('combobox')
+    await search.click()
+    await userEvent.keyboard('{Escape}')
+    await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument()
+    await search.click()
+    await userEvent.click(document.querySelector('.backdrop')!)
+    await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument()
+    await search.click()
+    // focus moving to another control (Tab) closes it; a click on nothing focusable is the backdrop's job
+    const outside = document.body.appendChild(document.createElement('button'))
+    outside.focus()
+    await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument()
+    outside.remove()
+    await search.click()
+    ;(search.element() as HTMLInputElement).blur()
+    await expect.element(screen.getByRole('listbox')).toBeInTheDocument()
+    await userEvent.click(document.querySelector('.backdrop')!)
+    await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument()
+    await search.fill('copper')
+    expect(screen.getByRole('option').all()[0]!.element().getAttribute('data-recipe')).toBe(
+      'tfc:anvil/copper_sword_blade',
+    )
+    await expect.element(screen.getByRole('img', { name: 'Favourite' })).toBeInTheDocument()
+  })
+})
