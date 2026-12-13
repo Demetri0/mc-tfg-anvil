@@ -99,7 +99,7 @@ test('sibling navigation stays on Favourites', async () => {
     dataset: chainDataset(),
     hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=12345&at=fav',
   })
-  await app.getByRole('button', { name: /Wrought Iron bolt.*from Wrought Iron Ingot/ }).click()
+  await app.getByRole('button', { name: /^Wrought Iron Ingot.*from Wrought Iron Ingot/ }).click()
   await expect.poll(() => location.hash).toContain('tfc:anvil/wrought_iron_bolt_from_ingot')
   expect(location.hash).toContain('at=fav')
   expect(app.stores.appState.ui.group).toBe('fav')
