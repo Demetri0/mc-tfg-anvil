@@ -365,3 +365,30 @@ test('a weld row shows the anvil tier it needs, named for screen readers', async
   expect(badge.textContent).toBe('T2+')
   expect(badge.getAttribute('aria-label')).toBe('Needs an anvil of tier 2 or higher: Wrought Iron Anvil')
 })
+
+test.each(['tfc:anvil/wrought_iron_shield', 'tfc:welding/wrought_iron_chestplate'])(
+  'the header star toggles the goal favourite for %s',
+  async (goal) => {
+    const app = await open(goal)
+    await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+    const state = app.stores.appState
+    const other = 'tfc:anvil/wrought_iron_plate'
+    state.toggleFavourite(other)
+    const add = app.getByRole('button', { name: 'Add to favourites', exact: true })
+    await expect.element(add).toHaveAttribute('aria-pressed', 'false')
+    await expect.element(add).toHaveTextContent('☆')
+    const button = add.element()
+    expect(button.closest('header')).not.toBeNull()
+    expect(button.previousElementSibling?.classList.contains('quantity')).toBe(true)
+    expect(button.getBoundingClientRect().width).toBeGreaterThanOrEqual(44)
+    expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
+    await add.click()
+    const remove = app.getByRole('button', { name: 'Remove from favourites', exact: true })
+    await expect.element(remove).toHaveAttribute('aria-pressed', 'true')
+    await expect.element(remove).toHaveTextContent('★')
+    expect(state.favourites).toEqual([goal, other])
+    await remove.click()
+    await expect.element(add).toHaveAttribute('aria-pressed', 'false')
+    expect(state.favourites).toEqual([other])
+  },
+)

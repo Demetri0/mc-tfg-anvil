@@ -42,7 +42,9 @@
     siblings: { id: string; name: LocalizedName }[]
     onsibling: (id: string) => void
   } = $props()
-  const { datasetState } = useStores()
+  const { datasetState, appState } = useStores()
+  const goalId = $derived(view.steps.find((step) => step.isGoal)?.id)
+  const favourite = $derived(goalId !== undefined && appState.isFavourite(goalId))
   let done = $state<Record<string, number>>({})
   $effect(() => {
     void progressKey
@@ -157,6 +159,15 @@
         +
       </button>
     </div>
+    <button
+      type="button"
+      class="favourite"
+      aria-label={favourite ? m.fav_remove() : m.fav_add()}
+      aria-pressed={favourite}
+      onclick={() => goalId && appState.toggleFavourite(goalId)}
+    >
+      {favourite ? '★' : '☆'}
+    </button>
   </header>
   {#if view.materials.length || view.welds}<div class="need" data-testid="chain-need">
       <span>{m.chain_need()}</span>{#each view.materials as material, i (i)}<span>
@@ -230,6 +241,7 @@
   }
   header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     padding-bottom: 10px;
@@ -263,6 +275,21 @@
     cursor: pointer;
     color: var(--fg);
     font: 700 24px var(--mono);
+  }
+  .favourite {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--sunk);
+    color: var(--fg);
+    font-size: 28px;
+    cursor: pointer;
+  }
+  .favourite[aria-pressed='true'] {
+    color: var(--accent);
   }
   .quantity input {
     width: 54px;

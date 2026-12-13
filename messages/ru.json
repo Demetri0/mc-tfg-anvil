@@ -187,5 +187,10 @@
     }
   ],
   "chain_work": "Работа {current}, цель {target}",
-  "chain_target_details": "Цель {target}, подробности шага"
+  "chain_target_details": "Цель {target}, подробности шага",
+  "fav_add": "Добавить в избранное",
+  "fav_remove": "Убрать из избранного",
+  "fav_title": "Избранное",
+  "fav_empty": "Пока пусто. Нажмите ☆ в карточке цепочки, чтобы добавить.",
+  "fav_marker": "В избранном"
 }
