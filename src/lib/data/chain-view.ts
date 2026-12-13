@@ -18,7 +18,7 @@ export interface StepView {
 }
 export interface ChainView {
   steps: StepView[]
-  materials: { name: LocalizedName; icon?: number; count: number }[]
+  materials: { item: string; producerGoalId?: string; name: LocalizedName; icon?: number; count: number }[]
   welds: number
   forgings: number
   flux: number
@@ -62,6 +62,8 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
   return {
     steps,
     materials: chain.materials.map((m) => ({
+      item: m.item,
+      producerGoalId: graph.producers.get(m.item)?.[0]?.id,
       name: d.items[m.item]!.name,
       icon: d.items[m.item]?.icon,
       count: m.count,

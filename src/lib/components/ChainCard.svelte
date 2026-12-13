@@ -28,6 +28,7 @@
     onvia,
     siblings,
     onsibling,
+    onmaterial,
   }: {
     view: ChainView
     goalName: LocalizedName
@@ -41,6 +42,7 @@
     onvia: (id: string) => void
     siblings: { id: string; name: LocalizedName }[]
     onsibling: (id: string) => void
+    onmaterial: (id: string, count: number) => void
   } = $props()
   const { datasetState, appState } = useStores()
   const goalId = $derived(view.steps.find((step) => step.isGoal)?.id)
@@ -170,10 +172,22 @@
     </button>
   </header>
   {#if view.materials.length || view.welds}<div class="need" data-testid="chain-need">
-      <span>{m.chain_need()}</span>{#each view.materials as material, i (i)}<span>
+      <span>{m.chain_need()}</span>{#each view.materials as material, i (i)}
+        {#snippet label()}
           <Icon index={material.icon} size={18} /><b>{material.count}</b>
           {nameIn(material.name, currentLocale())}
-        </span>{/each}{#if view.welds}<span>{m.chain_welds({ count: view.welds })}</span><span>
+        {/snippet}
+        {#if material.producerGoalId}
+          <button
+            type="button"
+            class="material"
+            aria-label={m.chain_open_material({ name: nameIn(material.name, currentLocale()) })}
+            onclick={() => onmaterial(material.producerGoalId!, material.count)}
+          >
+            {@render label()}
+          </button>
+        {:else}<span>{@render label()}</span>{/if}
+      {/each}{#if view.welds}<span>{m.chain_welds({ count: view.welds })}</span><span>
           {m.chain_flux({ count: view.flux })}
         </span>{/if}
     </div>
@@ -307,10 +321,29 @@
     color: var(--muted);
     font-size: 12px;
   }
-  .need > span {
+  .need > span,
+  .material {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+  }
+  .material {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0;
+    margin: -10px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .material:hover,
+  .material:focus-visible {
+    text-decoration-style: solid;
   }
   .need b {
     color: var(--fg);

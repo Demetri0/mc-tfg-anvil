@@ -52,3 +52,30 @@ test('weld goals have no rules, keep both inputs and use the output name without
   expect(view.flux).toBe(view.welds)
   expect(view.steps.filter((s) => s.isGoal)).toHaveLength(1)
 })
+
+test('materials carry item ids and the first producer goal in graph order', () => {
+  const d = chainDataset()
+  const goal = d.welds.find((g) => g.id.endsWith('double_ingot'))!
+  const ingot = goal.inputs[0]!.item
+  d.recipes = d.recipes.filter((g) => g.output.item !== ingot)
+  const template = d.recipes[0]!
+  d.recipes.push(
+    { ...template, id: 'test:first', output: { item: ingot, name: { en: 'Ingot' }, count: 1 } },
+    { ...template, id: 'test:second', output: { item: ingot, name: { en: 'Ingot' }, count: 1 } },
+  )
+  expect(chainView(d, goal, { quantity: 3 }).materials[0]).toMatchObject({
+    item: ingot,
+    count: 6,
+    producerGoalId: 'test:first',
+  })
+})
+
+test('materials without a producer retain their item id without a navigation goal', () => {
+  const d = chainDataset()
+  d.recipes = d.recipes.filter((g) => g.output.item !== 'gtceu:wrought_iron_ingot')
+  const goal = d.welds.find((g) => g.id.endsWith('double_ingot'))!
+  expect(chainView(d, goal, {}).materials[0]).toMatchObject({
+    item: goal.inputs[0]!.item,
+    producerGoalId: undefined,
+  })
+})

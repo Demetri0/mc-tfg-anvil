@@ -192,5 +192,7 @@
   "fav_remove": "Убрать из избранного",
   "fav_title": "Избранное",
   "fav_empty": "Пока пусто. Нажмите ☆ в карточке цепочки, чтобы добавить.",
-  "fav_marker": "В избранном"
+  "fav_marker": "В избранном",
+  "title_with_goal": "{goal} — {app}",
+  "chain_open_material": "Открыть цепочку для {name}"
 }

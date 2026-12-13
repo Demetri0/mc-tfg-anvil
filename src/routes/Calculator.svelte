@@ -36,11 +36,11 @@
     if (narrow.current) window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   /** Siblings make the same item: navigate once with the current output quantity. */
-  function openRecipe(r: NonNullable<typeof recipe>) {
+  function openRecipe(r: NonNullable<typeof recipe>, quantity = appState.chain.quantity) {
     location.hash = buildHash({
       recipeId: r.id,
       seed: appState.seed!.input,
-      quantity: appState.chain.quantity,
+      quantity,
     })
     pickerOpen = false
     if (narrow.current) window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -92,6 +92,18 @@
       siblings: siblingsOf(dataset, recipe).map((g) => ({ id: g.id, name: g.output.name })),
     }
   })
+  $effect(() => {
+    const name = card && appState.seed ? nameIn(card.goalName, currentLocale()) : undefined
+    const metal = card?.metalName && nameIn(card.metalName, currentLocale())
+    const goal =
+      name && metal && !name.toLocaleLowerCase().includes(metal.toLocaleLowerCase())
+        ? `${name} · ${metal}`
+        : name
+    document.title = goal ? m.title_with_goal({ goal, app: m.app_title() }) : m.app_title()
+    return () => {
+      document.title = m.app_title()
+    }
+  })
   function via(id: string) {
     const selected = goalsOf(dataset).find((g) => g.id === id)
     if (!selected) return
@@ -125,6 +137,10 @@
             progressKey={`${appState.chain.quantity}|${appState.chain.via.join(',')}`}
             onquantity={(quantity) => appState.setChain({ quantity })}
             onvia={via}
+            onmaterial={(id, count) => {
+              const g = goalsOf(dataset).find((g) => g.id === id)
+              if (g) openRecipe(g, count)
+            }}
             onsibling={(id) => {
               const g = goalsOf(dataset).find((g) => g.id === id)
               if (g) openRecipe(g)
