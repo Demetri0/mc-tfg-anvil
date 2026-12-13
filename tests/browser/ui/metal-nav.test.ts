@@ -133,6 +133,10 @@ test('Favourites counts known goals and opens before every metal', async () => {
   const button = screen.getByRole('button', { name: /Favourites\s*1/ })
   await button.click()
   expect(screen.container.querySelector('button')).toBe(button.element())
+  await expect.element(button).toHaveClass('favourites')
+  const star = button.element().querySelector('.favourite-icon')
+  expect(star?.textContent).toBe('★')
+  expect(star?.getAttribute('aria-hidden')).toBe('true')
   expect(appState.ui.group).toBe('fav')
   await expect.element(button).toHaveAttribute('aria-current', 'true')
   expect(
@@ -145,7 +149,7 @@ test.each(['light', 'dark'])('%s metal hover brightens while keeping the current
   document.documentElement.dataset.theme = theme
   try {
     const { screen } = await renderNav()
-    for (const name of [/^Copper/, /^Bronze/]) {
+    for (const name of [/Favourites/, /^Copper/, /^Bronze/]) {
       const button = screen.getByRole('button', { name })
       const node = button.element()
       const background = getComputedStyle(node).backgroundColor

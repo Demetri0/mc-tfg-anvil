@@ -40,9 +40,9 @@
 
 <nav class="metal-nav" aria-label={m.nav_metals()}>
   <ul>
-    <li>
+    <li class="favourites-item">
       <button
-        class="metal"
+        class="metal favourites"
         type="button"
         aria-current={appState.ui.group === 'fav' ? 'true' : undefined}
         onclick={() => {
@@ -50,6 +50,7 @@
           onpick?.()
         }}
       >
+        <span class="favourite-icon" aria-hidden="true">★</span>
         <span class="nm">{m.fav_title()}</span><span class="n">
           {favouriteGoals(dataset, appState.favourites).length}
         </span>
@@ -108,8 +109,29 @@
     background: var(--panel);
     border-color: var(--accent);
   }
+  .metal.favourites {
+    background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  }
+  .metal.favourites:hover {
+    background: color-mix(in srgb, var(--accent) 17%, var(--panel));
+  }
   .metal:hover {
     background: color-mix(in srgb, var(--fg) 6%, var(--panel));
+  }
+  .favourite-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    font-size: 20px;
+    line-height: 1;
+  }
+  .favourites-item {
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
   }
   .nm {
     flex: 1 1 auto;
