@@ -137,3 +137,15 @@ test('unknown via ids are dropped and chain options are runtime only and reset w
   applyLink(state, d, { route: 'calculator', recipeId: 'tfc:anvil/wrought_iron_bolt_from_rod' })
   expect(state.chain).toEqual({ quantity: 1, via: [] })
 })
+
+test('favourites addresses preserve the page and the goal metal', async () => {
+  const app = await renderApp({ hash: '#/fav?seed=1' })
+  await expect.poll(() => app.stores.appState.ui.group).toBe('fav')
+  applyLink(app.stores.appState, chainDataset(), {
+    route: 'calculator',
+    fav: true,
+    recipeId: 'tfc:anvil/wrought_iron_plate',
+  })
+  await expect.poll(() => app.stores.appState.ui.group).toBe('fav')
+  expect(app.stores.appState.ui.metal).toBe('wrought_iron')
+})

@@ -1,8 +1,9 @@
 /**
  * The address describes the calculator screen (see docs/superpowers/specs/2026-12-05-address-is-the-state-design.md):
  *
- *   #/r/<recipe id>?seed=<seed>[&rules=a,b,c][&at=<metal>|other][&n=<quantity>][&via=<producer ids>]   a recipe (custom when rules are given)
+ *   #/r/<recipe id>?seed=<seed>[&rules=a,b,c][&at=<metal>|other|fav][&n=<quantity>][&via=<producer ids>]   a recipe (custom when rules are given)
  *   #/m/<metal>?seed=<seed>[&item=<family>]                         a metal page, optionally keeping an item
+ *   #/fav?seed=<seed>                                               the Favourites page
  *   #/other?seed=<seed>                                             the Other page
  *   #/?seed=<seed>                                                  a seed alone
  *   #/welcome                                                       welcome
@@ -27,6 +28,7 @@ export interface Link {
   metal?: string
   /** the Other page is being browsed */
   other?: boolean
+  fav?: boolean
   /** a family kept on a metal page that does not make it */
   item?: string
 }
@@ -43,8 +45,11 @@ export function buildHash(l: LinkParts): string {
   if (l.recipeId) {
     path = `#/r/${l.recipeId}`
     if (l.rules) q.push(`rules=${l.rules.join(',')}`) // "rules=" with no rules still marks a custom recipe
-    if (l.other) q.push('at=other')
+    if (l.fav) q.push('at=fav')
+    else if (l.other) q.push('at=other')
     else if (l.metal) q.push(`at=${l.metal}`)
+  } else if (l.fav) {
+    path = '#/fav'
   } else if (l.other) {
     path = '#/other'
   } else if (l.metal) {
@@ -59,7 +64,7 @@ export function buildHash(l: LinkParts): string {
 export function parseHash(hash: string): Link {
   if (hash === '#/welcome') return { route: 'welcome' }
   const out: Link = { route: 'calculator' }
-  const m = /^#\/(?:(r|m)\/([^?]*)|(other))?(?:\?(.*))?$/.exec(hash)
+  const m = /^#\/(?:(r|m)\/([^?]*)|(other|fav))?(?:\?(.*))?$/.exec(hash)
   if (!m) return out
   const [, kind, raw, other, query] = m
   const params = new URLSearchParams(query ?? '')
@@ -83,7 +88,8 @@ export function parseHash(hash: string): Link {
     if (params.has('rules'))
       out.rules = (params.get('rules') ?? '').split(',').filter((r) => r && parseRule(r))
     const at = params.get('at')
-    if (at === 'other') out.other = true
+    if (at === 'fav') out.fav = true
+    else if (at === 'other') out.other = true
     else if (isKey(at)) out.metal = at
   } else if (kind === 'm') {
     if (isKey(raw)) {
@@ -92,7 +98,8 @@ export function parseHash(hash: string): Link {
       if (isKey(item)) out.item = item
     }
   } else if (other) {
-    out.other = true
+    if (other === 'fav') out.fav = true
+    else out.other = true
   }
   return out
 }

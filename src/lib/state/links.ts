@@ -28,11 +28,13 @@ export function applyLinkSeed(app: AppState, link: Link): void {
  */
 export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | 'unknown' {
   applyLinkSeed(app, link)
-  const page: Partial<UiState> = link.other
-    ? { group: 'other' }
-    : link.metal
-      ? { metal: link.metal, group: 'tool' }
-      : {}
+  const page: Partial<UiState> = link.fav
+    ? { group: 'fav' }
+    : link.other
+      ? { group: 'other' }
+      : link.metal
+        ? { metal: link.metal, group: 'tool' }
+        : {}
   if (link.recipeId) {
     const r = goalsOf(dataset).find((x) => x.id === link.recipeId)
     if (r) {
@@ -42,7 +44,7 @@ export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | '
     } else {
       return 'unknown'
     }
-  } else if (link.other || link.metal) {
+  } else if (link.fav || link.other || link.metal) {
     app.setUi({ ...page, selected: link.item ? `family:${link.item}` : undefined })
   }
   const goal = resolveSelection(dataset, app.ui.selected, app.ui.metal)
@@ -71,7 +73,8 @@ export function linkOf(
   }
   const other = ui.group === 'other'
   const metal = browseMetal(dataset, ui.metal)
-  const here: LinkParts = other ? { other: true } : metal ? { metal } : {}
+  const fav = ui.group === 'fav'
+  const here: LinkParts = fav ? { fav: true } : other ? { other: true } : metal ? { metal } : {}
 
   if (ui.selected === 'custom' && ui.custom) {
     return { ...out, recipeId: ui.custom.id, rules: ui.custom.rules, ...here }
@@ -79,9 +82,9 @@ export function linkOf(
   const recipe = resolveSelection(dataset, ui.selected, ui.metal)
   if (recipe) {
     // say where it is browsed only when that is not the recipe's own page
-    const ownPage = other ? !recipe.metal : recipe.metal === metal
+    const ownPage = !fav && (other ? !recipe.metal : recipe.metal === metal)
     return { ...out, recipeId: recipe.id, ...(ownPage ? {} : here) }
   }
   const kept = ui.selected?.startsWith('family:') ? ui.selected.slice(7) : undefined
-  return { ...out, ...here, ...(kept && !other ? { item: kept } : {}) }
+  return { ...out, ...here, ...(kept && !other && !fav ? { item: kept } : {}) }
 }

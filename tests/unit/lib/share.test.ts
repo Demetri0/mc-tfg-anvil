@@ -105,3 +105,11 @@ test('default quantity and empty variants are omitted', () => {
   expect(parseHash('#/r/tfc:anvil/x?n=999&via=bad,tfc%3Aanvil%2Fx').via).toEqual(['tfc:anvil/x'])
   expect(parseHash('#/r/tfc:anvil/x?n=999').quantity).toBe(999)
 })
+
+test('favourites page and recipes round-trip', () => {
+  for (const recipeId of [undefined, 'tfc:anvil/x']) {
+    const link = { fav: true, seed: '1', ...(recipeId ? { recipeId } : {}) }
+    expect(buildHash(link)).toBe(recipeId ? '#/r/tfc:anvil/x?seed=1&at=fav' : '#/fav?seed=1')
+    expect(parseHash(buildHash(link))).toEqual({ route: 'calculator', ...link })
+  }
+})

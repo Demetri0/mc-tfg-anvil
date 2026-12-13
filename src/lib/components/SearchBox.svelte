@@ -40,7 +40,9 @@
   const all = $derived(searchEntries(dataset, locale))
   const open = $derived(query.trim().length > 0)
   /** the metal being browsed: results made of it come first and open in it */
-  const here = $derived(appState.ui.group === 'other' ? undefined : browseMetal(dataset, appState.ui.metal))
+  const here = $derived(
+    ['other', 'fav'].includes(appState.ui.group ?? '') ? undefined : browseMetal(dataset, appState.ui.metal),
+  )
   const results = $derived(open ? searchResults(all, query, here) : [])
 
   function close() {

@@ -288,3 +288,14 @@ test.each(['en', 'ru'] as const)(
     }
   },
 )
+
+test('favourites page picks a family in its own metal and marks regular entries', async () => {
+  const { screen, appState } = await renderPicker()
+  appState.toggleFavourite('tfc:anvil/bronze_pickaxe_head')
+  appState.setUi({ group: 'fav', metal: 'copper' })
+  await tick()
+  await screen.getByTestId('recipe-item').click()
+  expect(appState.ui.metal).toBe('bronze')
+  expect(appState.ui.group).toBe('fav')
+  await expect.element(screen.getByRole('img', { name: 'Favourite', exact: true })).toBeInTheDocument()
+})

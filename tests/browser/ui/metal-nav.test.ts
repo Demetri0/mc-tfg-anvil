@@ -125,3 +125,17 @@ test('a metal without the open item says so, keeps the choice, and shows it agai
 afterEach(async () => {
   await page.viewport(1280, 800)
 })
+
+test('Favourites counts known goals and opens before Other', async () => {
+  const { screen, appState } = await renderNav()
+  appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+  appState.toggleFavourite('missing:recipe')
+  const button = screen.getByRole('button', { name: /Favourites\s*1/ })
+  await button.click()
+  expect(appState.ui.group).toBe('fav')
+  await expect.element(button).toHaveAttribute('aria-current', 'true')
+  expect(
+    button.element().compareDocumentPosition(screen.getByRole('button', { name: /Other/ }).element()) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+})

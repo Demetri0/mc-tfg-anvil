@@ -3,7 +3,7 @@
    * Browse navigation: every metal with recipes, and "Other" for recipes without a metal. Picking one
    * shows its page. Desktop shows it as a left column, phones in a drawer (onpick closes it).
    */
-  import { browseMetal, browseMetals } from '../data/select'
+  import { favouriteGoals, browseMetal, browseMetals } from '../data/select'
   import { altName, nameIn, type Dataset, type Locale, type Metal } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
@@ -41,7 +41,7 @@
 <nav class="metal-nav" aria-label={m.nav_metals()}>
   <ul>
     {#each metals as x (x.key)}
-      {@const current = !isOther && metal === x.key}
+      {@const current = appState.ui.group !== 'fav' && !isOther && metal === x.key}
       <li data-metal={x.key} use:revealWhen={current}>
         <button
           class="metal"
@@ -59,6 +59,21 @@
         </button>
       </li>
     {/each}
+    <li>
+      <button
+        class="metal"
+        type="button"
+        aria-current={appState.ui.group === 'fav' ? 'true' : undefined}
+        onclick={() => {
+          appState.setUi({ group: 'fav', selected: undefined })
+          onpick?.()
+        }}
+      >
+        <span class="nm">{m.fav_title()}</span><span class="n">
+          {favouriteGoals(dataset, appState.favourites).length}
+        </span>
+      </button>
+    </li>
     <li class="other-item">
       <button class="metal" type="button" aria-current={isOther ? 'true' : undefined} onclick={chooseOther}>
         <span class="nm">{m.group_other()}</span><span class="n">{otherCount}</span>
