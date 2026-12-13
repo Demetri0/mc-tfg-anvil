@@ -81,7 +81,7 @@ test('when another tab writes a newer version, this tab stops saving', () => {
   // Regression: an old tab overwrote the newer document on its next save.
   const app = createAppState()
   app.addSeed('1')
-  const newer = JSON.stringify({ version: 2, seeds: [] })
+  const newer = JSON.stringify({ version: 3, seeds: [] })
   localStorage.setItem(STATE_KEY, newer)
   window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
   app.addSeed('2')
@@ -120,4 +120,35 @@ test('if another tab deletes this tab’s active seed, this tab moves to a remai
   )
   window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
   expect(app.activeSeed?.id).toBe(b.id)
+})
+
+test('favourites toggle newest first and persist unknown goal ids', () => {
+  const app = createAppState()
+  expect(app.favourites).toEqual([])
+  expect(app.isFavourite('x')).toBe(false)
+  app.toggleFavourite('x')
+  app.toggleFavourite('y')
+  expect(app.favourites).toEqual(['y', 'x'])
+  expect(app.isFavourite('x')).toBe(true)
+  app.toggleFavourite('x')
+  expect(app.favourites).toEqual(['y'])
+  expect(app.isFavourite('x')).toBe(false)
+  expect(JSON.parse(localStorage.getItem(STATE_KEY)!).favourites).toEqual(['y'])
+})
+
+test('another tab syncs favourites while keeping this tab ui', () => {
+  const app = createAppState()
+  app.setUi({ metal: 'copper' })
+  localStorage.setItem(
+    STATE_KEY,
+    JSON.stringify({
+      ...emptyState(),
+      version: 2,
+      favourites: ['z'],
+      ui: { metal: 'bronze' },
+    }),
+  )
+  window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
+  expect(app.favourites).toEqual(['z'])
+  expect(app.ui).toEqual({ metal: 'copper' })
 })

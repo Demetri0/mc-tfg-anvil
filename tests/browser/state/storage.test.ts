@@ -23,7 +23,7 @@ test('corrupt json is kept aside under a corrupt key, not discarded', () => {
 
 test('a document from a newer app version is left untouched and the app runs in memory', () => {
   // Regression: an old tab used to move a newer build's live state aside, wiping the user's seeds.
-  const newer = JSON.stringify({ version: 2, seeds: [{ id: 'a' }], whatever: true })
+  const newer = JSON.stringify({ version: 3, seeds: [{ id: 'a' }], whatever: true })
   localStorage.setItem(STATE_KEY, newer)
   expect(loadState()).toEqual({ state: emptyState(), persistent: false, newer: true })
   expect(localStorage.getItem(STATE_KEY)).toBe(newer)
@@ -82,4 +82,23 @@ test('without localStorage the app runs in memory', () => {
   blockStorage()
   expect(loadState()).toEqual({ state: emptyState(), persistent: false, newer: false })
   expect(saveState(emptyState())).toBe(false)
+})
+
+test('version 1 migrates without a lossy backup', () => {
+  const seed = { id: 's', name: 'world', input: '1', createdAt: 'x' }
+  const old = { version: 1, seeds: [seed], activeSeedId: seed.id, ui: { metal: 'copper' } }
+  const expected = { ...old, version: 2, favourites: [] }
+  expect(migrate(old)).toEqual(expected)
+  localStorage.setItem(STATE_KEY, JSON.stringify(old))
+  expect(loadState().state).toEqual(expected)
+  expect(storedKeys().some((k) => k.startsWith('mc-tfg-anvil:v1:corrupt:'))).toBe(false)
+})
+
+test('version 2 keeps unique string favourites in first occurrence order', () => {
+  expect(migrate({ version: 2, seeds: [], activeSeedId: null, favourites: ['a', 'b', 3, 'a'] })).toEqual({
+    version: 2,
+    seeds: [],
+    activeSeedId: null,
+    favourites: ['a', 'b'],
+  })
 })

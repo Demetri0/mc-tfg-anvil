@@ -45,7 +45,7 @@ export function createAppState() {
         newerVersion = true
         persistent = false
       } else if (next.persistent && !newerVersion) {
-        // Take the other tab's seed library, but keep this tab's own recipe, metal and active seed, so
+        // Take the other tab's seed library and favourites, but keep this tab's own recipe, metal and active seed, so
         // a pick or a shared link opened in another tab never swaps this card mid-hammering.
         const keepActive = next.state.seeds.some((s) => s.id === doc.activeSeedId)
         const { ui, ...rest } = next.state // eslint: rest sibling, `ui` deliberately dropped
@@ -86,6 +86,18 @@ export function createAppState() {
         quantity: Number.isInteger(quantity) && quantity >= 1 && quantity <= 999 ? quantity : 1,
         via: [...(patch.via ?? chain.via)],
       }
+    },
+    get favourites(): readonly string[] {
+      return doc.favourites
+    },
+    isFavourite(id: string): boolean {
+      return doc.favourites.includes(id)
+    },
+    toggleFavourite(id: string): void {
+      doc.favourites = doc.favourites.includes(id)
+        ? doc.favourites.filter((goal) => goal !== id)
+        : [id, ...doc.favourites]
+      save()
     },
     get seeds(): readonly SeedEntry[] {
       return doc.seeds

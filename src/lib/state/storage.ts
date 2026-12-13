@@ -23,14 +23,15 @@ export interface UiState {
 }
 
 export interface StoredState {
-  version: 1
+  version: 2
+  favourites: string[]
   seeds: SeedEntry[]
   activeSeedId: string | null
   sourceId?: string
   ui?: UiState
 }
 
-export const emptyState = (): StoredState => ({ version: 1, seeds: [], activeSeedId: null })
+export const emptyState = (): StoredState => ({ version: 2, favourites: [], seeds: [], activeSeedId: null })
 
 const isObj = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -53,15 +54,19 @@ function sanitizeUi(raw: Record<string, unknown>): UiState {
   return ui
 }
 
-/** Upgrade a stored document to the current version; null when it is not a version-1 document. */
+/** Upgrade a stored document to the current version; null when it is not a supported document. */
 export function migrate(raw: unknown): StoredState | null {
-  if (!isObj(raw) || raw.version !== 1 || !Array.isArray(raw.seeds)) return null
+  if (!isObj(raw) || (raw.version !== 1 && raw.version !== 2) || !Array.isArray(raw.seeds)) return null
   const seeds = raw.seeds
     .filter(isSeed)
     .map(({ id, name, input, createdAt }) => ({ id, name, input, createdAt }))
   const active = typeof raw.activeSeedId === 'string' && seeds.some((s) => s.id === raw.activeSeedId)
   const s: StoredState = {
-    version: 1,
+    version: 2,
+    favourites:
+      raw.version === 2 && Array.isArray(raw.favourites)
+        ? [...new Set(raw.favourites.filter((id): id is string => typeof id === 'string'))]
+        : [],
     seeds,
     activeSeedId: active ? (raw.activeSeedId as string) : (seeds[0]?.id ?? null),
   }
@@ -71,7 +76,7 @@ export function migrate(raw: unknown): StoredState | null {
 }
 
 /** A document written by a newer build of the app: never touch it. */
-const isNewer = (raw: unknown): boolean => isObj(raw) && typeof raw.version === 'number' && raw.version > 1
+const isNewer = (raw: unknown): boolean => isObj(raw) && typeof raw.version === 'number' && raw.version > 2
 
 /** JSON with sorted keys, to compare documents regardless of key order. */
 const stable = (x: unknown): string =>
