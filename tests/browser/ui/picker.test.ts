@@ -516,3 +516,15 @@ test('grouped favourites fit 360 px and the toggle has a 44 px touch target', as
     await page.viewport(1280, 800)
   }
 })
+
+test('the grouping toggle sits in the title row, pinned to the right edge', async () => {
+  const { screen, appState } = await renderPicker()
+  appState.setUi({ group: 'fav' })
+  appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+  await tick()
+  const toggle = screen.getByRole('button', { name: 'Group by metal' }).element()
+  const row = screen.container.querySelector('.current')!
+  expect(toggle.parentElement).toBe(row)
+  const picker = screen.container.querySelector('.picker')!.getBoundingClientRect()
+  expect(Math.abs(picker.right - toggle.getBoundingClientRect().right)).toBeLessThan(1)
+})

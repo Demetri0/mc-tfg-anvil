@@ -140,6 +140,19 @@
     <button class="btn nav-toggle" type="button" aria-haspopup="dialog" onclick={() => (navOpen = true)}>
       <span>{currentLabel}</span><span aria-hidden="true">▾</span>
     </button>
+    {#if isFav && favourites.length}
+      <button
+        class="group-toggle"
+        type="button"
+        aria-pressed={grouped}
+        onclick={() => {
+          grouped = !grouped
+          setFavGrouped(grouped)
+        }}
+      >
+        <span class="switch" aria-hidden="true"></span>{m.fav_group_by_metal()}
+      </button>
+    {/if}
   </div>
   {#if navOpen}
     <SideDrawer title={m.nav_metals()} onclose={() => (navOpen = false)}>
@@ -150,19 +163,6 @@
   {#if favourites.length}
     <div class="cat" role="group" aria-label={m.fav_title()}>
       {#if !isFav}<h3 class="input-head">{m.fav_title()}</h3>{/if}
-      {#if isFav}
-        <button
-          class="group-toggle"
-          type="button"
-          aria-pressed={grouped}
-          onclick={() => {
-            grouped = !grouped
-            setFavGrouped(grouped)
-          }}
-        >
-          <span class="switch" aria-hidden="true"></span>{m.fav_group_by_metal()}
-        </button>
-      {/if}
       {#if isFav && grouped}
         {#each favouriteGroups as g (g.key)}
           <div role="group" aria-label={g.label}>
@@ -224,7 +224,15 @@
     border-color: var(--accent);
     box-shadow: inset 0 0 0 1px var(--accent);
   }
+  /* the page title, with the page's own controls pinned to the right edge */
+  .current {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
   .current-label {
+    flex: 1 1 auto;
     font-family: var(--display);
     font-size: 18px;
     text-transform: none;
@@ -234,7 +242,7 @@
   }
   .nav-toggle {
     display: none;
-    width: 100%;
+    flex: 1 1 200px;
     justify-content: space-between;
     align-items: center;
     font-size: 15px;
@@ -339,7 +347,7 @@
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    width: fit-content;
+    margin-left: auto;
     padding: 6px 10px;
     border: 1px solid var(--line);
     border-radius: 8px;
