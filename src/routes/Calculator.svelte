@@ -200,6 +200,9 @@
     max-height: calc(100dvh - var(--search-bar-h) - 12px);
     overflow: auto;
     overscroll-behavior: contain;
+    /* keep the scrollbar off the items: a classic one gets its own gutter, an overlay one the padding */
+    scrollbar-gutter: stable;
+    padding-right: 8px;
   }
   .content {
     display: grid;
