@@ -139,11 +139,12 @@
             tabindex="-1"
             data-testid="search-result"
             data-recipe={r.id}
+            data-favourite={appState.isFavourite(r.id) ? 'true' : undefined}
             onclick={() => pick(res)}
           >
             <Icon index={r.output.icon} />
             {#if appState.isFavourite(r.id)}
-              <span role="img" aria-label={m.fav_marker()}>★</span>
+              <span class="sr-only">{m.fav_marker()}</span>
             {/if}
             <span class="nm">
               <span class="title">
@@ -276,8 +277,11 @@
     text-align: left;
     min-width: 0;
   }
+  .item[data-favourite] {
+    background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  }
   .item:hover {
-    border-color: var(--line);
+    background: color-mix(in srgb, var(--fg) 6%, var(--panel));
   }
   .item.active {
     border-color: var(--accent);

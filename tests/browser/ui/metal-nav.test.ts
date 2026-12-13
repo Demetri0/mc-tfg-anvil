@@ -126,16 +126,35 @@ afterEach(async () => {
   await page.viewport(1280, 800)
 })
 
-test('Favourites counts known goals and opens before Other', async () => {
+test('Favourites counts known goals and opens before every metal', async () => {
   const { screen, appState } = await renderNav()
   appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
   appState.toggleFavourite('missing:recipe')
   const button = screen.getByRole('button', { name: /Favourites\s*1/ })
   await button.click()
+  expect(screen.container.querySelector('button')).toBe(button.element())
   expect(appState.ui.group).toBe('fav')
   await expect.element(button).toHaveAttribute('aria-current', 'true')
   expect(
     button.element().compareDocumentPosition(screen.getByRole('button', { name: /Other/ }).element()) &
       Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy()
+})
+
+test.each(['light', 'dark'])('%s metal hover brightens while keeping the current border', async (theme) => {
+  document.documentElement.dataset.theme = theme
+  try {
+    const { screen } = await renderNav()
+    for (const name of [/^Copper/, /^Bronze/]) {
+      const button = screen.getByRole('button', { name })
+      const node = button.element()
+      const background = getComputedStyle(node).backgroundColor
+      const border = getComputedStyle(node).borderColor
+      await button.hover()
+      expect(getComputedStyle(node).backgroundColor).not.toBe(background)
+      expect(getComputedStyle(node).borderColor).toBe(border)
+    }
+  } finally {
+    delete document.documentElement.dataset.theme
+  }
 })

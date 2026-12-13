@@ -6,10 +6,11 @@
    * Emits "family:<key>" or "recipe:<id>". Search lives in SearchBox, the metal list in MetalNav.
    */
   import { favouriteEntries, groupEntries, type Entry } from '../data/entries'
-  import { browsePlace, selOf, browseMetal, groupMetals } from '../data/select'
+  import { browsePlace, selOf, browseMetal, browseMetals, groupMetals } from '../data/select'
   import { GROUPS, isWeld, withAlt, type Dataset, type Group, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
+  import { getFavGrouped, setFavGrouped } from '../fav-grouped'
   import Icon from './Icon.svelte'
   import MetalNav from './MetalNav.svelte'
   import SideDrawer from './SideDrawer.svelte'
@@ -28,11 +29,28 @@
     part: m.group_part,
     other: m.group_other,
   }
+  let grouped = $state(getFavGrouped())
   const isFav = $derived(appState.ui.group === 'fav')
   const favourites = $derived(
     favouriteEntries(dataset, locale, appState.favourites).filter(
       (e) => isFav || e.goal.metal === (isOther ? undefined : metal),
     ),
+  )
+  const favouriteGroups = $derived(
+    [
+      ...browseMetals(dataset).map((x) => ({
+        key: x.key,
+        label: withAlt(x.name, locale),
+        icon: x.icon,
+        items: favourites.filter((e) => e.goal.metal === x.key),
+      })),
+      {
+        key: 'other',
+        label: m.group_other(),
+        icon: undefined,
+        items: favourites.filter((e) => !e.goal.metal),
+      },
+    ].filter((g) => g.items.length),
   )
   const isOther = $derived(appState.ui.group === 'other')
   const metal = $derived(browseMetal(dataset, appState.ui.metal))
@@ -93,6 +111,7 @@
     data-testid="recipe-item"
     data-sel={e.sel}
     data-recipe={e.goal.id}
+    data-favourite={appState.isFavourite(e.goal.id) ? 'true' : undefined}
     aria-pressed={appState.ui.selected === e.sel && (!e.goal.metal || e.goal.metal === metal)}
     onclick={() => {
       if (isFav) appState.setUi({ selected: selOf(e.goal), ...browsePlace(e.goal), group: 'fav' })
@@ -100,7 +119,7 @@
     }}
   >
     <Icon index={e.goal.output.icon} />
-    {#if appState.isFavourite(e.goal.id)}<span role="img" aria-label={m.fav_marker()}>★</span>{/if}
+    {#if appState.isFavourite(e.goal.id)}<span class="sr-only">{m.fav_marker()}</span>{/if}
     {#if isWeld(e.goal)}
       <span class="weld-badge" role="img" aria-label={m.chain_weld_step()}>
         <Icon index={dataset.anvils?.[String(e.goal.tier)]?.icon} size={18} />
@@ -131,11 +150,38 @@
   {#if favourites.length}
     <div class="cat" role="group" aria-label={m.fav_title()}>
       {#if !isFav}<h3 class="input-head">{m.fav_title()}</h3>{/if}
-      <div class="grid">
-        {#each favourites as e (e.goal.id)}
-          {@render recipeItem(e)}
+      {#if isFav}
+        <button
+          class="group-toggle"
+          type="button"
+          aria-pressed={grouped}
+          onclick={() => {
+            grouped = !grouped
+            setFavGrouped(grouped)
+          }}
+        >
+          <span class="switch" aria-hidden="true"></span>{m.fav_group_by_metal()}
+        </button>
+      {/if}
+      {#if isFav && grouped}
+        {#each favouriteGroups as g (g.key)}
+          <div role="group" aria-label={g.label}>
+            <h3 class="input-head">
+              {#if g.icon !== undefined}<Icon index={g.icon} size={20} />{/if}
+              <span>{g.label}</span>
+            </h3>
+            <div class="grid">
+              {#each g.items as e (e.goal.id)}{@render recipeItem(e)}{/each}
+            </div>
+          </div>
         {/each}
-      </div>
+      {:else}
+        <div class="grid">
+          {#each favourites as e (e.goal.id)}
+            {@render recipeItem(e)}
+          {/each}
+        </div>
+      {/if}
     </div>
   {:else if isFav}
     <p class="note empty">{m.fav_empty()}</p>
@@ -270,8 +316,45 @@
   .item.weld {
     padding-right: 26px;
   }
+  .item[data-favourite] {
+    background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  }
   .item:hover {
-    border-color: var(--line);
+    background: color-mix(in srgb, var(--fg) 6%, var(--panel));
+  }
+  .group-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    width: fit-content;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    cursor: pointer;
+  }
+  .switch {
+    width: 32px;
+    height: 20px;
+    border: 1px solid var(--muted);
+    border-radius: 12px;
+    padding: 2px;
+  }
+  .switch::before {
+    content: '';
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .group-toggle[aria-pressed='true'] .switch {
+    border-color: var(--accent);
+  }
+  .group-toggle[aria-pressed='true'] .switch::before {
+    background: var(--accent);
+    transform: translateX(12px);
   }
   .nm {
     min-width: 0;

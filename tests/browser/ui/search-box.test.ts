@@ -341,7 +341,8 @@ describe('favourites panel', () => {
     expect(screen.getByRole('option').all()[0]!.element().getAttribute('data-recipe')).toBe(
       'tfc:anvil/copper_sword_blade',
     )
-    await expect.element(screen.getByRole('img', { name: 'Favourite' })).toBeInTheDocument()
+    await expect.element(screen.getByText('Favourite', { exact: true })).toHaveClass('sr-only')
+    expect(screen.container.querySelector('[data-favourite]')).not.toBeNull()
   })
 })
 
@@ -359,3 +360,23 @@ test.each(['Control', 'Meta'])(
     await expect.element(screen.getByRole('listbox')).toBeInTheDocument()
   },
 )
+
+test.each(['light', 'dark'])('%s favourite results have a tint and a hidden text marker', async (theme) => {
+  document.documentElement.dataset.theme = theme
+  try {
+    const { screen, appState } = await renderSearch()
+    appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+    await screen.getByRole('combobox').fill('copper')
+    const items = screen
+      .getByTestId('search-result')
+      .all()
+      .map((x) => x.element())
+    const favourite = items.find((x) => x.hasAttribute('data-favourite'))!
+    const plain = items.find((x) => !x.hasAttribute('data-favourite'))!
+    expect(getComputedStyle(favourite).backgroundColor).not.toBe(getComputedStyle(plain).backgroundColor)
+    expect(favourite.querySelector('.sr-only')?.textContent).toBe('Favourite')
+    expect(favourite.textContent).not.toContain('★')
+  } finally {
+    delete document.documentElement.dataset.theme
+  }
+})

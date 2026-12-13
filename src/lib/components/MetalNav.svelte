@@ -40,6 +40,21 @@
 
 <nav class="metal-nav" aria-label={m.nav_metals()}>
   <ul>
+    <li>
+      <button
+        class="metal"
+        type="button"
+        aria-current={appState.ui.group === 'fav' ? 'true' : undefined}
+        onclick={() => {
+          appState.setUi({ group: 'fav', selected: undefined })
+          onpick?.()
+        }}
+      >
+        <span class="nm">{m.fav_title()}</span><span class="n">
+          {favouriteGoals(dataset, appState.favourites).length}
+        </span>
+      </button>
+    </li>
     {#each metals as x (x.key)}
       {@const current = appState.ui.group !== 'fav' && !isOther && metal === x.key}
       <li data-metal={x.key} use:revealWhen={current}>
@@ -59,21 +74,6 @@
         </button>
       </li>
     {/each}
-    <li>
-      <button
-        class="metal"
-        type="button"
-        aria-current={appState.ui.group === 'fav' ? 'true' : undefined}
-        onclick={() => {
-          appState.setUi({ group: 'fav', selected: undefined })
-          onpick?.()
-        }}
-      >
-        <span class="nm">{m.fav_title()}</span><span class="n">
-          {favouriteGoals(dataset, appState.favourites).length}
-        </span>
-      </button>
-    </li>
     <li class="other-item">
       <button class="metal" type="button" aria-current={isOther ? 'true' : undefined} onclick={chooseOther}>
         <span class="nm">{m.group_other()}</span><span class="n">{otherCount}</span>
@@ -104,12 +104,12 @@
     text-align: left;
     font-size: 14px;
   }
-  .metal:hover {
-    background: var(--panel);
-  }
   .metal[aria-current='true'] {
     background: var(--panel);
     border-color: var(--accent);
+  }
+  .metal:hover {
+    background: color-mix(in srgb, var(--fg) 6%, var(--panel));
   }
   .nm {
     flex: 1 1 auto;

@@ -183,6 +183,7 @@
   "fav_remove": "Remove from favourites",
   "fav_title": "Favourites",
   "fav_empty": "Nothing here yet. Tap ☆ on a chain card to add it.",
+  "fav_group_by_metal": "Group by metal",
   "fav_marker": "Favourite",
   "title_with_goal": "{goal} — {app}",
   "chain_open_material": "Open the chain for {name}"

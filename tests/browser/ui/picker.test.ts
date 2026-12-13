@@ -1,6 +1,8 @@
 import { tick } from 'svelte'
 import RecipePicker from '../../../src/lib/components/RecipePicker.svelte'
 import { page } from 'vitest/browser'
+import { blockStorage } from '../storage'
+import { getFavGrouped, setFavGrouped } from '../../../src/lib/fav-grouped'
 import { renderApp, renderWith } from '../helpers'
 import type { Dataset } from '../../../src/lib/data/schema'
 import { chainDataset, minimalDataset } from '../../fixtures/datasets'
@@ -329,9 +331,8 @@ test('metal favourites come first, contain only this metal, and leave regular gr
     .getByRole('group', { name: /^From:/ })
     .getByTestId('recipe-item')
     .first()
-  await expect
-    .element(regularItem.getByRole('img', { name: 'Favourite', exact: true }))
-    .toHaveTextContent('★')
+  await expect.element(regularItem.getByText('Favourite', { exact: true })).toHaveClass('sr-only')
+  await expect.element(regularItem).toHaveAttribute('data-favourite', 'true')
 })
 
 test('Other favourites contain only recipes without a metal', async () => {
@@ -367,9 +368,19 @@ test('favourites page shows its empty message or one newest-first grid without i
     .element(screen.getByText('Nothing here yet. Tap ☆ on a chain card to add it.'))
     .toBeInTheDocument()
   expect(screen.container.querySelectorAll('.note.empty')).toHaveLength(1)
+  expect(screen.getByRole('button', { name: 'Group by metal' }).all()).toHaveLength(0)
   appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
   appState.toggleFavourite('tfc:anvil/bronze_pickaxe_head')
   await tick()
+  const toggle = screen.getByRole('button', { name: 'Group by metal' })
+  await expect.element(toggle).toHaveAttribute('aria-pressed', 'true')
+  expect(recipeIds(screen.container)).toEqual([
+    'tfc:anvil/copper_pickaxe_head',
+    'tfc:anvil/bronze_pickaxe_head',
+  ])
+  expect(screen.container.querySelectorAll('.input-head')).toHaveLength(2)
+  await toggle.click()
+  expect(localStorage.getItem('mc-tfg-anvil:fav-grouped')).toBe('false')
   expect(recipeIds(screen.container)).toEqual([
     'tfc:anvil/bronze_pickaxe_head',
     'tfc:anvil/copper_pickaxe_head',
@@ -377,4 +388,125 @@ test('favourites page shows its empty message or one newest-first grid without i
   expect(screen.container.querySelectorAll('.grid')).toHaveLength(1)
   expect(screen.container.querySelectorAll('.input-head, .cat-head, .input-group')).toHaveLength(0)
   expect(screen.container.querySelectorAll('.note.empty')).toHaveLength(0)
+})
+
+test('grouped favourites follow metal order, keep newest first within each, and put Other last', async () => {
+  const { screen, appState } = await renderPicker('ru')
+  for (const id of [
+    'afc:anvil/tree_tap',
+    'tfc:anvil/copper_pickaxe_head',
+    'tfc:anvil/bronze_pickaxe_head',
+    'tfc:anvil/copper_sword_blade',
+  ])
+    appState.toggleFavourite(id)
+  appState.setUi({ group: 'fav' })
+  await tick()
+  expect(recipeIds(screen.container)).toEqual([
+    'tfc:anvil/copper_sword_blade',
+    'tfc:anvil/copper_pickaxe_head',
+    'tfc:anvil/bronze_pickaxe_head',
+    'afc:anvil/tree_tap',
+  ])
+  const headings = [...screen.container.querySelectorAll('.input-head')]
+  expect(headings.map((x) => x.textContent?.trim())).toEqual(['медь (Copper)', 'бронза (Bronze)', 'Other'])
+  expect(headings[0]!.querySelector('.ico')).not.toBeNull()
+})
+
+test('grouping preference survives a new picker', async () => {
+  const first = await renderPicker()
+  first.appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+  first.appState.setUi({ group: 'fav' })
+  await tick()
+  await first.screen.getByRole('button', { name: 'Group by metal' }).click()
+  await first.unmount()
+  const next = await renderWith(
+    RecipePicker,
+    { dataset: pickerDataset(), locale: 'en', onselect: vi.fn() },
+    { keepStorage: true },
+  )
+  next.stores.appState.setUi({ group: 'fav' })
+  await tick()
+  await expect
+    .element(next.getByRole('button', { name: 'Group by metal' }))
+    .toHaveAttribute('aria-pressed', 'false')
+})
+
+test.each(['light', 'dark'])(
+  '%s picker hover brightens selected and plain items while preserving selection',
+  async (theme) => {
+    document.documentElement.dataset.theme = theme
+    try {
+      const { screen, appState } = await renderPicker()
+      appState.setUi({ selected: 'family:pickaxe_head' })
+      await tick()
+      for (const item of screen.getByTestId('recipe-item').all()) {
+        const node = item.element()
+        const before = getComputedStyle(node)
+        const background = before.backgroundColor
+        const border = before.borderColor
+        const shadow = before.boxShadow
+        await item.hover()
+        expect(getComputedStyle(node).backgroundColor).not.toBe(background)
+        if (node.getAttribute('aria-pressed') === 'true') {
+          expect(getComputedStyle(node).borderColor).toBe(border)
+          expect(getComputedStyle(node).boxShadow).toBe(shadow)
+        }
+      }
+    } finally {
+      delete document.documentElement.dataset.theme
+    }
+  },
+)
+
+test('blocked preference storage defaults on and allows toggling', async () => {
+  const { screen, appState } = await renderPicker()
+  appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+  appState.setUi({ group: 'fav' })
+  await tick()
+  blockStorage()
+  expect(getFavGrouped()).toBe(true)
+  expect(() => setFavGrouped(false)).not.toThrow()
+  await screen.getByRole('button', { name: 'Group by metal' }).click()
+  await expect
+    .element(screen.getByRole('button', { name: 'Group by metal' }))
+    .toHaveAttribute('aria-pressed', 'false')
+})
+
+test.each(['light', 'dark'])(
+  '%s favourite picker items have a tint without consuming text space',
+  async (theme) => {
+    document.documentElement.dataset.theme = theme
+    try {
+      const { screen, appState } = await renderPicker()
+      appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+      await tick()
+      const items = screen
+        .getByTestId('recipe-item')
+        .all()
+        .map((x) => x.element())
+      const favourite = items.find((x) => x.hasAttribute('data-favourite'))!
+      const plain = items.find((x) => !x.hasAttribute('data-favourite'))!
+      expect(getComputedStyle(favourite).backgroundColor).not.toBe(getComputedStyle(plain).backgroundColor)
+      expect(favourite.querySelector('.sr-only')?.textContent).toBe('Favourite')
+      expect(favourite.textContent).not.toContain('★')
+    } finally {
+      delete document.documentElement.dataset.theme
+    }
+  },
+)
+
+test('grouped favourites fit 360 px and the toggle has a 44 px touch target', async () => {
+  await page.viewport(360, 740)
+  try {
+    const { screen, appState } = await renderPicker()
+    appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+    appState.setUi({ group: 'fav' })
+    await tick()
+    const toggle = screen.getByRole('button', { name: 'Group by metal' }).element()
+    expect(toggle.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
+    expect(toggle.getBoundingClientRect().width).toBeGreaterThanOrEqual(44)
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360)
+  } finally {
+    await page.viewport(1280, 800)
+  }
 })
