@@ -139,11 +139,11 @@
             tabindex="-1"
             data-testid="search-result"
             data-recipe={r.id}
-            data-favourite={appState.isFavourite(r.id) ? 'true' : undefined}
+            data-favourite={typing && appState.isFavourite(r.id) ? 'true' : undefined}
             onclick={() => pick(res)}
           >
             <Icon index={r.output.icon} />
-            {#if appState.isFavourite(r.id)}
+            {#if typing && appState.isFavourite(r.id)}
               <span class="sr-only">{m.fav_marker()}</span>
             {/if}
             <span class="nm">
@@ -265,6 +265,7 @@
     align-content: start;
   }
   .item {
+    position: relative;
     min-height: 52px;
     display: flex;
     align-items: center;
@@ -272,20 +273,33 @@
     padding: 7px 10px;
     border: 1px solid transparent;
     border-radius: 6px;
-    background: var(--bg);
+    background-color: var(--bg);
     cursor: pointer;
     text-align: left;
     min-width: 0;
   }
-  .item[data-favourite] {
-    background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  .item:hover,
+  .item.active {
+    background-image: linear-gradient(var(--veil), var(--veil));
   }
-  .item:hover {
-    background: color-mix(in srgb, var(--fg) 6%, var(--panel));
+  .item:hover:not(.active) {
+    border-color: var(--hover-edge);
   }
   .item.active {
     border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .item[data-favourite]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    border-top-left-radius: 5px;
+    pointer-events: none;
   }
   .nm {
     flex: 1;

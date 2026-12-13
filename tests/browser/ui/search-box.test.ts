@@ -305,6 +305,8 @@ describe('favourites panel', () => {
         .all()
         .map((o) => o.element().getAttribute('data-recipe')),
     ).toEqual(['tfc:anvil/bronze_pickaxe_head', 'tfc:anvil/copper_sword_blade'])
+    expect(screen.container.querySelector('[data-favourite]')).toBeNull()
+    expect(screen.container.querySelector('[data-testid=search-result] .sr-only')).toBeNull()
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}')
     expect(onselect).toHaveBeenCalledWith('family:sword_blade')
     expect(appState.ui.metal).toBe('copper')
@@ -361,22 +363,26 @@ test.each(['Control', 'Meta'])(
   },
 )
 
-test.each(['light', 'dark'])('%s favourite results have a tint and a hidden text marker', async (theme) => {
-  document.documentElement.dataset.theme = theme
-  try {
-    const { screen, appState } = await renderSearch()
-    appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
-    await screen.getByRole('combobox').fill('copper')
-    const items = screen
-      .getByTestId('search-result')
-      .all()
-      .map((x) => x.element())
-    const favourite = items.find((x) => x.hasAttribute('data-favourite'))!
-    const plain = items.find((x) => !x.hasAttribute('data-favourite'))!
-    expect(getComputedStyle(favourite).backgroundColor).not.toBe(getComputedStyle(plain).backgroundColor)
-    expect(favourite.querySelector('.sr-only')?.textContent).toBe('Favourite')
-    expect(favourite.textContent).not.toContain('★')
-  } finally {
-    delete document.documentElement.dataset.theme
-  }
-})
+test.each(['light', 'dark'])(
+  '%s favourite results have a corner mark and a hidden text marker',
+  async (theme) => {
+    document.documentElement.dataset.theme = theme
+    try {
+      const { screen, appState } = await renderSearch()
+      appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+      await screen.getByRole('combobox').fill('copper')
+      const items = screen
+        .getByTestId('search-result')
+        .all()
+        .map((x) => x.element())
+      const favourite = items.find((x) => x.hasAttribute('data-favourite'))!
+      const plain = items.find((x) => !x.hasAttribute('data-favourite'))!
+      expect(getComputedStyle(favourite).backgroundColor).toBe(getComputedStyle(plain).backgroundColor)
+      expect(getComputedStyle(favourite, '::before').width).toBe('10px')
+      expect(favourite.querySelector('.sr-only')?.textContent).toBe('Favourite')
+      expect(favourite.textContent).not.toContain('★')
+    } finally {
+      delete document.documentElement.dataset.theme
+    }
+  },
+)

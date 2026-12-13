@@ -372,6 +372,8 @@ test('favourites page shows its empty message or one newest-first grid without i
   appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
   appState.toggleFavourite('tfc:anvil/bronze_pickaxe_head')
   await tick()
+  expect(screen.container.querySelector('[data-favourite]')).toBeNull()
+  expect(screen.container.querySelector('[data-testid=recipe-item] .sr-only')).toBeNull()
   const toggle = screen.getByRole('button', { name: 'Group by metal' })
   await expect.element(toggle).toHaveAttribute('aria-pressed', 'true')
   expect(recipeIds(screen.container)).toEqual([
@@ -385,6 +387,8 @@ test('favourites page shows its empty message or one newest-first grid without i
     'tfc:anvil/bronze_pickaxe_head',
     'tfc:anvil/copper_pickaxe_head',
   ])
+  expect(screen.container.querySelector('[data-favourite]')).toBeNull()
+  expect(screen.container.querySelector('[data-testid=recipe-item] .sr-only')).toBeNull()
   expect(screen.container.querySelectorAll('.grid')).toHaveLength(1)
   expect(screen.container.querySelectorAll('.input-head, .cat-head, .input-group')).toHaveLength(0)
   expect(screen.container.querySelectorAll('.note.empty')).toHaveLength(0)
@@ -432,7 +436,7 @@ test('grouping preference survives a new picker', async () => {
 })
 
 test.each(['light', 'dark'])(
-  '%s picker hover brightens selected and plain items while preserving selection',
+  '%s picker hover veils selected and plain items while preserving selection',
   async (theme) => {
     document.documentElement.dataset.theme = theme
     try {
@@ -446,7 +450,8 @@ test.each(['light', 'dark'])(
         const border = before.borderColor
         const shadow = before.boxShadow
         await item.hover()
-        expect(getComputedStyle(node).backgroundColor).not.toBe(background)
+        expect(getComputedStyle(node).backgroundColor).toBe(background)
+        expect(getComputedStyle(node).backgroundImage).toContain('linear-gradient')
         if (node.getAttribute('aria-pressed') === 'true') {
           expect(getComputedStyle(node).borderColor).toBe(border)
           expect(getComputedStyle(node).boxShadow).toBe(shadow)
@@ -473,7 +478,7 @@ test('blocked preference storage defaults on and allows toggling', async () => {
 })
 
 test.each(['light', 'dark'])(
-  '%s favourite picker items have a tint without consuming text space',
+  '%s favourite picker items have a corner mark without consuming text space',
   async (theme) => {
     document.documentElement.dataset.theme = theme
     try {
@@ -486,7 +491,8 @@ test.each(['light', 'dark'])(
         .map((x) => x.element())
       const favourite = items.find((x) => x.hasAttribute('data-favourite'))!
       const plain = items.find((x) => !x.hasAttribute('data-favourite'))!
-      expect(getComputedStyle(favourite).backgroundColor).not.toBe(getComputedStyle(plain).backgroundColor)
+      expect(getComputedStyle(favourite).backgroundColor).toBe(getComputedStyle(plain).backgroundColor)
+      expect(getComputedStyle(favourite, '::before').width).toBe('10px')
       expect(favourite.querySelector('.sr-only')?.textContent).toBe('Favourite')
       expect(favourite.textContent).not.toContain('★')
     } finally {

@@ -111,7 +111,7 @@
     data-testid="recipe-item"
     data-sel={e.sel}
     data-recipe={e.goal.id}
-    data-favourite={appState.isFavourite(e.goal.id) ? 'true' : undefined}
+    data-favourite={!isFav && appState.isFavourite(e.goal.id) ? 'true' : undefined}
     aria-pressed={appState.ui.selected === e.sel && (!e.goal.metal || e.goal.metal === metal)}
     onclick={() => {
       if (isFav) appState.setUi({ selected: selOf(e.goal), ...browsePlace(e.goal), group: 'fav' })
@@ -119,7 +119,7 @@
     }}
   >
     <Icon index={e.goal.output.icon} />
-    {#if appState.isFavourite(e.goal.id)}<span class="sr-only">{m.fav_marker()}</span>{/if}
+    {#if !isFav && appState.isFavourite(e.goal.id)}<span class="sr-only">{m.fav_marker()}</span>{/if}
     {#if isWeld(e.goal)}
       <span class="weld-badge" role="img" aria-label={m.chain_weld_step()}>
         <Icon index={dataset.anvils?.[String(e.goal.tier)]?.icon} size={18} />
@@ -308,7 +308,7 @@
     padding: 7px 10px;
     border: 1px solid transparent;
     border-radius: 6px;
-    background: var(--panel);
+    background-color: var(--panel);
     cursor: pointer;
     text-align: left;
     min-width: 0;
@@ -316,11 +316,23 @@
   .item.weld {
     padding-right: 26px;
   }
-  .item[data-favourite] {
-    background: color-mix(in srgb, var(--accent) 11%, var(--panel));
-  }
   .item:hover {
-    background: color-mix(in srgb, var(--fg) 6%, var(--panel));
+    background-image: linear-gradient(var(--veil), var(--veil));
+  }
+  .item:hover:not([aria-pressed='true']) {
+    border-color: var(--hover-edge);
+  }
+  .item[data-favourite]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    border-top-left-radius: 5px;
+    pointer-events: none;
   }
   .group-toggle {
     display: flex;

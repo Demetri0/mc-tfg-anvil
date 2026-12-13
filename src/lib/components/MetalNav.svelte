@@ -42,7 +42,7 @@
   <ul>
     <li class="favourites-item">
       <button
-        class="metal favourites"
+        class="metal"
         type="button"
         aria-current={appState.ui.group === 'fav' ? 'true' : undefined}
         onclick={() => {
@@ -100,23 +100,20 @@
     padding: 4px 10px;
     border: 1px solid transparent;
     border-radius: 8px;
-    background: transparent;
+    background-color: transparent;
     cursor: pointer;
     text-align: left;
     font-size: 14px;
   }
   .metal[aria-current='true'] {
-    background: var(--panel);
+    background-color: var(--panel);
     border-color: var(--accent);
   }
-  .metal.favourites {
-    background: color-mix(in srgb, var(--accent) 11%, var(--panel));
-  }
-  .metal.favourites:hover {
-    background: color-mix(in srgb, var(--accent) 17%, var(--panel));
-  }
   .metal:hover {
-    background: color-mix(in srgb, var(--fg) 6%, var(--panel));
+    background-image: linear-gradient(var(--veil), var(--veil));
+  }
+  .metal:hover:not([aria-current='true']) {
+    border-color: var(--hover-edge);
   }
   .favourite-icon {
     flex: none;
