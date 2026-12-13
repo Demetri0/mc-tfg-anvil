@@ -85,6 +85,36 @@
   })
 </script>
 
+{#snippet recipeItem(e: Entry)}
+  <button
+    class="item"
+    class:weld={isWeld(e.goal)}
+    type="button"
+    data-testid="recipe-item"
+    data-sel={e.sel}
+    data-recipe={e.goal.id}
+    aria-pressed={appState.ui.selected === e.sel && (!e.goal.metal || e.goal.metal === metal)}
+    onclick={() => {
+      if (isFav) appState.setUi({ selected: selOf(e.goal), ...browsePlace(e.goal), group: 'fav' })
+      onselect(e.sel)
+    }}
+  >
+    <Icon index={e.goal.output.icon} />
+    {#if appState.isFavourite(e.goal.id)}<span role="img" aria-label={m.fav_marker()}>★</span>{/if}
+    {#if isWeld(e.goal)}
+      <span class="weld-badge" role="img" aria-label={m.chain_weld_step()}>
+        <Icon index={dataset.anvils?.[String(e.goal.tier)]?.icon} size={18} />
+      </span>
+    {/if}
+    <span class="nm">
+      <span class="title">
+        {e.title}{e.goal.output.count > 1 ? ` ×${e.goal.output.count}` : ''}
+      </span>
+      {#if e.alt}{SP}<span class="alt">{e.alt}</span>{/if}
+    </span>
+  </button>
+{/snippet}
+
 <section class="picker">
   <div class="current">
     <h2 class="current-label">{currentLabel}</h2>
@@ -103,33 +133,7 @@
       {#if !isFav}<h3 class="input-head">{m.fav_title()}</h3>{/if}
       <div class="grid">
         {#each favourites as e (e.goal.id)}
-          <button
-            class="item"
-            class:weld={isWeld(e.goal)}
-            type="button"
-            data-testid="recipe-item"
-            data-sel={e.sel}
-            data-recipe={e.goal.id}
-            aria-pressed={appState.ui.selected === e.sel && (!e.goal.metal || e.goal.metal === metal)}
-            onclick={() => {
-              if (isFav) appState.setUi({ selected: selOf(e.goal), ...browsePlace(e.goal), group: 'fav' })
-              onselect(e.sel)
-            }}
-          >
-            <Icon index={e.goal.output.icon} />
-            {#if appState.isFavourite(e.goal.id)}<span role="img" aria-label={m.fav_marker()}>★</span>{/if}
-            {#if isWeld(e.goal)}
-              <span class="weld-badge" role="img" aria-label={m.chain_weld_step()}>
-                <Icon index={dataset.anvils?.[String(e.goal.tier)]?.icon} size={18} />
-              </span>
-            {/if}
-            <span class="nm">
-              <span class="title">
-                {e.title}{e.goal.output.count > 1 ? ` ×${e.goal.output.count}` : ''}
-              </span>
-              {#if e.alt}{SP}<span class="alt">{e.alt}</span>{/if}
-            </span>
-          </button>
+          {@render recipeItem(e)}
         {/each}
       </div>
     </div>
@@ -153,44 +157,14 @@
             </h4>{/if}
           <div class="grid">
             {#each c.items as e (e.goal.id)}
-              <button
-                class="item"
-                class:weld={isWeld(e.goal)}
-                type="button"
-                data-testid="recipe-item"
-                data-sel={e.sel}
-                data-recipe={e.goal.id}
-                aria-pressed={appState.ui.selected === e.sel && (!e.goal.metal || e.goal.metal === metal)}
-                onclick={() => {
-                  if (isFav) appState.setUi({ selected: selOf(e.goal), ...browsePlace(e.goal), group: 'fav' })
-                  onselect(e.sel)
-                }}
-              >
-                <Icon index={e.goal.output.icon} />
-                {#if appState.isFavourite(e.goal.id)}<span role="img" aria-label={m.fav_marker()}>
-                    ★
-                  </span>{/if}
-                {#if isWeld(e.goal)}
-                  <span class="weld-badge" role="img" aria-label={m.chain_weld_step()}>
-                    <Icon index={dataset.anvils?.[String(e.goal.tier)]?.icon} size={18} />
-                  </span>
-                {/if}
-                <span class="nm">
-                  <span class="title">
-                    {e.title}{e.goal.output.count > 1 ? ` ×${e.goal.output.count}` : ''}
-                  </span>
-                  {#if e.alt}{SP}<span class="alt">{e.alt}</span>{/if}
-                </span>
-              </button>
+              {@render recipeItem(e)}
             {/each}
           </div>
         </div>
       {/each}
     </div>
   {:else}
-    <p class="note empty">
-      {#if !isFav}{m.picker_empty()}{/if}
-    </p>
+    {#if !isFav}<p class="note empty">{m.picker_empty()}</p>{/if}
   {/each}
 </section>
 

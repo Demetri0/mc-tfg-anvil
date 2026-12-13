@@ -1,5 +1,6 @@
 import { chainDataset } from '../../fixtures/datasets'
-import { applyLink } from '../../../src/lib/state/links'
+import { buildHash } from '../../../src/lib/share'
+import { applyLink, linkOf } from '../../../src/lib/state/links'
 import { resolveSelection } from '../../../src/lib/data/select'
 import { computeTarget } from '../../../src/lib/core/target'
 import { renderApp } from '../helpers'
@@ -141,6 +142,7 @@ test('unknown via ids are dropped and chain options are runtime only and reset w
 test('favourites addresses preserve the page and the goal metal', async () => {
   const app = await renderApp({ hash: '#/fav?seed=1' })
   await expect.poll(() => app.stores.appState.ui.group).toBe('fav')
+  expect(buildHash(linkOf(chainDataset(), app.stores.appState.ui, '1'))).toBe('#/fav?seed=1')
   applyLink(app.stores.appState, chainDataset(), {
     route: 'calculator',
     fav: true,
@@ -148,4 +150,7 @@ test('favourites addresses preserve the page and the goal metal', async () => {
   })
   await expect.poll(() => app.stores.appState.ui.group).toBe('fav')
   expect(app.stores.appState.ui.metal).toBe('wrought_iron')
+  expect(buildHash(linkOf(chainDataset(), app.stores.appState.ui, '1'))).toBe(
+    '#/r/tfc:anvil/wrought_iron_plate?seed=1&at=fav',
+  )
 })

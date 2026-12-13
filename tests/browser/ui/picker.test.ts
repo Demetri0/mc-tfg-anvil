@@ -289,13 +289,92 @@ test.each(['en', 'ru'] as const)(
   },
 )
 
-test('favourites page picks a family in its own metal and marks regular entries', async () => {
-  const { screen, appState } = await renderPicker()
+test('favourites page picks a family in its own metal and opens that recipe card', async () => {
+  const screen = await renderApp({ dataset: pickerDataset(), hash: '#/fav?seed=1' })
+  const { appState } = screen.stores
   appState.toggleFavourite('tfc:anvil/bronze_pickaxe_head')
   appState.setUi({ group: 'fav', metal: 'copper' })
   await tick()
   await screen.getByTestId('recipe-item').click()
   expect(appState.ui.metal).toBe('bronze')
   expect(appState.ui.group).toBe('fav')
-  await expect.element(screen.getByRole('img', { name: 'Favourite', exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByTestId('chain')).toBeInTheDocument()
+  expect(screen.getByTestId('chain-step').elements().at(-1)?.getAttribute('data-id')).toBe(
+    'tfc:anvil/bronze_pickaxe_head',
+  )
+})
+
+const recipeIds = (element: Element) =>
+  [...element.querySelectorAll<HTMLElement>('[data-testid="recipe-item"]')].map((e) => e.dataset.recipe)
+
+const regularGroups = (container: Element) =>
+  [...container.querySelectorAll('.input-group')].map((g) => ({
+    label: g.getAttribute('aria-label'),
+    items: recipeIds(g),
+    categories: [...g.querySelectorAll('.cat')].map((c) => c.getAttribute('aria-label')),
+  }))
+
+test('metal favourites come first, contain only this metal, and leave regular groups unchanged', async () => {
+  const { screen, appState } = await renderPicker()
+  const before = regularGroups(screen.container)
+  appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+  appState.toggleFavourite('tfc:anvil/bronze_pickaxe_head')
+  await tick()
+  const favourites = screen.getByRole('group', { name: 'Favourites', exact: true })
+  await expect.element(favourites.getByRole('heading', { name: 'Favourites' })).toBeInTheDocument()
+  expect(recipeIds(favourites.element())).toEqual(['tfc:anvil/copper_pickaxe_head'])
+  expect(screen.container.querySelector('.cat')).toBe(favourites.element())
+  expect(regularGroups(screen.container)).toEqual(before)
+  const regularItem = screen
+    .getByRole('group', { name: /^From:/ })
+    .getByTestId('recipe-item')
+    .first()
+  await expect
+    .element(regularItem.getByRole('img', { name: 'Favourite', exact: true }))
+    .toHaveTextContent('★')
+})
+
+test('Other favourites contain only recipes without a metal', async () => {
+  const { screen, appState } = await renderPicker()
+  appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+  appState.toggleFavourite('afc:anvil/tree_tap')
+  appState.setUi({ group: 'other' })
+  await tick()
+  const favourites = screen.getByRole('group', { name: 'Favourites', exact: true })
+  await expect.element(favourites.getByRole('heading', { name: 'Favourites' })).toBeInTheDocument()
+  expect(recipeIds(favourites.element())).toEqual(['afc:anvil/tree_tap'])
+})
+
+test.each([{ ids: [] }, { ids: ['missing:recipe'] }])(
+  'metal page has no favourites category for $ids',
+  async ({ ids }) => {
+    const { screen, appState } = await renderPicker()
+    for (const id of ids) appState.toggleFavourite(id)
+    await tick()
+    expect(screen.getByRole('group', { name: 'Favourites', exact: true }).all()).toHaveLength(0)
+    expect(regularGroups(screen.container)[0]?.items).toEqual([
+      'tfc:anvil/copper_pickaxe_head',
+      'tfc:anvil/copper_sword_blade',
+    ])
+  },
+)
+
+test('favourites page shows its empty message or one newest-first grid without input headings or empty notes', async () => {
+  const { screen, appState } = await renderPicker()
+  appState.setUi({ group: 'fav' })
+  await tick()
+  await expect
+    .element(screen.getByText('Nothing here yet. Tap ☆ on a chain card to add it.'))
+    .toBeInTheDocument()
+  expect(screen.container.querySelectorAll('.note.empty')).toHaveLength(1)
+  appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+  appState.toggleFavourite('tfc:anvil/bronze_pickaxe_head')
+  await tick()
+  expect(recipeIds(screen.container)).toEqual([
+    'tfc:anvil/bronze_pickaxe_head',
+    'tfc:anvil/copper_pickaxe_head',
+  ])
+  expect(screen.container.querySelectorAll('.grid')).toHaveLength(1)
+  expect(screen.container.querySelectorAll('.input-head, .cat-head, .input-group')).toHaveLength(0)
+  expect(screen.container.querySelectorAll('.note.empty')).toHaveLength(0)
 })
