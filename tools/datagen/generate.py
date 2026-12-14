@@ -14,7 +14,7 @@ import re
 from PIL import Image
 
 import extract as X
-from icons import CELL, Assets, Atlas, Renderer
+from icons import CELL, Assets, Atlas, Renderer, apply_color_modifications
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -43,6 +43,13 @@ def icon_set_parents(instance):
     return out
 
 
+def startup_scripts(instance):
+    """Text of every KubeJS startup script, in a stable order."""
+    root = os.path.join(instance, 'kubejs/startup_scripts')
+    paths = sorted(os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs if f.endswith('.js'))
+    return '\n'.join(open(p, encoding='utf-8').read() for p in paths)
+
+
 def load_overrides():
     out = {}
     for loc in ('en', 'ru'):
@@ -62,7 +69,9 @@ def main():
     ap.add_argument('--generated-at', help='ISO timestamp to write (default: now, UTC, to the second)')
     a = ap.parse_args()
 
-    materials = json.load(open(os.path.join(HERE, 'materials.json'), encoding='utf-8'))
+    # GT's own material colours, then the pack's recolouring (TFG paints black bronze purple, etc.)
+    materials = apply_color_modifications(json.load(open(os.path.join(HERE, 'materials.json'), encoding='utf-8')),
+                                          startup_scripts(a.instance))
     assets = Assets(a.instance, a.client_jar or default_client_jar(a.instance))
     renderer = Renderer(assets, materials, icon_set_parents(a.instance))
     assets_dir = a.assets or default_assets_dir(a.instance)

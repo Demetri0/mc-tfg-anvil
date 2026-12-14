@@ -120,6 +120,19 @@ class Assets:
         return out
 
 
+COLOR_CALL = re.compile(r'GTMaterials\.([A-Za-z0-9]+)\.setMaterial(Secondary)?ARGB\(\s*(0x[0-9a-fA-F]+|\d+)\s*\)')
+
+
+def apply_color_modifications(materials, script):
+    """Materials with the colours a pack script sets (`GTMaterials.X.setMaterialARGB(...)`); the last call wins."""
+    out = dict(materials)
+    for m in COLOR_CALL.finditer(script):
+        key = re.sub(r'(?<!^)(?=[A-Z])', '_', m.group(1)).lower()
+        if key in out:
+            out[key] = {**out[key], 's' if m.group(2) else 'c': int(m.group(3), 0) & 0xFFFFFF}
+    return out
+
+
 class Renderer:
     def __init__(self, assets, materials, icon_set_parents):
         self.a = assets

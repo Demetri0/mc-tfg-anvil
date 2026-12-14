@@ -27,5 +27,27 @@ class AnvilIconTests(unittest.TestCase):
         self.assertEqual(px[I.CELL // 2, I.CELL // 2 + 6][:3], (200, 100, 50))
 
 
+class ColorModificationTests(unittest.TestCase):
+    def test_pack_scripts_recolor_gt_materials(self):
+        # Regression: TFG repaints GT materials in a startup script (black bronze is purple in game);
+        # icons were tinted with GT's own grey-brown colour instead.
+        materials = {'black_bronze': {'c': 0x8b7c70, 's': 0x4b3d32, 'icon': 'metallic'},
+                     'brass': {'c': 0xffb400, 's': 0x806752}, 'rose_gold': {'c': 1, 's': 2}}
+        script = '''
+            GTMaterials.BlackBronze.setMaterialARGB(0x9D789D)
+            GTMaterials.BlackBronze.setMaterialSecondaryARGB(0x5B425B)
+            GTMaterials.Brass.setMaterialSecondaryARGB(0x791905)
+            GTMaterials.Unobtainium.setMaterialARGB(0x123456)
+            GTMaterials.RoseGold.setMaterialARGB(0xFCE4D8)
+            GTMaterials.RoseGold.setMaterialARGB(0xF7D4BD)
+        '''
+        out = I.apply_color_modifications(materials, script)
+        self.assertEqual(out['black_bronze'], {'c': 0x9D789D, 's': 0x5B425B, 'icon': 'metallic'})
+        self.assertEqual(out['brass'], {'c': 0xffb400, 's': 0x791905})
+        self.assertEqual(out['rose_gold']['c'], 0xF7D4BD)  # the last call wins, as in game
+        self.assertNotIn('unobtainium', out)
+        self.assertEqual(materials['black_bronze']['c'], 0x8b7c70)  # the input is not changed
+
+
 if __name__ == '__main__':
     unittest.main()
