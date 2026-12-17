@@ -171,7 +171,17 @@ ITEM_KINDS = [  # (regex on an item id, kind)
     (r'^[a-z_]+:[a-z0-9_]+_(plate|sheet)$', 'sheet'), (r'^[a-z_]+:[a-z0-9_]+_rod$', 'rod'),
     (r'^[a-z_]+:[a-z0-9_]+_nugget$', 'nugget'), (r'^[a-z_]+:[a-z0-9_]+_block$', 'block'),
 ]
-FORM_TAG = re.compile(r'^forge:([a-z_]+)/([a-z0-9_]+)$')
+# forge:<form>/<material>, or forge:<form>/<subform>/<material> (forge:rods/long/silver is a long rod)
+FORM_TAG = re.compile(r'^forge:([a-z_]+)/(?:([a-z_]+)/)?([a-z0-9_]+)$')
+
+
+def tag_form(tag):
+    """(form kind, material) of a forge material tag, or None."""
+    m = FORM_TAG.match(tag)
+    if not m:
+        return None
+    form = f'{m.group(2)}_{m.group(1)}' if m.group(2) else m.group(1)
+    return (TAG_KINDS[form], m.group(3)) if form in TAG_KINDS else None
 
 
 class Items:
@@ -192,10 +202,10 @@ class Items:
         # Assign each member to its narrowest tag first. Broad alternative tags must
         # not join already established material classes (notably any_bronze).
         for tag, members in sorted(self.tags.items(), key=lambda pair: (len(pair[1]), pair[0])):
-            m = FORM_TAG.match(tag)
-            if not m or m.group(1) not in TAG_KINDS or not members:
+            tf = tag_form(tag)
+            if not tf or not members:
                 continue
-            kind, mat = TAG_KINDS[m.group(1)], m.group(2)
+            kind, mat = tf
             first = find(members[0])
             for it in members:
                 self.form_of.setdefault(it, kind)

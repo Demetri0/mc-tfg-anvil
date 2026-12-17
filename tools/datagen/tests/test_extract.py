@@ -237,6 +237,24 @@ class ChainDataTests(unittest.TestCase):
         self.assertEqual(items.metal(a), 'bronze')
         self.assertEqual(items.metal(b), 'bismuth_bronze')
 
+    def test_long_rods_of_different_metals_stay_apart(self):
+        # Regression: forge:rods/long holds every metal's long rod and has no narrower two-part tag, so all
+        # long rods became one item and every long-rod weld showed the bismuth bronze one (green silver rod).
+        s, b = 'gtceu:long_silver_rod', 'gtceu:long_bismuth_bronze_rod'
+        tags = {'forge:rods/long': [b, s], 'forge:rods/long/silver': [s], 'forge:rods/long/bismuth_bronze': [b]}
+        items = X.Items(tags, {**MATERIALS, 'silver': {'c': 3}, 'bismuth_bronze': {'c': 4}}, {s, b})
+        self.assertEqual(items.canon(s), s)
+        self.assertEqual(items.canon(b), b)
+        self.assertEqual(items.metal(s), 'silver')
+        self.assertEqual(items.form(s), 'long_rod')
+
+    def test_a_broad_tag_never_merges_items_of_different_metals(self):
+        a, b = 'createaddition:brass_rod', 'createaddition:copper_rod'
+        tags = {'forge:rods/all_metal': [a, b], 'forge:rods/brass': [a], 'forge:rods/copper': [b]}
+        items = X.Items(tags, {**MATERIALS, 'brass': {'c': 3}}, set())
+        self.assertEqual(items.canon(a), a)
+        self.assertEqual(items.canon(b), b)
+
     def test_items_table(self):
         d = self.chain_data()
         self.assertEqual(d['schema'], 2)

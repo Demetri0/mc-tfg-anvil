@@ -1,7 +1,7 @@
 {
  "anvils": {
   "0": {
-   "icon": 857,
+   "icon": 878,
    "item": "tfc:rock/anvil/granite",
    "name": {
     "en": "Granite Anvil",
@@ -9,7 +9,7 @@
    }
   },
   "1": {
-   "icon": 858,
+   "icon": 879,
    "item": "tfc:metal/anvil/copper",
    "name": {
     "en": "Copper Anvil",
@@ -17,7 +17,7 @@
    }
   },
   "2": {
-   "icon": 859,
+   "icon": 880,
    "item": "tfc:metal/anvil/bronze",
    "name": {
     "en": "Bronze Anvil",
@@ -25,7 +25,7 @@
    }
   },
   "3": {
-   "icon": 860,
+   "icon": 881,
    "item": "tfc:metal/anvil/wrought_iron",
    "name": {
     "en": "Wrought Iron Anvil",
@@ -33,7 +33,7 @@
    }
   },
   "4": {
-   "icon": 861,
+   "icon": 882,
    "item": "tfc:metal/anvil/steel",
    "name": {
     "en": "Steel Anvil",
@@ -41,7 +41,7 @@
    }
   },
   "5": {
-   "icon": 862,
+   "icon": 883,
    "item": "tfc:metal/anvil/black_steel",
    "name": {
     "en": "Black Steel Anvil",
@@ -49,7 +49,7 @@
    }
   },
   "6": {
-   "icon": 863,
+   "icon": 884,
    "item": "tfc:metal/anvil/red_steel",
    "name": {
     "en": "Red Steel Anvil",
@@ -57,7 +57,7 @@
    }
   },
   "7": {
-   "icon": 864,
+   "icon": 885,
    "item": "tfg:vanadium_steel_anvil",
    "name": {
     "en": "Vanadium Steel Anvil",
@@ -65,7 +65,7 @@
    }
   },
   "8": {
-   "icon": 865,
+   "icon": 886,
    "item": "tfg:stainless_steel_anvil",
    "name": {
     "en": "Stainless Steel Anvil",
@@ -73,7 +73,7 @@
    }
   },
   "9": {
-   "icon": 866,
+   "icon": 887,
    "item": "tfg:tungsten_anvil",
    "name": {
     "en": "Tungsten Anvil",
@@ -696,7 +696,7 @@
   "atlas": "icons.png",
   "cell": 32,
   "cols": 16,
-  "rows": 55
+  "rows": 56
  },
  "items": {
   "ad_astra:steel_block": {
@@ -2736,7 +2736,7 @@
   },
   "gtceu:double_cobalt_plate": {
    "form": "double_sheet",
-   "icon": 802,
+   "icon": 809,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2762,7 +2762,7 @@
   },
   "gtceu:double_cupronickel_plate": {
    "form": "double_sheet",
-   "icon": 809,
+   "icon": 816,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2775,7 +2775,7 @@
   },
   "gtceu:double_electrum_plate": {
    "form": "double_sheet",
-   "icon": 810,
+   "icon": 817,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2788,7 +2788,7 @@
   },
   "gtceu:double_gold_plate": {
    "form": "double_sheet",
-   "icon": 812,
+   "icon": 820,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2801,7 +2801,7 @@
   },
   "gtceu:double_invar_plate": {
    "form": "double_sheet",
-   "icon": 813,
+   "icon": 821,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2814,7 +2814,7 @@
   },
   "gtceu:double_iron_plate": {
    "form": "double_sheet",
-   "icon": 815,
+   "icon": 824,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2827,7 +2827,7 @@
   },
   "gtceu:double_lead_plate": {
    "form": "double_sheet",
-   "icon": 817,
+   "icon": 826,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2840,7 +2840,7 @@
   },
   "gtceu:double_nickel_plate": {
    "form": "double_sheet",
-   "icon": 818,
+   "icon": 827,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2866,7 +2866,7 @@
   },
   "gtceu:double_potin_plate": {
    "form": "double_sheet",
-   "icon": 819,
+   "icon": 830,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2879,7 +2879,7 @@
   },
   "gtceu:double_red_alloy_plate": {
    "form": "double_sheet",
-   "icon": 820,
+   "icon": 832,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2905,7 +2905,7 @@
   },
   "gtceu:double_rose_gold_plate": {
    "form": "double_sheet",
-   "icon": 826,
+   "icon": 839,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2918,7 +2918,7 @@
   },
   "gtceu:double_silver_plate": {
    "form": "double_sheet",
-   "icon": 827,
+   "icon": 841,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2944,7 +2944,7 @@
   },
   "gtceu:double_sterling_silver_plate": {
    "form": "double_sheet",
-   "icon": 833,
+   "icon": 848,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -2970,7 +2970,7 @@
   },
   "gtceu:double_tin_plate": {
    "form": "double_sheet",
-   "icon": 834,
+   "icon": 851,
    "kind": {
     "en": "Double Plate",
     "ru": "Двойная пластина"
@@ -3392,16 +3392,393 @@
    }
   },
   "gtceu:long_bismuth_bronze_rod": {
-   "form": "rod",
+   "form": "long_rod",
    "icon": 778,
    "kind": {
-    "en": "Rod",
-    "ru": "Стержень"
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
    },
    "metal": "bismuth_bronze",
    "name": {
     "en": "Long Bismuth Bronze Rod",
     "ru": "Висмутовая бронза (Прут)"
+   }
+  },
+  "gtceu:long_bismuth_rod": {
+   "form": "long_rod",
+   "icon": 781,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "bismuth",
+   "name": {
+    "en": "Long Bismuth Rod",
+    "ru": "Висмут (Прут)"
+   }
+  },
+  "gtceu:long_black_bronze_rod": {
+   "form": "long_rod",
+   "icon": 786,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "black_bronze",
+   "name": {
+    "en": "Long Black Bronze Rod",
+    "ru": "Чёрная бронза (Прут)"
+   }
+  },
+  "gtceu:long_black_steel_rod": {
+   "form": "long_rod",
+   "icon": 792,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "black_steel",
+   "name": {
+    "en": "Long Black Steel Rod",
+    "ru": "Чёрная сталь (Прут)"
+   }
+  },
+  "gtceu:long_blue_steel_rod": {
+   "form": "long_rod",
+   "icon": 574,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "blue_steel",
+   "name": {
+    "en": "Long Blue Steel Rod",
+    "ru": "Синяя сталь (Прут)"
+   }
+  },
+  "gtceu:long_brass_rod": {
+   "form": "long_rod",
+   "icon": 801,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "brass",
+   "name": {
+    "en": "Long Brass Rod",
+    "ru": "Латунь (Прут)"
+   }
+  },
+  "gtceu:long_bronze_rod": {
+   "form": "long_rod",
+   "icon": 806,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "bronze",
+   "name": {
+    "en": "Long Bronze Rod",
+    "ru": "Бронза (Прут)"
+   }
+  },
+  "gtceu:long_cobalt_brass_rod": {
+   "form": "long_rod",
+   "icon": 808,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "cobalt_brass",
+   "name": {
+    "en": "Long Cobalt Brass Rod",
+    "ru": "Кобальтовая латунь (Прут)"
+   }
+  },
+  "gtceu:long_copper_rod": {
+   "form": "long_rod",
+   "icon": 576,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "copper",
+   "name": {
+    "en": "Long Copper Rod",
+    "ru": "Медь (Прут)"
+   }
+  },
+  "gtceu:long_cupronickel_rod": {
+   "form": "long_rod",
+   "icon": 578,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "cupronickel",
+   "name": {
+    "en": "Long Cupronickel Rod",
+    "ru": "Купроникель (Прут)"
+   }
+  },
+  "gtceu:long_electrum_rod": {
+   "form": "long_rod",
+   "icon": 818,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "electrum",
+   "name": {
+    "en": "Long Electrum Rod",
+    "ru": "Электрум (Прут)"
+   }
+  },
+  "gtceu:long_gold_rod": {
+   "form": "long_rod",
+   "icon": 580,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "gold",
+   "name": {
+    "en": "Long Gold Rod",
+    "ru": "Золото (Прут)"
+   }
+  },
+  "gtceu:long_invar_rod": {
+   "form": "long_rod",
+   "icon": 822,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "invar",
+   "name": {
+    "en": "Long Invar Rod",
+    "ru": "Инвар (Прут)"
+   }
+  },
+  "gtceu:long_iron_rod": {
+   "form": "long_rod",
+   "icon": 582,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "iron",
+   "name": {
+    "en": "Long Cast Iron Rod",
+    "ru": "Серый чугун (Прут)"
+   }
+  },
+  "gtceu:long_lead_rod": {
+   "form": "long_rod",
+   "icon": 584,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "lead",
+   "name": {
+    "en": "Long Lead Rod",
+    "ru": "Свинец (Прут)"
+   }
+  },
+  "gtceu:long_nickel_rod": {
+   "form": "long_rod",
+   "icon": 828,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "nickel",
+   "name": {
+    "en": "Long Nickel Rod",
+    "ru": "Никель (Прут)"
+   }
+  },
+  "gtceu:long_ostrum_iodide_rod": {
+   "form": "long_rod",
+   "icon": 829,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "ostrum_iodide",
+   "name": {
+    "en": "Long Ostrum Iodide Rod",
+    "ru": "Йодид острума (Прут)"
+   }
+  },
+  "gtceu:long_potin_rod": {
+   "form": "long_rod",
+   "icon": 831,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "potin",
+   "name": {
+    "en": "Long Potin Rod",
+    "ru": "Потин (Прут)"
+   }
+  },
+  "gtceu:long_red_steel_rod": {
+   "form": "long_rod",
+   "icon": 837,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "red_steel",
+   "name": {
+    "en": "Long Red Steel Rod",
+    "ru": "Красная сталь (Прут)"
+   }
+  },
+  "gtceu:long_rose_gold_rod": {
+   "form": "long_rod",
+   "icon": 840,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "rose_gold",
+   "name": {
+    "en": "Long Rose Gold Rod",
+    "ru": "Розовое золото (Прут)"
+   }
+  },
+  "gtceu:long_silver_rod": {
+   "form": "long_rod",
+   "icon": 842,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "silver",
+   "name": {
+    "en": "Long Silver Rod",
+    "ru": "Серебро (Прут)"
+   }
+  },
+  "gtceu:long_steel_rod": {
+   "form": "long_rod",
+   "icon": 586,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "steel",
+   "name": {
+    "en": "Long Steel Rod",
+    "ru": "Сталь (Прут)"
+   }
+  },
+  "gtceu:long_sterling_silver_rod": {
+   "form": "long_rod",
+   "icon": 849,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "sterling_silver",
+   "name": {
+    "en": "Long Sterling Silver Rod",
+    "ru": "Стерлинговое серебро (Прут)"
+   }
+  },
+  "gtceu:long_tin_alloy_rod": {
+   "form": "long_rod",
+   "icon": 850,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "tin_alloy",
+   "name": {
+    "en": "Long Tin Alloy Rod",
+    "ru": "Оловянный сплав (Прут)"
+   }
+  },
+  "gtceu:long_tin_rod": {
+   "form": "long_rod",
+   "icon": 588,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "tin",
+   "name": {
+    "en": "Long Tin Rod",
+    "ru": "Олово (Прут)"
+   }
+  },
+  "gtceu:long_tungsten_carbide_rod": {
+   "form": "long_rod",
+   "icon": 852,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "tungsten_carbide",
+   "name": {
+    "en": "Long Tungsten Carbide Rod",
+    "ru": "Карбид вольфрама (Прут)"
+   }
+  },
+  "gtceu:long_ultimet_rod": {
+   "form": "long_rod",
+   "icon": 853,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "ultimet",
+   "name": {
+    "en": "Long Ultimet Rod",
+    "ru": "Ультимет (Прут)"
+   }
+  },
+  "gtceu:long_vanadium_steel_rod": {
+   "form": "long_rod",
+   "icon": 854,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "vanadium_steel",
+   "name": {
+    "en": "Long Vanadium Steel Rod",
+    "ru": "Ванадиевая сталь (Прут)"
+   }
+  },
+  "gtceu:long_wrought_iron_rod": {
+   "form": "long_rod",
+   "icon": 590,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "wrought_iron",
+   "name": {
+    "en": "Long Wrought Iron Rod",
+    "ru": "Кованое железо (Прут)"
+   }
+  },
+  "gtceu:long_zinc_rod": {
+   "form": "long_rod",
+   "icon": 861,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "zinc",
+   "name": {
+    "en": "Long Zinc Rod",
+    "ru": "Цинк (Прут)"
    }
   },
   "gtceu:nickel_double_ingot": {
@@ -4269,7 +4646,7 @@
   },
   "gtceu:stainless_steel_ingot": {
    "form": "ingot",
-   "icon": 856,
+   "icon": 877,
    "kind": {
     "en": "Ingot",
     "ru": "Слиток"
@@ -5609,7 +5986,7 @@
    }
   },
   "minecraft:bucket": {
-   "icon": 841,
+   "icon": 862,
    "name": {
     "en": "Bucket",
     "ru": "Ведро"
@@ -5754,7 +6131,7 @@
    }
   },
   "tfc:jacks": {
-   "icon": 816,
+   "icon": 825,
    "name": {
     "en": "Jacks",
     "ru": "Щипцы"
@@ -5848,7 +6225,7 @@
    }
   },
   "tfc:metal/boots/black_bronze": {
-   "icon": 781,
+   "icon": 782,
    "metal": "black_bronze",
    "name": {
     "en": "Black Bronze Boots",
@@ -5856,7 +6233,7 @@
    }
   },
   "tfc:metal/boots/black_steel": {
-   "icon": 786,
+   "icon": 788,
    "metal": "black_steel",
    "name": {
     "en": "Black Steel Boots",
@@ -5864,7 +6241,7 @@
    }
   },
   "tfc:metal/boots/blue_steel": {
-   "icon": 791,
+   "icon": 794,
    "metal": "blue_steel",
    "name": {
     "en": "Blue Steel Boots",
@@ -5872,7 +6249,7 @@
    }
   },
   "tfc:metal/boots/bronze": {
-   "icon": 797,
+   "icon": 802,
    "metal": "bronze",
    "name": {
     "en": "Bronze Boots",
@@ -5880,7 +6257,7 @@
    }
   },
   "tfc:metal/boots/copper": {
-   "icon": 803,
+   "icon": 810,
    "metal": "copper",
    "name": {
     "en": "Copper Boots",
@@ -5888,7 +6265,7 @@
    }
   },
   "tfc:metal/boots/red_steel": {
-   "icon": 821,
+   "icon": 833,
    "metal": "red_steel",
    "name": {
     "en": "Red Steel Boots",
@@ -5896,7 +6273,7 @@
    }
   },
   "tfc:metal/boots/steel": {
-   "icon": 828,
+   "icon": 843,
    "metal": "steel",
    "name": {
     "en": "Steel Boots",
@@ -5904,7 +6281,7 @@
    }
   },
   "tfc:metal/boots/wrought_iron": {
-   "icon": 835,
+   "icon": 855,
    "metal": "wrought_iron",
    "name": {
     "en": "Wrought Iron Boots",
@@ -6008,7 +6385,7 @@
    }
   },
   "tfc:metal/chestplate/black_bronze": {
-   "icon": 782,
+   "icon": 783,
    "metal": "black_bronze",
    "name": {
     "en": "Black Bronze Chestplate",
@@ -6016,7 +6393,7 @@
    }
   },
   "tfc:metal/chestplate/black_steel": {
-   "icon": 787,
+   "icon": 789,
    "metal": "black_steel",
    "name": {
     "en": "Black Steel Chestplate",
@@ -6024,7 +6401,7 @@
    }
   },
   "tfc:metal/chestplate/blue_steel": {
-   "icon": 792,
+   "icon": 795,
    "metal": "blue_steel",
    "name": {
     "en": "Blue Steel Chestplate",
@@ -6032,7 +6409,7 @@
    }
   },
   "tfc:metal/chestplate/bronze": {
-   "icon": 798,
+   "icon": 803,
    "metal": "bronze",
    "name": {
     "en": "Bronze Chestplate",
@@ -6040,7 +6417,7 @@
    }
   },
   "tfc:metal/chestplate/copper": {
-   "icon": 804,
+   "icon": 811,
    "metal": "copper",
    "name": {
     "en": "Copper Chestplate",
@@ -6048,7 +6425,7 @@
    }
   },
   "tfc:metal/chestplate/red_steel": {
-   "icon": 822,
+   "icon": 834,
    "metal": "red_steel",
    "name": {
     "en": "Red Steel Chestplate",
@@ -6056,7 +6433,7 @@
    }
   },
   "tfc:metal/chestplate/steel": {
-   "icon": 829,
+   "icon": 844,
    "metal": "steel",
    "name": {
     "en": "Steel Chestplate",
@@ -6064,7 +6441,7 @@
    }
   },
   "tfc:metal/chestplate/wrought_iron": {
-   "icon": 836,
+   "icon": 856,
    "metal": "wrought_iron",
    "name": {
     "en": "Wrought Iron Chestplate",
@@ -6276,7 +6653,7 @@
    }
   },
   "tfc:metal/greaves/black_bronze": {
-   "icon": 783,
+   "icon": 784,
    "metal": "black_bronze",
    "name": {
     "en": "Black Bronze Greaves",
@@ -6284,7 +6661,7 @@
    }
   },
   "tfc:metal/greaves/black_steel": {
-   "icon": 788,
+   "icon": 790,
    "metal": "black_steel",
    "name": {
     "en": "Black Steel Greaves",
@@ -6292,7 +6669,7 @@
    }
   },
   "tfc:metal/greaves/blue_steel": {
-   "icon": 793,
+   "icon": 796,
    "metal": "blue_steel",
    "name": {
     "en": "Blue Steel Greaves",
@@ -6300,7 +6677,7 @@
    }
   },
   "tfc:metal/greaves/bronze": {
-   "icon": 799,
+   "icon": 804,
    "metal": "bronze",
    "name": {
     "en": "Bronze Greaves",
@@ -6308,7 +6685,7 @@
    }
   },
   "tfc:metal/greaves/copper": {
-   "icon": 806,
+   "icon": 813,
    "metal": "copper",
    "name": {
     "en": "Copper Greaves",
@@ -6316,7 +6693,7 @@
    }
   },
   "tfc:metal/greaves/red_steel": {
-   "icon": 823,
+   "icon": 835,
    "metal": "red_steel",
    "name": {
     "en": "Red Steel Greaves",
@@ -6324,7 +6701,7 @@
    }
   },
   "tfc:metal/greaves/steel": {
-   "icon": 830,
+   "icon": 845,
    "metal": "steel",
    "name": {
     "en": "Steel Greaves",
@@ -6332,7 +6709,7 @@
    }
   },
   "tfc:metal/greaves/wrought_iron": {
-   "icon": 837,
+   "icon": 857,
    "metal": "wrought_iron",
    "name": {
     "en": "Wrought Iron Greaves",
@@ -6348,7 +6725,7 @@
    }
   },
   "tfc:metal/helmet/black_bronze": {
-   "icon": 784,
+   "icon": 785,
    "metal": "black_bronze",
    "name": {
     "en": "Black Bronze Helmet",
@@ -6356,7 +6733,7 @@
    }
   },
   "tfc:metal/helmet/black_steel": {
-   "icon": 789,
+   "icon": 791,
    "metal": "black_steel",
    "name": {
     "en": "Black Steel Helmet",
@@ -6364,7 +6741,7 @@
    }
   },
   "tfc:metal/helmet/blue_steel": {
-   "icon": 794,
+   "icon": 797,
    "metal": "blue_steel",
    "name": {
     "en": "Blue Steel Helmet",
@@ -6372,7 +6749,7 @@
    }
   },
   "tfc:metal/helmet/bronze": {
-   "icon": 800,
+   "icon": 805,
    "metal": "bronze",
    "name": {
     "en": "Bronze Helmet",
@@ -6380,7 +6757,7 @@
    }
   },
   "tfc:metal/helmet/copper": {
-   "icon": 807,
+   "icon": 814,
    "metal": "copper",
    "name": {
     "en": "Copper Helmet",
@@ -6388,7 +6765,7 @@
    }
   },
   "tfc:metal/helmet/red_steel": {
-   "icon": 824,
+   "icon": 836,
    "metal": "red_steel",
    "name": {
     "en": "Red Steel Helmet",
@@ -6396,7 +6773,7 @@
    }
   },
   "tfc:metal/helmet/steel": {
-   "icon": 831,
+   "icon": 846,
    "metal": "steel",
    "name": {
     "en": "Steel Helmet",
@@ -6404,7 +6781,7 @@
    }
   },
   "tfc:metal/helmet/wrought_iron": {
-   "icon": 838,
+   "icon": 858,
    "metal": "wrought_iron",
    "name": {
     "en": "Wrought Iron Helmet",
@@ -6439,7 +6816,7 @@
   },
   "tfc:metal/ingot/brass": {
    "form": "ingot",
-   "icon": 796,
+   "icon": 800,
    "kind": {
     "en": "Ingot",
     "ru": "Слиток"
@@ -6451,7 +6828,7 @@
   },
   "tfc:metal/ingot/cast_iron": {
    "form": "ingot",
-   "icon": 814,
+   "icon": 823,
    "kind": {
     "en": "Ingot",
     "ru": "Слиток"
@@ -6462,7 +6839,7 @@
   },
   "tfc:metal/ingot/copper": {
    "form": "ingot",
-   "icon": 805,
+   "icon": 812,
    "kind": {
     "en": "Ingot",
     "ru": "Слиток"
@@ -6474,7 +6851,7 @@
   },
   "tfc:metal/ingot/gold": {
    "form": "ingot",
-   "icon": 811,
+   "icon": 819,
    "kind": {
     "en": "Ingot",
     "ru": "Слиток"
@@ -6585,7 +6962,7 @@
   },
   "tfc:metal/ingot/weak_steel": {
    "form": "ingot",
-   "icon": 842,
+   "icon": 863,
    "kind": {
     "en": "Ingot",
     "ru": "Слиток"
@@ -6598,7 +6975,7 @@
   },
   "tfc:metal/ingot/zinc": {
    "form": "ingot",
-   "icon": 840,
+   "icon": 860,
    "kind": {
     "en": "Ingot",
     "ru": "Слиток"
@@ -6833,7 +7210,7 @@
    }
   },
   "tfc:metal/shears/black_bronze": {
-   "icon": 785,
+   "icon": 787,
    "metal": "black_bronze",
    "name": {
     "en": "Black Bronze Shears",
@@ -6841,7 +7218,7 @@
    }
   },
   "tfc:metal/shears/black_steel": {
-   "icon": 790,
+   "icon": 793,
    "metal": "black_steel",
    "name": {
     "en": "Black Steel Shears",
@@ -6849,7 +7226,7 @@
    }
   },
   "tfc:metal/shears/blue_steel": {
-   "icon": 795,
+   "icon": 798,
    "metal": "blue_steel",
    "name": {
     "en": "Blue Steel Shears",
@@ -6857,7 +7234,7 @@
    }
   },
   "tfc:metal/shears/bronze": {
-   "icon": 801,
+   "icon": 807,
    "metal": "bronze",
    "name": {
     "en": "Bronze Shears",
@@ -6865,7 +7242,7 @@
    }
   },
   "tfc:metal/shears/copper": {
-   "icon": 808,
+   "icon": 815,
    "metal": "copper",
    "name": {
     "en": "Copper Shears",
@@ -6873,7 +7250,7 @@
    }
   },
   "tfc:metal/shears/red_steel": {
-   "icon": 825,
+   "icon": 838,
    "metal": "red_steel",
    "name": {
     "en": "Red Steel Shears",
@@ -6881,7 +7258,7 @@
    }
   },
   "tfc:metal/shears/steel": {
-   "icon": 832,
+   "icon": 847,
    "metal": "steel",
    "name": {
     "en": "Steel Shears",
@@ -6889,7 +7266,7 @@
    }
   },
   "tfc:metal/shears/wrought_iron": {
-   "icon": 839,
+   "icon": 859,
    "metal": "wrought_iron",
    "name": {
     "en": "Wrought Iron Shears",
@@ -7892,6 +8269,19 @@
     "ru": "Карбид бора (Двойная пластина)"
    }
   },
+  "tfg:long_boron_carbide_rod": {
+   "form": "long_rod",
+   "icon": 799,
+   "kind": {
+    "en": "Long Rod",
+    "ru": "Длинный стержень"
+   },
+   "metal": "boron_carbide",
+   "name": {
+    "en": "Long Boron Carbide Rod",
+    "ru": "Карбид бора (Прут)"
+   }
+  },
   "tfg:soaked_unrefined_paper": {
    "icon": 772,
    "name": {
@@ -8067,7 +8457,7 @@
  },
  "metals": [
   {
-   "icon": 805,
+   "icon": 812,
    "key": "copper",
    "name": {
     "en": "Copper",
@@ -8076,7 +8466,7 @@
    "tier": 0
   },
   {
-   "icon": 840,
+   "icon": 860,
    "key": "zinc",
    "name": {
     "en": "Zinc",
@@ -8085,7 +8475,7 @@
    "tier": 0
   },
   {
-   "icon": 811,
+   "icon": 819,
    "key": "gold",
    "name": {
     "en": "Gold",
@@ -8094,7 +8484,7 @@
    "tier": 0
   },
   {
-   "icon": 853,
+   "icon": 874,
    "key": "tin",
    "name": {
     "en": "Tin",
@@ -8112,7 +8502,7 @@
    "tier": 0
   },
   {
-   "icon": 850,
+   "icon": 871,
    "key": "rose_gold",
    "name": {
     "en": "Rose Gold",
@@ -8121,7 +8511,7 @@
    "tier": 0
   },
   {
-   "icon": 852,
+   "icon": 873,
    "key": "sterling_silver",
    "name": {
     "en": "Sterling Silver",
@@ -8139,7 +8529,7 @@
    "tier": 0
   },
   {
-   "icon": 851,
+   "icon": 872,
    "key": "silver",
    "name": {
     "en": "Silver",
@@ -8157,7 +8547,7 @@
    "tier": 0
   },
   {
-   "icon": 848,
+   "icon": 869,
    "key": "bismuth",
    "name": {
     "en": "Bismuth",
@@ -8166,7 +8556,7 @@
    "tier": 0
   },
   {
-   "icon": 855,
+   "icon": 876,
    "key": "nickel",
    "name": {
     "en": "Nickel",
@@ -8175,7 +8565,7 @@
    "tier": 0
   },
   {
-   "icon": 844,
+   "icon": 865,
    "key": "black_bronze",
    "name": {
     "en": "Black Bronze",
@@ -8184,7 +8574,7 @@
    "tier": 1
   },
   {
-   "icon": 845,
+   "icon": 866,
    "key": "bronze",
    "name": {
     "en": "Bronze",
@@ -8193,7 +8583,7 @@
    "tier": 1
   },
   {
-   "icon": 843,
+   "icon": 864,
    "key": "bismuth_bronze",
    "name": {
     "en": "Bismuth Bronze",
@@ -8202,7 +8592,7 @@
    "tier": 1
   },
   {
-   "icon": 796,
+   "icon": 800,
    "key": "brass",
    "name": {
     "en": "Brass",
@@ -8238,7 +8628,7 @@
    "tier": 1
   },
   {
-   "icon": 849,
+   "icon": 870,
    "key": "iron",
    "name": {
     "en": "Iron",
@@ -8247,7 +8637,7 @@
    "tier": 2
   },
   {
-   "icon": 847,
+   "icon": 868,
    "key": "wrought_iron",
    "name": {
     "en": "Wrought Iron",
@@ -8292,7 +8682,7 @@
    "tier": 2
   },
   {
-   "icon": 846,
+   "icon": 867,
    "key": "steel",
    "name": {
     "en": "Steel",
@@ -8310,7 +8700,7 @@
    "tier": 4
   },
   {
-   "icon": 856,
+   "icon": 877,
    "key": "stainless_steel",
    "name": {
     "en": "Stainless Steel",
@@ -8373,7 +8763,7 @@
    "tier": 7
   },
   {
-   "icon": 854,
+   "icon": 875,
    "key": "boron_carbide",
    "name": {
     "en": "Boron Carbide",
@@ -14946,7 +15336,7 @@
    "id": "tfc:anvil/blue_steel_spring",
    "input": {
     "icon": 574,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "item": "gtceu:long_blue_steel_rod",
     "kind": {
      "en": "Long Rod",
      "ru": "Длинный стержень"
@@ -19023,7 +19413,7 @@
    "id": "tfc:anvil/copper_spring",
    "input": {
     "icon": 576,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "item": "gtceu:long_copper_rod",
     "kind": {
      "en": "Long Rod",
      "ru": "Длинный стержень"
@@ -19647,7 +20037,7 @@
    "id": "tfc:anvil/cupronickel_spring",
    "input": {
     "icon": 578,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "item": "gtceu:long_cupronickel_rod",
     "kind": {
      "en": "Long Rod",
      "ru": "Длинный стержень"
@@ -20303,7 +20693,7 @@
    "id": "tfc:anvil/gold_spring",
    "input": {
     "icon": 580,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "item": "gtceu:long_gold_rod",
     "kind": {
      "en": "Long Rod",
      "ru": "Длинный стержень"
@@ -21057,7 +21447,7 @@
    "id": "tfc:anvil/iron_spring",
    "input": {
     "icon": 582,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "item": "gtceu:long_iron_rod",
     "kind": {
      "en": "Long Rod",
      "ru": "Длинный стержень"
@@ -21451,7 +21841,7 @@
    "id": "tfc:anvil/lead_spring",
    "input": {
     "icon": 584,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "item": "gtceu:long_lead_rod",
     "kind": {
      "en": "Long Rod",
      "ru": "Длинный стержень"
@@ -25884,7 +26274,7 @@
    "id": "tfc:anvil/steel_spring",
    "input": {
     "icon": 586,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "item": "gtceu:long_steel_rod",
     "kind": {
      "en": "Long Rod",
      "ru": "Длинный стержень"
@@ -27131,7 +27521,7 @@
    "id": "tfc:anvil/tin_spring",
    "input": {
     "icon": 588,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "item": "gtceu:long_tin_rod",
     "kind": {
      "en": "Long Rod",
      "ru": "Длинный стержень"
@@ -30547,7 +30937,7 @@
    "id": "tfc:anvil/wrought_iron_spring",
    "input": {
     "icon": 590,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "item": "gtceu:long_wrought_iron_rod",
     "kind": {
      "en": "Long Rod",
      "ru": "Длинный стержень"
@@ -34097,28 +34487,28 @@
  "schema": 2,
  "steps": {
   "bend": {
-   "icon": 868
+   "icon": 889
   },
   "draw": {
-   "icon": 874
+   "icon": 895
   },
   "hit_hard": {
-   "icon": 873
+   "icon": 894
   },
   "hit_light": {
-   "icon": 871
+   "icon": 892
   },
   "hit_medium": {
-   "icon": 872
+   "icon": 893
   },
   "punch": {
-   "icon": 867
+   "icon": 888
   },
   "shrink": {
-   "icon": 870
+   "icon": 891
   },
   "upset": {
-   "icon": 869
+   "icon": 890
   }
  },
  "welds": [
@@ -34551,11 +34941,11 @@
    "metal": "bismuth",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 781,
+    "item": "gtceu:long_bismuth_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Bismuth Rod",
+     "ru": "Висмут (Прут)"
     }
    },
    "tier": 0
@@ -34589,7 +34979,7 @@
    "metal": "black_bronze",
    "output": {
     "count": 1,
-    "icon": 781,
+    "icon": 782,
     "item": "tfc:metal/boots/black_bronze",
     "name": {
      "en": "Black Bronze Boots",
@@ -34627,7 +35017,7 @@
    "metal": "black_bronze",
    "output": {
     "count": 1,
-    "icon": 782,
+    "icon": 783,
     "item": "tfc:metal/chestplate/black_bronze",
     "name": {
      "en": "Black Bronze Chestplate",
@@ -34789,7 +35179,7 @@
    "metal": "black_bronze",
    "output": {
     "count": 1,
-    "icon": 783,
+    "icon": 784,
     "item": "tfc:metal/greaves/black_bronze",
     "name": {
      "en": "Black Bronze Greaves",
@@ -34827,7 +35217,7 @@
    "metal": "black_bronze",
    "output": {
     "count": 1,
-    "icon": 784,
+    "icon": 785,
     "item": "tfc:metal/helmet/black_bronze",
     "name": {
      "en": "Black Bronze Helmet",
@@ -34869,11 +35259,11 @@
    "metal": "black_bronze",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 786,
+    "item": "gtceu:long_black_bronze_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Black Bronze Rod",
+     "ru": "Чёрная бронза (Прут)"
     }
    },
    "tier": 1
@@ -34903,7 +35293,7 @@
    "metal": "black_bronze",
    "output": {
     "count": 1,
-    "icon": 785,
+    "icon": 787,
     "item": "tfc:metal/shears/black_bronze",
     "name": {
      "en": "Black Bronze Shears",
@@ -34941,7 +35331,7 @@
    "metal": "black_steel",
    "output": {
     "count": 1,
-    "icon": 786,
+    "icon": 788,
     "item": "tfc:metal/boots/black_steel",
     "name": {
      "en": "Black Steel Boots",
@@ -34979,7 +35369,7 @@
    "metal": "black_steel",
    "output": {
     "count": 1,
-    "icon": 787,
+    "icon": 789,
     "item": "tfc:metal/chestplate/black_steel",
     "name": {
      "en": "Black Steel Chestplate",
@@ -35141,7 +35531,7 @@
    "metal": "black_steel",
    "output": {
     "count": 1,
-    "icon": 788,
+    "icon": 790,
     "item": "tfc:metal/greaves/black_steel",
     "name": {
      "en": "Black Steel Greaves",
@@ -35179,7 +35569,7 @@
    "metal": "black_steel",
    "output": {
     "count": 1,
-    "icon": 789,
+    "icon": 791,
     "item": "tfc:metal/helmet/black_steel",
     "name": {
      "en": "Black Steel Helmet",
@@ -35221,11 +35611,11 @@
    "metal": "black_steel",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 792,
+    "item": "gtceu:long_black_steel_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Black Steel Rod",
+     "ru": "Чёрная сталь (Прут)"
     }
    },
    "tier": 4
@@ -35255,7 +35645,7 @@
    "metal": "black_steel",
    "output": {
     "count": 1,
-    "icon": 790,
+    "icon": 793,
     "item": "tfc:metal/shears/black_steel",
     "name": {
      "en": "Black Steel Shears",
@@ -35293,7 +35683,7 @@
    "metal": "blue_steel",
    "output": {
     "count": 1,
-    "icon": 791,
+    "icon": 794,
     "item": "tfc:metal/boots/blue_steel",
     "name": {
      "en": "Blue Steel Boots",
@@ -35331,7 +35721,7 @@
    "metal": "blue_steel",
    "output": {
     "count": 1,
-    "icon": 792,
+    "icon": 795,
     "item": "tfc:metal/chestplate/blue_steel",
     "name": {
      "en": "Blue Steel Chestplate",
@@ -35493,7 +35883,7 @@
    "metal": "blue_steel",
    "output": {
     "count": 1,
-    "icon": 793,
+    "icon": 796,
     "item": "tfc:metal/greaves/blue_steel",
     "name": {
      "en": "Blue Steel Greaves",
@@ -35531,7 +35921,7 @@
    "metal": "blue_steel",
    "output": {
     "count": 1,
-    "icon": 794,
+    "icon": 797,
     "item": "tfc:metal/helmet/blue_steel",
     "name": {
      "en": "Blue Steel Helmet",
@@ -35573,11 +35963,11 @@
    "metal": "blue_steel",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 574,
+    "item": "gtceu:long_blue_steel_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Blue Steel Rod",
+     "ru": "Синяя сталь (Прут)"
     }
    },
    "tier": 5
@@ -35607,7 +35997,7 @@
    "metal": "blue_steel",
    "output": {
     "count": 1,
-    "icon": 795,
+    "icon": 798,
     "item": "tfc:metal/shears/blue_steel",
     "name": {
      "en": "Blue Steel Shears",
@@ -35733,11 +36123,11 @@
    "metal": "boron_carbide",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 799,
+    "item": "tfg:long_boron_carbide_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Boron Carbide Rod",
+     "ru": "Карбид бора (Прут)"
     }
    },
    "tier": 7
@@ -35748,7 +36138,7 @@
    "id": "tfc:welding/brass_doubleingot",
    "inputs": [
     {
-     "icon": 796,
+     "icon": 800,
      "item": "tfc:metal/ingot/brass",
      "kind": {
       "en": "Ingot",
@@ -35759,7 +36149,7 @@
      }
     },
     {
-     "icon": 796,
+     "icon": 800,
      "item": "tfc:metal/ingot/brass",
      "kind": {
       "en": "Ingot",
@@ -35857,11 +36247,11 @@
    "metal": "brass",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 801,
+    "item": "gtceu:long_brass_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Brass Rod",
+     "ru": "Латунь (Прут)"
     }
    },
    "tier": 1
@@ -35895,7 +36285,7 @@
    "metal": "bronze",
    "output": {
     "count": 1,
-    "icon": 797,
+    "icon": 802,
     "item": "tfc:metal/boots/bronze",
     "name": {
      "en": "Bronze Boots",
@@ -35933,7 +36323,7 @@
    "metal": "bronze",
    "output": {
     "count": 1,
-    "icon": 798,
+    "icon": 803,
     "item": "tfc:metal/chestplate/bronze",
     "name": {
      "en": "Bronze Chestplate",
@@ -36095,7 +36485,7 @@
    "metal": "bronze",
    "output": {
     "count": 1,
-    "icon": 799,
+    "icon": 804,
     "item": "tfc:metal/greaves/bronze",
     "name": {
      "en": "Bronze Greaves",
@@ -36133,7 +36523,7 @@
    "metal": "bronze",
    "output": {
     "count": 1,
-    "icon": 800,
+    "icon": 805,
     "item": "tfc:metal/helmet/bronze",
     "name": {
      "en": "Bronze Helmet",
@@ -36175,11 +36565,11 @@
    "metal": "bronze",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 806,
+    "item": "gtceu:long_bronze_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Bronze Rod",
+     "ru": "Бронза (Прут)"
     }
    },
    "tier": 1
@@ -36209,7 +36599,7 @@
    "metal": "bronze",
    "output": {
     "count": 1,
-    "icon": 801,
+    "icon": 807,
     "item": "tfc:metal/shears/bronze",
     "name": {
      "en": "Bronze Shears",
@@ -36375,11 +36765,11 @@
    "metal": "cobalt_brass",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 808,
+    "item": "gtceu:long_cobalt_brass_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Cobalt Brass Rod",
+     "ru": "Кобальтовая латунь (Прут)"
     }
    },
    "tier": 2
@@ -36459,7 +36849,7 @@
    "metal": "cobalt",
    "output": {
     "count": 1,
-    "icon": 802,
+    "icon": 809,
     "item": "gtceu:double_cobalt_plate",
     "name": {
      "en": "Double Cobalt Plate",
@@ -36497,7 +36887,7 @@
    "metal": "copper",
    "output": {
     "count": 1,
-    "icon": 803,
+    "icon": 810,
     "item": "tfc:metal/boots/copper",
     "name": {
      "en": "Copper Boots",
@@ -36535,7 +36925,7 @@
    "metal": "copper",
    "output": {
     "count": 1,
-    "icon": 804,
+    "icon": 811,
     "item": "tfc:metal/chestplate/copper",
     "name": {
      "en": "Copper Chestplate",
@@ -36550,7 +36940,7 @@
    "id": "tfc:welding/copper_doubleingot",
    "inputs": [
     {
-     "icon": 805,
+     "icon": 812,
      "item": "tfc:metal/ingot/copper",
      "kind": {
       "en": "Ingot",
@@ -36561,7 +36951,7 @@
      }
     },
     {
-     "icon": 805,
+     "icon": 812,
      "item": "tfc:metal/ingot/copper",
      "kind": {
       "en": "Ingot",
@@ -36655,7 +37045,7 @@
    "metal": "copper",
    "output": {
     "count": 1,
-    "icon": 806,
+    "icon": 813,
     "item": "tfc:metal/greaves/copper",
     "name": {
      "en": "Copper Greaves",
@@ -36693,7 +37083,7 @@
    "metal": "copper",
    "output": {
     "count": 1,
-    "icon": 807,
+    "icon": 814,
     "item": "tfc:metal/helmet/copper",
     "name": {
      "en": "Copper Helmet",
@@ -36735,11 +37125,11 @@
    "metal": "copper",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 576,
+    "item": "gtceu:long_copper_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Copper Rod",
+     "ru": "Медь (Прут)"
     }
    },
    "tier": 0
@@ -36769,7 +37159,7 @@
    "metal": "copper",
    "output": {
     "count": 1,
-    "icon": 808,
+    "icon": 815,
     "item": "tfc:metal/shears/copper",
     "name": {
      "en": "Copper Shears",
@@ -36853,7 +37243,7 @@
    "metal": "cupronickel",
    "output": {
     "count": 1,
-    "icon": 809,
+    "icon": 816,
     "item": "gtceu:double_cupronickel_plate",
     "name": {
      "en": "Double Cupronickel Plate",
@@ -36895,11 +37285,11 @@
    "metal": "cupronickel",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 578,
+    "item": "gtceu:long_cupronickel_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Cupronickel Rod",
+     "ru": "Купроникель (Прут)"
     }
    },
    "tier": 0
@@ -36979,7 +37369,7 @@
    "metal": "electrum",
    "output": {
     "count": 1,
-    "icon": 810,
+    "icon": 817,
     "item": "gtceu:double_electrum_plate",
     "name": {
      "en": "Double Electrum Plate",
@@ -37021,11 +37411,11 @@
    "metal": "electrum",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 818,
+    "item": "gtceu:long_electrum_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Electrum Rod",
+     "ru": "Электрум (Прут)"
     }
    },
    "tier": 0
@@ -37036,7 +37426,7 @@
    "id": "tfc:welding/gold_doubleingot",
    "inputs": [
     {
-     "icon": 811,
+     "icon": 819,
      "item": "tfc:metal/ingot/gold",
      "kind": {
       "en": "Ingot",
@@ -37047,7 +37437,7 @@
      }
     },
     {
-     "icon": 811,
+     "icon": 819,
      "item": "tfc:metal/ingot/gold",
      "kind": {
       "en": "Ingot",
@@ -37103,7 +37493,7 @@
    "metal": "gold",
    "output": {
     "count": 1,
-    "icon": 812,
+    "icon": 820,
     "item": "gtceu:double_gold_plate",
     "name": {
      "en": "Double Gold Plate",
@@ -37145,11 +37535,11 @@
    "metal": "gold",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 580,
+    "item": "gtceu:long_gold_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Gold Rod",
+     "ru": "Золото (Прут)"
     }
    },
    "tier": 0
@@ -37229,7 +37619,7 @@
    "metal": "invar",
    "output": {
     "count": 1,
-    "icon": 813,
+    "icon": 821,
     "item": "gtceu:double_invar_plate",
     "name": {
      "en": "Double Invar Plate",
@@ -37244,7 +37634,7 @@
    "id": "tfc:welding/invar_gear",
    "inputs": [
     {
-     "icon": 813,
+     "icon": 821,
      "item": "gtceu:double_invar_plate",
      "kind": {
       "en": "Double Plate",
@@ -37256,7 +37646,7 @@
      }
     },
     {
-     "icon": 813,
+     "icon": 821,
      "item": "gtceu:double_invar_plate",
      "kind": {
       "en": "Double Plate",
@@ -37311,11 +37701,11 @@
    "metal": "invar",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 822,
+    "item": "gtceu:long_invar_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Invar Rod",
+     "ru": "Инвар (Прут)"
     }
    },
    "tier": 2
@@ -37326,7 +37716,7 @@
    "id": "tfc:welding/iron_doubleingot",
    "inputs": [
     {
-     "icon": 814,
+     "icon": 823,
      "item": "tfc:metal/ingot/cast_iron",
      "kind": {
       "en": "Ingot",
@@ -37337,7 +37727,7 @@
      }
     },
     {
-     "icon": 814,
+     "icon": 823,
      "item": "tfc:metal/ingot/cast_iron",
      "kind": {
       "en": "Ingot",
@@ -37393,7 +37783,7 @@
    "metal": "iron",
    "output": {
     "count": 1,
-    "icon": 815,
+    "icon": 824,
     "item": "gtceu:double_iron_plate",
     "name": {
      "en": "Double Cast Iron Plate",
@@ -37408,7 +37798,7 @@
    "id": "tfc:welding/iron_gear",
    "inputs": [
     {
-     "icon": 815,
+     "icon": 824,
      "item": "gtceu:double_iron_plate",
      "kind": {
       "en": "Double Plate",
@@ -37420,7 +37810,7 @@
      }
     },
     {
-     "icon": 815,
+     "icon": 824,
      "item": "gtceu:double_iron_plate",
      "kind": {
       "en": "Double Plate",
@@ -37476,11 +37866,11 @@
    "metal": "iron",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 582,
+    "item": "gtceu:long_iron_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Cast Iron Rod",
+     "ru": "Серый чугун (Прут)"
     }
    },
    "tier": 2
@@ -37517,7 +37907,7 @@
    "metal": "brass",
    "output": {
     "count": 1,
-    "icon": 816,
+    "icon": 825,
     "item": "tfc:jacks",
     "name": {
      "en": "Jacks",
@@ -37601,7 +37991,7 @@
    "metal": "lead",
    "output": {
     "count": 1,
-    "icon": 817,
+    "icon": 826,
     "item": "gtceu:double_lead_plate",
     "name": {
      "en": "Double Lead Plate",
@@ -37643,11 +38033,11 @@
    "metal": "lead",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 584,
+    "item": "gtceu:long_lead_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Lead Rod",
+     "ru": "Свинец (Прут)"
     }
    },
    "tier": 0
@@ -37727,7 +38117,7 @@
    "metal": "nickel",
    "output": {
     "count": 1,
-    "icon": 818,
+    "icon": 827,
     "item": "gtceu:double_nickel_plate",
     "name": {
      "en": "Double Nickel Plate",
@@ -37769,11 +38159,11 @@
    "metal": "nickel",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 828,
+    "item": "gtceu:long_nickel_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Nickel Rod",
+     "ru": "Никель (Прут)"
     }
    },
    "tier": 0
@@ -37935,11 +38325,11 @@
    "metal": "ostrum_iodide",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 829,
+    "item": "gtceu:long_ostrum_iodide_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Ostrum Iodide Rod",
+     "ru": "Йодид острума (Прут)"
     }
    },
    "tier": 8
@@ -38019,7 +38409,7 @@
    "metal": "potin",
    "output": {
     "count": 1,
-    "icon": 819,
+    "icon": 830,
     "item": "gtceu:double_potin_plate",
     "name": {
      "en": "Double Potin Plate",
@@ -38034,7 +38424,7 @@
    "id": "tfc:welding/potin_gear",
    "inputs": [
     {
-     "icon": 819,
+     "icon": 830,
      "item": "gtceu:double_potin_plate",
      "kind": {
       "en": "Double Plate",
@@ -38046,7 +38436,7 @@
      }
     },
     {
-     "icon": 819,
+     "icon": 830,
      "item": "gtceu:double_potin_plate",
      "kind": {
       "en": "Double Plate",
@@ -38101,11 +38491,11 @@
    "metal": "potin",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 831,
+    "item": "gtceu:long_potin_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Potin Rod",
+     "ru": "Потин (Прут)"
     }
    },
    "tier": 1
@@ -38185,7 +38575,7 @@
    "metal": "red_alloy",
    "output": {
     "count": 1,
-    "icon": 820,
+    "icon": 832,
     "item": "gtceu:double_red_alloy_plate",
     "name": {
      "en": "Double Red Alloy Plate",
@@ -38223,7 +38613,7 @@
    "metal": "red_steel",
    "output": {
     "count": 1,
-    "icon": 821,
+    "icon": 833,
     "item": "tfc:metal/boots/red_steel",
     "name": {
      "en": "Red Steel Boots",
@@ -38261,7 +38651,7 @@
    "metal": "red_steel",
    "output": {
     "count": 1,
-    "icon": 822,
+    "icon": 834,
     "item": "tfc:metal/chestplate/red_steel",
     "name": {
      "en": "Red Steel Chestplate",
@@ -38423,7 +38813,7 @@
    "metal": "red_steel",
    "output": {
     "count": 1,
-    "icon": 823,
+    "icon": 835,
     "item": "tfc:metal/greaves/red_steel",
     "name": {
      "en": "Red Steel Greaves",
@@ -38461,7 +38851,7 @@
    "metal": "red_steel",
    "output": {
     "count": 1,
-    "icon": 824,
+    "icon": 836,
     "item": "tfc:metal/helmet/red_steel",
     "name": {
      "en": "Red Steel Helmet",
@@ -38503,11 +38893,11 @@
    "metal": "red_steel",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 837,
+    "item": "gtceu:long_red_steel_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Red Steel Rod",
+     "ru": "Красная сталь (Прут)"
     }
    },
    "tier": 5
@@ -38537,7 +38927,7 @@
    "metal": "red_steel",
    "output": {
     "count": 1,
-    "icon": 825,
+    "icon": 838,
     "item": "tfc:metal/shears/red_steel",
     "name": {
      "en": "Red Steel Shears",
@@ -38621,7 +39011,7 @@
    "metal": "rose_gold",
    "output": {
     "count": 1,
-    "icon": 826,
+    "icon": 839,
     "item": "gtceu:double_rose_gold_plate",
     "name": {
      "en": "Double Rose Gold Plate",
@@ -38636,7 +39026,7 @@
    "id": "tfc:welding/rose_gold_gear",
    "inputs": [
     {
-     "icon": 826,
+     "icon": 839,
      "item": "gtceu:double_rose_gold_plate",
      "kind": {
       "en": "Double Plate",
@@ -38648,7 +39038,7 @@
      }
     },
     {
-     "icon": 826,
+     "icon": 839,
      "item": "gtceu:double_rose_gold_plate",
      "kind": {
       "en": "Double Plate",
@@ -38703,11 +39093,11 @@
    "metal": "rose_gold",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 840,
+    "item": "gtceu:long_rose_gold_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Rose Gold Rod",
+     "ru": "Розовое золото (Прут)"
     }
    },
    "tier": 0
@@ -38787,7 +39177,7 @@
    "metal": "silver",
    "output": {
     "count": 1,
-    "icon": 827,
+    "icon": 841,
     "item": "gtceu:double_silver_plate",
     "name": {
      "en": "Double Silver Plate",
@@ -38829,11 +39219,11 @@
    "metal": "silver",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 842,
+    "item": "gtceu:long_silver_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Silver Rod",
+     "ru": "Серебро (Прут)"
     }
    },
    "tier": 0
@@ -38867,7 +39257,7 @@
    "metal": "steel",
    "output": {
     "count": 1,
-    "icon": 828,
+    "icon": 843,
     "item": "tfc:metal/boots/steel",
     "name": {
      "en": "Steel Boots",
@@ -38905,7 +39295,7 @@
    "metal": "steel",
    "output": {
     "count": 1,
-    "icon": 829,
+    "icon": 844,
     "item": "tfc:metal/chestplate/steel",
     "name": {
      "en": "Steel Chestplate",
@@ -39067,7 +39457,7 @@
    "metal": "steel",
    "output": {
     "count": 1,
-    "icon": 830,
+    "icon": 845,
     "item": "tfc:metal/greaves/steel",
     "name": {
      "en": "Steel Greaves",
@@ -39105,7 +39495,7 @@
    "metal": "steel",
    "output": {
     "count": 1,
-    "icon": 831,
+    "icon": 846,
     "item": "tfc:metal/helmet/steel",
     "name": {
      "en": "Steel Helmet",
@@ -39147,11 +39537,11 @@
    "metal": "steel",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 586,
+    "item": "gtceu:long_steel_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Steel Rod",
+     "ru": "Сталь (Прут)"
     }
    },
    "tier": 3
@@ -39181,7 +39571,7 @@
    "metal": "steel",
    "output": {
     "count": 1,
-    "icon": 832,
+    "icon": 847,
     "item": "tfc:metal/shears/steel",
     "name": {
      "en": "Steel Shears",
@@ -39265,7 +39655,7 @@
    "metal": "sterling_silver",
    "output": {
     "count": 1,
-    "icon": 833,
+    "icon": 848,
     "item": "gtceu:double_sterling_silver_plate",
     "name": {
      "en": "Double Sterling Silver Plate",
@@ -39280,7 +39670,7 @@
    "id": "tfc:welding/sterling_silver_gear",
    "inputs": [
     {
-     "icon": 833,
+     "icon": 848,
      "item": "gtceu:double_sterling_silver_plate",
      "kind": {
       "en": "Double Plate",
@@ -39292,7 +39682,7 @@
      }
     },
     {
-     "icon": 833,
+     "icon": 848,
      "item": "gtceu:double_sterling_silver_plate",
      "kind": {
       "en": "Double Plate",
@@ -39347,11 +39737,11 @@
    "metal": "sterling_silver",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 849,
+    "item": "gtceu:long_sterling_silver_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Sterling Silver Rod",
+     "ru": "Стерлинговое серебро (Прут)"
     }
    },
    "tier": 0
@@ -39473,11 +39863,11 @@
    "metal": "tin_alloy",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 850,
+    "item": "gtceu:long_tin_alloy_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Tin Alloy Rod",
+     "ru": "Оловянный сплав (Прут)"
     }
    },
    "tier": 2
@@ -39557,7 +39947,7 @@
    "metal": "tin",
    "output": {
     "count": 1,
-    "icon": 834,
+    "icon": 851,
     "item": "gtceu:double_tin_plate",
     "name": {
      "en": "Double Tin Plate",
@@ -39599,11 +39989,11 @@
    "metal": "tin",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 588,
+    "item": "gtceu:long_tin_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Tin Rod",
+     "ru": "Олово (Прут)"
     }
    },
    "tier": 0
@@ -39765,11 +40155,11 @@
    "metal": "tungsten_carbide",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 852,
+    "item": "gtceu:long_tungsten_carbide_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Tungsten Carbide Rod",
+     "ru": "Карбид вольфрама (Прут)"
     }
    },
    "tier": 8
@@ -39931,11 +40321,11 @@
    "metal": "ultimet",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 853,
+    "item": "gtceu:long_ultimet_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Ultimet Rod",
+     "ru": "Ультимет (Прут)"
     }
    },
    "tier": 7
@@ -40097,11 +40487,11 @@
    "metal": "vanadium_steel",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 854,
+    "item": "gtceu:long_vanadium_steel_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Vanadium Steel Rod",
+     "ru": "Ванадиевая сталь (Прут)"
     }
    },
    "tier": 6
@@ -40135,7 +40525,7 @@
    "metal": "wrought_iron",
    "output": {
     "count": 1,
-    "icon": 835,
+    "icon": 855,
     "item": "tfc:metal/boots/wrought_iron",
     "name": {
      "en": "Wrought Iron Boots",
@@ -40173,7 +40563,7 @@
    "metal": "wrought_iron",
    "output": {
     "count": 1,
-    "icon": 836,
+    "icon": 856,
     "item": "tfc:metal/chestplate/wrought_iron",
     "name": {
      "en": "Wrought Iron Chestplate",
@@ -40335,7 +40725,7 @@
    "metal": "wrought_iron",
    "output": {
     "count": 1,
-    "icon": 837,
+    "icon": 857,
     "item": "tfc:metal/greaves/wrought_iron",
     "name": {
      "en": "Wrought Iron Greaves",
@@ -40373,7 +40763,7 @@
    "metal": "wrought_iron",
    "output": {
     "count": 1,
-    "icon": 838,
+    "icon": 858,
     "item": "tfc:metal/helmet/wrought_iron",
     "name": {
      "en": "Wrought Iron Helmet",
@@ -40415,11 +40805,11 @@
    "metal": "wrought_iron",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 590,
+    "item": "gtceu:long_wrought_iron_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Wrought Iron Rod",
+     "ru": "Кованое железо (Прут)"
     }
    },
    "tier": 2
@@ -40449,7 +40839,7 @@
    "metal": "wrought_iron",
    "output": {
     "count": 1,
-    "icon": 839,
+    "icon": 859,
     "item": "tfc:metal/shears/wrought_iron",
     "name": {
      "en": "Wrought Iron Shears",
@@ -40464,7 +40854,7 @@
    "id": "tfc:welding/zinc_doubleingot",
    "inputs": [
     {
-     "icon": 840,
+     "icon": 860,
      "item": "tfc:metal/ingot/zinc",
      "kind": {
       "en": "Ingot",
@@ -40475,7 +40865,7 @@
      }
     },
     {
-     "icon": 840,
+     "icon": 860,
      "item": "tfc:metal/ingot/zinc",
      "kind": {
       "en": "Ingot",
@@ -40573,11 +40963,11 @@
    "metal": "zinc",
    "output": {
     "count": 1,
-    "icon": 778,
-    "item": "gtceu:long_bismuth_bronze_rod",
+    "icon": 861,
+    "item": "gtceu:long_zinc_rod",
     "name": {
-     "en": "Long Bismuth Bronze Rod",
-     "ru": "Висмутовая бронза (Прут)"
+     "en": "Long Zinc Rod",
+     "ru": "Цинк (Прут)"
     }
    },
    "tier": 0
@@ -40606,7 +40996,7 @@
    "metal": "red_steel",
    "output": {
     "count": 1,
-    "icon": 841,
+    "icon": 862,
     "item": "minecraft:bucket",
     "name": {
      "en": "Bucket",
@@ -40621,7 +41011,7 @@
    "id": "tfg:welding/high_carbon_black_steel_ingot",
    "inputs": [
     {
-     "icon": 842,
+     "icon": 863,
      "item": "tfc:metal/ingot/weak_steel",
      "kind": {
       "en": "Ingot",
