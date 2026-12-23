@@ -1,7 +1,7 @@
 {
   "name": "mc-tfg-anvil",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.6.1",
   "type": "module",
   "description": "Anvil calculator for TerraFirmaGreg-Modern: per-world targets and the shortest hit plan.",
   "license": "MIT",

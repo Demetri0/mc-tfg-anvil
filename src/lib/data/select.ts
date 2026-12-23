@@ -22,9 +22,17 @@ export function resolveSelection(
   d: Dataset,
   selected: string | undefined,
   storedMetal: string | undefined,
+  /** the page being browsed: a recipe without a family shows only on its own page and in Favourites
+   * (like a family the metal does not make); without it, the recipe itself, for the address */
+  group?: string,
 ): Goal | null {
   const sel = selected ?? ''
-  if (sel.startsWith('recipe:')) return goalsOf(d).find((r) => r.id === sel.slice(7)) ?? null
+  if (sel.startsWith('recipe:')) {
+    const r = goalsOf(d).find((x) => x.id === sel.slice(7)) ?? null
+    if (!r || group === undefined || group === 'fav') return r
+    if (group === 'other') return r.metal ? null : r
+    return r.metal && r.metal === browseMetal(d, storedMetal) ? r : null
+  }
   if (!sel.startsWith('family:')) return null
   const family = d.families.find((f) => f.key === sel.slice(7))
   if (!family) return null

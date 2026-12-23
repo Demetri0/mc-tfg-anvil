@@ -39,6 +39,22 @@ test('resolveSelection returns the chestplate weld for recipe:tfc:welding/wrough
   expect(resolveSelection(d, 'family:chestplate', 'wrought_iron')).toBe(d.welds.at(-1))
 })
 
+test('a recipe without a family shows only on its own page and in Favourites', () => {
+  // Regression: a standalone recipe (the red steel bucket, the paper) stayed open on every metal page
+  const d = twoMetals()
+  d.recipes.push({ ...d.recipes[1]!, id: 'tfc:anvil/copper_tap', metal: 'copper' })
+  expect(resolveSelection(d, 'recipe:tfc:anvil/copper_tap', 'copper', 'tool')?.id).toBe(
+    'tfc:anvil/copper_tap',
+  )
+  expect(resolveSelection(d, 'recipe:tfc:anvil/copper_tap', 'bronze', 'tool')).toBeNull()
+  expect(resolveSelection(d, 'recipe:tfc:anvil/copper_tap', 'copper', 'other')).toBeNull()
+  expect(resolveSelection(d, 'recipe:tfc:anvil/copper_tap', 'bronze', 'fav')?.id).toBe('tfc:anvil/copper_tap')
+  expect(resolveSelection(d, 'recipe:afc:anvil/tree_tap', 'bronze', 'other')?.id).toBe('afc:anvil/tree_tap')
+  expect(resolveSelection(d, 'recipe:afc:anvil/tree_tap', 'bronze', 'tool')).toBeNull()
+  // without a page it is the recipe itself, wherever it is browsed (the address keeps it)
+  expect(resolveSelection(d, 'recipe:tfc:anvil/copper_tap', 'bronze')?.id).toBe('tfc:anvil/copper_tap')
+})
+
 test('siblingsOf(bolt from ingot) = [bolt from rod]', () => {
   const d = chainDataset()
   const bolt = d.recipes.find((r) => r.id.endsWith('bolt_from_ingot'))!

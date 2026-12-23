@@ -5,6 +5,13 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.6.1] - 2026-12-23
+
+### Fixed
+
+- A recipe that is not part of a family (the red steel bucket, the paper) no longer stays open on every metal page.
+  On another page an alert says where it is made, as it already did for other items; its own page shows it again.
+
 ## [0.6.0] - 2026-12-23
 
 ### Added
@@ -97,6 +104,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.6.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.4.0...v0.5.0

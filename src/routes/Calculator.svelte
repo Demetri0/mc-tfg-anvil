@@ -29,7 +29,9 @@
   let pickerOpen = $state(false)
   const dataset = $derived(datasetState.dataset!)
 
-  const recipe = $derived(resolveSelection(dataset, appState.ui.selected, appState.ui.metal))
+  const recipe = $derived(
+    resolveSelection(dataset, appState.ui.selected, appState.ui.metal, appState.ui.group),
+  )
   /** Select a recipe; on a phone, fold the picker away and bring the card into view. */
   function choose(sel: string, custom?: { id: string; rules: string[] }) {
     appState.setUi(custom ? { selected: sel, custom } : { selected: sel })
@@ -50,10 +52,24 @@
   /** The chosen item when the browsed metal does not make it: its name and the metal's, for the note. */
   const missing = $derived.by(() => {
     const sel = appState.ui.selected ?? ''
-    if (recipe || !sel.startsWith('family:')) return null
+    if (recipe) return null
+    const metalName = (key: string | undefined) => dataset.metals.find((x) => x.key === key)?.name
+    const browsed =
+      appState.ui.group === 'other' ? undefined : metalName(browseMetal(dataset, appState.ui.metal))
+    if (sel.startsWith('recipe:')) {
+      // a recipe without a family, browsed away from its own page: say where it is made
+      const goal = resolveSelection(dataset, sel, appState.ui.metal)
+      if (!goal) return null
+      const own = metalName(goal.metal)
+      const item = nameIn(goal.output.name, locale)
+      if (own) return m.card_made_from({ item, metal: nameIn(own, locale) })
+      return browsed ? m.card_not_in_metal({ item, metal: nameIn(browsed, locale) }) : null
+    }
+    if (!sel.startsWith('family:')) return null
     const family = dataset.families.find((f) => f.key === sel.slice(7))
-    const metal = dataset.metals.find((x) => x.key === browseMetal(dataset, appState.ui.metal))
-    return family && metal ? { item: nameIn(family.name, locale), metal: nameIn(metal.name, locale) } : null
+    return family && browsed
+      ? m.card_not_in_metal({ item: nameIn(family.name, locale), metal: nameIn(browsed, locale) })
+      : null
   })
   const custom = $derived(appState.ui.selected === 'custom' ? appState.ui.custom : undefined)
 
@@ -160,7 +176,7 @@
             />
             <path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
           </svg>
-          <p>{m.card_not_in_metal(missing)}</p>
+          <p>{missing}</p>
         </div>
       {:else}
         <p class="note">{m.card_pick()}</p>

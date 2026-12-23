@@ -123,6 +123,44 @@ test('a metal without the open item says so, keeps the choice, and shows it agai
   await expect.element(app.getByTestId('chain-step')).toHaveAttribute('data-id', 'tfc:anvil/bronze_helmet')
 })
 
+test('a recipe without a family stays on its own page: another metal or Other says where it is made', async () => {
+  // Regression: the red steel bucket and the paper (no family) stayed open on every metal page
+  const d = navDataset()
+  d.recipes.push({
+    ...d.recipes[1]!,
+    id: 'tfc:anvil/bronze_bucket',
+    metal: 'bronze',
+    group: 'tool',
+    output: { item: 'x:bucket', name: { en: 'Bucket' }, count: 1 },
+  })
+  const app = await renderApp({
+    seeds: [{ input: '1' }],
+    fetch: vi.fn(async () => new Response(JSON.stringify(d))),
+  })
+  const nav = app.getByRole('navigation', { name: 'Metals' })
+  await nav.getByRole('button', { name: /^Bronze/ }).click()
+  await app.getByTestId('recipe-item').filter({ hasText: 'Bucket' }).click()
+  await expect.element(app.getByTestId('card-title')).toHaveTextContent('Bucket')
+
+  await nav.getByRole('button', { name: /^Copper/ }).click()
+  await expect.element(app.getByTestId('card-title')).not.toBeInTheDocument()
+  const note = app.getByTestId('not-in-metal')
+  await expect
+    .poll(() => note.element().textContent ?? '')
+    .toMatch(/Unable to build there\..*Bucket.*made from Bronze/)
+  await nav.getByRole('button', { name: /^Other/ }).click()
+  await expect.poll(() => note.element().textContent ?? '').toMatch(/Bucket.*made from Bronze/)
+  await nav.getByRole('button', { name: /^Bronze/ }).click()
+  await expect.element(app.getByTestId('card-title')).toHaveTextContent('Bucket')
+
+  // a recipe of no metal (the paper) is made on no metal page
+  await nav.getByRole('button', { name: /^Other/ }).click()
+  await app.getByTestId('recipe-item').filter({ hasText: 'Tree Tap' }).click()
+  await expect.element(app.getByTestId('card-title')).toHaveTextContent('Tree Tap')
+  await nav.getByRole('button', { name: /^Copper/ }).click()
+  await expect.poll(() => note.element().textContent ?? '').toMatch(/Tree Tap.*is not made from Copper/)
+})
+
 afterEach(async () => {
   await page.viewport(1280, 800)
 })
