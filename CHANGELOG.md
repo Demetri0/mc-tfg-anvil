@@ -5,6 +5,22 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.6.2] - 2026-12-24
+
+### Fixed
+
+- Search no longer breaks when two metals of one item are both in Favourites.
+- The "unknown recipe" notice from a link goes away once another recipe is picked.
+- With the menu open, the header behind it can no longer be reached with Tab.
+- A second link to a custom recipe fills the custom recipe form with its own id, not the first link's.
+- An anvil without a name in the data is read out as "Needs an anvil of tier N or higher".
+- Variant buttons name their inputs in Russian in the Russian interface.
+
+### Changed
+
+- The empty-search hint and the "newer version" notice are worded to match what the app does.
+- Search ranks a match on a Russian word stem above a typo match, as intended.
+
 ## [0.6.1] - 2026-12-23
 
 ### Fixed
@@ -104,6 +120,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.6.2]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.5.0...v0.5.1
