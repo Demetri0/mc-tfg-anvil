@@ -528,3 +528,30 @@ test('the grouping toggle sits in the title row, pinned to the right edge', asyn
   const picker = screen.container.querySelector('.picker')!.getBoundingClientRect()
   expect(Math.abs(picker.right - toggle.getBoundingClientRect().right)).toBeLessThan(1)
 })
+
+test('a metal page starts with Making the metal: the bloom steps in working order, not repeated below', async () => {
+  const d = chainDataset()
+  const tl = await renderWith(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
+  tl.stores.appState.toggleFavourite('tfc:anvil/wrought_iron_plate')
+  const making = tl.getByRole('group', { name: 'Making the metal' })
+  await expect.element(making.getByRole('heading', { name: 'Making the metal' })).toBeInTheDocument()
+  const ids = [...making.element().querySelectorAll('[data-recipe]')].map(
+    (x) => (x as HTMLElement).dataset.recipe,
+  )
+  expect(ids).toEqual(['tfc:anvil/refined_iron_bloom', 'tfc:anvil/wrought_iron_from_bloom'])
+  for (const id of ids) expect(tl.container.querySelectorAll(`[data-recipe="${id}"]`)).toHaveLength(1)
+  // right under Favourites, above the input groups
+  const favourites = tl.getByRole('group', { name: 'Favourites' }).element()
+  const firstInput = tl.container.querySelector('.input-group')!
+  expect(favourites.compareDocumentPosition(making.element()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(making.element().compareDocumentPosition(firstInput) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+test('a metal without making steps and the Other page have no Making the metal section', async () => {
+  const tl = await renderWith(RecipePicker, { dataset: minimalDataset(), locale: 'en', onselect: vi.fn() })
+  await expect.element(tl.getByTestId('recipe-item').first()).toBeInTheDocument()
+  await expect.element(tl.getByRole('group', { name: 'Making the metal' })).not.toBeInTheDocument()
+  tl.stores.appState.setUi({ group: 'other' })
+  await tick()
+  await expect.element(tl.getByRole('group', { name: 'Making the metal' })).not.toBeInTheDocument()
+})

@@ -189,5 +189,7 @@
   "chain_open_material": "Open the chain for {name}",
   "metals_main": "Main",
   "metals_all": "All",
-  "metals_shown": "Metals shown"
+  "metals_shown": "Metals shown",
+  "picker_making": "Making the metal",
+  "chain_plate_hint": "On the anvil a plate takes 2 ingots. Machines are cheaper: a Rolling Mill or an LV Bender makes one from 1 ingot, a Steam Forge Hammer makes 2 plates from 3 ingots."
 }

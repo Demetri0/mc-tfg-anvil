@@ -80,3 +80,18 @@ test('every bundled goal resolves and weld materials are base items', () => {
   }
   expect(d.recipes.find((r) => r.id === 'tfc:anvil/high_carbon_steel_ingot')?.metal).toBe('steel')
 })
+
+test('0.13.19: making the metal is the bloom and high carbon steps of the iron line, and nothing else', async () => {
+  const { makingGoals } = await import('../../../src/lib/data/entries')
+  const d = DatasetSchema.parse(JSON.parse(readFileSync(`${dir}/0.13.19/dataset.json`, 'utf8')))
+  const making = Object.fromEntries(
+    d.metals.map((x) => [x.key, makingGoals(d, x.key).map((g) => g.id)]).filter(([, ids]) => ids!.length),
+  )
+  expect(making).toEqual({
+    wrought_iron: ['tfc:anvil/refined_iron_bloom', 'tfc:anvil/wrought_iron_from_bloom'],
+    steel: ['tfc:anvil/high_carbon_steel_ingot', 'tfc:anvil/steel_ingot'],
+    black_steel: ['tfg:welding/high_carbon_black_steel_ingot', 'tfc:anvil/black_steel_ingot'],
+    blue_steel: ['tfg:welding/high_carbon_blue_steel_ingot', 'tfc:anvil/blue_steel_ingot'],
+    red_steel: ['tfg:welding/high_carbon_red_steel_ingot', 'tfc:anvil/red_steel_ingot'],
+  })
+})

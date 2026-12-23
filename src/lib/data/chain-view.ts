@@ -15,6 +15,8 @@ export interface StepView {
   inputs: { name: LocalizedName; icon?: number }[]
   options: { id: string; via: string; forgings: number; perRun: number }[]
   isGoal: boolean
+  /** a plate forged from a double ingot: machines make it from fewer ingots */
+  plateHint: boolean
 }
 export interface ChainView {
   steps: StepView[]
@@ -23,6 +25,10 @@ export interface ChainView {
   forgings: number
   flux: number
 }
+
+/** A forging that turns a double ingot into a plate (a sheet item). */
+export const plateFromDoubleIngot = (d: Dataset, g: Goal): boolean =>
+  !isWeld(g) && d.items[g.input.item]?.form === 'double_ingot' && d.items[g.output.item]?.form === 'sheet'
 
 export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView {
   const graph = graphOf(d)
@@ -57,6 +63,7 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
         }
       }),
       isGoal: g.id === goal.id,
+      plateHint: plateFromDoubleIngot(d, g),
     }
   })
   return {

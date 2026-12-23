@@ -79,3 +79,11 @@ test('materials without a producer retain their item id without a navigation goa
     producerGoalId: undefined,
   })
 })
+
+test('a plate forged from a double ingot carries the cheaper-machines hint, other forgings do not', () => {
+  const d = chainDataset()
+  const goal = d.recipes.find((r) => r.id === 'tfc:anvil/wrought_iron_plate')!
+  const steps = chainView(d, goal, { quantity: 1 }).steps
+  expect(steps.find((s) => s.id === 'tfc:anvil/wrought_iron_plate')?.plateHint).toBe(true)
+  expect(steps.filter((s) => s.id !== 'tfc:anvil/wrought_iron_plate').every((s) => !s.plateHint)).toBe(true)
+})

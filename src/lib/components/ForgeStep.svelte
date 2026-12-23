@@ -64,8 +64,18 @@
 </div>
 {#if plan}<PlanChips {plan} {done} {onmark} />{:else}<p class="err">{m.no_plan()}</p>{/if}
 {#if details}<StepDetails {step} {plan} />{/if}
+{#if step.plateHint}<p class="hint" data-testid="plate-hint">{m.chain_plate_hint()}</p>{/if}
 
 <style>
+  .hint {
+    margin: 8px 0 0;
+    padding: 6px 10px;
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    background-color: var(--panel);
+    color: var(--muted);
+    font-size: 13px;
+  }
   .head {
     display: flex;
     align-items: center;

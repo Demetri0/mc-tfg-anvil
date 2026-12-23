@@ -5,7 +5,7 @@
    * input.
    * Emits "family:<key>" or "recipe:<id>". Search lives in SearchBox, the metal list in MetalNav.
    */
-  import { favouriteEntries, groupEntries, type Entry } from '../data/entries'
+  import { favouriteEntries, groupEntries, makingGoals, type Entry } from '../data/entries'
   import { browsePlace, selOf, browseMetal, browseMetals, groupMetals } from '../data/select'
   import { GROUPS, isWeld, withAlt, type Dataset, type Group, type Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
@@ -81,6 +81,20 @@
     return groups
   }
 
+  /** the metal page's entries, before they are split into the making section and the input groups */
+  const pageEntries = $derived(
+    isFav || isOther
+      ? []
+      : GROUPS.filter((g) => g === 'other' || groupMetals(dataset, g).some((x) => x.key === metal)).flatMap(
+          (g) => groupEntries(dataset, locale, g, metal),
+        ),
+  )
+  /** "Making the metal": the steps that make this metal's ingot, in working order, above the input groups */
+  const making = $derived.by(() => {
+    const ids = isFav || isOther ? [] : makingGoals(dataset, metal).map((g) => g.id)
+    return ids.flatMap((id) => pageEntries.filter((e) => e.goal.id === id))
+  })
+
   /** input groups, each split by category (Tools / Armor / Parts / Other, in that order, empty ones left out);
    * the Other page has a single unlabelled category */
   const inputGroups = $derived.by(() => {
@@ -90,9 +104,7 @@
         ...g,
         cats: [{ group: null, items: g.items }],
       }))
-    const entries = GROUPS.filter(
-      (g) => g === 'other' || groupMetals(dataset, g).some((x) => x.key === metal),
-    ).flatMap((g) => groupEntries(dataset, locale, g, metal))
+    const entries = pageEntries.filter((e) => !making.includes(e))
     return byInput(entries, true).map((g) => ({
       ...g,
       cats: GROUPS.map((c) => ({
@@ -185,6 +197,14 @@
     </div>
   {:else if isFav}
     <p class="note empty">{m.fav_empty()}</p>
+  {/if}
+  {#if making.length}
+    <div class="cat" role="group" aria-label={m.picker_making()}>
+      <h3 class="input-head">{m.picker_making()}</h3>
+      <div class="grid">
+        {#each making as e (e.goal.id)}{@render recipeItem(e)}{/each}
+      </div>
+    </div>
   {/if}
   {#each inputGroups as g (g.key)}
     <div

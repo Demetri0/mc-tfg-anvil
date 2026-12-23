@@ -404,3 +404,16 @@ test('goal siblings that make the same item are labelled by their input', async 
   expect(new Set(labels).size).toBe(labels.length)
   expect(labels.some((l) => /bolt/i.test(l ?? ''))).toBe(false)
 })
+
+test.each(['en', 'ru'] as const)('a plate step says machines make plates cheaper (%s)', async (locale) => {
+  const app = await open('tfc:anvil/wrought_iron_plate', chainDataset(), locale)
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  const hints = app.getByTestId('plate-hint').elements()
+  expect(hints).toHaveLength(1)
+  expect(hints[0]!.closest('[data-testid="chain-step"]')?.getAttribute('data-id')).toBe(
+    'tfc:anvil/wrought_iron_plate',
+  )
+  expect(hints[0]!.textContent).toMatch(
+    locale === 'en' ? /Rolling Mill.*1 ingot/ : /прокатный стан.*1 слитка/,
+  )
+})

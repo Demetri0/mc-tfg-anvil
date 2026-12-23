@@ -35,6 +35,25 @@ const otherEntries = (d: Dataset, locale: Locale, metal: string | undefined): En
       group: 'other' as Group,
     }))
 
+/**
+ * The steps that make a metal itself: the recipes of that metal that make its ingot (bloom → wrought iron ingot,
+ * high carbon steel → steel ingot), plus the recipes of that metal that make their inputs, producers first.
+ */
+export function makingGoals(d: Dataset, metal: string | undefined): Goal[] {
+  if (!metal) return []
+  const own = goalsOf(d).filter((g) => g.metal === metal)
+  const chosen: Goal[] = own.filter((g) => {
+    const out = d.items[g.output.item]
+    return out?.form === 'ingot' && out.metal === metal
+  })
+  for (let i = 0; i < chosen.length; i++) {
+    const g = chosen[i]!
+    for (const input of isWeld(g) ? g.inputs : [g.input])
+      for (const p of own) if (p.output.item === input.item && !chosen.includes(p)) chosen.push(p)
+  }
+  return chosen.reverse()
+}
+
 /** One entry per family of a tab, in the given metal (or the family's first recipe when the tab has no metals). */
 export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: string | undefined): Entry[] {
   // "other" on a metal page = that metal's standalone recipes; without a metal = the Other page

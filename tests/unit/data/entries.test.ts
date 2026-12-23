@@ -2,6 +2,7 @@ import {
   favouriteEntries,
   favouriteResults,
   groupEntries,
+  makingGoals,
   searchEntries,
   searchResults,
 } from '../../../src/lib/data/entries'
@@ -72,4 +73,53 @@ test('a metal named in the query wins over a starred metal of the same item', ()
   expect(named.option.goal).toBe(copper)
   const plain = searchResults(entries, 'bronze', undefined, [bronze.id])[0]!
   expect(plain.option.goal).toBe(bronze)
+})
+
+test('making the metal lists the bloom steps of wrought iron, producers first', () => {
+  const d = chainDataset()
+  expect(makingGoals(d, 'wrought_iron').map((g) => g.id)).toEqual([
+    'tfc:anvil/refined_iron_bloom',
+    'tfc:anvil/wrought_iron_from_bloom',
+  ])
+  expect(makingGoals(minimalDataset(), 'copper')).toEqual([])
+  expect(makingGoals(d, undefined)).toEqual([])
+})
+
+test('making the metal follows a weld that makes the ingot material', () => {
+  const d = chainDataset()
+  d.metals.push({ key: 'black_steel', name: { en: 'Black Steel' }, tier: 5 })
+  const hc = {
+    item: 'tfc:metal/ingot/high_carbon_black_steel',
+    name: { en: 'High Carbon Black Steel Ingot' },
+  }
+  d.items[hc.item] = { name: hc.name }
+  d.items['tfc:metal/ingot/black_steel'] = {
+    name: { en: 'Black Steel Ingot' },
+    metal: 'black_steel',
+    form: 'ingot',
+  }
+  d.welds.push({
+    id: 'tfg:welding/high_carbon_black_steel_ingot',
+    inputs: [
+      { item: 'tfc:metal/ingot/weak_steel', name: { en: 'Weak Steel Ingot' } },
+      { item: 'tfc:metal/ingot/pig_iron', name: { en: 'Pig Iron Ingot' } },
+    ],
+    output: { ...hc, count: 1 },
+    tier: 4,
+    metal: 'black_steel',
+    group: 'part',
+  })
+  d.recipes.push({
+    id: 'tfc:anvil/black_steel_ingot',
+    rules: ['hit_last'],
+    tier: 4,
+    input: hc,
+    output: { item: 'tfc:metal/ingot/black_steel', name: { en: 'Black Steel Ingot' }, count: 1 },
+    metal: 'black_steel',
+    group: 'part',
+  })
+  expect(makingGoals(d, 'black_steel').map((g) => g.id)).toEqual([
+    'tfg:welding/high_carbon_black_steel_ingot',
+    'tfc:anvil/black_steel_ingot',
+  ])
 })

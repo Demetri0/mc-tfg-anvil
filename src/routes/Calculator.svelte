@@ -73,6 +73,7 @@
               inputs: [],
               options: [],
               isGoal: true,
+              plateHint: false,
             },
           ],
           materials: [],
