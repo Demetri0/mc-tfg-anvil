@@ -271,6 +271,20 @@ test('a query that names a metal offers its page first; Enter opens it', async (
   await expect.element(field).toHaveValue('')
 })
 
+test('a word that matches nothing is left out, and the panel says which', async () => {
+  const { screen } = await renderSearch()
+  await screen.getByLabelText('Search recipes').fill('bronze pickaxe zzqqxx')
+  await expect
+    .element(screen.getByRole('status'))
+    .toHaveTextContent('No match for every word; results without “zzqqxx”')
+  expect(
+    screen
+      .getByTestId('search-result')
+      .all()
+      .map((x) => (x.element() as HTMLElement).dataset.recipe),
+  ).toEqual(['tfc:anvil/bronze_pickaxe_head'])
+})
+
 test('on a short phone screen result rows do not overlap', async () => {
   // Regression: in the height-limited panel every grid row shrank to its 52 px minimum, so a two-line subtitle was
   // drawn over the next row's title.
@@ -480,4 +494,21 @@ describe('recent items', () => {
     expect(ids()).toEqual(['tfc:anvil/copper_sword_blade', 'tfc:anvil/bronze_pickaxe_head'])
     await expect.element(screen.getByText('Recent', { exact: true })).toBeVisible()
   })
+})
+
+test('the panel ends inside the visible viewport, above an on-screen keyboard', async () => {
+  await page.viewport(360, 380)
+  const { screen } = await renderSearch()
+  await screen.getByLabelText('Search recipes').fill('copp')
+  const panel = document.querySelector<HTMLElement>('.panel')!
+  await expect.poll(() => panel.style.getPropertyValue('--fit')).not.toBe('')
+  expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.visualViewport!.height)
+})
+
+test('screen readers hear the count once typing pauses, not on every key', async () => {
+  const { screen } = await renderSearch()
+  await screen.getByLabelText('Search recipes').fill('pickaxe')
+  const announce = screen.getByTestId('search-announce')
+  expect(announce.element().textContent).toBe('')
+  await expect.element(announce).toHaveTextContent('1 item found')
 })

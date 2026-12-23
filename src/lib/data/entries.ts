@@ -256,6 +256,28 @@ export function favouriteResults(entries: readonly SearchEntry[], ids: readonly 
   })
 }
 
+/**
+ * When every word together finds nothing: the results without the one word whose removal finds the best match
+ * ("медный топор большой" → the copper axe, without "большой"). Null for a single word or when nothing helps.
+ */
+export function relaxedSearch(
+  entries: readonly SearchEntry[],
+  query: string,
+  browsedMetal: string | undefined,
+  favourites: readonly string[] = [],
+): { results: SearchResult[]; without: string } | null {
+  const ws = query.trim().split(/\s+/)
+  if (ws.length < 2) return null
+  let best: { results: SearchResult[]; without: string; score: number } | null = null
+  for (const [k, without] of ws.entries()) {
+    const rest = ws.filter((_, j) => j !== k).join(' ')
+    const results = searchResults(entries, rest, browsedMetal, favourites)
+    const score = results[0] ? matchDoc(rest, results[0].entry.doc).score : 0
+    if (results.length && (!best || score > best.score)) best = { results, without, score }
+  }
+  return best && { results: best.results, without: best.without }
+}
+
 /** Metals the query names whole, in any locale and any form ("медь", "кованое железо"): search offers their pages. */
 export function metalMatches(d: Dataset, query: string): Metal[] {
   return d.metals.filter((x) => [x.name.en, x.name.ru].some((n) => !!n && isNameOf(query, n)))

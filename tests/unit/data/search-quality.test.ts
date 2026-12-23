@@ -3,7 +3,7 @@
  * game's own names. A result is "<sel> @ <metal>", the item and the metal it would open.
  */
 import { readFileSync } from 'node:fs'
-import { metalMatches, searchEntries, searchResults } from '../../../src/lib/data/entries'
+import { metalMatches, relaxedSearch, searchEntries, searchResults } from '../../../src/lib/data/entries'
 import { BUNDLED_PACK_VERSIONS } from '../../../src/lib/data/registry'
 import { DatasetSchema, type Locale } from '../../../src/lib/data/schema'
 
@@ -146,5 +146,19 @@ describe('a query that names a metal', () => {
     )
     expect(rs.length).toBeGreaterThan(3)
     for (const r of rs) expect(`${r.entry.sel} @ ${r.option.goal.metal}`).toMatch(/ @ iron$/)
+  })
+})
+
+describe('one word too many', () => {
+  test('"медный топор большой" shows the copper axe, without "большой"', () => {
+    const r = relaxedSearch(index.ru, 'медный топор большой', undefined)
+    expect(r?.without).toBe('большой')
+    expect(`${r?.results[0]?.entry.sel} @ ${r?.results[0]?.option.goal.metal}`).toBe(
+      'family:tfc_anvil_m_axe_head @ copper',
+    )
+  })
+
+  test('a one-word query is never relaxed to nothing', () => {
+    expect(relaxedSearch(index.ru, 'zzqqxx', undefined)).toBeNull()
   })
 })

@@ -7,6 +7,7 @@
   import {
     favouriteResults,
     metalMatches,
+    relaxedSearch,
     searchEntries,
     searchResults,
     type SearchResult,
@@ -65,9 +66,12 @@
   const here = $derived(
     ['other', 'fav'].includes(appState.ui.group ?? '') ? undefined : browseMetal(dataset, appState.ui.metal),
   )
-  const results = $derived(
-    typing ? searchResults(all, query, here, appState.favourites) : [...favourites, ...recents],
+  const exact = $derived(typing ? searchResults(all, query, here, appState.favourites) : [])
+  /** nothing with every word: the results without the word that matches nothing */
+  const relaxed = $derived(
+    typing && !exact.length ? relaxedSearch(all, query, here, appState.favourites) : null,
   )
+  const results = $derived(typing ? (relaxed?.results ?? exact) : [...favourites, ...recents])
   /** metals the query names whole: their pages come first ("медь", "кованое железо") */
   const metalRows = $derived(typing ? metalMatches(dataset, query) : [])
   /** every row the keyboard moves through: metal pages, then items */
@@ -81,6 +85,38 @@
       ? undefined
       : res.option.metalName
   }
+
+  /**
+   * The room above the on-screen keyboard: `dvh` does not shrink for it (iOS, Android by default), the visual
+   * viewport does. The panel never reaches below it, so its last rows are not hidden under the keyboard.
+   */
+  let panel: HTMLElement | undefined = $state()
+  let fit = $state<number>()
+  $effect(() => {
+    const vv = window.visualViewport
+    if (!open || !panel || !vv) return
+    const el = panel
+    const refit = () => (fit = Math.max(160, vv.offsetTop + vv.height - el.getBoundingClientRect().top - 8))
+    refit()
+    vv.addEventListener('resize', refit)
+    vv.addEventListener('scroll', refit)
+    return () => {
+      vv.removeEventListener('resize', refit)
+      vv.removeEventListener('scroll', refit)
+    }
+  })
+
+  /** the count for screen readers, once typing pauses: announced on every key it interrupts the typing */
+  let announced = $state('')
+  $effect(() => {
+    const text = typing
+      ? relaxed
+        ? m.search_without({ word: relaxed.without })
+        : m.search_found({ count: results.length })
+      : ''
+    const t = setTimeout(() => (announced = text), 600)
+    return () => clearTimeout(t)
+  })
 
   function close() {
     query = ''
@@ -167,14 +203,17 @@
 
   {#if open}
     <div class="backdrop" role="presentation" onclick={close}></div>
-    <div class="panel">
-      <p class="found" role="status">
+    <div class="panel" bind:this={panel} style:--fit={fit === undefined ? undefined : `${fit}px`}>
+      <p class="found" aria-hidden={typing ? 'true' : undefined} role={typing ? undefined : 'status'}>
         {typing
-          ? m.search_found({ count: results.length })
+          ? relaxed
+            ? m.search_without({ word: relaxed.without })
+            : m.search_found({ count: results.length })
           : favourites.length
             ? m.fav_title()
             : m.search_recent()}
       </p>
+      {#if typing}<p class="sr-only" role="status" data-testid="search-announce">{announced}</p>{/if}
       <div class="list" id="recipe-results" role="listbox" aria-label={m.search_results()}>
         {#each metalRows as x, i (x.key)}
           <button
@@ -312,7 +351,7 @@
     left: 0;
     right: 0;
     top: calc(100% - 2px);
-    max-height: min(70vh, 640px);
+    max-height: min(70vh, 640px, var(--fit, 100vh));
     display: flex;
     flex-direction: column;
     background: var(--panel);
@@ -324,7 +363,7 @@
   @media (max-width: 720px) {
     /* phone: the results fill the screen below the search bar */
     .panel {
-      max-height: calc(100dvh - 70px);
+      max-height: min(calc(100dvh - 70px), var(--fit, 100dvh));
       border-radius: 10px 10px 0 0;
     }
   }
