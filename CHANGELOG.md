@@ -5,6 +5,33 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.8.0] - 2026-12-24
+
+### Added
+
+- Search finds the names the game shows: "оголовье кирки", "недоделанный шлем", "медь прут". A word from one
+  metal's items opens that metal ("купроникель", "чугун").
+- Russian word forms: "стержни", "слитки", "клещи", "латунный болт", "нож" (before greaves and shears).
+- A query typed on the wrong keyboard layout ("njgjh") is understood.
+- A query that names a metal ("медь", "кованое железо") offers its page first.
+- An empty search field lists recently opened items under Favourites.
+- One word too many: results without the word that matches nothing, and the panel says which.
+- Result rows show the item they open, as in Favourites and on the card, and the anvil tier.
+
+### Changed
+
+- A favourite rises among comparable results but no longer above better matches.
+- A result opens in the metal you are browsing, even when another metal of it is starred.
+- A swap of two neighbouring letters counts as one typo ("мендый").
+
+### Fixed
+
+- Result rows overlapped on a phone.
+- No results suggested "try another metal", though search covers every metal.
+- The result count said "recipes" but counted items.
+- The last results hid under the phone's on-screen keyboard.
+- Screen readers announced the count on every key.
+
 ## [0.7.1] - 2026-12-24
 
 ### Fixed
@@ -145,6 +172,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.8.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.2...v0.6.3
