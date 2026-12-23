@@ -149,6 +149,21 @@ describe('the menu is a real modal', () => {
     expect(document.activeElement).toBe(focusable.at(-1))
   })
 
+  test('the GitHub star button is reachable with Tab inside the menu', async () => {
+    // Regression: github-buttons draws it in a closed shadow root, which the trap cannot see; as the last item the
+    // trap wrapped Tab back to the top before it, so the keyboard never reached it.
+    const { dialog } = await openMenu()
+    const star = dialog.element().querySelector<HTMLElement>('[data-testid="github-stars"]')!
+    await expect.poll(() => star.querySelector('a')).toBeNull() // drawn: the fallback link is gone
+    const focusable = [...dialog.element().querySelectorAll<HTMLElement>('button, input, select, a[href]')]
+    const before = focusable
+      .filter((el) => el.compareDocumentPosition(star) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .at(-1)!
+    before.focus()
+    await userEvent.keyboard('{Tab}')
+    expect(document.activeElement).toBe(star.firstElementChild)
+  })
+
   test('ctrl+k does not reach the search behind an open menu', async () => {
     const { screen } = await openMenu()
     await userEvent.keyboard('{Control>}k{/Control}')

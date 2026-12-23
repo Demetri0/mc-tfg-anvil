@@ -319,6 +319,9 @@
         {/each}
       </div>
     </fieldset>
+    <!-- not last: github-buttons draws it in a closed shadow root that trapTab cannot see, so the last item must be
+         one it can -->
+    <GithubStars />
     <a
       class="about"
       href="#/welcome"
@@ -330,7 +333,6 @@
     >
       {m.nav_about()}
     </a>
-    <GithubStars />
   </section>
 </div>
 
