@@ -138,5 +138,6 @@
   "family:tfc_welding_m_helmet": "Шлем",
   "family:tfc_welding_m_longrod": "Длинный стержень",
   "family:tfc_welding_m_shears": "Ножницы",
-  "family:tfg_welding_high_carbon_m_ingot": "Высокоуглеродистый слиток"
+  "family:tfg_welding_high_carbon_m_ingot": "Высокоуглеродистый слиток",
+  "item:tfc:metal/anvil/red_steel": "Наковальня (Красная сталь)"
 }

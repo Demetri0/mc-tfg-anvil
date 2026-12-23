@@ -53,7 +53,7 @@
    "item": "tfc:metal/anvil/red_steel",
    "name": {
     "en": "Red Steel Anvil",
-    "ru": "Наковальня (Красной сталь)"
+    "ru": "Наковальня (Красная сталь)"
    }
   },
   "7": {
@@ -8459,11 +8459,12 @@
   {
    "icon": 812,
    "key": "copper",
+   "main": true,
    "name": {
     "en": "Copper",
     "ru": "Медь"
    },
-   "tier": 0
+   "tier": 1
   },
   {
    "icon": 860,
@@ -8472,7 +8473,7 @@
     "en": "Zinc",
     "ru": "Цинк"
    },
-   "tier": 0
+   "tier": 1
   },
   {
    "icon": 819,
@@ -8481,7 +8482,7 @@
     "en": "Gold",
     "ru": "Золото"
    },
-   "tier": 0
+   "tier": 1
   },
   {
    "icon": 874,
@@ -8490,7 +8491,7 @@
     "en": "Tin",
     "ru": "Олово"
    },
-   "tier": 0
+   "tier": 1
   },
   {
    "icon": 82,
@@ -8499,7 +8500,7 @@
     "en": "Lead",
     "ru": "Свинец"
    },
-   "tier": 0
+   "tier": 1
   },
   {
    "icon": 871,
@@ -8508,7 +8509,7 @@
     "en": "Rose Gold",
     "ru": "Розовое золото"
    },
-   "tier": 0
+   "tier": 1
   },
   {
    "icon": 873,
@@ -8517,7 +8518,7 @@
     "en": "Sterling Silver",
     "ru": "Стерлинговое серебро"
    },
-   "tier": 0
+   "tier": 1
   },
   {
    "icon": 72,
@@ -8526,7 +8527,7 @@
     "en": "Cupronickel",
     "ru": "Мельхиор"
    },
-   "tier": 0
+   "tier": 1
   },
   {
    "icon": 872,
@@ -8535,7 +8536,7 @@
     "en": "Silver",
     "ru": "Серебро"
    },
-   "tier": 0
+   "tier": 1
   },
   {
    "icon": 74,
@@ -8544,7 +8545,7 @@
     "en": "Electrum",
     "ru": "Электрум"
    },
-   "tier": 0
+   "tier": 1
   },
   {
    "icon": 869,
@@ -8553,7 +8554,7 @@
     "en": "Bismuth",
     "ru": "Висмут"
    },
-   "tier": 0
+   "tier": 1
   },
   {
    "icon": 876,
@@ -8561,60 +8562,6 @@
    "name": {
     "en": "Nickel",
     "ru": "Никель"
-   },
-   "tier": 0
-  },
-  {
-   "icon": 865,
-   "key": "black_bronze",
-   "name": {
-    "en": "Black Bronze",
-    "ru": "Чёрная бронза"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 866,
-   "key": "bronze",
-   "name": {
-    "en": "Bronze",
-    "ru": "Бронза"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 864,
-   "key": "bismuth_bronze",
-   "name": {
-    "en": "Bismuth Bronze",
-    "ru": "Висмутовая бронза"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 800,
-   "key": "brass",
-   "name": {
-    "en": "Brass",
-    "ru": "Латунь"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 84,
-   "key": "potin",
-   "name": {
-    "en": "Potin",
-    "ru": "Потин"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 86,
-   "key": "red_alloy",
-   "name": {
-    "en": "Red Alloy",
-    "ru": "Красный сплав"
    },
    "tier": 1
   },
@@ -8628,22 +8575,82 @@
    "tier": 1
   },
   {
-   "icon": 870,
-   "key": "iron",
+   "icon": 800,
+   "key": "brass",
+   "main": true,
    "name": {
-    "en": "Iron",
-    "ru": "Железо"
+    "en": "Brass",
+    "ru": "Латунь"
    },
    "tier": 2
   },
   {
+   "icon": 866,
+   "key": "bronze",
+   "main": true,
+   "name": {
+    "en": "Bronze",
+    "ru": "Бронза"
+   },
+   "tier": 2
+  },
+  {
+   "icon": 864,
+   "key": "bismuth_bronze",
+   "main": true,
+   "name": {
+    "en": "Bismuth Bronze",
+    "ru": "Висмутовая бронза"
+   },
+   "tier": 2
+  },
+  {
+   "icon": 865,
+   "key": "black_bronze",
+   "main": true,
+   "name": {
+    "en": "Black Bronze",
+    "ru": "Чёрная бронза"
+   },
+   "tier": 2
+  },
+  {
+   "icon": 84,
+   "key": "potin",
+   "name": {
+    "en": "Potin",
+    "ru": "Потин"
+   },
+   "tier": 2
+  },
+  {
+   "icon": 86,
+   "key": "red_alloy",
+   "name": {
+    "en": "Red Alloy",
+    "ru": "Красный сплав"
+   },
+   "tier": 2
+  },
+  {
+   "icon": 870,
+   "key": "iron",
+   "main": true,
+   "name": {
+    "en": "Iron",
+    "ru": "Железо"
+   },
+   "tier": 3
+  },
+  {
    "icon": 868,
    "key": "wrought_iron",
+   "main": true,
    "name": {
     "en": "Wrought Iron",
     "ru": "Кованое железо"
    },
-   "tier": 2
+   "tier": 3
   },
   {
    "icon": 3,
@@ -8652,7 +8659,7 @@
     "en": "Tin Alloy",
     "ru": "Оловянный сплав"
    },
-   "tier": 2
+   "tier": 3
   },
   {
    "icon": 69,
@@ -8661,7 +8668,7 @@
     "en": "Cobalt Brass",
     "ru": "Кобальтовая латунь"
    },
-   "tier": 2
+   "tier": 3
   },
   {
    "icon": 78,
@@ -8670,7 +8677,7 @@
     "en": "Invar",
     "ru": "Инвар"
    },
-   "tier": 2
+   "tier": 3
   },
   {
    "icon": 323,
@@ -8679,23 +8686,15 @@
     "en": "Cobalt",
     "ru": "Кобальт"
    },
-   "tier": 2
+   "tier": 3
   },
   {
    "icon": 867,
    "key": "steel",
+   "main": true,
    "name": {
     "en": "Steel",
     "ru": "Сталь"
-   },
-   "tier": 3
-  },
-  {
-   "icon": 11,
-   "key": "black_steel",
-   "name": {
-    "en": "Black Steel",
-    "ru": "Чёрная сталь"
    },
    "tier": 4
   },
@@ -8709,29 +8708,32 @@
    "tier": 4
   },
   {
+   "icon": 11,
+   "key": "black_steel",
+   "main": true,
+   "name": {
+    "en": "Black Steel",
+    "ru": "Чёрная сталь"
+   },
+   "tier": 5
+  },
+  {
    "icon": 13,
    "key": "blue_steel",
+   "main": true,
    "name": {
     "en": "Blue Steel",
     "ru": "Синяя сталь"
    },
-   "tier": 5
+   "tier": 6
   },
   {
    "icon": 19,
    "key": "red_steel",
+   "main": true,
    "name": {
     "en": "Red Steel",
     "ru": "Красная сталь"
-   },
-   "tier": 5
-  },
-  {
-   "icon": 103,
-   "key": "vanadium_steel",
-   "name": {
-    "en": "Vanadium Steel",
-    "ru": "Ванадиевая сталь"
    },
    "tier": 6
   },
@@ -8754,40 +8756,54 @@
    "tier": 6
   },
   {
+   "icon": 103,
+   "key": "vanadium_steel",
+   "main": true,
+   "name": {
+    "en": "Vanadium Steel",
+    "ru": "Ванадиевая сталь"
+   },
+   "tier": 7
+  },
+  {
    "icon": 101,
    "key": "ultimet",
+   "main": true,
    "name": {
     "en": "Ultimet",
     "ru": "Ультимет"
    },
-   "tier": 7
+   "tier": 8
   },
   {
    "icon": 875,
    "key": "boron_carbide",
+   "main": true,
    "name": {
     "en": "Boron Carbide",
     "ru": "Карбид бора"
    },
-   "tier": 7
+   "tier": 8
   },
   {
    "icon": 99,
    "key": "tungsten_carbide",
+   "main": true,
    "name": {
     "en": "Tungsten Carbide",
     "ru": "Карбид вольфрама"
    },
-   "tier": 8
+   "tier": 9
   },
   {
    "icon": 200,
    "key": "ostrum_iodide",
+   "main": true,
    "name": {
     "en": "Ostrum Iodide",
     "ru": "Йодид острума"
    },
-   "tier": 8
+   "tier": 9
   }
  ],
  "packVersion": "0.13.19",

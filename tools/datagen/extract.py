@@ -152,11 +152,13 @@ ANVIL_BY_TIER = {
 }
 
 
-def anvils_by_tier(names, icon_fn, table=ANVIL_BY_TIER):
+def anvils_by_tier(names, icon_fn, table=ANVIL_BY_TIER, overrides=None):
     """{'<tier>': {'item', 'name', 'icon'?}}: the anvil a recipe of that tier needs at least."""
+    ov = {loc: (overrides or {}).get(loc, {}) for loc in ('en', 'ru')}
     out = {}
     for tier, item in sorted(table.items()):
-        e = {'item': item, 'name': localized(names.item(item, 'en'), names.item(item, 'ru'))}
+        e = {'item': item, 'name': localized(ov['en'].get(f'item:{item}') or names.item(item, 'en'),
+                                             ov['ru'].get(f'item:{item}') or names.item(item, 'ru'))}
         icon = icon_fn(item)
         if icon is not None:
             e['icon'] = icon
@@ -277,8 +279,10 @@ def group_families(recipes, keys, metal_fn=None):
 
 
 def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, generated_at, gt_parse=lambda item: None,
-                  tags=None, welds=None):
-    """overrides = {'ru': {'family:<key>' | 'recipe:<id>' | 'metal:<key>': name}, 'en': {...}}"""
+                  tags=None, welds=None, progression=None):
+    """overrides = {'ru': {'family:<key>' | 'recipe:<id>' | 'metal:<key>': name}, 'en': {...}};
+    progression = main metal keys in progression order (they get `main: true` and lead their tier)"""
+    progression = list(progression or [])
     ov = {loc: overrides.get(loc, {}) for loc in ('en', 'ru')}
     welds = welds or {}
     produced = {j['result']['item'] for j in recipes.values()} | {j['result']['stack']['item'] for j in welds.values()}
@@ -498,22 +502,30 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
 
 
     def metal_tier(m):
-        """Lowest tier of the metal's family recipes (its tools and parts); standalone ones only if it has none,
-        so a cheap one-off recipe never makes wrought iron look like a tier-2 metal."""
-        own = [r['tier'] for r in graph_recipes if r.get('metal') == m]
-        fam = [r['tier'] for r in graph_recipes if r.get('metal') == m and 'family' in r]
-        return min(fam or own)
+        """The anvil most of the metal's forging recipes need: the most common tier of its family recipes
+        (standalone ones only if it has none), ties to the higher tier. Welds do not count, they are one tier
+        below their metal in TFC; a metal with welds only takes their tier plus one."""
+        own = [r['tier'] for r in out_recipes if r.get('metal') == m]
+        fam = [r['tier'] for r in out_recipes if r.get('metal') == m and 'family' in r]
+        tiers = fam or own
+        if not tiers:
+            return min(r['tier'] for r in out_welds if r.get('metal') == m) + 1
+        counts = collections.Counter(tiers)
+        return max(counts, key=lambda t: (counts[t], t))
     metals = []
     for m in used:
         e = {'key': m, 'name': localized(ov['en'].get(f'metal:{m}') or names.material(m, 'en'), metal_ru(m)),
              'tier': metal_tier(m)}
+        if m in progression:
+            e['main'] = True
         for ingot in (f'tfc:metal/ingot/{m}', f'gtceu:{m}_ingot', f'tfg:{m}_ingot'):
             icon = icon_fn(ingot)
             if icon is not None:
                 e['icon'] = icon
                 break
         metals.append(e)
-    metals.sort(key=lambda x: (x['tier'], -used[x['key']], x['name']['en']))
+    rank = lambda k: progression.index(k) if k in progression else len(progression)
+    metals.sort(key=lambda x: (x['tier'], rank(x['key']), -used[x['key']], x['name']['en']))
     for first, then in METAL_RIGHT_BEFORE.items():
         keys = [x['key'] for x in metals]
         if first in keys and then in keys:

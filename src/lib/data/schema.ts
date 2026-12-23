@@ -68,6 +68,8 @@ const MetalSchema = z.object({
   name: LocalizedNameSchema,
   tier: z.number().int().nonnegative(),
   icon: IconIndex.optional(),
+  /** one of the pack's main progression metals (the metal menu's "Main" mode) */
+  main: z.literal(true).optional(),
 })
 
 const FamilySchema = z.object({ key: z.string().min(1), name: LocalizedNameSchema, group: z.enum(GROUPS) })

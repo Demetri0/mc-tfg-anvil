@@ -58,6 +58,12 @@ def load_overrides():
     return out
 
 
+def load_progression():
+    """Main metal keys in progression order (overrides/progression.json)."""
+    p = os.path.join(HERE, 'overrides', 'progression.json')
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else []
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--instance', required=True, help='path to the instance minecraft/ folder')
@@ -96,10 +102,12 @@ def main():
         return (g[0], g[2]) if g else None
 
     generated_at = a.generated_at or datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
-    data = X.build_dataset(recipes, names, materials, icon_fn, load_overrides(), a.pack_version, generated_at, gt_parse,
-                           tags, X.load_weld_recipes(export))
+    overrides = load_overrides()
+    data = X.build_dataset(recipes, names, materials, icon_fn, overrides, a.pack_version, generated_at, gt_parse,
+                           tags, X.load_weld_recipes(export), load_progression())
 
-    data['anvils'] = X.anvils_by_tier(names, lambda item: atlas.add('anvil:' + item, renderer.render_anvil(item)))
+    data['anvils'] = X.anvils_by_tier(names, lambda item: atlas.add('anvil:' + item, renderer.render_anvil(item)),
+                                      overrides=overrides)
 
     steps = Image.open(os.path.join(HERE, 'assets', 'steps.png')).convert('RGBA')
     size = steps.height

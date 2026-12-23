@@ -89,6 +89,40 @@ class ExtractTests(unittest.TestCase):
                             tags=X.load_item_tags(EXPORT))
         self.assertEqual(next(m for m in d['metals'] if m['key'] == 'copper')['tier'], 1)
 
+    @staticmethod
+    def tier_data(recipes, mats, welds=None, progression=None):
+        mk = lambda item, tier: {'type': 'tfc:anvil', 'input': {'item': item}, 'result': {'item': 'x:y'},
+                                 'tier': tier, 'rules': []}
+        return X.build_dataset({rid: mk(item, tier) for rid, (item, tier) in recipes.items()}, X.Names(EN, RU, mats),
+                               mats, lambda item: None, {}, '0.13.19', 'x', welds=welds, progression=progression)
+
+    def test_a_metal_tier_is_the_anvil_most_of_its_forgings_need(self):
+        # Regression: welds are one tier below their metal, so copper showed T0 (the stone anvil).
+        weld = {'type': 'tfc:welding', 'tier': 0, 'first_input': {'item': 'tfc:metal/ingot/copper'},
+                'second_input': {'item': 'tfc:metal/ingot/copper'}, 'result': {'stack': {'item': 'x:w'}}}
+        mats = {**MATERIALS, 'steel': {'c': 5}}
+        d = self.tier_data({'tfc:anvil/copper_a': ('tfc:metal/ingot/copper', 1),
+                            'tfc:anvil/steel_ingot': ('tfc:metal/ingot/steel', 3),
+                            'tfc:anvil/steel_a': ('tfc:metal/ingot/steel', 4),
+                            'tfc:anvil/steel_b': ('tfc:metal/ingot/steel', 4)},
+                           mats, welds={'tfc:welding/copper_w': weld})
+        tiers = {m['key']: m['tier'] for m in d['metals']}
+        self.assertEqual(tiers['copper'], 1)
+        self.assertEqual(tiers['steel'], 4)
+
+    def test_main_metals_follow_the_progression_inside_a_tier(self):
+        mats = {**MATERIALS, 'black_bronze': {'c': 3}, 'potin': {'c': 4}}
+        d = self.tier_data({'tfc:anvil/black_bronze_a': ('tfc:metal/ingot/black_bronze', 2),
+                            'tfc:anvil/black_bronze_b': ('tfc:metal/ingot/black_bronze', 2),
+                            'tfc:anvil/potin_a': ('tfc:metal/ingot/potin', 2),
+                            'tfc:anvil/potin_b': ('tfc:metal/ingot/potin', 2),
+                            'tfc:anvil/potin_c': ('tfc:metal/ingot/potin', 2),
+                            'tfc:anvil/bronze_a': ('tfc:metal/ingot/bronze', 2)},
+                           mats, progression=['copper', 'bronze', 'black_bronze'])
+        self.assertEqual([m['key'] for m in d['metals']], ['bronze', 'black_bronze', 'potin'])
+        self.assertEqual([m['key'] for m in d['metals'] if m.get('main')], ['bronze', 'black_bronze'])
+        self.assertNotIn('main', d['metals'][2])
+
     def test_iron_comes_right_before_wrought_iron(self):
         mats = {**MATERIALS, 'iron': {'c': 3}, 'wrought_iron': {'c': 4}, 'steel': {'c': 5}}
         mk = lambda rid, item, tier: (rid, {'type': 'tfc:anvil', 'input': {'item': item}, 'result': {'item': 'x:y'},
@@ -182,6 +216,12 @@ class ExtractTests(unittest.TestCase):
         anvils = X.anvils_by_tier(names, lambda item: 5, {1: 'tfc:metal/anvil/copper'})
         self.assertEqual(anvils, {'1': {'item': 'tfc:metal/anvil/copper', 'name': {'en': 'Copper Anvil', 'ru': 'Медная наковальня'},
                                         'icon': 5}})
+
+    def test_anvil_names_take_item_overrides(self):
+        names = X.Names(EN, {**RU, 'block.tfc.metal.anvil.red_steel': 'Наковальня (Красной сталь)'}, MATERIALS)
+        anvils = X.anvils_by_tier(names, lambda item: None, {6: 'tfc:metal/anvil/red_steel'},
+                                  {'ru': {'item:tfc:metal/anvil/red_steel': 'Наковальня (Красная сталь)'}})
+        self.assertEqual(anvils['6']['name']['ru'], 'Наковальня (Красная сталь)')
 
     def test_vanilla_lang_is_read_from_the_launcher_assets(self):
         import tempfile, hashlib
