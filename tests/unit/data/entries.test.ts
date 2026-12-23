@@ -57,7 +57,7 @@ test('favourite results select the starred option, and an exact name still beats
   ).toEqual([starred.id, d.recipes[1]!.id])
   expect(searchResults(entries, 'pickaxe', 'copper')[0]!.option.goal.id).toBe(d.recipes[1]!.id)
   // owner's decision: a favourite rises among comparable matches, never above a better one
-  const starredRun = searchResults(entries, 'pickaxe', 'copper', [starred.id])
+  const starredRun = searchResults(entries, 'pickaxe', undefined, [starred.id])
   expect(starredRun[0]!.option.goal.id).toBe(d.recipes[1]!.id)
   expect(starredRun.find((r) => r.entry.options.some((o) => o.goal === starred))!.option.goal).toBe(starred)
   expect(searchResults(entries, 'unmatchablexyz', 'copper', [starred.id])).toEqual([])

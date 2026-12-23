@@ -162,3 +162,13 @@ describe('one word too many', () => {
     expect(relaxedSearch(index.ru, 'zzqqxx', undefined)).toBeNull()
   })
 })
+
+describe('the browsed metal comes before a starred one', () => {
+  test('on the copper page "plate" is the copper plate, though the steel one is starred', () => {
+    expect(top('plate', 'en', 'copper', ['tfc:anvil/steel_sheet'])).toBe('family:tfc_anvil_m_sheet @ copper')
+  })
+
+  test('without a browsed metal the starred one opens', () => {
+    expect(top('plate', 'en', undefined, ['tfc:anvil/steel_sheet'])).toBe('family:tfc_anvil_m_sheet @ steel')
+  })
+})

@@ -204,13 +204,14 @@ function rankResults(
     .map((entry, i) => {
       const m = matchDoc(query, entry.doc)
       const named = entry.options[m.metal]
-      // a metal named in the query wins: a starred copper pickaxe never answers "bronze pickaxe"
-      const favourite = named
-        ? favouriteIds.has(named.goal.id)
-          ? named
-          : undefined
-        : entry.options.find((option) => favouriteIds.has(option.goal.id))
-      const option = favourite ?? named ?? entry.options.find(browsed) ?? entry.options[0]!
+      // the metal named in the query, else the one being browsed, else a starred one, else the cheapest:
+      // a starred copper pickaxe never answers "bronze pickaxe", a starred steel plate never "plate" on copper
+      const option =
+        named ??
+        entry.options.find(browsed) ??
+        entry.options.find((o) => favouriteIds.has(o.goal.id)) ??
+        entry.options[0]!
+      const favourite = favouriteIds.has(option.goal.id) ? option : undefined
       return {
         favourite: !!favourite,
         entry,
