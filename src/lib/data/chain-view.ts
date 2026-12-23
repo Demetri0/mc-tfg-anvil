@@ -13,7 +13,8 @@ export interface StepView {
   made: number
   spare: number
   inputs: { name: LocalizedName; icon?: number }[]
-  options: { id: string; via: string; forgings: number; perRun: number }[]
+  /** other producers of this step's output: what each is made from, its cost and output per run */
+  options: { id: string; via: LocalizedName[]; forgings: number; perRun: number }[]
   isGoal: boolean
   /** a plate forged from a double ingot: machines make it from fewer ingots */
   plateHint: boolean
@@ -27,6 +28,10 @@ export interface ChainView {
 }
 
 /** A forging that turns a double ingot into a plate (a sheet item). */
+/** What a goal is made from, by form where the input has one ("Double Ingot", "Plate + Plate") */
+export const inputLabels = (g: Goal): LocalizedName[] =>
+  (isWeld(g) ? g.inputs : [g.input]).map((i) => i.kind ?? i.name)
+
 export const plateFromDoubleIngot = (d: Dataset, g: Goal): boolean =>
   !isWeld(g) && d.items[g.input.item]?.form === 'double_ingot' && d.items[g.output.item]?.form === 'sheet'
 
@@ -55,10 +60,9 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
         const alternative = goals.get(p.id)!
         // Price the actual demand, before this route's rounded spare output.
         const cost = chainTo(graph, p, { ...opts, quantity: step.made - step.spare })
-        const inputs = isWeld(alternative) ? alternative.inputs : [alternative.input]
         return {
           id: p.id,
-          via: inputs.map((i) => (i.kind ?? i.name).en).join(' + '),
+          via: inputLabels(alternative),
           forgings: cost.forgings,
           perRun: p.count,
         }
@@ -71,7 +75,7 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
     steps,
     materials: chain.materials.map((m) => ({
       item: m.item,
-      producerGoalId: graph.producers.get(m.item)?.[0]?.id,
+      producerGoalId: graph.producers.get(m.item)?.find((p) => p.metal === goal.metal)?.id,
       name: d.items[m.item]!.name,
       icon: d.items[m.item]?.icon,
       count: m.count,

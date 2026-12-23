@@ -2,7 +2,15 @@
 import { isWeld, type Dataset, type Group, type Metal, type Goal } from './schema'
 import { buildGraph, type Graph, type Producer } from '../core/chain'
 
-export const goalsOf = (d: Dataset): Goal[] => [...d.recipes, ...d.welds]
+const goalLists = new WeakMap<Dataset, { recipes: number; welds: number; list: readonly Goal[] }>()
+/** Recipes and welds as one list, shared per dataset (rebuilt if a test adds goals after a first call). */
+export function goalsOf(d: Dataset): readonly Goal[] {
+  const hit = goalLists.get(d)
+  if (hit && hit.recipes === d.recipes.length && hit.welds === d.welds.length) return hit.list
+  const list = [...d.recipes, ...d.welds]
+  goalLists.set(d, { recipes: d.recipes.length, welds: d.welds.length, list })
+  return list
+}
 
 /** Metals used by the families of a group, in dataset order. */
 export function groupMetals(d: Dataset, group: Group): Metal[] {
@@ -61,7 +69,8 @@ export const browseMetal = (d: Dataset, stored: string | undefined): string | un
 }
 
 /** How a recipe is selected: by its family (so the metal chip follows) or on its own. */
-export const selectionOf = (r: Goal): string => (r.family ? `family:${r.family}` : `recipe:${r.id}`)
+/** The picker selection for a goal: its family when it has one, else the recipe itself. */
+export const selOf = (r: Goal): string => (r.family ? `family:${r.family}` : `recipe:${r.id}`)
 
 /** Adapt dataset goals without inferring metal from item metadata. */
 export const producerOfGoal = (g: Goal): Producer => ({
@@ -97,6 +106,3 @@ export function favouriteGoals(d: Dataset, ids: readonly string[]): Goal[] {
     return goal ? [goal] : []
   })
 }
-
-/** Shared selection key for a goal. */
-export const selOf = (goal: Goal): string => selectionOf(goal)

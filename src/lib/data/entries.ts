@@ -1,4 +1,4 @@
-/** Goal list entries for the picker (one tab + metal) and for search (every item once, in all its metals). Pure. */
+/** Goal list entries for the picker (one group + metal) and for search (every item once, in all its metals). Pure. */
 import { matchDoc, type SearchDoc } from '../core/search'
 import { favouriteGoals, selOf, goalsOf, groupMetals } from './select'
 import {
@@ -54,7 +54,7 @@ export function makingGoals(d: Dataset, metal: string | undefined): Goal[] {
   return chosen.reverse()
 }
 
-/** One entry per family of a tab, in the given metal (or the family's first recipe when the tab has no metals). */
+/** One entry per family of a group, in the given metal (or the family's first recipe when the group has no metals). */
 export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: string | undefined): Entry[] {
   // "other" on a metal page = that metal's standalone recipes; without a metal = the Other page
   if (g === 'other') return otherEntries(d, locale, metalKey)
@@ -129,7 +129,7 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
   ]
 
   const out: SearchEntry[] = []
-  // tabs in their usual order, so equal matches keep the order the picker shows
+  // groups in their usual order, so equal matches keep the order the picker shows
   const families = [...d.families].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   for (const f of families) {
     const rs = goalsOf(d)

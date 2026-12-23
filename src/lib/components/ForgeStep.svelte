@@ -4,8 +4,7 @@
   import { currentLocale } from '../i18n/locale'
   import { computeTarget } from '../core/target'
   import { parseRule } from '../core/rules'
-  import { stepValue } from '../core/steps'
-  import { solve } from '../core/solver'
+  import { simulate, solve } from '../core/solver'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
   import PlanChips from './PlanChips.svelte'
@@ -28,8 +27,8 @@
       step.rules.map(parseRule).filter((r) => r !== null),
     ),
   )
-  const current = $derived(plan?.slice(0, done).reduce((work, hit) => work + stepValue(hit), 0) ?? 0)
-  const complete = $derived(!!plan && done === plan.length && current === target)
+  const current = $derived(plan ? simulate(plan, done) : 0)
+  const complete = $derived(!!plan && done === plan.length)
   let details = $state(false)
 </script>
 

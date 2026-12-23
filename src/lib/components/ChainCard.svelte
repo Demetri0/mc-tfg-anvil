@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { chainView, type ChainView } from '../data/chain-view'
-  import { isWeld, nameIn, type LocalizedName } from '../data/schema'
+  import { chainView, inputLabels, type ChainView } from '../data/chain-view'
+  import { nameIn, type LocalizedName } from '../data/schema'
   import { goalsOf } from '../data/select'
   import { currentLocale } from '../i18n/locale'
   import { m } from '../paraglide/messages.js'
@@ -98,12 +98,7 @@
     if (Number.isFinite(n)) onquantity(Math.max(1, Math.min(999, Math.trunc(n))))
     editing = false
   }
-  function variant(id: string, fallback: string) {
-    const g = datasetState.dataset && goalsOf(datasetState.dataset).find((g) => g.id === id)
-    return g
-      ? (isWeld(g) ? g.inputs : [g.input]).map((i) => nameIn(i.kind ?? i.name, currentLocale())).join(' + ')
-      : fallback
-  }
+  const joined = (labels: LocalizedName[]) => labels.map((l) => nameIn(l, currentLocale())).join(' + ')
   const goalOptions = $derived(
     datasetState.dataset
       ? goalsOf(datasetState.dataset).filter(
@@ -120,7 +115,7 @@
     const g = d && goalsOf(d).find((g) => g.id === id)
     if (!g || !d) return ''
     return m.chain_variant({
-      input: variant(id, ''),
+      input: joined(inputLabels(g)),
       forgings: chainView(d, g, { quantity }).forgings,
       perRun: g.output.count,
     })
@@ -229,7 +224,9 @@
                 aria-pressed={option.id === step.id}
                 onclick={() => onsibling(option.id)}
               >
-                {sameOutput ? variant(option.id, '') : nameIn(option.output.name, currentLocale())}<small>
+                {sameOutput
+                  ? joined(inputLabels(option))
+                  : nameIn(option.output.name, currentLocale())}<small>
                   {goalVariant(option.id)}
                 </small>
               </button>{/each}
@@ -242,7 +239,7 @@
                 onclick={() => onvia(option.id)}
               >
                 {m.chain_variant({
-                  input: variant(option.id, option.via),
+                  input: joined(option.via),
                   forgings: option.forgings,
                   perRun: option.perRun,
                 })}

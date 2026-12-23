@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * Always-visible recipe search (ARIA combobox). Results open in a panel over the page while there is text:
-   * every tab and every metal, metal names count as search words ("copper axe", "медный топор").
+   * every group and every metal, metal names count as search words ("copper axe", "медный топор").
    * Arrows move, Enter picks (the first result when none is highlighted), Escape or a click outside closes.
    */
   import { favouriteResults, searchEntries, searchResults, type SearchResult } from '../data/entries'

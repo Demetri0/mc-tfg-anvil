@@ -31,9 +31,12 @@ test("options of the bolt-from-rod chain's rod step carry costs", () => {
     d.recipes.find((r) => r.id.endsWith('bolt_from_rod'))!,
     { quantity: 20 },
   )
+  // via is localized, so the Russian UI names the inputs in Russian
+  const via = [rod.input.kind ?? rod.input.name]
+  expect(via[0]?.en).toBe('Wrought Iron Ingot')
   expect(view.steps[0]?.options).toEqual([
-    { id: rod.id, via: 'Wrought Iron Ingot', forgings: 3, perRun: 2 },
-    { id: 'test:alternate_rod', via: 'Wrought Iron Ingot', forgings: 5, perRun: 1 },
+    { id: rod.id, via, forgings: 3, perRun: 2 },
+    { id: 'test:alternate_rod', via, forgings: 5, perRun: 1 },
   ])
   expect(view.steps.at(-1)?.options).toEqual([])
 })

@@ -40,7 +40,7 @@
   "group_part": "Parts",
   "group_other": "Other",
   "metal_label": "Metal",
-  "picker_empty": "Nothing found. Try another tab or metal.",
+  "picker_empty": "Nothing found. Try another metal.",
   "picker_change": "Change recipe",
   "picker_from": "from: {input}",
   "card_pick": "Pick an item below.",

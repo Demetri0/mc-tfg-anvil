@@ -1,6 +1,16 @@
 /** Anvil steps and how far each one moves the work value. */
 
-export type StepId = 'hit_light' | 'hit_medium' | 'hit_hard' | 'draw' | 'punch' | 'bend' | 'upset' | 'shrink'
+export const STEP_IDS = [
+  'hit_light',
+  'hit_medium',
+  'hit_hard',
+  'draw',
+  'punch',
+  'bend',
+  'upset',
+  'shrink',
+] as const
+export type StepId = (typeof STEP_IDS)[number]
 
 export const STEPS: readonly { id: StepId; value: number }[] = [
   { id: 'hit_light', value: -3 },

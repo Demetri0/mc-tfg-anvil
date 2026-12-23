@@ -76,7 +76,7 @@ export function chainTo(g: Graph, goal: Producer, opts: ChainOptions = {}): Chai
         bestCost = cost
       }
     }
-    return overrides.find(([p]) => p.metal === best[0]?.metal) ?? best
+    return overrides[0] ?? best
   }
   const order: Producer[] = []
   const seen = new Set<string>([goal.id])
@@ -106,7 +106,7 @@ export function chainTo(g: Graph, goal: Producer, opts: ChainOptions = {}): Chai
       times,
       made,
       spare: made - needed,
-      options: producer === goal ? [] : candidates(producer.output).filter((p) => p.metal === producer.metal),
+      options: producer === goal ? [] : candidates(producer.output),
     })
     for (const input of producer.inputs) need.set(input, (need.get(input) ?? 0) + times)
   }

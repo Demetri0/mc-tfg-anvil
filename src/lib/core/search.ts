@@ -83,10 +83,10 @@ function tokenScore(t: string, ws: string[], joined: string): number {
     else if (w.includes(t)) best = Math.max(best, 60)
     else {
       const max = t.length >= 8 ? 2 : t.length >= 4 ? 1 : 0
-      if (max && lev(t, w.slice(0, t.length + max), max) <= max) best = Math.max(best, 45)
-      else if (max && lev(t, w, max) <= max) best = Math.max(best, 40)
-      else if (CYRILLIC.test(t) && t.length >= 4 && w.length >= 4 && ruStem(t) === ruStem(w))
+      if (CYRILLIC.test(t) && t.length >= 4 && w.length >= 4 && ruStem(t) === ruStem(w))
         best = Math.max(best, 55)
+      else if (max && lev(t, w.slice(0, t.length + max), max) <= max) best = Math.max(best, 45)
+      else if (max && lev(t, w, max) <= max) best = Math.max(best, 40)
       else if (t.length >= 3 && t[0] === w[0] && subseq(t, w)) best = Math.max(best, 20)
     }
   }

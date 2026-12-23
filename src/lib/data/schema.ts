@@ -2,11 +2,11 @@
 import { z } from 'zod'
 import { RECIPE_ID_RE } from '../core/ids'
 import { parseRule } from '../core/rules'
+import { STEP_IDS } from '../core/steps'
 
 export const LOCALES = ['en', 'ru'] as const
 export type Locale = (typeof LOCALES)[number]
 
-const STEP_IDS = ['hit_light', 'hit_medium', 'hit_hard', 'draw', 'punch', 'bend', 'upset', 'shrink'] as const
 export const GROUPS = ['tool', 'armor', 'part', 'other'] as const
 
 const IconIndex = z.number().int().nonnegative()
