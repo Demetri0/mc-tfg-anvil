@@ -1,7 +1,7 @@
 <script lang="ts">
   /** A recipe that is not in the dataset: id + up to three rules, as shown in EMI and on the anvil. */
   import { isRecipeId } from '../core/ids'
-  import type { RuleOrder, RuleType } from '../core/rules'
+  import { RULE_ORDERS, RULE_TYPES } from '../core/rules'
   import { ruleOrderLabel, ruleTypeLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
 
@@ -11,8 +11,8 @@
   }: { initial?: { id: string; rules: string[] }; onsubmit: (c: { id: string; rules: string[] }) => void } =
     $props()
 
-  const TYPES = Object.keys(ruleTypeLabel) as RuleType[]
-  const ORDERS = Object.keys(ruleOrderLabel) as RuleOrder[]
+  const TYPES = RULE_TYPES
+  const ORDERS = RULE_ORDERS
 
   const split = (r: string | undefined): [string, string] => {
     const t = TYPES.find((x) => r?.startsWith(x + '_'))

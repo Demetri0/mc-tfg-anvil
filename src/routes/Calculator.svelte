@@ -3,7 +3,7 @@
   import { APP_VERSION, CHANGELOG_URL } from '../lib/version'
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ChainCard from '../lib/components/ChainCard.svelte'
-  import { chainView, chooseVia, type ChainView } from '../lib/data/chain-view'
+  import { chainView, chooseVia, customView } from '../lib/data/chain-view'
   import MetalNav from '../lib/components/MetalNav.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
@@ -69,27 +69,7 @@
     if (custom)
       return {
         goalName: { en: m.custom_title() },
-        view: {
-          steps: [
-            {
-              kind: 'forge',
-              id: custom.id,
-              rules: custom.rules,
-              name: { en: m.custom_title() },
-              times: appState.chain.quantity,
-              made: appState.chain.quantity,
-              spare: 0,
-              inputs: [],
-              options: [],
-              isGoal: true,
-              plateHint: false,
-            },
-          ],
-          materials: [],
-          welds: 0,
-          forgings: appState.chain.quantity,
-          flux: 0,
-        } as ChainView,
+        view: customView(custom.id, custom.rules, { en: m.custom_title() }, appState.chain.quantity),
         siblings: [],
       }
     if (!recipe) return null
@@ -169,7 +149,10 @@
         </button>
       {:else}
         <RecipePicker {dataset} {locale} onselect={choose} />
-        <CustomRecipe initial={appState.ui.custom} onsubmit={(c) => choose('custom', c)} />
+        <!-- the form reads its initial value once: a new custom link starts a fresh form -->
+        {#key `${appState.ui.custom?.id}|${appState.ui.custom?.rules.join(',')}`}
+          <CustomRecipe initial={appState.ui.custom} onsubmit={(c) => choose('custom', c)} />
+        {/key}
       {/if}
     </div>
   </div>

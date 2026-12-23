@@ -4,8 +4,8 @@
    * shows its page. Desktop shows it as a left column, phones in a drawer (onpick closes it).
    * "Main" lists only the pack's main progression metals (and the open one); "All" lists every metal.
    */
-  import { favouriteGoals, browseMetal, browseMetals, mainMetals } from '../data/select'
-  import { getMetalsMain, setMetalsMain } from '../metals-main'
+  import { favouriteGoals, browseMetal, browseMetals, goalsOf, mainMetals } from '../data/select'
+  import { metalsMain } from '../prefs'
   import { altName, nameIn, type Dataset, type Locale, type Metal } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
@@ -18,7 +18,7 @@
   /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
   const SP = ' '
 
-  let mainOnly = $state(getMetalsMain())
+  let mainOnly = $state(metalsMain.get())
   const hasMain = $derived(mainMetals(dataset).length > 0)
   const isOther = $derived(appState.ui.group === 'other')
   const metal = $derived(browseMetal(dataset, appState.ui.metal))
@@ -29,9 +29,9 @@
 
   function showMain(main: boolean) {
     mainOnly = main
-    setMetalsMain(main)
+    metalsMain.set(main)
   }
-  const otherCount = $derived(dataset.recipes.filter((r) => r.group === 'other' && !r.metal).length)
+  const otherCount = $derived(goalsOf(dataset).filter((r) => r.group === 'other' && !r.metal).length)
 
   /** keep the current metal in view inside a scrolling column or drawer */
   function revealWhen(node: HTMLElement, on: boolean) {

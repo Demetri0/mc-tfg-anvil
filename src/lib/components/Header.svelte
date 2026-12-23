@@ -1,8 +1,8 @@
 <script lang="ts">
   /** Compact top bar: the title, a chip with the active seed, and the menu button. Both buttons open the menu. */
-  import { reduceMotion } from '../offscreen'
+  import { reduceMotion } from '../platform'
   import { m } from '../paraglide/messages.js'
-  import { seedLabel } from '../state/seed-label'
+  import { currentSeedLabel } from '../state/seed-label'
   import { useStores } from '../state/stores.svelte'
 
   const { appState } = useStores()
@@ -30,7 +30,7 @@
   <div class="controls">
     {#if appState.seed}
       {@const cur = appState.seed}
-      {@const label = cur.entry ? seedLabel(cur.entry) : m.seed_unnamed({ value: String(cur.value) })}
+      {@const label = currentSeedLabel(cur)}
       <button class="chip" class:link={cur.fromLink && !cur.entry} type="button" onclick={onmenu}>
         <span class="dot" aria-hidden="true"></span>
         <span class="name">{label}</span>
@@ -119,8 +119,8 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #f28a24;
-    box-shadow: 0 0 6px #f28a24;
+    background: var(--brand);
+    box-shadow: 0 0 6px var(--brand);
   }
   .chip.link .dot {
     background: var(--muted);

@@ -4,3 +4,7 @@ export function isMacLike(): boolean {
   const hints = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData
   return /mac|iphone|ipad/i.test(hints?.platform || navigator.platform || '')
 }
+
+/** Whether the user asked for less motion. */
+export const reduceMotion = (): boolean =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches

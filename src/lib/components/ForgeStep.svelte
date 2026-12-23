@@ -2,31 +2,26 @@
   import type { StepView } from '../data/chain-view'
   import { nameIn } from '../data/schema'
   import { currentLocale } from '../i18n/locale'
-  import { computeTarget } from '../core/target'
-  import { parseRule } from '../core/rules'
-  import { simulate, solve } from '../core/solver'
+  import { simulate } from '../core/solver'
+  import { WORK_LIMIT, type StepId } from '../core/steps'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
   import PlanChips from './PlanChips.svelte'
   import StepDetails from './StepDetails.svelte'
   let {
     step,
-    seed,
+    target,
+    plan,
     done,
     onmark,
   }: {
     step: StepView
-    seed: bigint
+    target: number
+    /** the shortest hit plan for the target, solved by the card; null when no order meets the rules */
+    plan: StepId[] | null
     done: number
     onmark: (n: number) => void
   } = $props()
-  const target = $derived(computeTarget(seed, step.id))
-  const plan = $derived(
-    solve(
-      target,
-      step.rules.map(parseRule).filter((r) => r !== null),
-    ),
-  )
   const current = $derived(plan ? simulate(plan, done) : 0)
   const complete = $derived(!!plan && done === plan.length)
   let details = $state(false)
@@ -53,13 +48,13 @@
   role="meter"
   aria-label={m.chain_work({ current, target })}
   aria-valuemin="0"
-  aria-valuemax="150"
+  aria-valuemax={WORK_LIMIT}
   aria-valuenow={current}
   aria-valuetext={m.chain_work({ current, target })}
 >
-  <span class="fill" style:width="{(current / 150) * 100}%"></span>
-  <span class="notch" style:left="{(target / 150) * 100}%"></span>
-  <span class="marker" style:left="{(current / 150) * 100}%"></span>
+  <span class="fill" style:width="{(current / WORK_LIMIT) * 100}%"></span>
+  <span class="notch" style:left="{(target / WORK_LIMIT) * 100}%"></span>
+  <span class="marker" style:left="{(current / WORK_LIMIT) * 100}%"></span>
 </div>
 {#if plan}<PlanChips {plan} {done} {onmark} />{:else}<p class="err">{m.no_plan()}</p>{/if}
 {#if details}<StepDetails {step} {plan} />{/if}

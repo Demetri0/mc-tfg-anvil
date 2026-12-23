@@ -1,5 +1,6 @@
 /** Dataset names and icons for the pure crafting chain. */
 import { chainTo, type ChainOptions } from '../core/chain'
+import type { StepId } from '../core/steps'
 import { isWeld, type Dataset, type Goal, type LocalizedName } from './schema'
 import { goalsOf, graphOf, producerOfGoal } from './select'
 
@@ -15,9 +16,16 @@ export interface StepView {
   inputs: { name: LocalizedName; icon?: number }[]
   /** other producers of this step's output: what each is made from, its cost and output per run */
   options: { id: string; via: LocalizedName[]; forgings: number; perRun: number }[]
+  /** the anvil tier the step needs; none for a custom recipe */
+  tier?: number
   isGoal: boolean
   /** a plate forged from a double ingot: machines make it from fewer ingots */
   plateHint: boolean
+}
+/** A forging's target for the seed and its shortest hit plan (null: no order meets the rules) */
+export interface Solved {
+  target: number
+  plan: StepId[] | null
 }
 export interface ChainView {
   steps: StepView[]
@@ -27,13 +35,31 @@ export interface ChainView {
   flux: number
 }
 
-/** A forging that turns a double ingot into a plate (a sheet item). */
 /** What a goal is made from, by form where the input has one ("Double Ingot", "Plate + Plate") */
 export const inputLabels = (g: Goal): LocalizedName[] =>
   (isWeld(g) ? g.inputs : [g.input]).map((i) => i.kind ?? i.name)
 
+/** A forging that turns a double ingot into a plate (a sheet item). */
 export const plateFromDoubleIngot = (d: Dataset, g: Goal): boolean =>
   !isWeld(g) && d.items[g.input.item]?.form === 'double_ingot' && d.items[g.output.item]?.form === 'sheet'
+
+/** A recipe that is not in the data (id and rules typed in): one forging, no materials. */
+export function customView(id: string, rules: string[], name: LocalizedName, quantity: number): ChainView {
+  const step: StepView = {
+    kind: 'forge',
+    id,
+    rules,
+    name,
+    times: quantity,
+    made: quantity,
+    spare: 0,
+    inputs: [],
+    options: [],
+    isGoal: true,
+    plateHint: false,
+  }
+  return { steps: [step], materials: [], welds: 0, forgings: quantity, flux: 0 }
+}
 
 export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView {
   const graph = graphOf(d)
@@ -67,6 +93,7 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
           perRun: p.count,
         }
       }),
+      tier: g.tier,
       isGoal: g.id === goal.id,
       plateHint: plateFromDoubleIngot(d, g),
     }

@@ -19,7 +19,7 @@
   } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
-  import { getFavGrouped, setFavGrouped } from '../fav-grouped'
+  import { favGrouped } from '../prefs'
   import Icon from './Icon.svelte'
   import MetalNav from './MetalNav.svelte'
   import SideDrawer from './SideDrawer.svelte'
@@ -38,7 +38,7 @@
     part: m.group_part,
     other: m.group_other,
   }
-  let grouped = $state(getFavGrouped())
+  let grouped = $state(favGrouped.get())
   const isFav = $derived(appState.ui.group === 'fav')
   const favourites = $derived(
     favouriteEntries(dataset, locale, appState.favourites).filter(
@@ -177,7 +177,7 @@
         aria-pressed={grouped}
         onclick={() => {
           grouped = !grouped
-          setFavGrouped(grouped)
+          favGrouped.set(grouped)
         }}
       >
         <span class="switch" aria-hidden="true"></span>{m.fav_group_by_metal()}

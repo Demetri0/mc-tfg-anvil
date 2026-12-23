@@ -93,7 +93,7 @@
     position: absolute;
     inset: -40px -12px auto;
     height: 420px;
-    background: radial-gradient(closest-side, rgb(242 138 36 / 0.18), transparent);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 18%, transparent), transparent);
     pointer-events: none;
     z-index: -1;
   }
@@ -107,7 +107,7 @@
     font-size: clamp(36px, 8vw, 60px);
     line-height: 1;
     letter-spacing: 0.01em;
-    background: linear-gradient(90deg, var(--fg) 20%, #f28a24 60%, #f9cf55);
+    background: linear-gradient(90deg, var(--fg) 20%, var(--brand) 60%, var(--brand-gold));
     background-clip: text;
     color: transparent;
     margin-top: 6px;
@@ -160,8 +160,8 @@
     border-radius: 14px;
     padding: 22px;
     box-shadow:
-      0 0 0 1px rgb(242 138 36 / 0.12),
-      0 18px 50px -20px rgb(242 138 36 / 0.45);
+      0 0 0 1px color-mix(in srgb, var(--brand) 12%, transparent),
+      0 18px 50px -20px color-mix(in srgb, var(--brand) 45%, transparent);
   }
   .seed-card h2 {
     text-align: center;
@@ -206,9 +206,9 @@
     font-size: 18px;
     letter-spacing: 0.04em;
     border: 0;
-    color: #1a0d05;
-    background: linear-gradient(90deg, #d8401a, #f28a24 55%, #f9cf55);
-    box-shadow: 0 8px 24px -10px rgb(242 138 36 / 0.8);
+    color: var(--on-brand);
+    background: linear-gradient(90deg, var(--brand-hot), var(--brand) 55%, var(--brand-gold));
+    box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--brand) 80%, transparent);
   }
   .cta:hover {
     filter: brightness(1.06);

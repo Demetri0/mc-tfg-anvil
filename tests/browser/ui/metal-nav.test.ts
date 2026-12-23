@@ -3,7 +3,9 @@ import { page } from 'vitest/browser'
 import { renderApp, renderWith } from '../helpers'
 import type { Dataset } from '../../../src/lib/data/schema'
 import { minimalDataset } from '../../fixtures/datasets'
-import { METALS_MAIN_KEY } from '../../../src/lib/metals-main'
+import { metalsMain } from '../../../src/lib/prefs'
+
+const METALS_MAIN_KEY = metalsMain.key
 
 function navDataset(): Dataset {
   const d = minimalDataset()

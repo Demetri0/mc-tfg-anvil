@@ -194,5 +194,6 @@
   "chain_plate_hint": "On the anvil a plate takes 2 ingots. Machines are cheaper: a Rolling Mill or an LV Bender makes one from 1 ingot, a Steam Forge Hammer makes 2 plates from 3 ingots.",
   "footer_version": "Version {version}",
   "footer_changes": "What changed",
-  "card_made_from": "Unable to build there. {item} is made from {metal}."
+  "card_made_from": "Unable to build there. {item} is made from {metal}.",
+  "card_anvil_tier_label": "Needs an anvil of tier {tier} or higher"
 }

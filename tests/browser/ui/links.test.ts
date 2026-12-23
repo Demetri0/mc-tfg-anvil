@@ -163,3 +163,12 @@ test('favourites addresses preserve the page and the goal metal', async () => {
     '#/r/tfc:anvil/wrought_iron_plate?seed=1&at=fav',
   )
 })
+
+test('a second custom link fills the custom recipe form with its own id', async () => {
+  // Regression: the form read its initial value once, so it kept the first link's id
+  const app = await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/first?seed=1&rules=hit_last' })
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  location.hash = '#/r/tfc:anvil/second?seed=1&rules=hit_last'
+  app.container.querySelector<HTMLElement>('details.custom summary')!.click()
+  await expect.element(app.getByLabelText('Recipe id')).toHaveValue('tfc:anvil/second')
+})

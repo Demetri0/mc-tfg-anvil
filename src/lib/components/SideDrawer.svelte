@@ -6,12 +6,7 @@
   import { onMount, tick, type Snippet } from 'svelte'
   import { m } from '../paraglide/messages.js'
 
-  let {
-    title,
-    side = 'left',
-    onclose,
-    children,
-  }: { title: string; side?: 'left' | 'right'; onclose: () => void; children: Snippet } = $props()
+  let { title, onclose, children }: { title: string; onclose: () => void; children: Snippet } = $props()
 
   let root: HTMLElement | undefined = $state()
   let sheet: HTMLElement | undefined = $state()
@@ -58,7 +53,7 @@
 <div class="drawer-root" bind:this={root}>
   <div class="backdrop" role="presentation" onclick={onclose}></div>
   <div
-    class="sheet {side}"
+    class="sheet"
     role="dialog"
     aria-modal="true"
     aria-label={title}
@@ -105,33 +100,18 @@
     background: var(--bg);
     padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
     box-shadow: 0 0 40px -16px rgb(0 0 0 / 0.6);
-  }
-  .left {
     left: 0;
     border-right: 1px solid var(--line);
     padding-left: max(12px, env(safe-area-inset-left));
   }
-  .right {
-    right: 0;
-    border-left: 1px solid var(--line);
-    padding-right: max(12px, env(safe-area-inset-right));
-  }
   @media (prefers-reduced-motion: no-preference) {
-    .left {
+    .sheet {
       animation: from-left 0.18s ease-out;
-    }
-    .right {
-      animation: from-right 0.18s ease-out;
     }
   }
   @keyframes from-left {
     from {
       transform: translateX(-100%);
-    }
-  }
-  @keyframes from-right {
-    from {
-      transform: translateX(100%);
     }
   }
 </style>

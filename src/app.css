@@ -8,11 +8,15 @@
   --muted: #5d6573;
   --accent: #c2461a;
   --accent-fg: #fff;
+  /* the forge glow of the brand (seed dot, welcome title and button), the same in both themes */
+  --brand: #f28a24;
+  --brand-hot: #d8401a;
+  --brand-gold: #f9cf55;
+  --on-brand: #1a0d05;
   --neg: #a8302a;
   --neg-bg: #f3dedc;
   --pos: #2f7a3e;
   --pos-bg: #dcebdf;
-  --tile: #8b8f96;
   --display: 'Oswald', 'Arial Narrow', sans-serif;
   --body: 'IBM Plex Sans', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -34,7 +38,6 @@
     --neg-bg: #3a1f1d;
     --pos: #86d095;
     --pos-bg: #1b3221;
-    --tile: #5a5e65;
     color-scheme: dark;
   }
 }
@@ -51,7 +54,6 @@
   --neg-bg: #3a1f1d;
   --pos: #86d095;
   --pos-bg: #1b3221;
-  --tile: #5a5e65;
   color-scheme: dark;
 }
 * {

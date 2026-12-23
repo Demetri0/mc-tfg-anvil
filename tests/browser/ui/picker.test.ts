@@ -2,7 +2,7 @@ import { tick } from 'svelte'
 import RecipePicker from '../../../src/lib/components/RecipePicker.svelte'
 import { page } from 'vitest/browser'
 import { blockStorage } from '../storage'
-import { getFavGrouped, setFavGrouped } from '../../../src/lib/fav-grouped'
+import { favGrouped } from '../../../src/lib/prefs'
 import { renderApp, renderWith } from '../helpers'
 import type { Dataset } from '../../../src/lib/data/schema'
 import { chainDataset, minimalDataset } from '../../fixtures/datasets'
@@ -469,8 +469,8 @@ test('blocked preference storage defaults on and allows toggling', async () => {
   appState.setUi({ group: 'fav' })
   await tick()
   blockStorage()
-  expect(getFavGrouped()).toBe(true)
-  expect(() => setFavGrouped(false)).not.toThrow()
+  expect(favGrouped.get()).toBe(true)
+  expect(() => favGrouped.set(false)).not.toThrow()
   await screen.getByRole('button', { name: 'Group by metal' }).click()
   await expect
     .element(screen.getByRole('button', { name: 'Group by metal' }))

@@ -6,15 +6,16 @@
   import { parseRule } from '../core/rules'
   import { formatPlan } from '../core/solver'
   import { stepValue, type StepId } from '../core/steps'
-  import { stepLabel } from '../i18n/labels'
+  import { anvilLabel, stepLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
   import RuleList from './RuleList.svelte'
   import Icon from './Icon.svelte'
   let { step, plan }: { step: StepView; plan: StepId[] | null } = $props()
   const { datasetState } = useStores()
-  const goal = $derived(datasetState.dataset?.recipes.find((r) => r.id === step.id))
-  const anvil = $derived(datasetState.dataset?.anvils?.[String(goal?.tier)])
+  const anvil = $derived(
+    step.tier === undefined ? undefined : datasetState.dataset?.anvils?.[String(step.tier)],
+  )
   const rules = $derived(step.rules.map(parseRule).filter((r) => r !== null))
   let copied = $state(false)
   let resetCopy: ReturnType<typeof setTimeout> | undefined
@@ -46,15 +47,12 @@
       <Icon index={input.icon} size={24} />
       {nameIn(input.name, currentLocale())}
     </div>{/each}
-  {#if goal}<div
+  {#if step.tier !== undefined}<div
       data-testid="card-anvil"
       role="img"
-      aria-label={m.card_anvil_label({
-        anvil: anvil ? nameIn(anvil.name, currentLocale()) : '',
-        tier: goal.tier,
-      })}
+      aria-label={anvilLabel(step.tier, anvil && nameIn(anvil.name, currentLocale()))}
     >
-      <Icon index={anvil?.icon} size={24} />{m.card_tier_plus({ tier: goal.tier })}
+      <Icon index={anvil?.icon} size={24} />{m.card_tier_plus({ tier: step.tier })}
     </div>{/if}
   <code>{step.id}</code>
   {#if plan}<button class="btn" type="button" aria-label={copied ? m.copied() : m.copy_hits()} onclick={copy}>

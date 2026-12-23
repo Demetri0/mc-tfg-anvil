@@ -1,14 +1,16 @@
 /** Anvil recipe rules ("hit_last", "bend_not_last", ...) and how the last three hits satisfy them. */
 import type { StepId } from './steps'
 
-export type RuleType = 'hit' | 'draw' | 'punch' | 'bend' | 'upset' | 'shrink'
-export type RuleOrder = 'last' | 'second_last' | 'third_last' | 'not_last' | 'any'
+export const RULE_TYPES = ['hit', 'draw', 'punch', 'bend', 'upset', 'shrink'] as const
+export const RULE_ORDERS = ['last', 'second_last', 'third_last', 'not_last', 'any'] as const
+export type RuleType = (typeof RULE_TYPES)[number]
+export type RuleOrder = (typeof RULE_ORDERS)[number]
 export interface Rule {
   type: RuleType
   order: RuleOrder
 }
 
-const RULE_RE = /^(hit|draw|punch|bend|upset|shrink)_(last|second_last|third_last|not_last|any)$/
+const RULE_RE = new RegExp(`^(${RULE_TYPES.join('|')})_(${RULE_ORDERS.join('|')})$`)
 
 export function parseRule(raw: string): Rule | null {
   const m = RULE_RE.exec(raw)

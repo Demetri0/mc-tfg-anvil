@@ -1,19 +1,17 @@
 <script lang="ts">
-  import type { ChainView } from '../data/chain-view'
-  import { parseRule } from '../core/rules'
-  import { solve } from '../core/solver'
+  import type { ChainView, Solved } from '../data/chain-view'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
   import PlanChips from './PlanChips.svelte'
 
   let {
     view,
-    targets,
+    solved,
     done,
     onmark,
   }: {
     view: ChainView
-    targets: Record<string, number>
+    solved: Record<string, Solved>
     onmark: (id: string, n: number) => void
     done: Record<string, number>
   } = $props()
@@ -27,13 +25,12 @@
         {#if step.times > 1}<b class="count">×{step.times}</b>{/if}
       </div>
       <div class="target-column">
-        {#if step.kind === 'forge'}<b class="target" data-testid="compact-target">{targets[step.id]}</b>{/if}
+        {#if step.kind === 'forge'}<b class="target" data-testid="compact-target">
+            {solved[step.id]?.target}
+          </b>{/if}
       </div>
       {#if step.kind === 'forge'}
-        {@const plan = solve(
-          targets[step.id]!,
-          step.rules.map(parseRule).filter((r) => r !== null),
-        )}
+        {@const plan = solved[step.id]?.plan}
         {#if plan}<PlanChips
             {plan}
             done={done[step.id] ?? 0}
@@ -41,7 +38,7 @@
             onmark={(n) => onmark(step.id, n)}
           />{:else}<span>{m.no_plan()}</span>{/if}
       {:else}
-        <div class="inputs" aria-label={m.chain_weld_step()}>
+        <div class="inputs" role="group" aria-label={m.chain_weld_step()}>
           {#each step.inputs as input, i (i)}
             {#if i}<span aria-hidden="true">+</span>{/if}<Icon index={input.icon} size={18} />
           {/each}

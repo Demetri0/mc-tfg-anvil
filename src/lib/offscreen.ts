@@ -21,7 +21,3 @@ export function watchScrolledAbove(el: Element, onchange: (above: boolean) => vo
     window.removeEventListener('resize', update)
   }
 }
-
-/** Whether the user asked for less motion. */
-export const reduceMotion = (): boolean =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches

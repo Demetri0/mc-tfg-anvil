@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { chainView, inputLabels, type ChainView } from '../data/chain-view'
+  import { chainView, inputLabels, type ChainView, type Solved } from '../data/chain-view'
   import { nameIn, type LocalizedName } from '../data/schema'
   import { goalsOf } from '../data/select'
   import { currentLocale } from '../i18n/locale'
@@ -60,22 +60,30 @@
   let rows = $state<HTMLElement>()
   let compact = $state(false)
   let box = $state({ left: 0, width: 0 })
-  const plans = $derived(
-    view.steps
-      .filter((s) => s.kind === 'forge')
-      .map((s) => ({
-        step: s,
-        plan: solve(
-          computeTarget(seed, s.id),
-          s.rules.map(parseRule).filter((r) => r !== null),
-        ),
-      })),
-  )
-  const targets = $derived(
-    Object.fromEntries(plans.map(({ step }) => [step.id, computeTarget(seed, step.id)])),
+  /** each forging's target and hit plan, solved once here for the steps and the compact view */
+  const solved = $derived(
+    Object.fromEntries(
+      view.steps
+        .filter((s) => s.kind === 'forge')
+        .map((s) => {
+          const target = computeTarget(seed, s.id)
+          return [
+            s.id,
+            {
+              target,
+              plan: solve(
+                target,
+                s.rules.map(parseRule).filter((r) => r !== null),
+              ),
+            },
+          ]
+        }),
+    ) as Record<string, Solved>,
   )
   const active = $derived(
-    plans.some(({ step, plan }) => plan && (done[step.id] ?? 0) > 0 && (done[step.id] ?? 0) < plan.length),
+    Object.entries(solved).some(
+      ([id, { plan }]) => plan && (done[id] ?? 0) > 0 && (done[id] ?? 0) < plan.length,
+    ),
   )
   $effect(() => holdWakeLock(active))
   onDestroy(() => holdWakeLock(false))
@@ -213,7 +221,8 @@
       >
         {#if step.kind === 'forge'}<ForgeStep
             {step}
-            {seed}
+            target={solved[step.id]!.target}
+            plan={solved[step.id]!.plan}
             done={done[step.id] ?? 0}
             onmark={(n) => (done[step.id] = n)}
           />{:else}<WeldStep {step} />{/if}
@@ -249,9 +258,9 @@
     {/each}
   </div>
 </article>
-{#if compact && plans.length}
+{#if compact && Object.keys(solved).length}
   <div class="compact" data-testid="card-compact" style:left="{box.left}px" style:width="{box.width}px">
-    <ChainCompact {view} {targets} {done} onmark={(id, n) => (done[id] = n)} />
+    <ChainCompact {view} {solved} {done} onmark={(id, n) => (done[id] = n)} />
   </div>
 {/if}
 

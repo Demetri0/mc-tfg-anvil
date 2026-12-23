@@ -2,16 +2,18 @@
   import type { StepView } from '../data/chain-view'
   import { nameIn } from '../data/schema'
   import { currentLocale } from '../i18n/locale'
+  import { anvilLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
   let { step }: { step: StepView } = $props()
   const { datasetState } = useStores()
-  const goal = $derived(datasetState.dataset?.welds.find((w) => w.id === step.id))
-  const anvil = $derived(datasetState.dataset?.anvils?.[String(goal?.tier)])
+  const anvil = $derived(
+    step.tier === undefined ? undefined : datasetState.dataset?.anvils?.[String(step.tier)],
+  )
 </script>
 
-<div class="weld" aria-label={m.chain_weld_step()}>
+<div class="weld" role="group" aria-label={m.chain_weld_step()}>
   <Icon index={step.icon} size={24} /><b class="name">{nameIn(step.name, currentLocale())}</b>
   {#if step.times > 1}<b class="times">×{step.times}</b>{/if}
   <span
@@ -21,18 +23,15 @@
       b: nameIn(step.inputs[1]!.name, currentLocale()),
     })}
   >
-    {#if goal}<span
+    {#if step.tier !== undefined}<span
         class="anvil"
         data-testid="weld-anvil"
         role="img"
-        aria-label={m.card_anvil_label({
-          anvil: anvil ? nameIn(anvil.name, currentLocale()) : '',
-          tier: goal.tier,
-        })}
+        aria-label={anvilLabel(step.tier, anvil && nameIn(anvil.name, currentLocale()))}
         title={anvil ? nameIn(anvil.name, currentLocale()) : undefined}
       >
         <Icon index={anvil?.icon} size={18} /><b aria-hidden="true">
-          {m.card_tier_plus({ tier: goal.tier })}
+          {m.card_tier_plus({ tier: step.tier })}
         </b>
       </span>{/if}
     {#each step.inputs as input, i (i)}{#if i}<span aria-hidden="true">+</span>{/if}<Icon

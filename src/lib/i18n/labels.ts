@@ -30,3 +30,7 @@ export const ruleOrderLabel: Record<RuleOrder, () => string> = {
   not_last: m.order_not_last,
   any: m.order_any,
 }
+
+/** The anvil a step needs, read out: "Needs an anvil of tier 3 or higher: Wrought Iron Anvil" (name when the data has it) */
+export const anvilLabel = (tier: number, anvil: string | undefined): string =>
+  anvil ? m.card_anvil_label({ anvil, tier }) : m.card_anvil_tier_label({ tier })
