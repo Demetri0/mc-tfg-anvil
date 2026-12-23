@@ -1,5 +1,5 @@
 /** Goal list entries for the picker (one group + metal) and for search (every item once, in all its metals). Pure. */
-import { matchDoc, type SearchDoc } from '../core/search'
+import { matchDoc, otherLayout, type SearchDoc } from '../core/search'
 import { favouriteGoals, selOf, goalsOf, groupMetals } from './select'
 import {
   GROUPS,
@@ -184,6 +184,18 @@ export function searchResults(
   query: string,
   browsedMetal: string | undefined,
   favourites: readonly string[] = [],
+): SearchResult[] {
+  const found = rankResults(entries, query, browsedMetal, favourites)
+  // nothing as typed: maybe it was typed on the other keyboard layout ("njgjh" is "топор")
+  const other = found.length ? null : otherLayout(query)
+  return other ? rankResults(entries, other, browsedMetal, favourites) : found
+}
+
+function rankResults(
+  entries: readonly SearchEntry[],
+  query: string,
+  browsedMetal: string | undefined,
+  favourites: readonly string[],
 ): SearchResult[] {
   const favouriteIds = new Set(favourites)
   const browsed = (o: SearchOption) => !!browsedMetal && o.goal.metal === browsedMetal

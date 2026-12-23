@@ -246,6 +246,16 @@ describe('one row per item', () => {
   })
 })
 
+test('no results: the advice fits search, which already covers every metal; the count counts items', async () => {
+  const { screen } = await renderSearch()
+  await screen.getByLabelText('Search recipes').fill('zzqqxx')
+  await expect
+    .element(screen.getByText('Nothing found. Check the spelling, or type the name as the game shows it.'))
+    .toBeVisible()
+  await screen.getByLabelText('Search recipes').fill('pickaxe')
+  await expect.element(screen.getByText('1 item found')).toBeVisible()
+})
+
 test('on a short phone screen result rows do not overlap', async () => {
   // Regression: in the height-limited panel every grid row shrank to its 52 px minimum, so a two-line subtitle was
   // drawn over the next row's title.

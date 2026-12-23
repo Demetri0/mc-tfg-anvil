@@ -114,3 +114,17 @@ describe('favourites rise among real matches, never above better ones', () => {
     )
   })
 })
+
+describe('the wrong keyboard layout', () => {
+  test('"njgjh" is топор typed on the English layout', () => {
+    expect(sel(top('njgjh'))).toBe('family:tfc_anvil_m_axe_head')
+  })
+
+  test('"сщззук фчу" is copper axe typed on the Russian layout', () => {
+    expect(top('сщззук фчу', 'en')).toBe('family:tfc_anvil_m_axe_head @ copper')
+  })
+
+  test('a query that finds something as typed is not converted', () => {
+    expect(sel(top('rod', 'en'))).toBe('family:tfc_anvil_m_rod')
+  })
+})

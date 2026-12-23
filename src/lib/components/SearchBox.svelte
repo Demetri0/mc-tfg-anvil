@@ -165,7 +165,7 @@
             {#if res.option.metalName}<span class="metal">{res.option.metalName}</span>{/if}
           </button>
         {:else}
-          <p class="note empty">{m.picker_empty()}</p>
+          <p class="note empty">{m.search_empty()}</p>
         {/each}
       </div>
     </div>

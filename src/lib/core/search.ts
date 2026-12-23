@@ -261,3 +261,19 @@ export function matchDoc(query: string, doc: SearchDoc): DocMatch {
 
   return { score: total, metal, strong }
 }
+
+const EN_KEYS = "`qwertyuiop[]asdfghjkl;'zxcvbnm,."
+const RU_KEYS = 'ёйцукенгшщзхъфывапролджэячсмитьбю'
+/**
+ * The query as if typed on the other keyboard layout, QWERTY ↔ ЙЦУКЕН: "njgjh" → "топор", "сщззук" → "copper".
+ * Only a query wholly in one layout's letters converts; otherwise null.
+ */
+export function otherLayout(query: string): string | null {
+  const q = query.toLowerCase()
+  const swap = (from: string, to: string) =>
+    [...q].every((c) => c === ' ' || from.includes(c))
+      ? [...q].map((c) => (c === ' ' ? c : to[from.indexOf(c)])).join('')
+      : null
+  const out = /[a-z]/.test(q) ? swap(EN_KEYS, RU_KEYS) : /[а-яё]/.test(q) ? swap(RU_KEYS, EN_KEYS) : null
+  return out && out !== q ? out : null
+}

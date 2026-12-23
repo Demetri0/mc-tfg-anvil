@@ -87,10 +87,10 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "Найден {count} рецепт",
-        "countPlural=few": "Найдено {count} рецепта",
-        "countPlural=many": "Найдено {count} рецептов",
-        "countPlural=*": "Найдено {count} рецепта"
+        "countPlural=one": "Найден {count} предмет",
+        "countPlural=few": "Найдено {count} предмета",
+        "countPlural=many": "Найдено {count} предметов",
+        "countPlural=*": "Найдено {count} предмета"
       }
     }
   ],
@@ -191,5 +191,6 @@
   "pack_latest": "{version} (latest)",
   "pack_upstream_newer": "Вышла TerraFirmaGreg-Modern {version}, её рецептов здесь пока нет.",
   "github_star": "Star",
-  "github_star_label": "Поставить звезду проекту на GitHub"
+  "github_star_label": "Поставить звезду проекту на GitHub",
+  "search_empty": "Ничего не нашлось. Проверьте написание или введите название, как в игре."
 }

@@ -87,8 +87,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} recipe found",
-        "countPlural=*": "{count} recipes found"
+        "countPlural=one": "{count} item found",
+        "countPlural=*": "{count} items found"
       }
     }
   ],
@@ -184,5 +184,6 @@
   "pack_latest": "{version} (latest)",
   "pack_upstream_newer": "TerraFirmaGreg-Modern {version} is out; its recipes are not here yet.",
   "github_star": "Star",
-  "github_star_label": "Star this project on GitHub"
+  "github_star_label": "Star this project on GitHub",
+  "search_empty": "Nothing found. Check the spelling, or type the name as the game shows it."
 }
