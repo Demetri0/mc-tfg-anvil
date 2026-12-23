@@ -8700,83 +8700,11 @@
    "tier": 1
   },
   {
-   "icon": 5,
-   "key": "zinc",
+   "icon": 356,
+   "key": "aluminium_silicate",
    "name": {
-    "en": "Zinc",
-    "ru": "Цинк"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 75,
-   "key": "gold",
-   "name": {
-    "en": "Gold",
-    "ru": "Золото"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 95,
-   "key": "tin",
-   "name": {
-    "en": "Tin",
-    "ru": "Олово"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 81,
-   "key": "lead",
-   "name": {
-    "en": "Lead",
-    "ru": "Свинец"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 71,
-   "key": "cupronickel",
-   "name": {
-    "en": "Cupronickel",
-    "ru": "Мельхиор"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 90,
-   "key": "silver",
-   "name": {
-    "en": "Silver",
-    "ru": "Серебро"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 73,
-   "key": "electrum",
-   "name": {
-    "en": "Electrum",
-    "ru": "Электрум"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 88,
-   "key": "rose_gold",
-   "name": {
-    "en": "Rose Gold",
-    "ru": "Розовое золото"
-   },
-   "tier": 1
-  },
-  {
-   "icon": 93,
-   "key": "sterling_silver",
-   "name": {
-    "en": "Sterling Silver",
-    "ru": "Стерлинговое серебро"
+    "en": "Aluminium Silicate",
+    "ru": "Алюмосиликат"
    },
    "tier": 1
   },
@@ -8790,6 +8718,42 @@
    "tier": 1
   },
   {
+   "icon": 71,
+   "key": "cupronickel",
+   "name": {
+    "en": "Cupronickel",
+    "ru": "Мельхиор"
+   },
+   "tier": 1
+  },
+  {
+   "icon": 73,
+   "key": "electrum",
+   "name": {
+    "en": "Electrum",
+    "ru": "Электрум"
+   },
+   "tier": 1
+  },
+  {
+   "icon": 75,
+   "key": "gold",
+   "name": {
+    "en": "Gold",
+    "ru": "Золото"
+   },
+   "tier": 1
+  },
+  {
+   "icon": 81,
+   "key": "lead",
+   "name": {
+    "en": "Lead",
+    "ru": "Свинец"
+   },
+   "tier": 1
+  },
+  {
    "icon": 375,
    "key": "nickel",
    "name": {
@@ -8799,11 +8763,47 @@
    "tier": 1
   },
   {
-   "icon": 356,
-   "key": "aluminium_silicate",
+   "icon": 88,
+   "key": "rose_gold",
    "name": {
-    "en": "Aluminium Silicate",
-    "ru": "Алюмосиликат"
+    "en": "Rose Gold",
+    "ru": "Розовое золото"
+   },
+   "tier": 1
+  },
+  {
+   "icon": 90,
+   "key": "silver",
+   "name": {
+    "en": "Silver",
+    "ru": "Серебро"
+   },
+   "tier": 1
+  },
+  {
+   "icon": 93,
+   "key": "sterling_silver",
+   "name": {
+    "en": "Sterling Silver",
+    "ru": "Стерлинговое серебро"
+   },
+   "tier": 1
+  },
+  {
+   "icon": 95,
+   "key": "tin",
+   "name": {
+    "en": "Tin",
+    "ru": "Олово"
+   },
+   "tier": 1
+  },
+  {
+   "icon": 5,
+   "key": "zinc",
+   "name": {
+    "en": "Zinc",
+    "ru": "Цинк"
    },
    "tier": 1
   },
@@ -8886,20 +8886,11 @@
    "tier": 3
   },
   {
-   "icon": 3,
-   "key": "tin_alloy",
+   "icon": 220,
+   "key": "cobalt",
    "name": {
-    "en": "Tin Alloy",
-    "ru": "Оловянный сплав"
-   },
-   "tier": 3
-  },
-  {
-   "icon": 77,
-   "key": "invar",
-   "name": {
-    "en": "Invar",
-    "ru": "Инвар"
+    "en": "Cobalt",
+    "ru": "Кобальт"
    },
    "tier": 3
   },
@@ -8913,11 +8904,20 @@
    "tier": 3
   },
   {
-   "icon": 220,
-   "key": "cobalt",
+   "icon": 77,
+   "key": "invar",
    "name": {
-    "en": "Cobalt",
-    "ru": "Кобальт"
+    "en": "Invar",
+    "ru": "Инвар"
+   },
+   "tier": 3
+  },
+  {
+   "icon": 3,
+   "key": "tin_alloy",
+   "name": {
+    "en": "Tin Alloy",
+    "ru": "Оловянный сплав"
    },
    "tier": 3
   },

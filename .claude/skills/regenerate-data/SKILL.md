@@ -26,6 +26,17 @@ Pick the line whose version is the `--pack-version` you build; the instance path
 the generator cannot work without it. A generator change touches every bundled version: rebuild each one from its
 own instance and check each (step 3).
 
+For a new version, back its export up into the repository's git-ignored `exports/<version>/` (the export takes a
+game run to make again):
+
+```bash
+mkdir -p exports/<version> && cp -a "$I/local/kubejs/export" "$I/../instance.cfg" "$I/options.txt" exports/<version>/
+```
+
+`exports/` holds only the export: the generator still needs the instance's mods, kubejs scripts and resource packs.
+If an instance is lost, install that pack version again and copy `exports/<version>/export` back to
+`minecraft/local/kubejs/export`.
+
 ## 2. Run
 
 Keep the old dataset to compare against, then run the generator **in the background** (`run_in_background`): a

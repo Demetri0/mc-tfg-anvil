@@ -61,6 +61,7 @@ messages/            UI translations (Paraglide), one JSON file per locale
 public/data/<ver>/   generated dataset.json + icons.png (items and step icons, 32 px cells), committed, one folder
                      per bundled pack version
 tools/datagen/       Python generator of public/data from a TFG instance
+exports/<ver>/       git-ignored local backup of each bundled version's `/kubejs export` (+ instance.cfg, options.txt)
 tools/java-oracle/   Java program that produced the target fixtures from the game's own code
 tests/unit/          Vitest in Node: pure logic (core, data, share links); no DOM
 tests/browser/       Vitest Browser Mode in real Chromium and Firefox: components (ui/), storage, theme, locale, wake lock;
@@ -98,7 +99,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 - **Regenerate data for a pack version:**
   `python3 tools/datagen/generate.py --instance <prism instance>/minecraft --pack-version <version>`.
   The instance needs a fresh `/kubejs export` (in game) and must be of that pack version: keep the old version's
-  instance while its data is bundled. Then add the version to the front of `BUNDLED_PACK_VERSIONS` in
+  instance while its data is bundled, and copy its export to `exports/<version>/` (git-ignored backup). Then add the version to the front of `BUNDLED_PACK_VERSIONS` in
   `src/lib/data/registry.ts` and run `npm run verify`. A generator change is rebuilt and checked for every bundled
   version (`.claude/skills/regenerate-data/SKILL.md`).
   When regenerating a version that is already bundled (a generator fix), pass `--generated-at` with the current
@@ -122,7 +123,8 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 - **The GitHub star button** (`github-buttons`, at its original size) sits in the header on screens 600 px and wider
   and in the menu; it draws itself in the page's theme and fetches the count from GitHub on its own.
 - **Favourites can be grouped by metal** (a switch on the Favourites page, default on) under its own localStorage key `mc-tfg-anvil:fav-grouped`, outside `StoredState` (`src/lib/prefs.ts`).
-- **The metal menu has a Main / All switch** (default Main) under its own localStorage key `mc-tfg-anvil:metals-main`, outside `StoredState`. Main lists the pack's main progression metals, marked `main` in the dataset from `tools/datagen/overrides/progression.json`; the open metal stays listed. Search, links and favourites reach every metal. A metal's tier is the anvil most of its forging recipes need (welds do not count), and metals are ordered by tier, then main metals in progression order.
+- **The metal menu has a Main / All switch** (default Main) under its own localStorage key `mc-tfg-anvil:metals-main`, outside `StoredState`. Main lists the pack's main progression metals, marked `main` in the dataset from `tools/datagen/overrides/progression.json`; the open metal stays listed. Search, links and favourites reach every metal. A metal's tier is the anvil most of its forging recipes need (welds do not count), and metals are ordered by tier, then main metals in progression order, then the rest by English name: fixed facts
+  only, so a pack version that adds recipes does not reorder the menu.
 - **A metal page starts with "Making the metal"** (under Favourites): the steps that make that metal's ingot, found from data (`makingGoals`). A plate forged from a double ingot shows a fixed hint that machines make plates from fewer ingots (`chain_plate_hint`).
 - **A metal page shows only its own items.** A family recipe is looked up in the open metal; a recipe outside a
   family (the red steel bucket, the paper) shows only on its own page and in Favourites. Elsewhere an alert says

@@ -544,7 +544,8 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
                 break
         metals.append(e)
     rank = lambda k: progression.index(k) if k in progression else len(progression)
-    metals.sort(key=lambda x: (x['tier'], rank(x['key']), -used[x['key']], x['name']['en']))
+    # fixed facts only (tier, the progression list, the name), so a pack version that adds recipes keeps the order
+    metals.sort(key=lambda x: (x['tier'], rank(x['key']), x['name']['en'].casefold()))
     for first, then in METAL_RIGHT_BEFORE.items():
         keys = [x['key'] for x in metals]
         if first in keys and then in keys:

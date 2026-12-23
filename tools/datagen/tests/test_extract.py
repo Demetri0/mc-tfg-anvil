@@ -127,6 +127,17 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual([m['key'] for m in d['metals'] if m.get('main')], ['bronze', 'black_bronze'])
         self.assertNotIn('main', d['metals'][2])
 
+    def test_other_metals_inside_a_tier_are_in_name_order_not_by_recipe_count(self):
+        # Regression: they were ordered by how many recipes they have, so a pack version that added recipes
+        # (foil, 0.13.21) reshuffled the metal menu.
+        mats = {**MATERIALS, 'zinc': {'c': 3}, 'lead': {'c': 4}}
+        d = self.tier_data({'tfc:anvil/zinc_a': ('tfc:metal/ingot/zinc', 1),
+                            'tfc:anvil/zinc_b': ('tfc:metal/ingot/zinc', 1),
+                            'tfc:anvil/zinc_c': ('tfc:metal/ingot/zinc', 1),
+                            'tfc:anvil/lead_a': ('tfc:metal/ingot/lead', 1)}, mats)
+        names = [m['name']['en'] for m in d['metals']]
+        self.assertEqual(names, sorted(names), names)
+
     def test_iron_comes_right_before_wrought_iron(self):
         mats = {**MATERIALS, 'iron': {'c': 3}, 'wrought_iron': {'c': 4}, 'steel': {'c': 5}}
         mk = lambda rid, item, tier: (rid, {'type': 'tfc:anvil', 'input': {'item': item}, 'result': {'item': 'x:y'},

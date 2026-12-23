@@ -7,3 +7,4 @@ src/lib/paraglide/
 project.inlang/cache/
 __pycache__/
 *.pyc
+/exports/
