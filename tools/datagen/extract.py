@@ -7,18 +7,14 @@ import json
 import os
 import re
 
-KINDS = {  # input tag kind -> (English noun, Russian noun)
-    'ingot': ('Ingot', 'слиток'), 'double_ingot': ('Double Ingot', 'двойной слиток'),
-    'sheet': ('Plate', 'пластина'), 'double_sheet': ('Double Plate', 'двойная пластина'),
-    'rod': ('Rod', 'стержень'), 'long_rod': ('Long Rod', 'длинный стержень'),
-    'block': ('Block', 'блок'), 'nugget': ('Nugget', 'самородок'),
-}
+# input tag kind -> English noun; other languages name them in overrides/names.<locale>.json as "kind:<kind>"
+KINDS = {'ingot': 'Ingot', 'double_ingot': 'Double Ingot', 'sheet': 'Plate', 'double_sheet': 'Double Plate',
+         'rod': 'Rod', 'long_rod': 'Long Rod', 'block': 'Block', 'nugget': 'Nugget'}
 TAG_KINDS = {'ingots': 'ingot', 'double_ingots': 'double_ingot', 'plates': 'sheet', 'sheets': 'sheet',
              'double_plates': 'double_sheet', 'double_sheets': 'double_sheet', 'rods': 'rod', 'long_rods': 'long_rod',
              'storage_blocks': 'block', 'nuggets': 'nugget'}
 GROUP_TOOL = re.compile(r'(head|blade|tip|tong_part|fish_hook|horseshoe)')
 GROUP_ARMOR = re.compile(r'(unfinished_(helmet|chestplate|greaves|boots)|shield)$|/(helmet|chestplate|greaves|boots)/[^/]+$')
-EN_FAMILY_OVERRIDE = {'tfc:anvil/{m}_ingot': 'Ingot from High Carbon Steel'}
 REPRESENTATIVE_METALS = ['wrought_iron', 'copper', 'bronze', 'steel']
 # Metals that must sit right before another in the browse list (iron leads to wrought iron in TFC).
 METAL_RIGHT_BEFORE = {'iron': 'wrought_iron'}
@@ -324,8 +320,9 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
                 kind, mt = TAG_KINDS[m.group(1)], m.group(2)
                 # the game's own Russian pattern for material items: "Медь (Двойной слиток)"
                 ru_m = capital(metal_ru(mt) or names.material(mt, 'en'))
-                return '#' + i['tag'], localized(f'{names.material(mt, "en")} {KINDS[kind][0]}',
-                                                 f'{ru_m} ({capital(KINDS[kind][1])})')
+                kru = ov['ru'].get(f'kind:{kind}')
+                return '#' + i['tag'], localized(f'{names.material(mt, "en")} {KINDS[kind]}',
+                                                 f'{ru_m} ({capital(kru)})' if kru else None)
             return '#' + i['tag'], {'en': '#' + i['tag']}
         item = i.get('item', '?')
         return item, localized(item_name(item, 'en'), item_name(item, 'ru'))
@@ -335,6 +332,9 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         i = j['input']
         return ((tags or {}).get(i['tag']) or [None])[0] if 'tag' in i else i.get('item')
 
+    def kind_name(k):
+        return localized(KINDS[k], ov['ru'].get(f'kind:{k}'))
+
     def input_kind(j):
         """The input's form (Ingot, Double Ingot, Plate, Rod...) when it is a metal material item."""
         i = j['input']
@@ -342,13 +342,13 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
             m = re.match(r'^forge:([a-z_]+)/', i['tag'])
             if m and m.group(1) in TAG_KINDS:
                 k = TAG_KINDS[m.group(1)]
-                return localized(KINDS[k][0], KINDS[k][1])
+                return kind_name(k)
         item = input_item(j) or ''
         for rx, kind in ITEM_KINDS:
             m = re.match(rx, item)
             if m:
                 k = kind or m.group(1)
-                return localized(KINDS[k][0], KINDS[k][1])
+                return kind_name(k)
         return None
 
     def input_metal(j):
@@ -413,7 +413,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         rep_name = item_name(recipes[mm[rep]]['result']['item'], 'en')
         mn = names.material(rep, 'en')
         generic = rep_name.replace(mn, '').replace('  ', ' ').strip() if mn in rep_name else rep_name
-        en = ov['en'].get(f'family:{key}') or EN_FAMILY_OVERRIDE.get(tmpl, generic)
+        en = ov['en'].get(f'family:{key}') or generic
         path = tmpl.split(':', 1)[1]
         group = 'armor' if GROUP_ARMOR.search(path) else 'tool' if GROUP_TOOL.search(path) else 'part'
         out_families.append({'key': key, 'name': localized(en, ov['ru'].get(f'family:{key}')), 'group': group})
@@ -479,7 +479,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
             e['icon'] = icon
         form = items.form(item)
         if form:
-            e['kind'] = localized(*KINDS[form])
+            e['kind'] = kind_name(form)
         return e
 
     out_welds = []
@@ -552,7 +552,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
             e['metal'] = mt
         if form:
             e['form'] = form
-            e['kind'] = localized(*KINDS[form])
+            e['kind'] = kind_name(form)
         out_items[item] = e
     return {'schema': 2, 'packVersion': pack_version, 'generatedAt': generated_at, 'steps': {},
             'metals': metals, 'families': out_families, 'recipes': out_recipes,

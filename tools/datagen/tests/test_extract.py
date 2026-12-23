@@ -18,10 +18,14 @@ EN = {
 RU = {'item.afc.tree_tap': 'Кран', 'material.gtceu.copper': 'Медь', 'material.gtceu.bronze': 'Бронза'}
 
 
+KIND_RU = {'kind:ingot': 'слиток'}  # what overrides/names.ru.json gives the fixture's forms
+
+
 def build(overrides=None, ru=None):
+    overrides = {**(overrides or {}), 'ru': {**KIND_RU, **(overrides or {}).get('ru', {})}}
     recipes = X.load_anvil_recipes(EXPORT)
     names = X.Names(EN, ru if ru is not None else RU, MATERIALS)
-    return X.build_dataset(recipes, names, MATERIALS, lambda item: 0, overrides or {}, pack_version='0.13.19',
+    return X.build_dataset(recipes, names, MATERIALS, lambda item: 0, overrides, pack_version='0.13.19',
                            generated_at='2026-12-02T00:00:00Z', tags=X.load_item_tags(EXPORT))
 
 
@@ -253,7 +257,9 @@ class ChainDataTests(unittest.TestCase):
         }
         tags = {'forge:sheets/wrought_iron': ['tfc:metal/sheet/wrought_iron', 'gtceu:wrought_iron_plate']}
         welds = X.load_weld_recipes(EXPORT)
-        return X.build_dataset(recipes, X.Names({}, {}, mats), mats, icon, {}, 'test', 'x', tags=tags, welds=welds)
+        overrides = {'ru': {'kind:sheet': 'пластина'}}
+        return X.build_dataset(recipes, X.Names({}, {}, mats), mats, icon, overrides, 'test', 'x', tags=tags,
+                               welds=welds)
 
     def test_weld_recipes_loaded(self):
         welds = X.load_weld_recipes(EXPORT)
@@ -342,12 +348,12 @@ class ChainDataTests(unittest.TestCase):
         ingot = d['items']['tfc:metal/ingot/wrought_iron']
         self.assertEqual((ingot['metal'], ingot['form']), ('wrought_iron', 'ingot'))
         self.assertEqual(d['items']['gtceu:wrought_iron_plate']['kind'],
-                         {'en': 'Plate', 'ru': X.capital(X.KINDS['sheet'][1])})
+                         {'en': 'Plate', 'ru': 'Пластина'})
 
     def test_welds_in_dataset(self):
         w = self.chain_data()['welds'][0]
         plate = {'item': 'gtceu:wrought_iron_plate', 'name': {'en': 'Wrought Iron Plate'},
-                 'icon': 7, 'kind': X.localized(*X.KINDS['sheet'])}
+                 'icon': 7, 'kind': {'en': 'Plate', 'ru': 'Пластина'}}
         self.assertEqual(w, {'id': 'tfc:welding/wrought_iron_doubleplate', 'inputs': [plate, plate],
                             'output': {'item': 'gtceu:double_wrought_iron_plate',
                                        'name': {'en': 'Double Wrought Iron Plate'}, 'count': 1, 'icon': 7},

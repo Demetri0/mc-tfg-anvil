@@ -1,4 +1,12 @@
 {
+  "kind:ingot": "слиток",
+  "kind:double_ingot": "двойной слиток",
+  "kind:sheet": "пластина",
+  "kind:double_sheet": "двойная пластина",
+  "kind:rod": "стержень",
+  "kind:long_rod": "длинный стержень",
+  "kind:block": "блок",
+  "kind:nugget": "самородок",
   "family:createdeco_anvil_m_trapdoor": "люк (Create Deco)",
   "family:rnr_anvil_m_mattock_head": "кирка-мотыга",
   "family:sns_anvil_metal_horseshoe_m": "подкова",
