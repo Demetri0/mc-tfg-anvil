@@ -62,6 +62,14 @@ e2e/                 Playwright tests
 legacy/              the original single-page artifact and scratch scripts; read-only reference
 ```
 
+## Skills
+
+Project skills in `.claude/skills/`, for the work that keeps coming back:
+
+- `release`: ship to the live site (every push to `main` deploys): version, CHANGELOG, tag, the deploy.
+- `regenerate-data`: rebuild `public/data` from the game instance and check the result.
+- `visual-check`: screenshot the built app in Russian and dark theme, on desktop and phone.
+
 ## Rules
 
 1. **No hardcoded UI strings.** Every text a user sees comes from `m.*()` (Paraglide). Add the key to both `messages/en.json` and `messages/ru.json`. English is the base locale.
