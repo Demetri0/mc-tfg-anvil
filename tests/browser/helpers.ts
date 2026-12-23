@@ -68,3 +68,16 @@ export async function renderWith<P extends Record<string, unknown>>(
   } as never)
   return { ...screen, stores }
 }
+
+/**
+ * Counts new history entries from now on: pushState calls plus hash navigations (each fires hashchange; replaceState
+ * fires nothing). history.length cannot be used: Chromium caps it at 50, and test files share one window.
+ */
+export function countHistoryEntries(): () => number {
+  const push = vi.spyOn(history, 'pushState')
+  let hashes = 0
+  const onHash = () => hashes++
+  window.addEventListener('hashchange', onHash)
+  onTestFinished(() => window.removeEventListener('hashchange', onHash))
+  return () => push.mock.calls.length + hashes
+}

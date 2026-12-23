@@ -2,7 +2,7 @@ import { page } from 'vitest/browser'
 import { chainDataset } from '../../fixtures/datasets'
 import { DatasetSchema, nameIn } from '../../../src/lib/data/schema'
 import { m } from '../../../src/lib/paraglide/messages.js'
-import { renderApp } from '../helpers'
+import { renderApp, countHistoryEntries } from '../helpers'
 
 const raw = await (await fetch(`${import.meta.env.BASE_URL}data/0.13.19/dataset.json`)).json()
 const dataset = () => DatasetSchema.parse(raw)
@@ -27,13 +27,13 @@ test('base material opens its producer with the shown count and default route', 
   await expect.element(button).toBeInTheDocument()
   expect(button.element().textContent).toContain('6')
   expect(button.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
-  const before = history.length
+  const entries = countHistoryEntries()
   await button.click()
   await expect.poll(() => location.hash).toContain('tfc:anvil/wrought_iron_from_bloom')
   await expect.poll(() => app.stores.appState.chain.quantity).toBe(6)
   expect(location.hash).toContain('n=6')
   expect(location.hash).not.toContain('via=')
-  expect(history.length).toBe(before + 1)
+  expect(entries()).toBe(1)
   const need = app.getByTestId('chain-need').element()
   expect(need.querySelector('button')).toBeNull()
   expect(need.textContent).toContain('Bloom')

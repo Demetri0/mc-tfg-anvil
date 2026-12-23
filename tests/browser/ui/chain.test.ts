@@ -1,7 +1,7 @@
 import { page, userEvent } from 'vitest/browser'
 import { computeTarget } from '../../../src/lib/core/target'
 import { chainDataset } from '../../fixtures/datasets'
-import { renderApp } from '../helpers'
+import { renderApp, countHistoryEntries } from '../helpers'
 
 const open = (goal = 'tfc:anvil/wrought_iron_shield', dataset = chainDataset(), locale: 'en' | 'ru' = 'en') =>
   renderApp({ dataset, hash: `#/r/${goal}?seed=12345`, locale })
@@ -164,13 +164,13 @@ test('sibling keeps twenty bolts in one history entry', async () => {
   })
   await expect.element(app.getByTestId('chain')).toBeInTheDocument()
   await expect.poll(() => location.hash).toContain('n=20')
-  const before = history.length
+  const entries = countHistoryEntries()
   await app.getByRole('button', { name: /^Wrought Iron Ingot.*from Wrought Iron Ingot/ }).click()
   await expect.poll(() => location.hash).toContain('bolt_from_ingot')
   expect(app.stores.appState.chain.quantity).toBe(20)
   await expect.element(app.getByRole('button', { name: 'Quantity', exact: true })).toHaveTextContent('20')
   expect(location.hash).toContain('n=20')
-  expect(history.length).toBe(before + 1)
+  expect(entries()).toBe(1)
 })
 
 test('quantity keyboard changes preserve focus and details and clear marks', async () => {
