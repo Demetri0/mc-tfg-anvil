@@ -1,34 +1,9 @@
 # Ideas
 
-Built ideas are recorded below; new ideas get a design and a plan before implementation.
+Open ideas, not built yet. Built features are in `CHANGELOG.md`; their designs in `docs/superpowers/specs/`.
+An idea gets a design and a plan before implementation.
 
-## 1. Recipe chains: from the ingot to the item
-
-**Built (2026-12-08):** the full crafting chain replaces the earlier-stage rows. See
-[the design](superpowers/specs/2026-12-08-crafting-chains-design.md).
-
-- Forging and welding steps stay expanded in working order, each forging with its own target and hit plan.
-- The goal can be a forged item or a weld result. Quantities update runs, base materials, welds, flux and spares.
-- Intermediate producer variants reshape the route; sibling recipes open as separate goals.
-- Quantity and variants are shareable in the address. Optional hit marks never advance the chain automatically.
-
-Remaining open points:
-
-- The card and compact view use the existing PlanChips chips; compact chips are tappable and share full-card marks (owner’s decision, 2026-12-08).
-- Better Russian names for weld inputs and intermediate items remain a separate data task.
-- Casting, alloying, bloomery costs and machine alternatives are outside the current chain graph.
-- Reusing one chain's spares in another chain is not implemented.
-
-## 2. Favourites / bookmarks
-
-**Built (2026-12-13):** concrete recipe and weld goals can be starred in the chain card header. See
-[the design](superpowers/specs/2026-12-13-favourites-design.md).
-
-- Favourites appear in empty search, first in matching search results, on their own page and above the metal and Other lists.
-- List rows carry a ★ marker; the toggle lives only in the card header.
-- Goal ids are global, shared between tabs and stored in the version 2 localStorage document; missing ids are kept but hidden.
-
-## 3. "I slipped": recover after a wrong hit
+## "I slipped": recover after a wrong hit
 
 A mis-tap on the anvil leaves the plan wrong and the player unsure how to get back. A "Made a mistake"
 button lets them say where the piece is now, then plans from there:
@@ -46,3 +21,18 @@ Open questions:
 - The game shows the work as a pointer, not a number: entering the hits is likely the main path, and
   the number field the shortcut.
 - A plan that leaves 0…150 is impossible: say so instead of offering one.
+
+## Switching metal by item, not by recipe family
+
+Switching metal keeps the recipe family. When the new metal has no such family but makes the same form of
+itself by another recipe (the steel ingot from high carbon steel → the wrought iron ingot from a bloom), open
+that recipe when it is the only one, instead of the "not made here" alert.
+
+## Smaller ones
+
+- A clearer weld step: which two inputs go in, and that it needs flux.
+- A chain with several goals at once (a set of armour, a tool kit), sharing materials.
+- Reusing one chain's spares in another.
+- Casting, alloying, bloomery costs and machine alternatives in the chain graph.
+- Long card titles break mid-word on a phone ("Пластин / а"): hyphenation or a smaller font.
+- Check every metal's data for the kind of errors already found (wrong icons, merged items, wrong tiers).

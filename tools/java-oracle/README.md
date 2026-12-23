@@ -14,6 +14,6 @@ The method names are SRG names (`m_188582_` = `forkPositional`, `m_214111_` = `f
    `javac -cp <client-srg.jar> T.java`
 2. Run once per seed with the recipe ids, one per argument:
    `java -cp <client-srg.jar>:. T <seed> <id1> <id2> ... > ../../tests/fixtures/targets/seed_<seed>.txt`
-3. Run `npm test`. `tests/core/target.test.ts` checks every line.
+3. Run `npm test`. `tests/unit/core/target.test.ts` checks every line.
 
 Regenerate after a Minecraft or TFC update to catch any change in the formula.

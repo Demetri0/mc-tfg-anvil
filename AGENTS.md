@@ -80,11 +80,13 @@ legacy/              the original single-page artifact and scratch scripts; read
 - **Regenerate data for a pack version:**
   `python3 tools/datagen/generate.py --instance <prism instance>/minecraft --pack-version <version>`.
   The instance needs a fresh `/kubejs export` (in game). Then add the version to `BUNDLED_PACK_VERSIONS` in `src/lib/data/registry.ts` and run `npm run verify`.
+  When regenerating a version that is already bundled (a generator fix), pass `--generated-at` with the current
+  `generatedAt` from its `dataset.json`, so the diff shows only what the fix changed. A full run takes a few minutes.
+  Every icon is drawn from the canonical item the dataset names (TFG replaces many TFC items with GT ones), so an
+  item has one icon everywhere.
 - **Fix a name:** add `"family:<family key>"`, `"recipe:<recipe id>"`, `"metal:<metal key>"` or `"item:<item id>"` (anvil names) with the name to `tools/datagen/overrides/names.<locale>.json` and regenerate. Family keys are in `dataset.json`.
-- **Release (every deploy to `main`):** raise `version` in `package.json` and `package-lock.json` (a feature
-  raises the minor number, a fix the patch number), add a section to `CHANGELOG.md` written for people using the
-  calculator, commit, then tag that commit `v<version>` (annotated) and push the tag with the branch. The footer
-  shows the version. The full procedure is the `release` skill in `.claude/skills/release/SKILL.md`.
+- **Release:** every push to `main` deploys, so every push is a release with a version, a `CHANGELOG.md`
+  section and an annotated `v<version>` tag. Follow `.claude/skills/release/SKILL.md`.
 - **Check the target formula against a new game version:** see `tools/java-oracle/README.md`.
 
 ## Behaviour worth knowing
@@ -93,6 +95,11 @@ legacy/              the original single-page artifact and scratch scripts; read
 - **Favourites** store concrete recipe or weld goal ids in `StoredState.favourites` (version 2). They are global, shared between tabs; ids missing from the current dataset are kept but hidden. Toggle a favourite only in the chain card header.
 - **The metal menu has a Main / All switch** (default Main) under its own localStorage key `mc-tfg-anvil:metals-main`, outside `StoredState`. Main lists the pack's main progression metals, marked `main` in the dataset from `tools/datagen/overrides/progression.json`; the open metal stays listed. Search, links and favourites reach every metal. A metal's tier is the anvil most of its forging recipes need (welds do not count), and metals are ordered by tier, then main metals in progression order.
 - **A metal page starts with "Making the metal"** (under Favourites): the steps that make that metal's ingot, found from data (`makingGoals`). A plate forged from a double ingot shows a fixed hint that machines make plates from fewer ingots (`chain_plate_hint`).
+- **A metal page shows only its own items.** A family recipe is looked up in the open metal; a recipe outside a
+  family (the red steel bucket, the paper) shows only on its own page and in Favourites. Elsewhere an alert says
+  that the metal does not make it, or which metal does; the address keeps the choice, so its page brings it back.
+- **The chain card is titled by the item it makes** (the output name, as in Favourites and the tab title), not
+  by the family's metal-less name; the metal shows under the title only when the title does not name it.
 - **The menu is a modal:** focus moves in, Tab stays inside, the page behind is `inert`, Ctrl+K is ignored while it is open.
 - **The address is the screen's state** (`docs/superpowers/specs/2026-12-05-address-is-the-state-design.md`): `#/r/<recipe id>?seed=…[&rules=…][&at=<metal>|other|fav][&n=<quantity>][&via=<producer ids>]`, `#/m/<metal>?seed=…[&item=<family>]`, `#/other?seed=…`, `#/fav?seed=…`. Every change is a history entry (`pushState`), so Back and Forward undo and redo; `App.svelte` applies the address on load and on `hashchange`, `src/lib/state/links.ts` converts both ways. Storage only remembers where the user stopped, for an address without a seed or page. A seed in the address that the library has becomes the active one (`AppState.openSeed`); any other is temporary, never added to the library unless the user presses "Save to library" in the menu.
 - **The chain card shows every step** in working order, including welds, with a separate target and hit plan for each forging. The quantity stepper updates runs, materials and spares. Intermediate variants change the route; a goal sibling opens a new goal. `n` is the goal output quantity (1…999, omitted at 1); `via` is a comma-separated list of non-default producer ids. Both live only in runtime state and the address, never storage. Hit marks stay in tab memory and clear when seed, goal, quantity or variants change. The existing PlanChips chips are used in the card and compact view; compact chips are tappable and share marks (owner’s decision, 2026-12-08).

@@ -10,7 +10,12 @@ Live site: **https://demetri0.github.io/mc-tfg-anvil/** · recipe data: TerraFir
 
 - Search any recipe from anywhere with **Ctrl+K** (⌘K on a Mac), by item and metal: "copper axe", "медный топор".
 - The address always holds the chosen recipe and seed: copy it to share exactly what you see. Opening a link does not touch your seed library; save the link's seed from the menu if you want to keep it.
+- The whole crafting chain to an item, welds included, with a target and a hit plan for every forging and a
+  quantity stepper.
+- Favourites, a Main / All metal list in progression order, and the steps that make each metal first on its page.
 - Light, dark or automatic theme; Russian names come with the English ones in brackets.
+
+What changed in each release: `CHANGELOG.md`.
 
 Unofficial fan project; see `NOTICE.md` for asset credits.
 
