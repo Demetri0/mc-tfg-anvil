@@ -5,6 +5,17 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.7.0] - 2026-12-24
+
+### Added
+
+- Recipe data for TerraFirmaGreg-Modern 0.13.21: foil from a plate or an ingot for every metal, the fluid cell, the
+  small wrought iron spring.
+- Both 0.13.21 and 0.13.19 are available: the newest opens by default, an older one can be picked in the menu.
+  "(latest)" marks the newest when the pack's releases on GitHub confirm it; a newer pack release shows a note.
+- The header shows the pack version of the loaded data.
+- A GitHub star button in the header (wide screens) and in the menu.
+
 ## [0.6.3] - 2026-12-24
 
 ### Fixed
@@ -126,6 +137,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.7.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.0...v0.6.1
