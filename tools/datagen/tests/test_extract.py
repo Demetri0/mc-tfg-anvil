@@ -288,6 +288,34 @@ class ChainDataTests(unittest.TestCase):
         self.assertEqual(items.metal(s), 'silver')
         self.assertEqual(items.form(s), 'long_rod')
 
+    def test_an_item_has_one_icon_drawn_from_the_item_the_dataset_names(self):
+        # Regression: icons were drawn from the raw id (a tag's first member, the TFC ingot) while the dataset
+        # names the canonical GT item, so steel showed two ingot icons and the metal menu a third one.
+        tfc, gt = 'tfc:metal/ingot/steel', 'gtceu:steel_ingot'
+        tags = {'forge:ingots/steel': [tfc, gt]}
+        mats = {**MATERIALS, 'steel': {'c': 5}}
+        mk = lambda i: {'type': 'tfc:anvil', 'input': i, 'result': {'item': 'x:y'}, 'tier': 4, 'rules': []}
+        recipes = {'tfc:anvil/steel_a': mk({'tag': 'forge:ingots/steel'}), 'tfc:anvil/steel_b': mk({'item': tfc}),
+                   'tfc:anvil/steel_c': mk({'item': gt})}
+        drawn = []
+        icon = lambda item: drawn.append(item) or {tfc: 1, gt: 2}.get(item)
+        d = X.build_dataset(recipes, X.Names(EN, RU, mats), mats, icon, {}, '0.13.19', 'x', tags=tags)
+        self.assertNotIn(tfc, drawn)
+        self.assertEqual({r['input']['icon'] for r in d['recipes']}, {2})
+        self.assertEqual(d['items'][gt]['icon'], 2)
+        self.assertEqual(next(m for m in d['metals'] if m['key'] == 'steel')['icon'], 2)
+
+    def test_a_metal_icon_is_its_ingot_even_without_a_tfc_one(self):
+        # Regression: the metal menu tried tfc:metal/ingot/<metal> first, a texture that exists for no item
+        b = 'tfg:boron_carbide_ingot'
+        mats = {**MATERIALS, 'boron_carbide': {'c': 8}}
+        recipes = {'tfg:anvil/bc': {'type': 'tfc:anvil', 'input': {'tag': 'forge:ingots/boron_carbide'},
+                                    'result': {'item': 'x:y'}, 'tier': 6, 'rules': []}}
+        icon = lambda item: {b: 7}.get(item, 9)
+        d = X.build_dataset(recipes, X.Names(EN, RU, mats), mats, icon, {}, '0.13.19', 'x',
+                            tags={'forge:ingots/boron_carbide': [b]})
+        self.assertEqual(next(m for m in d['metals'] if m['key'] == 'boron_carbide')['icon'], 7)
+
     def test_a_broad_tag_never_merges_items_of_different_metals(self):
         a, b = 'createaddition:brass_rod', 'createaddition:copper_rod'
         tags = {'forge:rods/all_metal': [a, b], 'forge:rods/brass': [a], 'forge:rods/copper': [b]}

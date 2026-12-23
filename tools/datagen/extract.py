@@ -287,6 +287,10 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
     welds = welds or {}
     produced = {j['result']['item'] for j in recipes.values()} | {j['result']['stack']['item'] for j in welds.values()}
     items = Items(tags, materials, produced)
+    # one icon per item: always drawn from the canonical item the dataset names, never a tag member or the
+    # TFC ingot the pack replaced with a GT one (steel showed three different ingots)
+    draw = icon_fn
+    icon_fn = lambda item: draw(items.canon(item))
     keys = metal_keys(materials)
 
     def metal_ru(m):
@@ -518,7 +522,9 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
              'tier': metal_tier(m)}
         if m in progression:
             e['main'] = True
-        for ingot in (f'tfc:metal/ingot/{m}', f'gtceu:{m}_ingot', f'tfg:{m}_ingot'):
+        # the ingot the pack tags for the metal, then the usual ids (a missing item still renders a texture)
+        tagged = (tags or {}).get(f'forge:ingots/{m}') or []
+        for ingot in (*tagged[:1], f'tfc:metal/ingot/{m}', f'gtceu:{m}_ingot', f'tfg:{m}_ingot'):
             icon = icon_fn(ingot)
             if icon is not None:
                 e['icon'] = icon
