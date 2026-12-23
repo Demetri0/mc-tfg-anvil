@@ -47,6 +47,7 @@ src/lib/prefs.ts     small view preferences under their own localStorage keys (F
 src/lib/offscreen.ts watches when an element scrolls up under the sticky search bar (the compact sticky card)
 src/lib/wake-lock.ts keeps the phone screen on while a plan is in progress
 src/lib/theme.ts     auto/light/dark theme under its own localStorage key; index.html applies it before paint
+src/lib/github.ts    the pack's latest GitHub release, cached 6 h (GithubStars.svelte: the star button, github-buttons)
 src/lib/version.ts   the release from package.json (Vite `define`) and the changelog link, shown in the footer
 src/lib/share.ts     the address format (pure): recipe, metal page, Other page, Favourites, seed, quantity and producer
                      variants; src/lib/state/links.ts maps it to the state
@@ -97,7 +98,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   `generatedAt` from its `dataset.json`, so the diff shows only what the fix changed. A full run takes a few minutes.
   Every icon is drawn from the canonical item the dataset names (TFG replaces many TFC items with GT ones), so an
   item has one icon everywhere.
-- **Fix a name:** add `"family:<family key>"`, `"recipe:<recipe id>"`, `"metal:<metal key>"` or `"item:<item id>"` (anvil names) with the name to `tools/datagen/overrides/names.<locale>.json` and regenerate. Family keys are in `dataset.json`.
+- **Fix a name:** add `"family:<family key>"`, `"recipe:<recipe id>"`, `"metal:<metal key>"` or `"item:<item id>"` (any item, anvils included) with the name to `tools/datagen/overrides/names.<locale>.json` and regenerate. Family keys are in `dataset.json`.
 - **Release:** every push to `main` deploys, so every push is a release with a version, a `CHANGELOG.md`
   section and an annotated `v<version>` tag. Follow `.claude/skills/release/SKILL.md`.
 - **Check the target formula against a new game version:** see `tools/java-oracle/README.md`.
@@ -106,6 +107,11 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 
 - **Tabs share the seed library and favourites.** The chosen recipe, metal and active seed stay per tab, so another tab or a shared link opened elsewhere never resets a plan in progress.
 - **Favourites** store concrete recipe or weld goal ids in `StoredState.favourites` (version 2). They are global, shared between tabs; ids missing from the current dataset are kept but hidden. Toggle a favourite only in the chain card header.
+- **Several pack versions are bundled** (`BUNDLED_PACK_VERSIONS`, newest first). The newest loads unless the user picks
+  another in the menu (`StoredState.sourceId`; picking the newest clears it, so a new version is followed by itself).
+  The header and the welcome screen show the loaded dataset's `packVersion`. "(latest)" next to the newest is shown
+  only when the pack's GitHub releases confirm it (`src/lib/github.ts`, cached 6 h under
+  `mc-tfg-anvil:upstream-latest`); a newer release there shows a note instead, and no answer claims nothing.
 - **Favourites can be grouped by metal** (a switch on the Favourites page, default on) under its own localStorage key `mc-tfg-anvil:fav-grouped`, outside `StoredState` (`src/lib/prefs.ts`).
 - **The metal menu has a Main / All switch** (default Main) under its own localStorage key `mc-tfg-anvil:metals-main`, outside `StoredState`. Main lists the pack's main progression metals, marked `main` in the dataset from `tools/datagen/overrides/progression.json`; the open metal stays listed. Search, links and favourites reach every metal. A metal's tier is the anvil most of its forging recipes need (welds do not count), and metals are ordered by tier, then main metals in progression order.
 - **A metal page starts with "Making the metal"** (under Favourites): the steps that make that metal's ingot, found from data (`makingGoals`). A plate forged from a double ingot shows a fixed hint that machines make plates from fewer ingots (`chain_plate_hint`).

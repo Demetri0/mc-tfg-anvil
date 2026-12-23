@@ -72,8 +72,8 @@
   {/if}
 
   <footer class="foot">
-    {#if datasetState.source}
-      <p>{m.welcome_versions({ pack: datasetState.source.packVersion })}</p>
+    {#if datasetState.dataset}
+      <p>{m.welcome_versions({ pack: datasetState.dataset.packVersion })}</p>
     {/if}
     <p>{m.welcome_unofficial()}</p>
   </footer>

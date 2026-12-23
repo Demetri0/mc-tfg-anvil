@@ -186,5 +186,10 @@
   "footer_version": "Версия {version}",
   "footer_changes": "Что нового",
   "card_made_from": "Нельзя сотворить здесь. «{item}» делается из металла «{metal}».",
-  "card_anvil_tier_label": "Нужна наковальня уровня {tier} или выше"
+  "card_anvil_tier_label": "Нужна наковальня уровня {tier} или выше",
+  "pack_label": "Версия TerraFirmaGreg-Modern",
+  "pack_latest": "{version} (latest)",
+  "pack_upstream_newer": "Вышла TerraFirmaGreg-Modern {version}, её рецептов здесь пока нет.",
+  "github_star": "Star",
+  "github_star_label": "Поставить звезду проекту на GitHub"
 }

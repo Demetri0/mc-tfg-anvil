@@ -1,3 +1,4 @@
+import { page } from 'vitest/browser'
 import { STATE_KEY } from '../../../src/lib/state/storage'
 import { minimalDataset } from '../../fixtures/datasets'
 import { renderApp } from '../helpers'
@@ -94,4 +95,12 @@ test('the header shows the pack version of the loaded data', async () => {
   expect(screen.getByTestId('pack-version').element().closest('.tag')?.textContent?.trim()).toBe(
     'TerraFirmaGreg-Modern0.13.21',
   )
+})
+
+test('the header has the GitHub star button on a wide screen, not on a phone', async () => {
+  const screen = await renderApp({ seeds: [{ input: '1' }] })
+  const button = screen.getByTestId('github-stars')
+  await expect.element(button).toBeVisible()
+  await page.viewport(360, 740)
+  await expect.element(button).not.toBeVisible()
 })

@@ -179,5 +179,10 @@
   "footer_version": "Version {version}",
   "footer_changes": "What changed",
   "card_made_from": "Unable to build there. {item} is made from {metal}.",
-  "card_anvil_tier_label": "Needs an anvil of tier {tier} or higher"
+  "card_anvil_tier_label": "Needs an anvil of tier {tier} or higher",
+  "pack_label": "TerraFirmaGreg-Modern version",
+  "pack_latest": "{version} (latest)",
+  "pack_upstream_newer": "TerraFirmaGreg-Modern {version} is out; its recipes are not here yet.",
+  "github_star": "Star",
+  "github_star_label": "Star this project on GitHub"
 }

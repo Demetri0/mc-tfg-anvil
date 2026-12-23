@@ -201,8 +201,10 @@ export function createAppState() {
       doc.ui = { ...doc.ui, ...patch }
       save()
     },
-    setSourceId(id: string) {
-      doc.sourceId = id
+    /** The data source to load; undefined follows the newest one, so a new pack version is picked up by itself. */
+    setSourceId(id: string | undefined) {
+      if (id === undefined) delete doc.sourceId
+      else doc.sourceId = id
       save()
     },
   }

@@ -1,6 +1,7 @@
 <script lang="ts">
   /** Compact top bar: the title, a chip with the active seed, and the menu button. Both buttons open the menu. */
   import { reduceMotion } from '../platform'
+  import GithubStars from './GithubStars.svelte'
   import { m } from '../paraglide/messages.js'
   import { currentSeedLabel } from '../state/seed-label'
   import { useStores } from '../state/stores.svelte'
@@ -36,6 +37,8 @@
     <span></span>
   {/if}
   <div class="controls">
+    <!-- the header has no room for it on a phone; the menu shows it there -->
+    <span class="wide-only"><GithubStars /></span>
     {#if appState.seed}
       {@const cur = appState.seed}
       {@const label = currentSeedLabel(cur)}
@@ -117,6 +120,14 @@
     gap: 6px;
     align-items: center;
     min-width: 0;
+  }
+  .wide-only {
+    display: contents;
+  }
+  @media (max-width: 599px) {
+    .wide-only {
+      display: none;
+    }
   }
   .chip {
     display: inline-flex;

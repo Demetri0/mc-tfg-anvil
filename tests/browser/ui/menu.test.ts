@@ -1,6 +1,7 @@
 import { STATE_KEY } from '../../../src/lib/state/storage'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { renderApp } from '../helpers'
+import { minimalDataset } from '../../fixtures/datasets'
 
 async function openMenu(seeds = [{ input: '1', name: 'Home' }]) {
   const app = await renderApp({ seeds })
@@ -153,4 +154,58 @@ describe('the menu is a real modal', () => {
     await userEvent.keyboard('{Control>}k{/Control}')
     await expect.element(screen.getByLabelText('Search recipes')).not.toHaveFocus()
   })
+})
+
+/** Bundled data answers with its own version; the pack's GitHub release API with `upstream` (or fails). */
+function packFetch(upstream: string | null) {
+  return vi.fn(async (url: string) => {
+    if (String(url).startsWith('https://api.github.com/')) {
+      return upstream
+        ? new Response(JSON.stringify({ tag_name: upstream }))
+        : new Response('', { status: 403 })
+    }
+    const version = /data\/([^/]+)\/dataset\.json/.exec(String(url))?.[1] ?? '?'
+    return new Response(JSON.stringify({ ...minimalDataset(), packVersion: version }))
+  }) as unknown as typeof fetch
+}
+
+async function openPackSwitch(upstream: string | null) {
+  const app = await renderApp({ seeds: [{ input: '1' }], fetch: packFetch(upstream) })
+  await expect.element(app.getByTestId('pack-version')).toHaveTextContent('0.13.21')
+  await app.getByRole('button', { name: 'Menu' }).click()
+  // the menu is rendered at the end of <body>, outside the app container
+  return { app, select: page.getByRole('combobox', { name: 'TerraFirmaGreg-Modern version' }) }
+}
+
+test('the pack version switch loads the older data, remembers it, and the newest clears the choice', async () => {
+  const { app, select } = await openPackSwitch('0.13.21')
+  await expect.element(select).toHaveValue('bundled:tfg-0.13.21')
+  await expect.element(page.getByRole('option', { name: '0.13.21 (latest)' })).toBeInTheDocument()
+  await select.selectOptions('0.13.19')
+  await expect.element(app.getByTestId('pack-version')).toHaveTextContent('0.13.19')
+  expect(JSON.parse(localStorage.getItem(STATE_KEY)!).sourceId).toBe('bundled:tfg-0.13.19')
+  await select.selectOptions('0.13.21 (latest)')
+  await expect.element(app.getByTestId('pack-version')).toHaveTextContent('0.13.21')
+  expect(JSON.parse(localStorage.getItem(STATE_KEY)!).sourceId).toBeUndefined()
+})
+
+test('a newer pack release on GitHub drops "latest" and says the data is behind', async () => {
+  await openPackSwitch('0.13.22')
+  await expect
+    .element(page.getByTestId('pack-newer'))
+    .toHaveTextContent('TerraFirmaGreg-Modern 0.13.22 is out; its recipes are not here yet.')
+  expect(page.getByRole('option', { name: '0.13.21', exact: true }).element()).toBeTruthy()
+  expect(document.querySelector('.pack option')?.textContent).not.toContain('latest')
+})
+
+test('without an answer from GitHub nothing is claimed', async () => {
+  await openPackSwitch(null)
+  await expect.element(page.getByRole('option', { name: '0.13.21', exact: true })).toBeInTheDocument()
+  expect(document.querySelector('[data-testid="pack-newer"]')).toBeNull()
+})
+
+test('the menu has the GitHub star button', async () => {
+  const app = await renderApp({ seeds: [{ input: '1' }] })
+  await app.getByRole('button', { name: 'Menu' }).click()
+  await expect.element(page.getByRole('dialog').getByTestId('github-stars')).toBeVisible()
 })

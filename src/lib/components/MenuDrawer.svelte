@@ -8,6 +8,8 @@
   import { useStores } from '../state/stores.svelte'
   import { getTheme, setTheme, type Theme } from '../theme'
   import LocaleSwitch from './LocaleSwitch.svelte'
+  import PackSwitch from './PackSwitch.svelte'
+  import GithubStars from './GithubStars.svelte'
 
   const { appState } = useStores()
 
@@ -296,6 +298,7 @@
   <section class="settings">
     <h2>{m.settings_title()}</h2>
     <LocaleSwitch />
+    <PackSwitch />
     <fieldset class="theme">
       <legend>{m.theme_label()}</legend>
       <div class="segs">
@@ -327,6 +330,7 @@
     >
       {m.nav_about()}
     </a>
+    <GithubStars />
   </section>
 </div>
 
