@@ -104,3 +104,10 @@ test('the header has the GitHub star button on a wide screen, not on a phone', a
   await page.viewport(360, 740)
   await expect.element(button).not.toBeVisible()
 })
+
+test('an opened recipe becomes the newest recent item', async () => {
+  await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/copper_pickaxe_head?seed=1' })
+  await expect
+    .poll(() => JSON.parse(localStorage.getItem('mc-tfg-anvil:recent') ?? '[]')[0])
+    .toBe('tfc:anvil/copper_pickaxe_head')
+})

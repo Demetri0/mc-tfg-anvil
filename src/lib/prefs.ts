@@ -32,3 +32,28 @@ function boolPref(key: string, fallback: boolean): BoolPref {
 export const favGrouped = boolPref('mc-tfg-anvil:fav-grouped', true)
 /** The metal menu lists the main metals only (Main), not All */
 export const metalsMain = boolPref('mc-tfg-anvil:metals-main', true)
+
+const RECENT_KEY = 'mc-tfg-anvil:recent'
+const RECENT_MAX = 8
+
+/** Goal ids opened most recently, newest first: search shows them on an empty field */
+export const recentGoals = {
+  key: RECENT_KEY,
+  get(): string[] {
+    try {
+      const v: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]')
+      return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, RECENT_MAX) : []
+    } catch {
+      return []
+    }
+  },
+  /** Storage blocked: nothing is remembered. */
+  add(id: string): void {
+    try {
+      const ids = [id, ...this.get().filter((x) => x !== id)].slice(0, RECENT_MAX)
+      localStorage.setItem(RECENT_KEY, JSON.stringify(ids))
+    } catch {
+      // storage blocked
+    }
+  },
+}

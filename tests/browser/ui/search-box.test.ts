@@ -457,3 +457,27 @@ test.each(['light', 'dark'])(
     }
   },
 )
+
+describe('recent items', () => {
+  test('an empty field lists recently opened items, after favourites and without repeating them', async () => {
+    const { screen, appState } = await renderSearch() // renders with fresh storage
+    localStorage.setItem(
+      'mc-tfg-anvil:recent',
+      JSON.stringify(['tfc:anvil/bronze_pickaxe_head', 'tfc:anvil/copper_sword_blade']),
+    )
+    await screen.getByRole('combobox').click()
+    await expect.element(screen.getByRole('status')).toHaveTextContent('Recent')
+    const ids = () =>
+      screen
+        .getByRole('option')
+        .all()
+        .map((o) => o.element().getAttribute('data-recipe'))
+    expect(ids()).toEqual(['tfc:anvil/bronze_pickaxe_head', 'tfc:anvil/copper_sword_blade'])
+    await userEvent.keyboard('{Escape}')
+    appState.toggleFavourite('tfc:anvil/copper_sword_blade')
+    await screen.getByRole('combobox').click()
+    await expect.element(screen.getByRole('status')).toHaveTextContent('Favourites')
+    expect(ids()).toEqual(['tfc:anvil/copper_sword_blade', 'tfc:anvil/bronze_pickaxe_head'])
+    await expect.element(screen.getByText('Recent', { exact: true })).toBeVisible()
+  })
+})

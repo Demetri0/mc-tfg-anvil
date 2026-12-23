@@ -16,6 +16,7 @@
   import { m } from '../paraglide/messages.js'
   import { isMacLike } from '../platform'
   import { useStores } from '../state/stores.svelte'
+  import { recentGoals } from '../prefs'
   import Icon from './Icon.svelte'
 
   const { appState } = useStores()
@@ -48,12 +49,25 @@
   const all = $derived(searchEntries(dataset, locale))
   const typing = $derived(query.trim().length > 0)
   const favourites = $derived(favouriteResults(all, appState.favourites))
-  const open = $derived(showing && (typing || favourites.length > 0))
+  /** read when the panel opens: another tab or the card may have added one since */
+  let recentIds = $state<string[]>([])
+  $effect(() => {
+    if (showing) recentIds = recentGoals.get()
+  })
+  const recents = $derived(
+    favouriteResults(
+      all,
+      recentIds.filter((id) => !appState.isFavourite(id)),
+    ),
+  )
+  const open = $derived(showing && (typing || favourites.length > 0 || recents.length > 0))
   /** the metal being browsed: results made of it come first and open in it */
   const here = $derived(
     ['other', 'fav'].includes(appState.ui.group ?? '') ? undefined : browseMetal(dataset, appState.ui.metal),
   )
-  const results = $derived(typing ? searchResults(all, query, here, appState.favourites) : favourites)
+  const results = $derived(
+    typing ? searchResults(all, query, here, appState.favourites) : [...favourites, ...recents],
+  )
   /** metals the query names whole: their pages come first ("медь", "кованое железо") */
   const metalRows = $derived(typing ? metalMatches(dataset, query) : [])
   /** every row the keyboard moves through: metal pages, then items */
@@ -154,7 +168,13 @@
   {#if open}
     <div class="backdrop" role="presentation" onclick={close}></div>
     <div class="panel">
-      <p class="found" role="status">{typing ? m.search_found({ count: results.length }) : m.fav_title()}</p>
+      <p class="found" role="status">
+        {typing
+          ? m.search_found({ count: results.length })
+          : favourites.length
+            ? m.fav_title()
+            : m.search_recent()}
+      </p>
       <div class="list" id="recipe-results" role="listbox" aria-label={m.search_results()}>
         {#each metalRows as x, i (x.key)}
           <button
@@ -177,6 +197,9 @@
         {/each}
         {#each results as res, j (res.option.goal.id)}
           {@const i = j + metalRows.length}
+          {#if !typing && favourites.length && j === favourites.length}
+            <p class="group" role="presentation">{m.search_recent()}</p>
+          {/if}
           {@const r = res.option.goal}
           {@const n = res.entry.options.length}
           <!-- titled by the item it opens, as in Favourites and on the card -->
@@ -386,6 +409,11 @@
     font-size: 12.5px;
     color: var(--muted);
     overflow-wrap: anywhere;
+  }
+  .group {
+    margin: 6px 4px 2px;
+    font-size: 12px;
+    color: var(--muted);
   }
   .tier {
     font-family: var(--mono);

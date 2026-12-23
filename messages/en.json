@@ -186,5 +186,6 @@
   "github_star": "Star",
   "github_star_label": "Star this project on GitHub",
   "search_empty": "Nothing found. Check the spelling, or type the name as the game shows it.",
-  "search_metal_page": "Metal page"
+  "search_metal_page": "Metal page",
+  "search_recent": "Recent"
 }

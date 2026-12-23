@@ -13,6 +13,7 @@
   import { m } from '../lib/paraglide/messages.js'
   import { useStores } from '../lib/state/stores.svelte'
   import { MediaQuery } from 'svelte/reactivity'
+  import { recentGoals } from '../lib/prefs'
 
   const { appState, datasetState } = useStores()
 
@@ -24,6 +25,10 @@
   const recipe = $derived(
     resolveSelection(dataset, appState.ui.selected, appState.ui.metal, appState.ui.group),
   )
+  // the opened item is the newest recent one, for search's empty field
+  $effect(() => {
+    if (recipe && !appState.ui.custom) recentGoals.add(recipe.id)
+  })
   /** Select a recipe; on a phone, fold the picker away and bring the card into view. */
   function choose(sel: string, custom?: { id: string; rules: string[] }) {
     appState.setUi(custom ? { selected: sel, custom } : { selected: sel })
