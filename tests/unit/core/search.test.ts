@@ -139,3 +139,26 @@ describe('matchDoc: ranking whole items', () => {
     expect(matchDoc('rib', doc(['Refined Iron Bloom'])).score).toBeGreaterThan(0)
   })
 })
+
+describe('Russian word forms meet', () => {
+  test.each([
+    ['стержни', 'стержень'],
+    ['слитки', 'слиток'],
+    ['клещи', 'клещей'],
+    ['латунный', 'латунь'],
+    ['свинцовый', 'свинец'],
+    ['двойные', 'двойной'],
+    ['нож', 'ножа'],
+    ['пластины', 'пластина'],
+  ])('%s ~ %s', (a, b) => {
+    expect(score(a, b)).toBeGreaterThanOrEqual(95)
+  })
+
+  test.each(['Поножи', 'Ножницы'])('"нож" is a form of "ножа", not of "%s"', (other) => {
+    expect(score('нож', other)).toBeLessThan(score('нож', 'Ножа'))
+  })
+})
+
+test('a swap of two neighbouring letters is one typo: "мендый" finds "медный"', () => {
+  expect(score('мендый', 'Медный топор')).toBeGreaterThan(0)
+})

@@ -54,3 +54,63 @@ describe('a word from the items of one metal opens that metal', () => {
     expect(top('оголовье топора', 'ru', 'bronze')).toBe('family:tfc_anvil_m_axe_head @ bronze')
   })
 })
+
+const sel = (r: string | undefined) => r?.split(' @ ')[0]
+
+describe('Russian word forms', () => {
+  test.each([
+    ['стержни', 'family:tfc_anvil_m_rod'],
+    ['двойные слитки', 'family:tfc_welding_m_doubleingot'],
+    ['клещи', 'family:tfchotornot_anvil_tong_part_m'],
+    ['шестерни', 'family:tfc_welding_m_gear'],
+    ['пластины', 'family:tfc_anvil_m_sheet'],
+  ])('"%s"', (query, family) => {
+    expect(sel(top(query))).toBe(family)
+  })
+
+  test('"латунный болт" is a brass bolt', () => {
+    expect(top('латунный болт')).toMatch(/^family:tfc_anvil_m_bolt_from_(rod|ingot) @ brass$/)
+  })
+
+  test('"нож" puts the knives above greaves (поножи) and shears (ножницы)', () => {
+    const rs = search('нож').map(sel)
+    const knife = Math.max(
+      rs.indexOf('family:tfc_anvil_m_knife_blade'),
+      rs.indexOf('family:tfc_anvil_m_knife_butchery_head'),
+    )
+    expect(rs.indexOf('family:tfc_anvil_m_knife_blade')).toBeGreaterThanOrEqual(0)
+    expect(rs.indexOf('family:tfc_welding_m_greaves')).toBeGreaterThan(knife)
+    expect(rs.indexOf('family:tfc_welding_m_shears')).toBeGreaterThan(knife)
+  })
+})
+
+describe('typos', () => {
+  test('swapped letters: "мендый топор"', () => {
+    expect(top('мендый топор')).toBe('family:tfc_anvil_m_axe_head @ copper')
+  })
+
+  test('a whole-word typo beats a typo of a longer word\'s start: "stel plate" is steel', () => {
+    expect(top('stel plate', 'en')).toMatch(/ @ steel$/)
+  })
+})
+
+describe('favourites rise among real matches, never above better ones', () => {
+  test('starred greaves stay below the knife for "нож"', () => {
+    const rs = search('нож', 'ru', undefined, ['tfc:welding/copper_greaves']).map(sel)
+    expect(rs.indexOf('family:tfc_welding_m_greaves')).toBeGreaterThan(
+      rs.indexOf('family:tfc_anvil_m_knife_blade'),
+    )
+  })
+
+  test('a starred helmet matched only through its plate input stays below the plate', () => {
+    expect(sel(top('пластина', 'ru', undefined, ['tfc:welding/copper_helmet']))).toBe(
+      'family:tfc_anvil_m_sheet',
+    )
+  })
+
+  test('a starred item comes first among matches as good as it', () => {
+    expect(top('пластина', 'ru', undefined, ['tfc:welding/copper_doubleplate'])).toBe(
+      'family:tfc_welding_m_doubleplate @ copper',
+    )
+  })
+})

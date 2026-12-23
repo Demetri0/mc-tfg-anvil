@@ -46,7 +46,7 @@ test('favourite entries use output names and preserve favourites order', () => {
   )
 })
 
-test('favourite results select the starred option and outrank stronger matches', () => {
+test('favourite results select the starred option, and an exact name still beats it', () => {
   const d = minimalDataset()
   const starred = { ...d.recipes[0]!, id: 'test:bronze_pickaxe', metal: 'bronze' }
   d.recipes.push(starred)
@@ -56,7 +56,10 @@ test('favourite results select the starred option and outrank stronger matches',
     favouriteResults(entries, ['missing', starred.id, d.recipes[1]!.id]).map((r) => r.option.goal.id),
   ).toEqual([starred.id, d.recipes[1]!.id])
   expect(searchResults(entries, 'pickaxe', 'copper')[0]!.option.goal.id).toBe(d.recipes[1]!.id)
-  expect(searchResults(entries, 'pickaxe', 'copper', [starred.id])[0]!.option.goal).toBe(starred)
+  // owner's decision: a favourite rises among comparable matches, never above a better one
+  const starredRun = searchResults(entries, 'pickaxe', 'copper', [starred.id])
+  expect(starredRun[0]!.option.goal.id).toBe(d.recipes[1]!.id)
+  expect(starredRun.find((r) => r.entry.options.some((o) => o.goal === starred))!.option.goal).toBe(starred)
   expect(searchResults(entries, 'unmatchablexyz', 'copper', [starred.id])).toEqual([])
 })
 

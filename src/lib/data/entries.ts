@@ -176,6 +176,9 @@ export interface SearchResult {
  * Search results, best first. The metal a result opens: the one the query names, else the browsed one, else the
  * cheapest. Ties: items made of the browsed metal first, then the cheaper anvil, then data order.
  */
+/** how much a starred item may trail a better match and still come first */
+const FAVOURITE_BONUS = 30
+
 export function searchResults(
   entries: readonly SearchEntry[],
   query: string,
@@ -199,7 +202,8 @@ export function searchResults(
         favourite: !!favourite,
         entry,
         option,
-        score: m.score,
+        // a favourite rises among real matches; a weak one (an input, a part of a word) it never lifts
+        score: m.score + (favourite && m.strong ? FAVOURITE_BONUS : 0),
         here: browsed(option),
         tier: entry.options[0]!.goal.tier,
         i,
@@ -208,8 +212,8 @@ export function searchResults(
     .filter((x) => x.score > 0)
     .sort(
       (a, b) =>
-        Number(b.favourite) - Number(a.favourite) ||
         b.score - a.score ||
+        Number(b.favourite) - Number(a.favourite) ||
         Number(b.here) - Number(a.here) ||
         a.tier - b.tier ||
         a.i - b.i,
