@@ -261,6 +261,8 @@
     overscroll-behavior: contain;
     padding: 6px;
     display: grid;
+    /* rows as tall as their content: in the height-limited panel auto rows shrank to the 52 px minimum and overlapped */
+    grid-auto-rows: max-content;
     gap: 2px;
     align-content: start;
   }

@@ -246,6 +246,44 @@ describe('one row per item', () => {
   })
 })
 
+test('on a short phone screen result rows do not overlap', async () => {
+  // Regression: in the height-limited panel every grid row shrank to its 52 px minimum, so a two-line subtitle was
+  // drawn over the next row's title.
+  await page.viewport(360, 420)
+  const d = pickerDataset()
+  const base = d.recipes[0]!
+  d.families.push(
+    ...Array.from({ length: 12 }, (_, i) => ({
+      key: `long_${i}`,
+      name: {
+        en: `Copper thing number ${i} with a rather long name that wraps`,
+        ru: `Длинная медная вещь ${i}`,
+      },
+      group: 'tool' as const,
+    })),
+  )
+  d.recipes.push(
+    ...Array.from({ length: 12 }, (_, i) => ({
+      ...base,
+      id: `tfc:anvil/copper_long_${i}`,
+      family: `long_${i}`,
+    })),
+  )
+  const screen = await renderWith(SearchBox, { dataset: d, locale: 'en', onselect: vi.fn() })
+  await screen.getByLabelText('Search recipes').fill('copper')
+  const rows = screen
+    .getByTestId('search-result')
+    .all()
+    .map((x) => x.element() as HTMLElement)
+  expect(rows.length).toBeGreaterThan(8)
+  for (const [i, row] of rows.entries()) {
+    expect(row.scrollHeight, `row ${i} content fits`).toBeLessThanOrEqual(row.clientHeight + 1)
+    const next = rows[i + 1]
+    if (next)
+      expect(next.getBoundingClientRect().top).toBeGreaterThanOrEqual(row.getBoundingClientRect().bottom)
+  }
+})
+
 test.each(['en', 'ru'] as const)(
   'weld search subtitles name both localized inputs at 360 px (%s)',
   async (locale) => {
