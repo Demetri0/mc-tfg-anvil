@@ -92,7 +92,11 @@ test('a step names its form only for the chain metal; other materials keep their
   const d = chainDataset()
   const bloom = d.recipes.find((r) => r.id === 'tfc:anvil/wrought_iron_from_bloom')!
   // the refined bloom has no form; make it an ingot of another material, like high carbon steel
-  d.items['tfc:refined_iron_bloom'] = { name: { en: 'Refined Iron Bloom' }, form: 'ingot', kind: { en: 'Ingot' } }
+  d.items['tfc:refined_iron_bloom'] = {
+    name: { en: 'Refined Iron Bloom' },
+    form: 'ingot',
+    kind: { en: 'Ingot' },
+  }
   d.items['gtceu:wrought_iron_ingot']!.kind = { en: 'Ingot' }
   const steps = chainView(d, bloom, {}).steps
   expect(steps.map((s) => s.name.en)).toEqual(['Refined Iron Bloom', 'Ingot'])

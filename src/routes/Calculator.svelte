@@ -84,9 +84,9 @@
         siblings: [],
       }
     if (!recipe) return null
-    const family = dataset.families.find((f) => f.key === recipe.family)
     return {
-      goalName: family?.name ?? recipe.output.name,
+      // the item the chain makes, as in Favourites and the tab title (not the family's metal-less name)
+      goalName: recipe.output.name,
       goalIcon: recipe.output.icon,
       metalName: dataset.metals.find((m) => m.key === recipe.metal)?.name,
       tier: recipe.tier,

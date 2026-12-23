@@ -18,7 +18,7 @@ TAG_KINDS = {'ingots': 'ingot', 'double_ingots': 'double_ingot', 'plates': 'shee
              'storage_blocks': 'block', 'nuggets': 'nugget'}
 GROUP_TOOL = re.compile(r'(head|blade|tip|tong_part|fish_hook|horseshoe)')
 GROUP_ARMOR = re.compile(r'(unfinished_(helmet|chestplate|greaves|boots)|shield)$|/(helmet|chestplate|greaves|boots)/[^/]+$')
-EN_FAMILY_OVERRIDE = {'tfc:anvil/{m}_ingot': 'Ingot'}
+EN_FAMILY_OVERRIDE = {'tfc:anvil/{m}_ingot': 'Ingot from High Carbon Steel'}
 REPRESENTATIVE_METALS = ['wrought_iron', 'copper', 'bronze', 'steel']
 # Metals that must sit right before another in the browse list (iron leads to wrought iron in TFC).
 METAL_RIGHT_BEFORE = {'iron': 'wrought_iron'}

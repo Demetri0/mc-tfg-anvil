@@ -125,6 +125,12 @@
       perRun: g.output.count,
     })
   }
+  /** the metal under the title, unless the title already names it ("Steel Ingot" needs no "Steel ·") */
+  const shownMetal = $derived.by(() => {
+    if (!metalName) return undefined
+    const metal = nameIn(metalName, currentLocale())
+    return nameIn(goalName, currentLocale()).toLowerCase().includes(metal.toLowerCase()) ? undefined : metal
+  })
 </script>
 
 <article class="card" data-testid="chain" bind:this={article}>
@@ -133,9 +139,7 @@
     <div class="name">
       <b data-testid="card-title">{nameIn(goalName, currentLocale())}</b>
       <div class="meta">
-        {metalName ? nameIn(metalName, currentLocale()) : ''}{#if tier !== undefined}{metalName
-            ? ' · '
-            : ''}{m.tier_short({ tier })}{/if}
+        {shownMetal ?? ''}{#if tier !== undefined}{shownMetal ? ' · ' : ''}{m.tier_short({ tier })}{/if}
       </div>
     </div>
     <div class="quantity">

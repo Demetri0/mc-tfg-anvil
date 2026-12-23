@@ -80,7 +80,7 @@ test('marking later tiles and undoing affect only their own step', async () => {
   const app = await open()
   await expect.element(app.getByTestId('chain')).toBeInTheDocument()
   const card = app.getByTestId('chain').element()
-  expect(card.querySelector('.meta')?.textContent).toBe('Wrought Iron · T2')
+  expect(card.querySelector('.meta')?.textContent).toBe('T2') // the title already names the metal
   const steps = app.getByTestId('chain-step').elements()
   for (const step of steps.filter((s) => s.querySelector('.chip'))) {
     const untouched = [
@@ -416,4 +416,21 @@ test.each(['en', 'ru'] as const)('a plate step says machines make plates cheaper
   expect(hints[0]!.textContent).toMatch(
     locale === 'en' ? /Rolling Mill.*1 ingot/ : /прокатный стан.*1 слитка/,
   )
+})
+
+test('the card title is the item it makes; the metal shows under it only when the title does not name it', async () => {
+  const d = chainDataset()
+  d.families.push({ key: 'ingot', name: { en: 'Ingot from Bloom' }, group: 'part' })
+  Object.assign(
+    d.recipes.find((r) => r.id === 'tfc:anvil/wrought_iron_from_bloom')!,
+    { family: 'ingot', group: 'part' },
+  )
+  const app = await open('tfc:anvil/wrought_iron_from_bloom', d)
+  await expect.element(app.getByTestId('card-title')).toHaveTextContent('Wrought Iron Ingot')
+  expect(app.getByTestId('chain').element().querySelector('.meta')?.textContent).toBe('T2')
+  app.unmount()
+
+  const bloom = await open('tfc:anvil/refined_iron_bloom')
+  await expect.element(bloom.getByTestId('card-title')).toHaveTextContent('Refined Iron Bloom')
+  expect(bloom.getByTestId('chain').element().querySelector('.meta')?.textContent).toBe('Wrought Iron · T2')
 })
