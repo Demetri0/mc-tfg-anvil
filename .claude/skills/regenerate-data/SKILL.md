@@ -46,7 +46,8 @@ python3 -I .claude/skills/regenerate-data/scripts/check-dataset.py public/data/<
 ```
 
 It prints items without an icon, items with different icons in different places, metals whose menu icon is not
-their ingot (all three must be empty), and every change outside icon indices. Read that change list: each line
+their ingot, names without Russian (all four must be empty; a new family needs a `family:<key>` line in
+`overrides/names.ru.json`), and every change outside icon indices. Read that change list: each line
 must follow from what you changed. An unexpected line is a bug in the change, not noise.
 
 Then `python3 -m unittest discover -s tools/datagen/tests` and `npm run verify` (the Zod schema reads the new
@@ -54,5 +55,5 @@ dataset). For icon changes look at the icons too: the `visual-check` skill scree
 
 ## Report
 
-The instance used, the generator's summary line, the check script's three counts and the non-icon changes (or
+The instance used, the generator's summary line, the check script's four counts and the non-icon changes (or
 "none"), and the test results.

@@ -5,9 +5,10 @@
 Prints:
 - items with no icon, and items that carry different icons in different places (both should be empty);
 - metals whose menu icon is not the icon of their own ingot;
+- families, metals and goal outputs without a Russian name (fix with overrides/names.ru.json);
 - with an old dataset: every change outside icon indices, by JSON path (icon indices shift whenever the atlas
   changes, so they are left out; look at the atlas for those).
-Exit code 1 when the dataset has iconless or multi-icon items.
+Exit code 1 when the dataset has iconless or multi-icon items, or names without Russian.
 """
 import collections
 import json
@@ -53,12 +54,16 @@ def main():
     print(f'items without an icon ({len(iconless)}):', iconless)
     print(f'items with several icons ({len(multi)}):', multi)
     print(f'metals whose menu icon is not their ingot ({len(off)}):', off)
+    no_ru = ([f'family:{f["key"]}' for f in d['families'] if 'ru' not in f['name']]
+             + [f'metal:{m["key"]}' for m in d['metals'] if 'ru' not in m['name']]
+             + sorted({f'item:{g["output"]["item"]}' for g in d['recipes'] + d['welds'] if 'ru' not in g['output']['name']}))
+    print(f'names without Russian ({len(no_ru)}):', no_ru)
     if len(sys.argv) > 2:
         changes = diff(json.load(open(sys.argv[2], encoding='utf-8')), d)
         print(f'changes outside icon indices ({len(changes)}):')
         for line in changes:
             print('  ' + line)
-    sys.exit(1 if iconless or multi else 0)
+    sys.exit(1 if iconless or multi or no_ru else 0)
 
 
 main()

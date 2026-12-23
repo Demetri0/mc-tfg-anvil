@@ -29,10 +29,12 @@ GT_PATTERNS = ([(r'^double_(.+)_plate$', 'plate_double', 'double_plate'), (r'^lo
                   (r'^(.+)_bolt$', 'bolt', 'bolt'), (r'^(.+)_screw$', 'screw', 'screw'), (r'^(.+)_ring$', 'ring', 'ring'),
                   (r'^(.+)_nugget$', 'nugget', 'nugget'), (r'^(.+)_spring$', 'spring', 'spring'),
                   (r'^(.+)_gear$', 'gear', 'gear'), (r'^(.+)_dust$', 'dust', 'dust'),
+                  (r'^(.+)_foil$', 'foil', 'foil'),
                   (r'^(.+)_block$', 'block', 'block')])
 GENERATED_PARENTS = ('item/generated', 'minecraft:item/generated', 'item/handheld', 'minecraft:item/handheld',
-                     'builtin/generated')
-TEX_KEYS = ('all', 'front', 'side', 'texture', 'pane', 'bars', 'edge', 'top', 'particle')
+                     'builtin/generated', 'forge:item/default')  # forge:item/default: GT fluid cells
+TEX_KEYS = ('all', 'front', 'side', 'texture', 'pane', 'bars', 'edge', 'top', 'particle',
+            'base')  # base: forge:fluid_container models (GT fluid cells)
 CELL = 32
 
 # Anvil silhouette (the site's favicon outline) in a 64-unit box; scaled to CELL by anvil_icon.

@@ -59,6 +59,12 @@ class GtFormTests(unittest.TestCase):
         self.assertEqual(r.gt_parse('gtceu:thermochemically_treated_hardwood_dust'),
                          ('thermochemically_treated_hardwood', 'dust', 'dust'))
 
+    def test_foils_are_gt_material_items(self):
+        # Regression: 0.13.21 forges foils on the anvil; without the form they had no icon and no Russian name
+        r = I.Renderer.__new__(I.Renderer)
+        r.materials = {'steel': {'c': 1}}
+        self.assertEqual(r.gt_parse('gtceu:steel_foil'), ('steel', 'foil', 'foil'))
+
 
 if __name__ == '__main__':
     unittest.main()

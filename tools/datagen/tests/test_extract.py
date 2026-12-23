@@ -335,6 +335,15 @@ class ChainDataTests(unittest.TestCase):
         d = X.build_dataset(recipes, X.Names(EN, RU, MATERIALS), MATERIALS, lambda item: None, {}, '0.13.19', 'x')
         self.assertEqual((d['recipes'][0]['output']['item'], d['recipes'][0]['output']['count']), ('x:y', 2))
 
+    def test_an_item_override_names_a_recipe_output(self):
+        # GT's empty fluid cell is "%s Fluid Cell" in lang; the game fills %s with the fluid, "Empty" when none
+        recipes = {'tfg:anvil/cell': {'type': 'tfc:anvil', 'input': {'item': 'minecraft:copper_ingot'},
+                                      'result': {'item': 'gtceu:fluid_cell'}, 'tier': 1, 'rules': []}}
+        names = X.Names({**EN, 'item.gtceu.fluid_cell': '%s Fluid Cell'}, RU, MATERIALS)
+        ov = {'en': {'item:gtceu:fluid_cell': 'Empty Fluid Cell'}, 'ru': {'item:gtceu:fluid_cell': 'Пустая капсула'}}
+        d = X.build_dataset(recipes, names, MATERIALS, lambda item: None, ov, '0.13.19', 'x')
+        self.assertEqual(d['recipes'][0]['output']['name'], {'en': 'Empty Fluid Cell', 'ru': 'Пустая капсула'})
+
     def test_a_long_rod_tag_input_has_its_form_and_metal(self):
         # Regression: three of the four tag parsers read forge:rods/long/silver as a "long" material
         mats = {**MATERIALS, 'silver': {'c': 6}}

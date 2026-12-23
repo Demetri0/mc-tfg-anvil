@@ -308,6 +308,8 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
     def item_name(item, locale):
         if item.startswith('#'):
             return item if locale == 'en' else None
+        if ov[locale].get(f'item:{item}'):
+            return ov[locale][f'item:{item}']
         gt = gt_parse(item)
         name = names.item(item, locale, gt)
         if name is None and locale == 'ru' and gt:
