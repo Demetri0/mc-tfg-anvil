@@ -1,10 +1,17 @@
 import { paraglideVitePlugin } from '@inlang/paraglide-js'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { playwright } from '@vitest/browser-playwright'
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitest/config'
+
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+  version: string
+}
 
 export default defineConfig({
   base: '/mc-tfg-anvil/',
+  // the release shown in the footer; bumped with each deploy (see CHANGELOG.md)
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     svelte(),
     paraglideVitePlugin({

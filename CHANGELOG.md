@@ -1,0 +1,106 @@
+# Changelog
+
+What changed for people using the calculator, release by release. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
+the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
+
+## [0.6.0] - 2026-12-23
+
+### Added
+
+- The metal menu has a Main / All switch. Main lists the pack's progression metals (copper, brass, the bronzes,
+  iron, wrought iron, the steels and the late-game alloys); All lists every metal.
+- A metal page starts with "Making the metal": the steps that make its ingot, such as the refined bloom and the
+  wrought iron ingot, or high carbon steel and the steel ingot.
+- A plate forged from a double ingot carries a hint that machines make plates from fewer ingots.
+- The footer shows the version and links to this changelog.
+
+### Changed
+
+- A metal's tier is the anvil most of its forgings need; tiers start at T1 for copper (T0 is the stone anvil).
+  Main metals lead their tier in progression order; the bronzes go plain, bismuth, black.
+- The chain card is titled by the item it makes ("Steel Ingot"), as in Favourites and the tab title.
+- A chain step names a material of another metal in full ("High Carbon Steel Ingot", not a second "Ingot").
+- The collapsed custom recipe form shows a marker that it opens.
+
+### Fixed
+
+- Each item has one icon everywhere. Steel showed three different ingots, wrought iron a near-white one in the
+  menu, and some rods two different colours.
+- Gears and the hardwood pulp of the paper recipe have icons, and gears have Russian names.
+
+## [0.5.1] - 2026-12-17
+
+### Fixed
+
+- GT item icons have the pack's material colours (black bronze parts were the wrong colour).
+- Long rods of different metals are different items; every long-rod weld showed the bismuth bronze rod.
+
+## [0.5.0] - 2026-12-14
+
+### Added
+
+- Favourite recipes: star a goal in its chain card. Favourites come first on every metal page and in search,
+  and have a page of their own.
+- The tab title names the goal you are working on.
+- A material under "Need" opens the chain that makes it.
+
+### Fixed
+
+- Goal siblings that make the same item are labelled by their input.
+- The side list's scrollbar no longer covers its items.
+
+## [0.4.0] - 2026-12-08
+
+### Added
+
+- Crafting chains: the card shows every step to the goal in working order, welds included, each forging with
+  its own target and hit plan.
+- A quantity stepper updates runs, materials and spares; intermediate variants change the route.
+- The compact sticky view shows the chain while browsing, with tappable hit chips.
+- Weld goals appear on metal pages and in search.
+
+## [0.3.0] - 2026-12-05
+
+### Added
+
+- The address is the screen's state: Back and Forward walk through every change.
+- Search returns a ranked list, one row per item across all its metals.
+- The material badge opens the recipe that makes the input.
+- A compact sticky card while scrolling; a metal that does not make the open item says so.
+
+### Changed
+
+- A metal page groups its recipes by input first, with Tools / Armor / Parts subgroups.
+
+## [0.2.0] - 2026-12-03
+
+### Added
+
+- Metals in a left column (a drawer on phones); a metal page shows all its recipes.
+- The required anvil appears as a badge with its tier.
+- A link's seed is used for viewing only and saved to the library on request.
+
+### Fixed
+
+- A metal's tier comes from its family recipes, so one-off recipes do not lower it.
+- The menu is a real modal: focus moves in, Tab stays inside, the page behind is inert.
+
+## [0.1.0] - 2026-12-02
+
+### Added
+
+- The anvil target for a world seed, with the formula of TFC's `AnvilRecipe.computeTarget`, checked against the
+  game's own output.
+- The shortest hit plan that meets the recipe's rules and keeps the work between 0 and 150.
+- A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
+- A mobile-first layout that keeps the phone screen on while a plan is in progress.
+
+[0.6.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.5.1...v0.6.0
+[0.5.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/Demetri0/mc-tfg-anvil/releases/tag/v0.1.0

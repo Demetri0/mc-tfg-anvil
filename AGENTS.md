@@ -45,6 +45,7 @@ src/lib/platform.ts  Apple-platform check for the ⌘K hint
 src/lib/offscreen.ts watches when an element scrolls up under the sticky search bar (the compact sticky card)
 src/lib/wake-lock.ts keeps the phone screen on while a plan is in progress
 src/lib/theme.ts     auto/light/dark theme under its own localStorage key; index.html applies it before paint
+src/lib/version.ts   the release from package.json (Vite `define`) and the changelog link, shown in the footer
 src/lib/share.ts     the address format (pure): recipe, metal page, Other page, seed, quantity and producer variants; src/lib/state/links.ts maps it to the state
 src/lib/components/  Svelte components: ChainCard owns the full chain and progress; ForgeStep, WeldStep,
                      StepDetails and PlanChips render steps; ChainCompact renders sticky rows with tappable chips
@@ -80,6 +81,10 @@ legacy/              the original single-page artifact and scratch scripts; read
   `python3 tools/datagen/generate.py --instance <prism instance>/minecraft --pack-version <version>`.
   The instance needs a fresh `/kubejs export` (in game). Then add the version to `BUNDLED_PACK_VERSIONS` in `src/lib/data/registry.ts` and run `npm run verify`.
 - **Fix a name:** add `"family:<family key>"`, `"recipe:<recipe id>"`, `"metal:<metal key>"` or `"item:<item id>"` (anvil names) with the name to `tools/datagen/overrides/names.<locale>.json` and regenerate. Family keys are in `dataset.json`.
+- **Release (every deploy to `main`):** raise `version` in `package.json` and `package-lock.json` (a feature
+  raises the minor number, a fix the patch number), add a section to `CHANGELOG.md` written for people using the
+  calculator, commit, then tag that commit `v<version>` (annotated) and push the tag with the branch. The footer
+  shows the version.
 - **Check the target formula against a new game version:** see `tools/java-oracle/README.md`.
 
 ## Behaviour worth knowing

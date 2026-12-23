@@ -3,6 +3,7 @@ import { computeTarget } from '../../../src/lib/core/target'
 import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 import targets from '../../fixtures/targets/seed_-7347267541319917241.txt?raw'
 import { renderApp, type Setup } from '../helpers'
+import pkg from '../../../package.json'
 
 // the wake lock is the browser's: record what the card asks of it
 const wake = vi.hoisted(() => ({ calls: [] as boolean[] }))
@@ -204,4 +205,13 @@ test('the collapsed custom recipe shows a marker that it opens', async () => {
   const closed = getComputedStyle(summary, '::before').transform
   await app.getByText('Custom recipe').click()
   expect(getComputedStyle(summary, '::before').transform).not.toBe(closed)
+})
+
+test('the footer names the version from package.json and links to the changes', async () => {
+  const app = await openPickaxe()
+  const link = app.getByRole('link', { name: 'What changed' })
+  await expect
+    .element(link)
+    .toHaveAttribute('href', 'https://github.com/Demetri0/mc-tfg-anvil/blob/main/CHANGELOG.md')
+  expect(link.element().parentElement?.textContent).toContain(`Version ${pkg.version}`)
 })

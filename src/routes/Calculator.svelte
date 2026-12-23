@@ -1,5 +1,6 @@
 <script lang="ts">
   import { buildHash } from '../lib/share'
+  import { APP_VERSION, CHANGELOG_URL } from '../lib/version'
   import { chainTo } from '../lib/core/chain'
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ChainCard from '../lib/components/ChainCard.svelte'
@@ -180,6 +181,10 @@
     <p>{m.footer_formula()}</p>
     <p>{m.footer_limits()}</p>
     <p>{m.footer_credits()}</p>
+    <p>
+      {m.footer_version({ version: APP_VERSION })} ·
+      <a href={CHANGELOG_URL} target="_blank" rel="noopener">{m.footer_changes()}</a>
+    </p>
   </footer>
 </div>
 
