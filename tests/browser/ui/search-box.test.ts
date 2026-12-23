@@ -295,6 +295,21 @@ describe('favourites panel', () => {
     return r
   }
 
+  test('two metals of one item both show as favourites', async () => {
+    // Regression: rows were keyed by the search entry, which two metals of one family share, so Svelte threw
+    const r = await renderSearch()
+    r.appState.toggleFavourite('tfc:anvil/copper_pickaxe_head')
+    r.appState.toggleFavourite('tfc:anvil/bronze_pickaxe_head')
+    await r.screen.getByRole('combobox').click()
+    await expect.element(r.screen.getByRole('status')).toHaveTextContent('Favourites')
+    expect(
+      r.screen
+        .getByRole('option')
+        .all()
+        .map((o) => o.element().getAttribute('data-recipe')),
+    ).toEqual(['tfc:anvil/bronze_pickaxe_head', 'tfc:anvil/copper_pickaxe_head'])
+  })
+
   test('empty focus lists newest favourites and keyboard picks the second', async () => {
     const { screen, onselect, appState } = await starred()
     await screen.getByRole('combobox').click()

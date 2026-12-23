@@ -305,6 +305,15 @@ class ChainDataTests(unittest.TestCase):
         self.assertEqual(d['items'][gt]['icon'], 2)
         self.assertEqual(next(m for m in d['metals'] if m['key'] == 'steel')['icon'], 2)
 
+    def test_a_tag_of_only_nested_tags_does_not_stop_the_generator(self):
+        # Regression: such a tag loads as [] and the input name and icon took [][0]
+        mats = {**MATERIALS, 'steel': {'c': 5}}
+        recipes = {'tfc:anvil/x': {'type': 'tfc:anvil', 'input': {'tag': 'forge:nested_only'},
+                                   'result': {'item': 'x:y'}, 'tier': 1, 'rules': []}}
+        d = X.build_dataset(recipes, X.Names(EN, RU, mats), mats, lambda item: None, {}, '0.13.19', 'x',
+                            tags={'forge:nested_only': []})
+        self.assertEqual(d['recipes'][0]['input']['item'], '#forge:nested_only')
+
     def test_a_metal_icon_is_its_ingot_even_without_a_tfc_one(self):
         # Regression: the metal menu tried tfc:metal/ingot/<metal> first, a texture that exists for no item
         b = 'tfg:boron_carbide_ingot'

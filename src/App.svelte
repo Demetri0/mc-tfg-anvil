@@ -66,6 +66,8 @@
     if (goal !== previousGoal) {
       untrack(() => appState.setChain({ quantity: 1, via: [] }))
       previousGoal = goal
+      // picking writes the address without a hashchange: a notice about an earlier link no longer applies
+      unknownRecipe = null
     }
     const hash = buildHash(linkOf(datasetState.dataset, appState.ui, seed, appState.chain))
     if (location.hash !== hash) {
@@ -97,19 +99,22 @@
 </script>
 
 <div class="wrap" data-testid="app-root">
-  <Header onmenu={() => (menuOpen = true)} brand={screen !== 'welcome'} />
-  <div class="main" data-testid="main-content" use:inertWhen={menuOpen}>
-    {#if screen === 'welcome'}
-      <Welcome />
-    {:else}
-      <LoadState />
-      {#if unknownRecipe}
-        <p class="notice" role="status">{m.link_unknown_recipe({ id: unknownRecipe })}</p>
+  <!-- everything behind the open menu, the header included, is inert; display: contents keeps the layout -->
+  <div class="behind" use:inertWhen={menuOpen}>
+    <Header onmenu={() => (menuOpen = true)} brand={screen !== 'welcome'} />
+    <div class="main" data-testid="main-content" use:inertWhen={menuOpen}>
+      {#if screen === 'welcome'}
+        <Welcome />
+      {:else}
+        <LoadState />
+        {#if unknownRecipe}
+          <p class="notice" role="status">{m.link_unknown_recipe({ id: unknownRecipe })}</p>
+        {/if}
+        {#if datasetState.status === 'ready' && !pending}
+          <Calculator />
+        {/if}
       {/if}
-      {#if datasetState.status === 'ready' && !pending}
-        <Calculator />
-      {/if}
-    {/if}
+    </div>
   </div>
   {#if menuOpen}
     <MenuDrawer onclose={() => (menuOpen = false)} />
@@ -117,6 +122,9 @@
 </div>
 
 <style>
+  .behind {
+    display: contents;
+  }
   .main {
     display: grid;
     gap: 16px;

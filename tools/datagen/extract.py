@@ -314,7 +314,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         i = j['input']
         if 'tag' in i:
             # name a tag after the item the game shows for it (the tag's first item), like EMI does
-            first = (tags or {}).get(i['tag'], [None])[0]
+            first = ((tags or {}).get(i['tag']) or [None])[0]
             if first:
                 en_name, ru_name = item_name(first, 'en'), item_name(first, 'ru')
                 if ru_name and en_name:
@@ -333,7 +333,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
     def input_item(j):
         """The item to show for an input: itself, or a tag's first item."""
         i = j['input']
-        return (tags or {}).get(i['tag'], [None])[0] if 'tag' in i else i.get('item')
+        return ((tags or {}).get(i['tag']) or [None])[0] if 'tag' in i else i.get('item')
 
     def input_kind(j):
         """The input's form (Ingot, Double Ingot, Plate, Rod...) when it is a metal material item."""

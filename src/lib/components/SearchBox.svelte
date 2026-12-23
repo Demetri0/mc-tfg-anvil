@@ -126,7 +126,7 @@
     <div class="panel">
       <p class="found" role="status">{typing ? m.search_found({ count: results.length }) : m.fav_title()}</p>
       <div class="list" id="recipe-results" role="listbox" aria-label={m.search_results()}>
-        {#each results as res, i (res.entry.sel)}
+        {#each results as res, i (res.option.goal.id)}
           {@const r = res.option.goal}
           {@const n = res.entry.options.length}
           <button

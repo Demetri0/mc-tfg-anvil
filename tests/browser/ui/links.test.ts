@@ -39,6 +39,15 @@ test('an unknown recipe in a link says so', async () => {
   await expect.element(app.getByText(/tfc:anvil\/nope/)).toBeInTheDocument()
 })
 
+test('the unknown-recipe notice goes away once another recipe is picked', async () => {
+  // Regression: only a hashchange cleared it, and picking writes the address with pushState
+  const app = await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/nope?seed=1' })
+  await expect.element(app.getByText(/tfc:anvil\/nope/)).toBeInTheDocument()
+  await app.getByTestId('recipe-item').first().click()
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  await expect.element(app.getByText(/tfc:anvil\/nope/)).not.toBeInTheDocument()
+})
+
 test('a custom recipe without rules is still shareable', async () => {
   const app = await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/mine?seed=1&rules=' })
   await app.getByRole('button', { name: /Target \d+, step details/ }).click()

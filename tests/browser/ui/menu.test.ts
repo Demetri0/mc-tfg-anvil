@@ -134,6 +134,9 @@ describe('the menu is a real modal', () => {
   test('the page behind the menu is inert', async () => {
     const { screen } = await openMenu()
     await expect.element(screen.getByTestId('main-content')).toHaveAttribute('inert')
+    // Regression: the header (seed chip, menu button) stayed reachable behind the open menu
+    expect(screen.getByRole('button', { name: 'Menu' }).element().closest('[inert]')).not.toBeNull()
+    expect(screen.getByRole('dialog').element().closest('[inert]')).toBeNull()
   })
 
   test('tab stays inside the menu', async () => {
