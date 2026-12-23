@@ -1,4 +1,5 @@
 import { STATE_KEY } from '../../../src/lib/state/storage'
+import { minimalDataset } from '../../fixtures/datasets'
 import { renderApp } from '../helpers'
 
 test('an empty library opens the welcome screen', async () => {
@@ -82,4 +83,15 @@ test('the side list keeps room for its scrollbar, so it never covers the items',
   const item = side.querySelector('button') as HTMLElement
   const gap = side.getBoundingClientRect().right - item.getBoundingClientRect().right
   expect(gap).toBeGreaterThanOrEqual(8)
+})
+
+test('the header shows the pack version of the loaded data', async () => {
+  const screen = await renderApp({
+    seeds: [{ input: '1' }],
+    dataset: { ...minimalDataset(), packVersion: '0.13.21' },
+  })
+  await expect.element(screen.getByTestId('pack-version')).toHaveTextContent('0.13.21')
+  expect(screen.getByTestId('pack-version').element().closest('.tag')?.textContent?.trim()).toBe(
+    'TerraFirmaGreg-Modern0.13.21',
+  )
 })

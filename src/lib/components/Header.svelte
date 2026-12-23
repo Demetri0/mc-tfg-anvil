@@ -5,7 +5,7 @@
   import { currentSeedLabel } from '../state/seed-label'
   import { useStores } from '../state/stores.svelte'
 
-  const { appState } = useStores()
+  const { appState, datasetState } = useStores()
 
   let { onmenu, brand = true }: { onmenu: () => void; brand?: boolean } = $props()
 </script>
@@ -22,7 +22,15 @@
       }}
     >
       <span class="title">{m.app_title()}</span>
-      <span class="tag">{m.app_tagline()}</span>
+      <!-- on a narrow screen the pack name shortens, its version stays whole -->
+      <span class="tag">
+        <span class="pack-name">{m.app_tagline()}</span>{#if datasetState.dataset}<span
+            class="pack"
+            data-testid="pack-version"
+          >
+            {datasetState.dataset.packVersion}
+          </span>{/if}
+      </span>
     </a>
   {:else}
     <span></span>
@@ -80,7 +88,7 @@
     min-width: 0;
   }
   .title,
-  .tag {
+  .pack-name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -91,8 +99,17 @@
     line-height: 1.1;
   }
   .tag {
+    display: flex;
+    gap: 0.35em;
+    align-items: baseline;
+    min-width: 0;
     color: var(--muted);
     font-size: 12px;
+  }
+  .pack {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
   }
   .controls {
     flex: none;
