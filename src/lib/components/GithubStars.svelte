@@ -46,10 +46,10 @@
 </span>
 
 <style>
+  /* the button as github-buttons draws it, at its own size (owner's decision: no 44 px stretch) */
   .gh {
     display: inline-flex;
     align-items: center;
-    min-height: var(--tap);
     line-height: 0;
   }
   .gh a {

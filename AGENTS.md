@@ -86,7 +86,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 6. **Never edit `public/data/` by hand.** Regenerate it with the generator. Fix names through `tools/datagen/overrides/names.<locale>.json`.
 7. **Never reset users' stored state.** Change `StoredState` only with a new `version` and a `migrate()` step plus a test.
 8. **Code, comments and docs in English.** Russian lives only in `messages/ru.json`, dataset names and name overrides (`tools/datagen/overrides/names.ru.json`, form nouns included as `kind:<form>`). The one exception is the Russian adjective endings the search strips (`src/lib/core/search.ts`): they are matching rules, not text.
-9. **Mobile first.** No horizontal overflow at 360 px, touch targets at least 44×44 px, nothing only on hover.
+9. **Mobile first.** No horizontal overflow at 360 px, touch targets at least 44×44 px, nothing only on hover. The GitHub star button keeps its original size (owner's decision).
 
 ## How to
 
