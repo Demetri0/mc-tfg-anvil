@@ -103,34 +103,30 @@
 
 <style>
   .shown {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
+    display: flex;
     margin-bottom: 6px;
-    padding: 3px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    border-bottom: 1px solid var(--line);
   }
   .shown button {
+    flex: 1 1 0;
     min-height: var(--tap);
     min-width: 0;
     padding: 4px 8px;
-    border: 1px solid transparent;
-    border-radius: 7px;
+    margin-bottom: -1px;
+    border: 0;
+    border-bottom: 2px solid transparent;
     background-color: transparent;
+    color: var(--muted);
     cursor: pointer;
-    font-size: 14px;
-    overflow-wrap: anywhere;
+    font-size: 13px;
   }
   .shown button[aria-pressed='true'] {
-    background-color: var(--panel);
-    border-color: var(--accent);
-  }
-  .shown button:hover {
-    background-image: linear-gradient(var(--veil), var(--veil));
+    color: inherit;
+    border-bottom-color: var(--accent);
   }
   .shown button:hover:not([aria-pressed='true']) {
-    border-color: var(--hover-edge);
+    color: inherit;
+    border-bottom-color: var(--hover-edge);
   }
   ul {
     list-style: none;
