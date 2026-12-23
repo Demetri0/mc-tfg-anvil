@@ -1,3 +1,4 @@
+import { STATE_KEY } from '../../../src/lib/state/storage'
 import { chainDataset } from '../../fixtures/datasets'
 import { buildHash } from '../../../src/lib/share'
 import { applyLink, linkOf } from '../../../src/lib/state/links'
@@ -5,11 +6,9 @@ import { resolveSelection } from '../../../src/lib/data/select'
 import { computeTarget } from '../../../src/lib/core/target'
 import { renderApp } from '../helpers'
 
-afterEach(() => vi.unstubAllGlobals())
-
 const ID = 'tfc:anvil/copper_pickaxe_head'
 const stored = (store: { getItem(k: string): string | null }) =>
-  JSON.parse(store.getItem('mc-tfg-anvil:v1:state')!) as { seeds: { input: string }[]; activeSeedId: string }
+  JSON.parse(store.getItem(STATE_KEY)!) as { seeds: { input: string }[]; activeSeedId: string }
 
 test('choosing a recipe puts it and the seed in the address', async () => {
   const app = await renderApp({ seeds: [{ input: '-7347267541319917241' }] })
@@ -59,7 +58,7 @@ test('a shared link uses its seed without adding it to the library', async () =>
   await expect
     .poll(() => Number(app.getByTestId('target').element().textContent))
     .toBe(computeTarget(12345n, ID))
-  expect(JSON.parse(localStorage.getItem('mc-tfg-anvil:v1:state') ?? '{"seeds":[]}').seeds).toEqual([])
+  expect(JSON.parse(localStorage.getItem(STATE_KEY) ?? '{"seeds":[]}').seeds).toEqual([])
   await expect.element(app.getByRole('button', { name: /Seed 12345.*from the link/ })).toBeInTheDocument()
 })
 
@@ -139,9 +138,9 @@ test('unknown via ids are dropped and chain options are runtime only and reset w
   await expect.element(app.getByTestId('calculator-screen')).toBeInTheDocument()
   const state = app.stores.appState
   expect(state.chain).toEqual({ quantity: 20, via: ['tfc:anvil/wrought_iron_rod'] })
-  const before = localStorage.getItem('mc-tfg-anvil:v1:state')
+  const before = localStorage.getItem(STATE_KEY)
   state.setChain({ quantity: 3 })
-  expect(localStorage.getItem('mc-tfg-anvil:v1:state')).toBe(before)
+  expect(localStorage.getItem(STATE_KEY)).toBe(before)
   state.setUi({ selected: 'recipe:tfc:anvil/wrought_iron_plate' })
   await expect.poll(() => state.chain).toEqual({ quantity: 1, via: [] })
   applyLink(state, d, { route: 'calculator', recipeId: 'tfc:anvil/wrought_iron_bolt_from_rod' })

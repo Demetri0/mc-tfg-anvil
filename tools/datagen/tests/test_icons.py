@@ -49,10 +49,6 @@ class ColorModificationTests(unittest.TestCase):
         self.assertEqual(materials['black_bronze']['c'], 0x8b7c70)  # the input is not changed
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class GtFormTests(unittest.TestCase):
     def test_gears_and_dusts_are_gt_material_items(self):
         # Regression: 17 gears and the hardwood pulp dust had no icon, their forms were missing from GT_PATTERNS
@@ -62,3 +58,7 @@ class GtFormTests(unittest.TestCase):
         self.assertEqual(r.gt_parse('gtceu:small_steel_gear'), ('steel', 'gear_small', 'small_gear'))
         self.assertEqual(r.gt_parse('gtceu:thermochemically_treated_hardwood_dust'),
                          ('thermochemically_treated_hardwood', 'dust', 'dust'))
+
+
+if __name__ == '__main__':
+    unittest.main()

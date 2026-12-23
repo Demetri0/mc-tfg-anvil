@@ -49,7 +49,7 @@ export function minimalDataset(): Dataset {
 }
 
 /** The minimal dataset plus the bloom chain: raw bloom → refined bloom → wrought iron ingot → rod (×2). */
-export function bloomDataset(): Dataset {
+function bloomDataset(): Dataset {
   const d = minimalDataset()
   d.metals.push({ key: 'wrought_iron', name: { en: 'Wrought Iron' }, tier: 2 })
   const hits = ['hit_last', 'hit_second_last', 'hit_third_last']
@@ -187,5 +187,18 @@ export function chainDataset(): Dataset {
     } else for (const child of Object.values(object)) localize(child)
   }
   localize(d)
+  return d
+}
+
+/** Copper and bronze pickaxe heads and a copper sword blade: two metals, two families. */
+export function pickerDataset(): Dataset {
+  const d = minimalDataset()
+  d.metals.push({ key: 'bronze', name: { en: 'Bronze', ru: 'бронза' }, tier: 2 })
+  d.families.push({ key: 'sword_blade', name: { en: 'Sword Blade' }, group: 'tool' })
+  const base = d.recipes[0]!
+  d.recipes.push(
+    { ...base, id: 'tfc:anvil/bronze_pickaxe_head', metal: 'bronze', tier: 2 },
+    { ...base, id: 'tfc:anvil/copper_sword_blade', family: 'sword_blade', metal: 'copper' },
+  )
   return d
 }

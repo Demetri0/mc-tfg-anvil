@@ -1,9 +1,5 @@
+import { STATE_KEY } from '../../../src/lib/state/storage'
 import { renderApp } from '../helpers'
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  vi.restoreAllMocks()
-})
 
 test('an empty library opens the welcome screen', async () => {
   const screen = await renderApp()
@@ -44,7 +40,7 @@ test('the header shows the active seed by name or number', async () => {
 test('a storage notice shows when localStorage is blocked', async () => {
   const getItem = Storage.prototype.getItem
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, key) {
-    if (key === 'mc-tfg-anvil:v1:state') throw new DOMException('denied')
+    if (key === STATE_KEY) throw new DOMException('denied')
     return getItem.call(this, key)
   })
   const app = await renderApp()
@@ -54,7 +50,7 @@ test('a storage notice shows when localStorage is blocked', async () => {
 test('with storage blocked the language switch is disabled, so a reload cannot wipe in-memory seeds', async () => {
   const getItem = Storage.prototype.getItem
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, key) {
-    if (key === 'mc-tfg-anvil:v1:state') throw new DOMException('denied')
+    if (key === STATE_KEY) throw new DOMException('denied')
     return getItem.call(this, key)
   })
   const app = await renderApp()
@@ -64,7 +60,7 @@ test('with storage blocked the language switch is disabled, so a reload cannot w
 
 test('a newer version in another tab shows a reload notice', async () => {
   const app = await renderApp()
-  localStorage.setItem('mc-tfg-anvil:v1:state', JSON.stringify({ version: 3, seeds: [] }))
+  localStorage.setItem(STATE_KEY, JSON.stringify({ version: 3, seeds: [] }))
   await app.unmount()
   const reloaded = await renderApp({ keepStorage: true })
   await expect.element(reloaded.getByText(/newer version of this site/)).toBeInTheDocument()

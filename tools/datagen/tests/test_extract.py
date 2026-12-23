@@ -242,7 +242,13 @@ class ExtractTests(unittest.TestCase):
             self.assertEqual(X.vanilla_lang(os.path.join(root, 'missing'), '5', 'ru_ru'), {})
 
     def test_output_is_deterministic(self):
-        self.assertEqual(json.dumps(build(), sort_keys=True), json.dumps(build(), sort_keys=True))
+        # separate processes with different hash seeds, so set and dict order cannot leak into the output
+        import subprocess
+        code = 'import json, test_extract as T; print(json.dumps(T.build()))'
+        outs = [subprocess.run([sys.executable, '-c', code], cwd=HERE, check=True, capture_output=True, text=True,
+                               env={**os.environ, 'PYTHONHASHSEED': seed}).stdout for seed in ('1', '2')]
+        self.assertTrue(outs[0])
+        self.assertEqual(outs[0], outs[1])
 
 
 

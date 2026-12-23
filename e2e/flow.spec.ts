@@ -127,17 +127,7 @@ test('on a phone the catalog collapses after choosing a recipe, the search stays
 test('in russian on a phone the header fits and the menu button is on screen', async ({ page }, info) => {
   // Regression: the long Russian title pushed the menu button off a 360 px screen.
   test.skip(info.project.name !== 'phone', 'phone layout only')
-  await page.addInitScript(() => {
-    localStorage.setItem('PARAGLIDE_LOCALE', 'ru')
-    localStorage.setItem(
-      'mc-tfg-anvil:v1:state',
-      JSON.stringify({
-        version: 1,
-        seeds: [{ id: 'a', name: '', input: '110251487', createdAt: 'x' }],
-        activeSeedId: 'a',
-      }),
-    )
-  })
+  await withSeed(page, { locale: 'ru', seeds: [{ id: 'a', name: '', input: '110251487', createdAt: 'x' }] })
   await page.goto('./')
   const menu = page.getByRole('button', { name: 'Меню' })
   await expect(menu).toBeVisible()
@@ -147,17 +137,7 @@ test('in russian on a phone the header fits and the menu button is on screen', a
 })
 
 test('search finds by metal and item on the real data, in both languages', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
-    localStorage.setItem(
-      'mc-tfg-anvil:v1:state',
-      JSON.stringify({
-        version: 1,
-        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
-        activeSeedId: 'a',
-      }),
-    )
-  })
+  await withSeed(page)
   await page.goto('./')
   const search = page.getByLabel('Search recipes')
   const first = page.getByTestId('search-result').first()
@@ -173,17 +153,7 @@ test('search finds by metal and item on the real data, in both languages', async
 
 test('arrow keys and enter choose a search result', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'keyboard flow')
-  await page.addInitScript(() => {
-    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
-    localStorage.setItem(
-      'mc-tfg-anvil:v1:state',
-      JSON.stringify({
-        version: 1,
-        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
-        activeSeedId: 'a',
-      }),
-    )
-  })
+  await withSeed(page)
   await page.goto('./')
   const search = page.getByRole('combobox', { name: 'Search recipes' })
   await search.fill('bronze head')
@@ -197,40 +167,21 @@ test('arrow keys and enter choose a search result', async ({ page }, info) => {
 })
 
 test('the search bar stays on screen while scrolling', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
-    localStorage.setItem(
-      'mc-tfg-anvil:v1:state',
-      JSON.stringify({
-        version: 1,
-        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
-        activeSeedId: 'a',
-        ui: { selected: 'family:tfc_anvil_m_pickaxe_head' },
-      }),
-    )
-  })
+  await withSeed(page, { ui: { selected: 'family:tfc_anvil_m_pickaxe_head' } })
   await page.goto('./')
   await expect(page.getByTestId('target')).toBeVisible()
   await page.mouse.wheel(0, 2000)
-  await page.waitForTimeout(300)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  await expect
+    .poll(async () => (await page.getByLabel('Search recipes').boundingBox())?.y)
+    .toBeGreaterThanOrEqual(0)
   const box = (await page.getByLabel('Search recipes').boundingBox())!
-  expect(box.y).toBeGreaterThanOrEqual(0)
   expect(box.y).toBeLessThan(80)
 })
 
 test('ctrl+k focuses the search in a real browser', async ({ page }) => {
   // Regression: the shortcut went to the browser's address bar instead of the page.
-  await page.addInitScript(() => {
-    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
-    localStorage.setItem(
-      'mc-tfg-anvil:v1:state',
-      JSON.stringify({
-        version: 1,
-        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
-        activeSeedId: 'a',
-      }),
-    )
-  })
+  await withSeed(page)
   await page.goto('./')
   await expect(page.getByTestId('calculator-screen')).toBeVisible()
   await page.locator('body').click({ position: { x: 5, y: 300 } })
@@ -254,17 +205,7 @@ test('ctrl+k focuses the search in a real browser', async ({ page }) => {
 
 test('the open menu covers the sticky search bar', async ({ page }) => {
   // Regression: the sticky search bar was drawn on top of the menu drawer.
-  await page.addInitScript(() => {
-    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
-    localStorage.setItem(
-      'mc-tfg-anvil:v1:state',
-      JSON.stringify({
-        version: 1,
-        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
-        activeSeedId: 'a',
-      }),
-    )
-  })
+  await withSeed(page)
   await page.goto('./')
   await page.getByRole('button', { name: 'Menu' }).click()
   const drawer = page.getByRole('dialog', { name: 'Menu' })
@@ -316,19 +257,12 @@ test('Back after choosing another chain returns to the item', async ({ page }) =
 
 test('renaming and deleting in the menu stay inside the drawer', async ({ page }) => {
   // Regression: the rename field pushed the row past the drawer's right edge.
-  await page.addInitScript(() => {
-    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
-    localStorage.setItem(
-      'mc-tfg-anvil:v1:state',
-      JSON.stringify({
-        version: 1,
-        seeds: [
-          { id: 'a', name: '', input: '110251487', createdAt: 'x' },
-          { id: 'b', name: 'test', input: '2', createdAt: 'x' },
-        ],
-        activeSeedId: 'b',
-      }),
-    )
+  await withSeed(page, {
+    seeds: [
+      { id: 'a', name: '', input: '110251487', createdAt: 'x' },
+      { id: 'b', name: 'test', input: '2', createdAt: 'x' },
+    ],
+    activeSeedId: 'b',
   })
   await page.goto('./')
   await page.getByRole('button', { name: 'Menu' }).click()
@@ -343,17 +277,7 @@ test('renaming and deleting in the menu stay inside the drawer', async ({ page }
 
 test('on a desktop the metals are a left column', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'desktop layout only')
-  await page.addInitScript(() => {
-    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
-    localStorage.setItem(
-      'mc-tfg-anvil:v1:state',
-      JSON.stringify({
-        version: 1,
-        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
-        activeSeedId: 'a',
-      }),
-    )
-  })
+  await withSeed(page)
   await page.goto('./')
   const nav = page.getByRole('navigation', { name: 'Metals' })
   await expect(nav).toBeVisible()
@@ -364,18 +288,27 @@ test('on a desktop the metals are a left column', async ({ page }, info) => {
   )
 })
 
-async function withSeed(page: Page) {
-  await page.addInitScript(() => {
-    localStorage.setItem('PARAGLIDE_LOCALE', 'en')
-    localStorage.setItem(
-      'mc-tfg-anvil:v1:state',
-      JSON.stringify({
-        version: 1,
-        seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
-        activeSeedId: 'a',
-      }),
-    )
-  })
+interface Seeded {
+  locale?: 'en' | 'ru'
+  seeds?: { id: string; name: string; input: string; createdAt: string }[]
+  activeSeedId?: string
+  ui?: Record<string, unknown>
+}
+/** Open the app with a stored seed library (seed "1" by default) in English, as a returning user. */
+async function withSeed(page: Page, opts: Seeded = {}) {
+  const {
+    locale = 'en',
+    seeds = [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
+    activeSeedId = 'a',
+    ui,
+  } = opts
+  await page.addInitScript(
+    ({ locale, state }) => {
+      localStorage.setItem('PARAGLIDE_LOCALE', locale)
+      localStorage.setItem('mc-tfg-anvil:v1:state', JSON.stringify(state))
+    },
+    { locale, state: { version: 1, seeds, activeSeedId, ...(ui ? { ui } : {}) } },
+  )
 }
 
 test('scrolling past the chain shows tappable sticky rows with shared progress', async ({ page }) => {

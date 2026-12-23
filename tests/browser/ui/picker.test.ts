@@ -4,22 +4,9 @@ import { page } from 'vitest/browser'
 import { blockStorage } from '../storage'
 import { favGrouped } from '../../../src/lib/prefs'
 import { renderApp, renderWith } from '../helpers'
-import type { Dataset } from '../../../src/lib/data/schema'
-import { chainDataset, minimalDataset } from '../../fixtures/datasets'
+import { chainDataset, minimalDataset, pickerDataset } from '../../fixtures/datasets'
 
-function pickerDataset(): Dataset {
-  const d = minimalDataset()
-  d.metals.push({ key: 'bronze', name: { en: 'Bronze', ru: 'бронза' }, tier: 2 })
-  d.families.push({ key: 'sword_blade', name: { en: 'Sword Blade' }, group: 'tool' })
-  const base = d.recipes[0]!
-  d.recipes.push(
-    { ...base, id: 'tfc:anvil/bronze_pickaxe_head', metal: 'bronze', tier: 2 },
-    { ...base, id: 'tfc:anvil/copper_sword_blade', family: 'sword_blade', metal: 'copper' },
-  )
-  return d
-}
-
-export async function renderPicker(locale: 'en' | 'ru' = 'en') {
+async function renderPicker(locale: 'en' | 'ru' = 'en') {
   const onselect = vi.fn()
   const tl = await renderWith(RecipePicker, { dataset: pickerDataset(), locale, onselect })
   const { appState } = tl.stores

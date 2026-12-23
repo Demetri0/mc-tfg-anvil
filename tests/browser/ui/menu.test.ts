@@ -1,7 +1,6 @@
+import { STATE_KEY } from '../../../src/lib/state/storage'
 import { userEvent } from 'vitest/browser'
 import { renderApp } from '../helpers'
-
-afterEach(() => vi.unstubAllGlobals())
 
 async function openMenu(seeds = [{ input: '1', name: 'Home' }]) {
   const app = await renderApp({ seeds })
@@ -11,7 +10,7 @@ async function openMenu(seeds = [{ input: '1', name: 'Home' }]) {
 }
 
 const savedSeeds = (localStorage: { getItem(k: string): string | null }) =>
-  JSON.parse(localStorage.getItem('mc-tfg-anvil:v1:state')!).seeds as { name: string; input: string }[]
+  JSON.parse(localStorage.getItem(STATE_KEY)!).seeds as { name: string; input: string }[]
 
 test('the header shows the active seed and opens the menu from it', async () => {
   const app = await renderApp({ seeds: [{ input: '1', name: 'Home' }] })
@@ -88,7 +87,7 @@ test('choosing a seed makes it active', async () => {
   ])
   const rows = dialog.getByRole('listitem').all()
   await rows[1]!.getByRole('button', { name: /^Use/ }).click()
-  expect(JSON.parse(localStorage.getItem('mc-tfg-anvil:v1:state')!).activeSeedId).toBe('s1')
+  expect(JSON.parse(localStorage.getItem(STATE_KEY)!).activeSeedId).toBe('s1')
 })
 
 test('the theme can be set by hand', async () => {

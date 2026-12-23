@@ -1,20 +1,7 @@
 import SearchBox from '../../../src/lib/components/SearchBox.svelte'
 import { page, userEvent } from 'vitest/browser'
 import { renderWith } from '../helpers'
-import type { Dataset } from '../../../src/lib/data/schema'
-import { chainDataset, minimalDataset } from '../../fixtures/datasets'
-
-function pickerDataset(): Dataset {
-  const d = minimalDataset()
-  d.metals.push({ key: 'bronze', name: { en: 'Bronze', ru: 'бронза' }, tier: 2 })
-  d.families.push({ key: 'sword_blade', name: { en: 'Sword Blade' }, group: 'tool' })
-  const base = d.recipes[0]!
-  d.recipes.push(
-    { ...base, id: 'tfc:anvil/bronze_pickaxe_head', metal: 'bronze', tier: 2 },
-    { ...base, id: 'tfc:anvil/copper_sword_blade', family: 'sword_blade', metal: 'copper' },
-  )
-  return d
-}
+import { chainDataset, pickerDataset } from '../../fixtures/datasets'
 
 async function renderSearch(locale: 'en' | 'ru' = 'en') {
   const onselect = vi.fn()

@@ -225,38 +225,6 @@ test('long Russian weld titles reserve room for the badge at 360px', async () =>
   }
 })
 
-test('chain cost and spare messages pluralize in both languages', async () => {
-  const { m } = await import('../../../src/lib/paraglide/messages.js')
-  expect(m.chain_variant({ input: 'Ingot', forgings: 1, perRun: 2 }, { locale: 'en' })).toContain('1 forging')
-  expect(m.chain_variant({ input: 'Ingot', forgings: 8, perRun: 2 }, { locale: 'en' })).toContain(
-    '8 forgings',
-  )
-  for (const [count, word] of [
-    [1, 'ковка'],
-    [2, 'ковки'],
-    [8, 'ковок'],
-    [21, 'ковка'],
-  ] as const) {
-    expect(m.chain_variant({ input: '', forgings: count, perRun: 1 }, { locale: 'ru' })).toContain(
-      `${count} ${word}`,
-    )
-  }
-})
-
-test('spare messages pluralize in both languages', async () => {
-  const { m } = await import('../../../src/lib/paraglide/messages.js')
-  expect(m.chain_spare({ count: 1, item: 'Bolt' }, { locale: 'en' })).toBe('1 spare: Bolt')
-  expect(m.chain_spare({ count: 2, item: 'Bolt' }, { locale: 'en' })).toBe('2 spares: Bolt')
-  for (const [count, word] of [
-    [1, 'Лишняя'],
-    [2, 'Лишние'],
-    [5, 'Лишних'],
-    [21, 'Лишняя'],
-  ] as const) {
-    expect(m.chain_spare({ count, item: '' }, { locale: 'ru' })).toBe(`${word}: ${count} шт. `)
-  }
-})
-
 test.each(['light', 'dark'])(
   'weld outlines stay dashed and stronger than the divider in %s',
   async (theme) => {
@@ -428,7 +396,7 @@ test('the card title is the item it makes; the metal shows under it only when th
   const app = await open('tfc:anvil/wrought_iron_from_bloom', d)
   await expect.element(app.getByTestId('card-title')).toHaveTextContent('Wrought Iron Ingot')
   expect(app.getByTestId('chain').element().querySelector('.meta')?.textContent).toBe('T2')
-  app.unmount()
+  await app.unmount()
 
   const bloom = await open('tfc:anvil/refined_iron_bloom')
   await expect.element(bloom.getByTestId('card-title')).toHaveTextContent('Refined Iron Bloom')

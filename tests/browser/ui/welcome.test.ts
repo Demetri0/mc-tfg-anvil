@@ -1,6 +1,5 @@
+import { STATE_KEY } from '../../../src/lib/state/storage'
 import { renderApp } from '../helpers'
-
-afterEach(() => vi.unstubAllGlobals())
 
 test('shows the data version and the minecraft version', async () => {
   const screen = await renderApp()
@@ -15,7 +14,7 @@ test('entering the first seed opens the calculator', async () => {
   await screen.getByLabelText('Name (optional)').fill('TFGM1')
   await screen.getByRole('button', { name: 'Start forging' }).click()
   await expect.element(screen.getByTestId('calculator-screen')).toBeInTheDocument()
-  const saved = JSON.parse(localStorage.getItem('mc-tfg-anvil:v1:state')!)
+  const saved = JSON.parse(localStorage.getItem(STATE_KEY)!)
   expect(saved.seeds[0]).toMatchObject({ name: 'TFGM1', input: '-7347267541319917241' })
 })
 
