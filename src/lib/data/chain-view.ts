@@ -41,7 +41,8 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
       kind: step.producer.kind,
       id: g.id,
       rules: isWeld(g) ? [] : g.rules,
-      name: item?.kind ?? g.output.name,
+      // a bare form ("Ingot") names only items of the chain's own metal; high carbon steel keeps its full name
+      name: (item?.metal && item.metal === goal.metal ? item.kind : undefined) ?? g.output.name,
       icon: g.output.icon ?? item?.icon,
       times: step.times,
       made: step.made,

@@ -7,7 +7,16 @@
    */
   import { favouriteEntries, groupEntries, makingGoals, type Entry } from '../data/entries'
   import { browsePlace, selOf, browseMetal, browseMetals, groupMetals } from '../data/select'
-  import { GROUPS, isWeld, withAlt, type Dataset, type Group, type Locale } from '../data/schema'
+  import {
+    GROUPS,
+    altName,
+    isWeld,
+    nameIn,
+    withAlt,
+    type Dataset,
+    type Group,
+    type Locale,
+  } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
   import { getFavGrouped, setFavGrouped } from '../fav-grouped'
@@ -89,11 +98,20 @@
           (g) => groupEntries(dataset, locale, g, metal),
         ),
   )
-  /** "Making the metal": the steps that make this metal's ingot, in working order, above the input groups */
-  const making = $derived.by(() => {
-    const ids = isFav || isOther ? [] : makingGoals(dataset, metal).map((g) => g.id)
-    return ids.flatMap((id) => pageEntries.filter((e) => e.goal.id === id))
-  })
+  /** "Making the metal": the steps that make this metal's ingot, in working order, above the input groups;
+   * titled by what each step makes (like Favourites), since they read as a chain */
+  const makingIds = $derived(isFav || isOther ? [] : makingGoals(dataset, metal).map((g) => g.id))
+  const making = $derived(
+    makingIds.flatMap((id) =>
+      pageEntries
+        .filter((e) => e.goal.id === id)
+        .map((e) => ({
+          ...e,
+          title: nameIn(e.goal.output.name, locale),
+          alt: altName(e.goal.output.name, locale),
+        })),
+    ),
+  )
 
   /** input groups, each split by category (Tools / Armor / Parts / Other, in that order, empty ones left out);
    * the Other page has a single unlabelled category */
@@ -104,7 +122,7 @@
         ...g,
         cats: [{ group: null, items: g.items }],
       }))
-    const entries = pageEntries.filter((e) => !making.includes(e))
+    const entries = pageEntries.filter((e) => !makingIds.includes(e.goal.id))
     return byInput(entries, true).map((g) => ({
       ...g,
       cats: GROUPS.map((c) => ({

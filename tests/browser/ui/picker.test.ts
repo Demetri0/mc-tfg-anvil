@@ -555,3 +555,19 @@ test('a metal without making steps and the Other page have no Making the metal s
   await tick()
   await expect.element(tl.getByRole('group', { name: 'Making the metal' })).not.toBeInTheDocument()
 })
+
+test('Making the metal names each step by what it makes, even a recipe of a family', async () => {
+  const d = chainDataset()
+  d.families.push({ key: 'ingot', name: { en: 'Ingot from Bloom' }, group: 'part' })
+  Object.assign(
+    d.recipes.find((r) => r.id === 'tfc:anvil/wrought_iron_from_bloom')!,
+    {
+      family: 'ingot',
+      group: 'part',
+    },
+  )
+  const tl = await renderWith(RecipePicker, { dataset: d, locale: 'en', onselect: vi.fn() })
+  const making = tl.getByRole('group', { name: 'Making the metal' })
+  await expect.element(making.getByRole('button', { name: /^Wrought Iron Ingot/ })).toBeInTheDocument()
+  await expect.element(tl.getByText('Ingot from Bloom')).not.toBeInTheDocument()
+})
