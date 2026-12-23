@@ -195,5 +195,8 @@
   "fav_group_by_metal": "Группировать по металлам",
   "fav_marker": "В избранном",
   "title_with_goal": "{goal} — {app}",
-  "chain_open_material": "Открыть цепочку для {name}"
+  "chain_open_material": "Открыть цепочку для {name}",
+  "metals_main": "Основные",
+  "metals_all": "Все",
+  "metals_shown": "Какие металлы показывать"
 }

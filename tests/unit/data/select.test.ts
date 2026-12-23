@@ -1,5 +1,6 @@
 import {
   favouriteGoals,
+  mainMetals,
   selOf,
   graphOf,
   producerOfGoal,
@@ -70,4 +71,12 @@ test('favourites preserve id order, skip unknown ids and select families or stan
   ])
   expect(selOf(d.recipes[0]!)).toBe('family:pickaxe_head')
   expect(selOf(d.recipes[1]!)).toBe('recipe:afc:anvil/tree_tap')
+})
+
+test('main metals are the browsable ones marked main, in dataset order', () => {
+  const d = twoMetals()
+  d.metals = d.metals.map((x) => ({ ...x, main: true as const }))
+  d.metals.push({ key: 'tin', name: { en: 'Tin' }, tier: 1, main: true }) // no recipes: not browsable
+  expect(mainMetals(d).map((x) => x.key)).toEqual(['copper', 'bronze'])
+  expect(mainMetals(twoMetals())).toEqual([])
 })

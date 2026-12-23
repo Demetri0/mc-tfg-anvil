@@ -2,8 +2,10 @@
   /**
    * Browse navigation: every metal with recipes, and "Other" for recipes without a metal. Picking one
    * shows its page. Desktop shows it as a left column, phones in a drawer (onpick closes it).
+   * "Main" lists only the pack's main progression metals (and the open one); "All" lists every metal.
    */
-  import { favouriteGoals, browseMetal, browseMetals } from '../data/select'
+  import { favouriteGoals, browseMetal, browseMetals, mainMetals } from '../data/select'
+  import { getMetalsMain, setMetalsMain } from '../metals-main'
   import { altName, nameIn, type Dataset, type Locale, type Metal } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
@@ -16,9 +18,19 @@
   /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
   const SP = ' '
 
-  const metals = $derived(browseMetals(dataset))
+  let mainOnly = $state(getMetalsMain())
+  const hasMain = $derived(mainMetals(dataset).length > 0)
   const isOther = $derived(appState.ui.group === 'other')
   const metal = $derived(browseMetal(dataset, appState.ui.metal))
+  /** in Main mode the open metal stays listed even when it is not a main one, in its dataset place */
+  const metals = $derived(
+    browseMetals(dataset).filter((x) => !hasMain || !mainOnly || x.main === true || x.key === metal),
+  )
+
+  function showMain(main: boolean) {
+    mainOnly = main
+    setMetalsMain(main)
+  }
   const otherCount = $derived(dataset.recipes.filter((r) => r.group === 'other' && !r.metal).length)
 
   /** keep the current metal in view inside a scrolling column or drawer */
@@ -39,6 +51,12 @@
 </script>
 
 <nav class="metal-nav" aria-label={m.nav_metals()}>
+  {#if hasMain}
+    <div class="shown" role="group" aria-label={m.metals_shown()}>
+      <button type="button" aria-pressed={mainOnly} onclick={() => showMain(true)}>{m.metals_main()}</button>
+      <button type="button" aria-pressed={!mainOnly} onclick={() => showMain(false)}>{m.metals_all()}</button>
+    </div>
+  {/if}
   <ul>
     <li class="favourites-item">
       <button
@@ -84,6 +102,36 @@
 </nav>
 
 <style>
+  .shown {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-bottom: 6px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .shown button {
+    min-height: var(--tap);
+    min-width: 0;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background-color: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .shown button[aria-pressed='true'] {
+    background-color: var(--panel);
+    border-color: var(--accent);
+  }
+  .shown button:hover {
+    background-image: linear-gradient(var(--veil), var(--veil));
+  }
+  .shown button:hover:not([aria-pressed='true']) {
+    border-color: var(--hover-edge);
+  }
   ul {
     list-style: none;
     margin: 0;

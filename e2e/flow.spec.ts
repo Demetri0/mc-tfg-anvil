@@ -427,9 +427,13 @@ test('the "not made from this metal" alert stays on screen while scrolling the l
   if (info.project.name === 'phone') {
     await page.getByRole('button', { name: 'Change recipe' }).click()
     await page.locator('.nav-toggle').click()
+    // zinc is not a main metal: the menu shows main metals until All is pressed
+    await page.getByRole('dialog').getByRole('button', { name: 'All', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: /^Zinc/ }).click()
   } else {
-    await page.getByRole('navigation', { name: 'Metals' }).getByRole('button', { name: /^Zinc/ }).click()
+    const nav = page.getByRole('navigation', { name: 'Metals' })
+    await nav.getByRole('button', { name: 'All', exact: true }).click()
+    await nav.getByRole('button', { name: /^Zinc/ }).click()
   }
   const alert = page.getByTestId('not-in-metal')
   await expect(alert).toBeVisible()

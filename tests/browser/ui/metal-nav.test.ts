@@ -3,6 +3,7 @@ import { page } from 'vitest/browser'
 import { renderApp, renderWith } from '../helpers'
 import type { Dataset } from '../../../src/lib/data/schema'
 import { minimalDataset } from '../../fixtures/datasets'
+import { METALS_MAIN_KEY } from '../../../src/lib/metals-main'
 
 function navDataset(): Dataset {
   const d = minimalDataset()
@@ -171,3 +172,69 @@ test.each(['light', 'dark'])(
     }
   },
 )
+
+/** copper and tin are main metals, bronze is not */
+function mainDataset(): Dataset {
+  const d = navDataset()
+  d.metals = d.metals.map((x) => (x.key === 'bronze' ? x : { ...x, main: true as const }))
+  d.metals.push({ key: 'tin', name: { en: 'Tin' }, tier: 2, main: true })
+  d.recipes.push({ ...d.recipes[0]!, id: 'tfc:anvil/tin_pickaxe_head', metal: 'tin', tier: 2 })
+  return d
+}
+
+const listed = (root: HTMLElement) =>
+  [...root.querySelectorAll('[data-metal]')].map((x) => (x as HTMLElement).dataset.metal)
+
+test('the menu shows the main metals by default, with Main pressed', async () => {
+  const screen = await renderWith(MetalNav, { dataset: mainDataset(), locale: 'en' })
+  const group = screen.getByRole('group', { name: 'Metals shown' })
+  await expect.element(group.getByRole('button', { name: 'Main' })).toHaveAttribute('aria-pressed', 'true')
+  await expect.element(group.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false')
+  expect(listed(screen.container)).toEqual(['copper', 'tin'])
+  // the switch sits above Favourites, and Other stays
+  expect(
+    group.element().compareDocumentPosition(screen.getByRole('button', { name: /Favourites/ }).element()) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+  await expect.element(screen.getByRole('button', { name: /Other/ })).toBeInTheDocument()
+})
+
+test('All lists every metal and is remembered for the next menu', async () => {
+  const screen = await renderWith(MetalNav, { dataset: mainDataset(), locale: 'en' })
+  await screen.getByRole('button', { name: 'All' }).click()
+  expect(listed(screen.container)).toEqual(['copper', 'bronze', 'tin'])
+  expect(localStorage.getItem(METALS_MAIN_KEY)).toBe('false')
+  screen.unmount()
+
+  const again = await renderWith(MetalNav, { dataset: mainDataset(), locale: 'en' }, { keepStorage: true })
+  await expect.element(again.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true')
+  expect(listed(again.container)).toEqual(['copper', 'bronze', 'tin'])
+  await again.getByRole('button', { name: 'Main' }).click()
+  expect(listed(again.container)).toEqual(['copper', 'tin'])
+  expect(localStorage.getItem(METALS_MAIN_KEY)).toBe('true')
+})
+
+test('Main keeps the open metal listed even when it is not a main one', async () => {
+  const screen = await renderWith(MetalNav, { dataset: mainDataset(), locale: 'en' })
+  screen.stores.appState.setUi({ metal: 'bronze', group: 'tool' })
+  await expect.poll(() => listed(screen.container)).toEqual(['copper', 'bronze', 'tin'])
+  await expect
+    .element(screen.getByRole('button', { name: /^Bronze/ }))
+    .toHaveAttribute('aria-current', 'true')
+})
+
+test('a dataset without main metals shows no switch', async () => {
+  const { screen } = await renderNav()
+  await expect.element(screen.getByRole('group', { name: 'Metals shown' })).not.toBeInTheDocument()
+})
+
+test('the switch buttons are touch-sized and fit the phone drawer', async () => {
+  await page.viewport(360, 740)
+  const screen = await renderWith(MetalNav, { dataset: mainDataset(), locale: 'ru' }, { locale: 'ru' })
+  for (const name of ['Основные', 'Все']) {
+    const box = screen.getByRole('button', { name }).element().getBoundingClientRect()
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    expect(box.width).toBeGreaterThanOrEqual(44)
+    expect(box.right).toBeLessThanOrEqual(360)
+  }
+})

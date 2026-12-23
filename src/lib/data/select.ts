@@ -39,6 +39,9 @@ export function resolveSelection(
 export const browseMetals = (d: Dataset): Metal[] =>
   d.metals.filter((x) => goalsOf(d).some((r) => r.metal === x.key))
 
+/** The pack's main progression metals among the browsable ones, in the same order. */
+export const mainMetals = (d: Dataset): Metal[] => browseMetals(d).filter((x) => x.main === true)
+
 /** Where a recipe is browsed: its metal's page, or the Other page ("other" group without a metal). */
 export const browsePlace = (r: Goal): { metal?: string; group: Group } =>
   r.metal ? { metal: r.metal, group: r.group === 'other' ? 'tool' : r.group } : { group: r.group }

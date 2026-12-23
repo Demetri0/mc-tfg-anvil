@@ -186,5 +186,8 @@
   "fav_group_by_metal": "Group by metal",
   "fav_marker": "Favourite",
   "title_with_goal": "{goal} — {app}",
-  "chain_open_material": "Open the chain for {name}"
+  "chain_open_material": "Open the chain for {name}",
+  "metals_main": "Main",
+  "metals_all": "All",
+  "metals_shown": "Metals shown"
 }
