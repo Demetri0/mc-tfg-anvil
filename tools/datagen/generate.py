@@ -36,32 +36,43 @@ def icon_set_parents(instance):
     path = os.path.join(instance, 'kubejs/startup_scripts/tfg/icon_sets.js')
     out = {}
     if os.path.exists(path):
-        for line in open(path, encoding='utf-8'):
-            m = re.search(r"create\('([a-z_]+)'\)\.parent\('([a-z_]+)'\)", line)
-            if m:
-                out[m.group(1)] = m.group(2)
+        with open(path, encoding='utf-8') as f:
+            for line in f:
+                m = re.search(r"create\('([a-z_]+)'\)\.parent\('([a-z_]+)'\)", line)
+                if m:
+                    out[m.group(1)] = m.group(2)
     return out
+
+
+def read_text(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
+def read_json(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
 
 
 def startup_scripts(instance):
     """Text of every KubeJS startup script, in a stable order."""
     root = os.path.join(instance, 'kubejs/startup_scripts')
     paths = sorted(os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs if f.endswith('.js'))
-    return '\n'.join(open(p, encoding='utf-8').read() for p in paths)
+    return '\n'.join(read_text(p) for p in paths)
 
 
 def load_overrides():
     out = {}
     for loc in ('en', 'ru'):
         p = os.path.join(HERE, 'overrides', f'names.{loc}.json')
-        out[loc] = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+        out[loc] = read_json(p) if os.path.exists(p) else {}
     return out
 
 
 def load_progression():
     """Main metal keys in progression order (overrides/progression.json)."""
     p = os.path.join(HERE, 'overrides', 'progression.json')
-    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else []
+    return read_json(p) if os.path.exists(p) else []
 
 
 def main():
@@ -76,15 +87,16 @@ def main():
     a = ap.parse_args()
 
     # GT's own material colours, then the pack's recolouring (TFG paints black bronze purple, etc.)
-    materials = apply_color_modifications(json.load(open(os.path.join(HERE, 'materials.json'), encoding='utf-8')),
+    materials = apply_color_modifications(read_json(os.path.join(HERE, 'materials.json')),
                                           startup_scripts(a.instance))
     assets = Assets(a.instance, a.client_jar or default_client_jar(a.instance))
     renderer = Renderer(assets, materials, icon_set_parents(a.instance))
     assets_dir = a.assets or default_assets_dir(a.instance)
     # vanilla translations first, mods and packs override them
     en = {**X.vanilla_lang(assets_dir, a.asset_index, 'en_us'), **assets.lang('en_us')}
-    ru = {**X.vanilla_lang(assets_dir, a.asset_index, 'ru_ru'), **assets.lang('ru_ru')}
-    if not X.vanilla_lang(assets_dir, a.asset_index, 'ru_ru'):
+    vanilla_ru = X.vanilla_lang(assets_dir, a.asset_index, 'ru_ru')
+    ru = {**vanilla_ru, **assets.lang('ru_ru')}
+    if not vanilla_ru:
         print('warning: no vanilla ru_ru found; vanilla items will have English names in Russian')
     names = X.Names(en, ru, materials)
     export = os.path.join(a.instance, 'local', 'kubejs', 'export')
@@ -95,6 +107,8 @@ def main():
 
     atlas = Atlas()
     def icon_fn(item):
+        if item in atlas.by_key:  # drawn already: skip rendering it again
+            return atlas.by_key[item]
         return atlas.add(item, renderer.render(item))
 
     def gt_parse(item):
@@ -122,7 +136,7 @@ def main():
     with open(os.path.join(out_dir, 'dataset.json'), 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, sort_keys=True, indent=1)
         f.write('\n')
-    missing = sorted(r['output']['item'] for r in data['recipes'] if 'icon' not in r['output'])
+    missing = sorted(g['output']['item'] for g in data['recipes'] + data['welds'] if 'icon' not in g['output'])
     fams = len(data['families'])
     other = sum(1 for r in data['recipes'] if r['group'] == 'other')
     print(f'recipes {len(data["recipes"])}, welds {len(data["welds"])}, items {len(data["items"])}, families {fams}, other {other}, metals {len(data["metals"])}, '

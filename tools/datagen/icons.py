@@ -64,7 +64,8 @@ def anvil_icon(texture):
 class Assets:
     def __init__(self, instance, client_jar):
         self.sources = []
-        opts = open(os.path.join(instance, 'options.txt'), encoding='utf-8').read()
+        with open(os.path.join(instance, 'options.txt'), encoding='utf-8') as f:
+            opts = f.read()
         m = re.search(r'^resourcePacks:(.*)$', opts, re.M)
         for p in reversed(json.loads(m.group(1)) if m else []):  # last listed = highest priority
             if p.startswith('file/'):
@@ -207,7 +208,9 @@ class Renderer:
     def _gt_layers(self, mat, icon_type):
         s = self._iconset(mat)
         folder = 'block' if icon_type == 'block' else 'item'
-        while s:
+        seen = set()
+        while s and s not in seen:  # a parent cycle in icon_sets.js ends at the last unseen set
+            seen.add(s)
             if self.a.read(f'assets/gtceu/models/{folder}/material_sets/{s}/{icon_type}.json') is not None:
                 tex, _ = self.model(f'gtceu:{folder}/material_sets/{s}/{icon_type}')
                 if folder == 'block':
@@ -307,9 +310,12 @@ class Renderer:
                 return im
         base = p.split('/')[-1]  # kubejs-generated blocks: texture somewhere under the namespace
         prefix = f'assets/{ns}/textures/'
-        for rel in sorted(self.a.index):
-            if rel.startswith(prefix) and rel.endswith('/' + base + '.png'):
-                return self.tex(ns + ':' + rel[len(prefix):-4])
+        found = [rel for rel in sorted(self.a.index) if rel.startswith(prefix) and rel.endswith('/' + base + '.png')]
+        # item/ and block/ textures first: a same-named texture elsewhere (gui/, entity/) is rarely the item
+        found.sort(key=lambda rel: not rel[len(prefix):].startswith(('item/', 'block/')))
+        if found:
+            print(f'note: {item} has no model texture; using {found[0]}')
+            return self.tex(ns + ':' + found[0][len(prefix):-4])
         return None
 
 

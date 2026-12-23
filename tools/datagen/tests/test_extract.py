@@ -233,10 +233,11 @@ class ExtractTests(unittest.TestCase):
             body = json.dumps({'item.minecraft.copper_ingot': 'Медный слиток'}).encode()
             h = hashlib.sha1(body).hexdigest()
             os.makedirs(os.path.join(root, 'objects', h[:2]))
-            open(os.path.join(root, 'objects', h[:2], h), 'wb').write(body)
+            with open(os.path.join(root, 'objects', h[:2], h), 'wb') as f:
+                f.write(body)
             os.makedirs(os.path.join(root, 'indexes'))
-            json.dump({'objects': {'minecraft/lang/ru_ru.json': {'hash': h, 'size': len(body)}}},
-                      open(os.path.join(root, 'indexes', '5.json'), 'w'))
+            with open(os.path.join(root, 'indexes', '5.json'), 'w') as f:
+                json.dump({'objects': {'minecraft/lang/ru_ru.json': {'hash': h, 'size': len(body)}}}, f)
             self.assertEqual(X.vanilla_lang(root, '5', 'ru_ru'), {'item.minecraft.copper_ingot': 'Медный слиток'})
             self.assertEqual(X.vanilla_lang(root, '5', 'de_de'), {})
             self.assertEqual(X.vanilla_lang(os.path.join(root, 'missing'), '5', 'ru_ru'), {})
@@ -325,6 +326,27 @@ class ChainDataTests(unittest.TestCase):
         d = X.build_dataset(recipes, X.Names(EN, RU, mats), mats, lambda item: None, {}, '0.13.19', 'x',
                             tags={'forge:nested_only': []})
         self.assertEqual(d['recipes'][0]['input']['item'], '#forge:nested_only')
+
+    def test_an_anvil_result_may_be_an_item_stack_provider(self):
+        # Regression: a {"stack": {...}, "modifiers": [...]} result on an anvil recipe raised KeyError
+        recipes = {'tfc:anvil/x': {'type': 'tfc:anvil', 'input': {'item': 'minecraft:copper_ingot'},
+                                   'result': {'stack': {'item': 'x:y', 'count': 2}, 'modifiers': []},
+                                   'tier': 1, 'rules': []}}
+        d = X.build_dataset(recipes, X.Names(EN, RU, MATERIALS), MATERIALS, lambda item: None, {}, '0.13.19', 'x')
+        self.assertEqual((d['recipes'][0]['output']['item'], d['recipes'][0]['output']['count']), ('x:y', 2))
+
+    def test_a_long_rod_tag_input_has_its_form_and_metal(self):
+        # Regression: three of the four tag parsers read forge:rods/long/silver as a "long" material
+        mats = {**MATERIALS, 'silver': {'c': 6}}
+        rod = 'gtceu:long_silver_rod'
+        recipes = {'tfc:anvil/x': {'type': 'tfc:anvil', 'input': {'tag': 'forge:rods/long/silver'},
+                                   'result': {'item': 'x:y'}, 'tier': 3, 'rules': []}}
+        d = X.build_dataset(recipes, X.Names({**EN, 'material.gtceu.silver': 'Silver'}, RU, mats), mats,
+                            lambda item: None, {'ru': {'kind:long_rod': 'длинный стержень'}}, '0.13.19', 'x',
+                            tags={'forge:rods/long/silver': [rod]})
+        r = d['recipes'][0]
+        self.assertEqual(r['metal'], 'silver')
+        self.assertEqual(r['input']['kind'], {'en': 'Long Rod', 'ru': 'Длинный стержень'})
 
     def test_a_metal_icon_is_its_ingot_even_without_a_tfc_one(self):
         # Regression: the metal menu tried tfc:metal/ingot/<metal> first, a texture that exists for no item

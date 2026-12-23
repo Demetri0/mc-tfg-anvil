@@ -6,6 +6,7 @@ import collections
 import json
 import os
 import re
+import sys
 
 # input tag kind -> English noun; other languages name them in overrides/names.<locale>.json as "kind:<kind>"
 KINDS = {'ingot': 'Ingot', 'double_ingot': 'Double Ingot', 'sheet': 'Plate', 'double_sheet': 'Double Plate',
@@ -48,7 +49,8 @@ def load_recipes(export_dir, kind):
             try:
                 with open(os.path.join(root, fn), encoding='utf-8') as f:
                     j = json.load(f)
-            except (OSError, ValueError):
+            except (OSError, ValueError) as e:
+                print(f'warning: skipping {os.path.join(root, fn)}: {e}', file=sys.stderr)
                 continue
             if j.get('type') != kind:
                 continue
@@ -71,7 +73,8 @@ def load_item_tags(export_dir):
             try:
                 with open(os.path.join(root, fn), encoding='utf-8') as f:
                     items = [x for x in json.load(f) if isinstance(x, str) and not x.startswith('#')]
-            except (OSError, ValueError):
+            except (OSError, ValueError) as e:
+                print(f'warning: skipping {os.path.join(root, fn)}: {e}', file=sys.stderr)
                 continue
             out[f'{ns}:{path}'] = list(dict.fromkeys(items))
     return out
@@ -269,9 +272,15 @@ def group_families(recipes, keys, metal_fn=None):
     for rid in sorted(recipes, key=lambda r: (metal_fn(r) != find_metal(r, keys), r)):
         m = find_metal(rid, keys)
         if m:
-            mm = fam[(rid.replace(m, '{m}', 1), tuple(sorted(recipes[rid]['rules'])))]
+            template = re.sub(r'(?:^|(?<=[:/_]))' + m + r'(?=$|[/_])', '{m}', rid, count=1)
+            mm = fam[(template, tuple(sorted(recipes[rid]['rules'])))]
             mm.setdefault(metal_fn(rid) or m, rid)
     return {k: v for k, v in fam.items() if len(v) >= 2}
+
+
+def result_stack(result):
+    """The item stack of a recipe result, plain or inside an item stack provider."""
+    return result['stack'] if 'stack' in result else result
 
 
 def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, generated_at, gt_parse=lambda item: None,
@@ -280,8 +289,11 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
     progression = main metal keys in progression order (they get `main: true` and lead their tier)"""
     progression = list(progression or [])
     ov = {loc: overrides.get(loc, {}) for loc in ('en', 'ru')}
-    welds = welds or {}
-    produced = {j['result']['item'] for j in recipes.values()} | {j['result']['stack']['item'] for j in welds.values()}
+    # TFC results are item stack providers: {"item", "count"} or {"stack": {...}, "modifiers": [...]}; anvil recipes
+    # in the export use the first form and welds the second, but either may use either
+    recipes = {rid: {**j, 'result': result_stack(j['result'])} for rid, j in recipes.items()}
+    welds = {rid: {**j, 'result': result_stack(j['result'])} for rid, j in (welds or {}).items()}
+    produced = {j['result']['item'] for j in recipes.values()} | {j['result']['item'] for j in welds.values()}
     items = Items(tags, materials, produced)
     # one icon per item: always drawn from the canonical item the dataset names, never a tag member or the
     # TFC ingot the pack replaced with a GT one (steel showed three different ingots)
@@ -315,9 +327,9 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
                 en_name, ru_name = item_name(first, 'en'), item_name(first, 'ru')
                 if ru_name and en_name:
                     return '#' + i['tag'], localized(en_name, ru_name)
-            m = re.match(r'^forge:([a-z_]+)/(.+)$', i['tag'])
-            if m and m.group(1) in TAG_KINDS and m.group(2) in materials:
-                kind, mt = TAG_KINDS[m.group(1)], m.group(2)
+            tf = tag_form(i['tag'])
+            if tf and tf[1] in materials:
+                kind, mt = tf
                 # the game's own Russian pattern for material items: "Медь (Двойной слиток)"
                 ru_m = capital(metal_ru(mt) or names.material(mt, 'en'))
                 kru = ov['ru'].get(f'kind:{kind}')
@@ -339,10 +351,9 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         """The input's form (Ingot, Double Ingot, Plate, Rod...) when it is a metal material item."""
         i = j['input']
         if 'tag' in i:
-            m = re.match(r'^forge:([a-z_]+)/', i['tag'])
-            if m and m.group(1) in TAG_KINDS:
-                k = TAG_KINDS[m.group(1)]
-                return kind_name(k)
+            tf = tag_form(i['tag'])
+            if tf:
+                return kind_name(tf[0])
         item = input_item(j) or ''
         for rx, kind in ITEM_KINDS:
             m = re.match(rx, item)
@@ -355,8 +366,8 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         """The metal an input is made of (forge:ingots/copper, tfc:metal/sheet/brass, minecraft:copper_ingot)."""
         i = j['input']
         if 'tag' in i:
-            m = re.match(r'^forge:([a-z_]+)/([a-z0-9_]+)$', i['tag'])
-            return m.group(2) if m and m.group(1) in TAG_KINDS and m.group(2) in materials else None
+            tf = tag_form(i['tag'])
+            return tf[1] if tf and tf[1] in materials else None
         return items.metal(i.get('item', ''))
 
     def recipe_entry(rid, j, extra):
@@ -428,7 +439,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
             out_recipes.append(recipe_entry(rid, recipes[rid], {'group': 'other', **({'metal': mt} if mt else {})}))
 
     def weld_group(j):
-        out = j['result']['stack']['item']
+        out = j['result']['item']
         return 'armor' if GROUP_ARMOR.search(out) else 'tool' if 'shears' in out else 'part'
 
     producers = collections.defaultdict(list)
@@ -438,7 +449,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
     def weld_metal(rid):
         """Refining ingots use the id metal; other welds resolve inputs before output and related recipes."""
         j = welds[rid]
-        out = items.canon(j['result']['stack']['item'])
+        out = items.canon(j['result']['item'])
         if items.form(out) == 'ingot':
             return find_metal(rid, keys)
         inputs = [j['first_input'], j['second_input']]
@@ -462,7 +473,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         key = slug(tmpl.replace('{m}', 'm'))
         rep = next(m for m in REPRESENTATIVE_METALS + sorted(mm) if m in mm)
         j = welds[mm[rep]]
-        rep_name = item_name(j['result']['stack']['item'], 'en')
+        rep_name = item_name(j['result']['item'], 'en')
         generic = rep_name.replace(names.material(rep, 'en'), '').replace('  ', ' ').strip()
         out_families.append({'key': key,
                              'name': localized(ov['en'].get(f'family:{key}') or generic,
@@ -484,7 +495,7 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
 
     out_welds = []
     for rid, j in sorted(welds.items()):
-        output = j['result']['stack']
+        output = j['result']
         out = items.canon(output['item'])
         e = {'id': rid, 'inputs': [weld_input(j['first_input']), weld_input(j['second_input'])],
              'output': {'item': out, 'name': localized(ov['en'].get(f'recipe:{rid}') or item_name(out, 'en'),
