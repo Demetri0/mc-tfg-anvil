@@ -76,6 +76,30 @@ export function createAppState() {
       : null
   })
 
+  function addSeed(input: string, name = ''): AddSeedResult {
+    const parsed = parseSeed(input)
+    if (!parsed) return { ok: false, reason: 'invalid' }
+    const dup = doc.seeds.find((s) => parseSeed(s.input)?.value === parsed.value)
+    const entry: SeedEntry = {
+      id: newId(),
+      name: name.trim(),
+      input: input.trim(),
+      createdAt: nowIso(),
+    }
+    doc.seeds.push(entry)
+    if (!doc.activeSeedId) doc.activeSeedId = entry.id
+    save()
+    return dup ? { ok: true, id: entry.id, duplicateOf: dup.id } : { ok: true, id: entry.id }
+  }
+
+  function setActiveSeed(id: string) {
+    if (!doc.seeds.some((s) => s.id === id)) return
+    linkSeed = null // choosing from the library replaces a link's seed
+    if (doc.activeSeedId === id) return
+    doc.activeSeedId = id
+    save()
+  }
+
   return {
     /** Stop following other tabs; the App calls it when it is destroyed, so an old state never keeps changing. */
     dispose() {
@@ -124,7 +148,7 @@ export function createAppState() {
       if (value === undefined) return
       const same = (s: SeedEntry) => parseSeed(s.input)?.value === value
       const entry = activeSeed && same(activeSeed) ? activeSeed : doc.seeds.find(same)
-      if (entry) this.setActiveSeed(entry.id)
+      if (entry) setActiveSeed(entry.id)
       else linkSeed = input.trim()
     },
     /** Keep the link's seed: add it to the library (or reuse an equal one) and make it active. */
@@ -133,7 +157,7 @@ export function createAppState() {
       const existing = seed?.entry
       if (existing) doc.activeSeedId = existing.id
       else {
-        const r = this.addSeed(linkSeed)
+        const r = addSeed(linkSeed)
         if (r.ok) doc.activeSeedId = r.id
       }
       linkSeed = null
@@ -152,21 +176,7 @@ export function createAppState() {
       return doc.sourceId
     },
 
-    addSeed(input: string, name = ''): AddSeedResult {
-      const parsed = parseSeed(input)
-      if (!parsed) return { ok: false, reason: 'invalid' }
-      const dup = doc.seeds.find((s) => parseSeed(s.input)?.value === parsed.value)
-      const entry: SeedEntry = {
-        id: newId(),
-        name: name.trim(),
-        input: input.trim(),
-        createdAt: nowIso(),
-      }
-      doc.seeds.push(entry)
-      if (!doc.activeSeedId) doc.activeSeedId = entry.id
-      save()
-      return dup ? { ok: true, id: entry.id, duplicateOf: dup.id } : { ok: true, id: entry.id }
-    },
+    addSeed,
     renameSeed(id: string, name: string) {
       const s = doc.seeds.find((x) => x.id === id)
       if (!s) return
@@ -180,13 +190,7 @@ export function createAppState() {
       if (doc.activeSeedId === id) doc.activeSeedId = doc.seeds[Math.min(i, doc.seeds.length - 1)]?.id ?? null
       save()
     },
-    setActiveSeed(id: string) {
-      if (!doc.seeds.some((s) => s.id === id)) return
-      linkSeed = null // choosing from the library replaces a link's seed
-      if (doc.activeSeedId === id) return
-      doc.activeSeedId = id
-      save()
-    },
+    setActiveSeed,
     setUi(patch: Partial<UiState>) {
       if (
         ('selected' in patch && patch.selected !== doc.ui?.selected) ||
