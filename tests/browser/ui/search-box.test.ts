@@ -320,8 +320,14 @@ test.each(['en', 'ru'] as const)(
         { locale },
       )
       await tl.getByRole('combobox').fill('chestplate')
-      const row = tl.getByRole('option', { name: locale === 'en' ? /^chestplate/ : /^Нагрудник/ })
-      await expect.element(row).toBeInTheDocument()
+      // the weld row: the one whose subtitle names its two inputs
+      const weld = locale === 'en' ? /^Weld:/ : /^Сварка:/
+      await expect.poll(() => tl.getByRole('option').all().length).toBeGreaterThan(0)
+      const row = tl
+        .getByRole('option')
+        .all()
+        .find((o) => weld.test(o.element().querySelector('small')?.textContent?.trim() ?? ''))!
+      expect(row).toBeDefined()
       expect(row.element().querySelector('small')?.textContent?.trim()).toBe(
         locale === 'en'
           ? 'Weld: Wrought Iron unfinished chestplate + Wrought Iron double sheet'

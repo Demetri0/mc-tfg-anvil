@@ -12,7 +12,7 @@
     type SearchResult,
   } from '../data/entries'
   import { browseMetal, browsePlace } from '../data/select'
-  import { isWeld, nameIn, withAlt, type Dataset, type Locale, type Metal } from '../data/schema'
+  import { altName, isWeld, nameIn, withAlt, type Dataset, type Locale, type Metal } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { isMacLike } from '../platform'
   import { useStores } from '../state/stores.svelte'
@@ -58,6 +58,15 @@
   const metalRows = $derived(typing ? metalMatches(dataset, query) : [])
   /** every row the keyboard moves through: metal pages, then items */
   const rowCount = $derived(metalRows.length + results.length)
+  const metalsByKey = $derived(new Map(dataset.metals.map((x) => [x.key, x])))
+  /** the option's metal, unless its title already names it ("Оголовье топора (Медь)" needs no "Медь") */
+  function shownMetal(res: SearchResult, title: string): string | undefined {
+    const x = res.option.goal.metal ? metalsByKey.get(res.option.goal.metal) : undefined
+    if (!x || !res.option.metalName) return undefined
+    return title.toLowerCase().includes(nameIn(x.name, locale).toLowerCase())
+      ? undefined
+      : res.option.metalName
+  }
 
   function close() {
     query = ''
@@ -170,6 +179,10 @@
           {@const i = j + metalRows.length}
           {@const r = res.option.goal}
           {@const n = res.entry.options.length}
+          <!-- titled by the item it opens, as in Favourites and on the card -->
+          {@const title = nameIn(r.output.name, locale)}
+          {@const alt = altName(r.output.name, locale)}
+          {@const metal = shownMetal(res, title)}
           <button
             class="item"
             class:active={i === activeIndex}
@@ -189,9 +202,9 @@
             {/if}
             <span class="nm">
               <span class="title">
-                {res.entry.title}{r.output.count > 1 ? ` ×${r.output.count}` : ''}
+                {title}{r.output.count > 1 ? ` ×${r.output.count}` : ''}
               </span>
-              {#if res.entry.alt}{SP}<span class="alt">{res.entry.alt}</span>{/if}
+              {#if alt}{SP}<span class="alt">{alt}</span>{/if}
               <small>
                 {isWeld(r)
                   ? m.search_weld({
@@ -203,7 +216,9 @@
                   : ''}
               </small>
             </span>
-            {#if res.option.metalName}<span class="metal">{res.option.metalName}</span>{/if}
+            <span class="metal">
+              {#if metal}{metal}<br />{/if}<span class="tier">{m.tier_short({ tier: r.tier })}</span>
+            </span>
           </button>
         {:else}
           {#if !metalRows.length}<p class="note empty">{m.search_empty()}</p>{/if}
@@ -371,6 +386,10 @@
     font-size: 12.5px;
     color: var(--muted);
     overflow-wrap: anywhere;
+  }
+  .tier {
+    font-family: var(--mono);
+    font-size: 11px;
   }
   .empty {
     padding: 8px;
