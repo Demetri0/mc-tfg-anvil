@@ -51,3 +51,14 @@ class ColorModificationTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class GtFormTests(unittest.TestCase):
+    def test_gears_and_dusts_are_gt_material_items(self):
+        # Regression: 17 gears and the hardwood pulp dust had no icon, their forms were missing from GT_PATTERNS
+        r = I.Renderer.__new__(I.Renderer)
+        r.materials = {'steel': {'c': 1}, 'thermochemically_treated_hardwood': {'c': 2}}
+        self.assertEqual(r.gt_parse('gtceu:steel_gear'), ('steel', 'gear', 'gear'))
+        self.assertEqual(r.gt_parse('gtceu:small_steel_gear'), ('steel', 'gear_small', 'small_gear'))
+        self.assertEqual(r.gt_parse('gtceu:thermochemically_treated_hardwood_dust'),
+                         ('thermochemically_treated_hardwood', 'dust', 'dust'))

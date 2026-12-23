@@ -28,6 +28,7 @@ GT_PATTERNS = ([(r'^double_(.+)_plate$', 'plate_double', 'double_plate'), (r'^lo
                + [(r'^(.+)_ingot$', 'ingot', 'ingot'), (r'^(.+)_plate$', 'plate', 'plate'), (r'^(.+)_rod$', 'rod', 'rod'),
                   (r'^(.+)_bolt$', 'bolt', 'bolt'), (r'^(.+)_screw$', 'screw', 'screw'), (r'^(.+)_ring$', 'ring', 'ring'),
                   (r'^(.+)_nugget$', 'nugget', 'nugget'), (r'^(.+)_spring$', 'spring', 'spring'),
+                  (r'^(.+)_gear$', 'gear', 'gear'), (r'^(.+)_dust$', 'dust', 'dust'),
                   (r'^(.+)_block$', 'block', 'block')])
 GENERATED_PARENTS = ('item/generated', 'minecraft:item/generated', 'item/handheld', 'minecraft:item/handheld',
                      'builtin/generated')
