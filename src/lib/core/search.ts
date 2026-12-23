@@ -94,28 +94,38 @@ function tokenScore(t: string, ws: string[], joined: string): number {
   return best
 }
 
-/** One searchable item: its names, the metals it is made of, and weaker words (input material, recipe id). */
+/**
+ * One searchable item. `metals`, `items` and `inputs` are aligned with the item's options (one per metal it is made
+ * of): a query word that matches one option's words more than the others' picks that option.
+ */
 export interface SearchDoc {
+  /** the item's own names (a family's, every locale) */
   names: string[]
-  /** names of each metal (every locale); a query word may name one of them */
+  /** names of each option's metal (every locale) */
   metals: string[][]
+  /** each option's in-game names: "Оголовье топора (Медь)", "Медные прутья" */
+  items?: string[][]
+  /** each option's input names: "Купроникель (Слиток)" */
+  inputs?: string[][]
+  /** weak words shared by every option: the family key, the recipe id */
   extra: string[]
 }
 
 export interface DocMatch {
   /** 0 = no match; higher is better */
   score: number
-  /** index of the metal the query names, -1 when it names none */
+  /** index of the option the query points to, -1 when it points to none (or to all alike) */
   metal: number
 }
 
 const METAL_WEIGHT = 0.9
+const ITEM_WEIGHT = 0.95
 const EXTRA_WEIGHT = 0.5
 
 /**
- * Rank a whole item. Every query word must match its names, one of its metals or its extra words (in that order
- * of weight). On top: a name equal to the query (+60), a name starting with it (+30), and the share of a name's
- * words the query covers (up to +30), so "rod" puts "Rod" above "Long Rod".
+ * Rank a whole item. Every query word must match its names, an option's in-game names, metal or inputs, or its
+ * extra words (in that order of weight). On top: a name equal to the query (+60), a name starting with it (+30),
+ * and the share of a name's words the query covers (up to +30), so "rod" puts "Rod" above "Long Rod".
  */
 export function matchDoc(query: string, doc: SearchDoc): DocMatch {
   const ts = words(query)
@@ -123,19 +133,27 @@ export function matchDoc(query: string, doc: SearchDoc): DocMatch {
   const names = doc.names.filter(Boolean)
   const nameWs = names.flatMap(words)
   const nameJoined = nameWs.join('')
-  const metalWs = doc.metals.map((ms) => ms.flatMap(words))
+  const n = doc.metals.length
+  const optionWs = (lists: string[][] | undefined) =>
+    Array.from({ length: n }, (_, i) => (lists?.[i] ?? []).filter(Boolean).flatMap(words))
+  const metalWs = optionWs(doc.metals)
+  const itemWs = optionWs(doc.items)
+  const inputWs = optionWs(doc.inputs)
   const extraWs = doc.extra.flatMap(words)
   const extraJoined = extraWs.join('')
-  const perMetal = doc.metals.map(() => 0)
+  const perOption = doc.metals.map(() => 0)
+  const score = (t: string, ws: string[]) => (ws.length ? tokenScore(t, ws, ws.join('')) : 0)
 
   let total = 0
   let inName = false
   for (const t of ts) {
-    const n = tokenScore(t, nameWs, nameJoined)
-    const ms = metalWs.map((ws) => tokenScore(t, ws, ws.join('')))
-    const m = Math.max(0, ...ms)
-    const e = tokenScore(t, extraWs, extraJoined)
-    const best = Math.max(n, m * METAL_WEIGHT, e * EXTRA_WEIGHT)
+    const nm = tokenScore(t, nameWs, nameJoined)
+    const items = itemWs.map((ws) => score(t, ws) * ITEM_WEIGHT)
+    const opts = metalWs.map((ws, i) =>
+      Math.max(score(t, ws) * METAL_WEIGHT, items[i]!, score(t, inputWs[i]!) * EXTRA_WEIGHT),
+    )
+    const e = tokenScore(t, extraWs, extraJoined) * EXTRA_WEIGHT
+    const best = Math.max(nm, ...opts, e)
     if (!best) {
       // a single word may be the initials of a name: "rib" → "Refined Iron Bloom"
       const q = ts.length === 1 && t.length >= 2 ? t : ''
@@ -153,16 +171,22 @@ export function matchDoc(query: string, doc: SearchDoc): DocMatch {
         return { score: 90, metal: -1 }
       return { score: 0, metal: -1 }
     }
-    if (n === best) inName = true
-    else ms.forEach((s, i) => (perMetal[i]! += s))
+    if (nm === best || items.includes(best)) inName = true
+    opts.forEach((s, i) => (perOption[i]! += s))
     total += best
   }
 
+  const top = Math.max(0, ...perOption)
+  // an option only when it stands out: words every option shares ("оголовье топора") leave the choice open
+  const metal = top > 0 && top > Math.min(...perOption) ? perOption.indexOf(top) : -1
+
   if (inName) {
     const q = ts.join(' ')
+    const own = metal >= 0 ? [doc.items?.[metal] ?? []] : (doc.items ?? [])
     let bonus = 0
-    for (const name of names) {
+    for (const name of [...names, ...own.flat().filter(Boolean)]) {
       const ws = words(name)
+      if (!ws.length) continue
       const covered = ws.filter((w) => ts.some((t) => tokenScore(t, [w], w) > 0)).length / ws.length
       const whole = ws.join(' ')
       bonus = Math.max(bonus, (whole === q ? 60 : whole.startsWith(q) ? 30 : 0) + 30 * covered)
@@ -170,6 +194,5 @@ export function matchDoc(query: string, doc: SearchDoc): DocMatch {
     total += bonus
   }
 
-  const top = Math.max(0, ...perMetal)
-  return { score: total, metal: top > 0 ? perMetal.indexOf(top) : -1 }
+  return { score: total, metal }
 }

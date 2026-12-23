@@ -197,8 +197,20 @@ export function pickerDataset(): Dataset {
   d.families.push({ key: 'sword_blade', name: { en: 'Sword Blade' }, group: 'tool' })
   const base = d.recipes[0]!
   d.recipes.push(
-    { ...base, id: 'tfc:anvil/bronze_pickaxe_head', metal: 'bronze', tier: 2 },
-    { ...base, id: 'tfc:anvil/copper_sword_blade', family: 'sword_blade', metal: 'copper' },
+    {
+      ...base,
+      id: 'tfc:anvil/bronze_pickaxe_head',
+      metal: 'bronze',
+      tier: 2,
+      output: { ...base.output, name: { en: 'Bronze Pickaxe Head' } },
+    },
+    {
+      ...base,
+      id: 'tfc:anvil/copper_sword_blade',
+      family: 'sword_blade',
+      metal: 'copper',
+      output: { ...base.output, name: { en: 'Copper Sword Blade' } },
+    },
   )
   return d
 }

@@ -64,7 +64,13 @@ test('a metal named in the query wins over a starred metal of the same item', ()
   const d = minimalDataset()
   d.metals.push({ key: 'bronze', name: { en: 'Bronze' }, tier: 2, icon: 1 })
   const copper = d.recipes[0]!
-  const bronze = { ...copper, id: 'test:bronze_variant', metal: 'bronze' }
+  const bronze = {
+    ...copper,
+    id: 'test:bronze_variant',
+    metal: 'bronze',
+    input: { item: 'tfc:metal/ingot/bronze', name: { en: 'Bronze Ingot' } },
+    output: { ...copper.output, name: { en: 'Bronze Thing' } },
+  }
   d.recipes.push(bronze)
   const entries = searchEntries(d, 'en')
   const named = searchResults(entries, 'copper', undefined, [bronze.id]).find((r) =>

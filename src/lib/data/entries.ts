@@ -122,11 +122,10 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
       const mt = metalOf(r)
       return mt ? [mt.name.en, mt.name.ru ?? ''] : []
     })
-  const inputs = (rs: Goal[]) => [
-    ...new Set(
-      rs.flatMap((r) => (isWeld(r) ? r.inputs : [r.input]).flatMap((i) => [i.name.en, i.name.ru ?? ''])),
-    ),
-  ]
+  /** aligned with the options: each recipe's in-game output names and its input names */
+  const itemNames = (rs: Goal[]) => rs.map((r) => [r.output.name.en, r.output.name.ru ?? ''])
+  const inputNames = (rs: Goal[]) =>
+    rs.map((r) => (isWeld(r) ? r.inputs : [r.input]).flatMap((i) => [i.name.en, i.name.ru ?? '']))
 
   const out: SearchEntry[] = []
   // groups in their usual order, so equal matches keep the order the picker shows
@@ -141,7 +140,13 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
       title: nameIn(f.name, locale),
       alt: altName(f.name, locale),
       options: rs.map(option),
-      doc: { names: [f.name.en, f.name.ru ?? ''], metals: metalNames(rs), extra: [...inputs(rs), f.key] },
+      doc: {
+        names: [f.name.en, f.name.ru ?? ''],
+        metals: metalNames(rs),
+        items: itemNames(rs),
+        inputs: inputNames(rs),
+        extra: [f.key],
+      },
     })
   }
   for (const r of goalsOf(d).filter((x) => !x.family)) {
@@ -153,7 +158,8 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
       doc: {
         names: [r.output.name.en, r.output.name.ru ?? ''],
         metals: metalNames([r]),
-        extra: [...inputs([r]), r.id],
+        inputs: inputNames([r]),
+        extra: [r.id],
       },
     })
   }
