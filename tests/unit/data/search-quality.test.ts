@@ -3,7 +3,7 @@
  * game's own names. A result is "<sel> @ <metal>", the item and the metal it would open.
  */
 import { readFileSync } from 'node:fs'
-import { searchEntries, searchResults } from '../../../src/lib/data/entries'
+import { metalMatches, searchEntries, searchResults } from '../../../src/lib/data/entries'
 import { BUNDLED_PACK_VERSIONS } from '../../../src/lib/data/registry'
 import { DatasetSchema, type Locale } from '../../../src/lib/data/schema'
 
@@ -126,5 +126,25 @@ describe('the wrong keyboard layout', () => {
 
   test('a query that finds something as typed is not converted', () => {
     expect(sel(top('rod', 'en'))).toBe('family:tfc_anvil_m_rod')
+  })
+})
+
+describe('a query that names a metal', () => {
+  test.each([
+    ['медь', ['copper']],
+    ['железо', ['iron']],
+    ['кованое железо', ['wrought_iron']],
+    ['wrought iron', ['wrought_iron']],
+    ['медный топор', []],
+  ] as const)('"%s" offers the metal page of %j', (query, keys) => {
+    expect(metalMatches(d, query).map((x) => x.key)).toEqual(keys)
+  })
+
+  test('"железо" opens the iron option of an item that has one, not wrought iron', () => {
+    const rs = searchResults(index.ru, 'железо', undefined).filter((r) =>
+      r.entry.options.some((o) => o.goal.metal === 'iron'),
+    )
+    expect(rs.length).toBeGreaterThan(3)
+    for (const r of rs) expect(`${r.entry.sel} @ ${r.option.goal.metal}`).toMatch(/ @ iron$/)
   })
 })

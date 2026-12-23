@@ -4,9 +4,15 @@
    * every group and every metal, metal names count as search words ("copper axe", "медный топор").
    * Arrows move, Enter picks (the first result when none is highlighted), Escape or a click outside closes.
    */
-  import { favouriteResults, searchEntries, searchResults, type SearchResult } from '../data/entries'
+  import {
+    favouriteResults,
+    metalMatches,
+    searchEntries,
+    searchResults,
+    type SearchResult,
+  } from '../data/entries'
   import { browseMetal, browsePlace } from '../data/select'
-  import { isWeld, nameIn, type Dataset, type Locale } from '../data/schema'
+  import { isWeld, nameIn, withAlt, type Dataset, type Locale, type Metal } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { isMacLike } from '../platform'
   import { useStores } from '../state/stores.svelte'
@@ -48,6 +54,10 @@
     ['other', 'fav'].includes(appState.ui.group ?? '') ? undefined : browseMetal(dataset, appState.ui.metal),
   )
   const results = $derived(typing ? searchResults(all, query, here, appState.favourites) : favourites)
+  /** metals the query names whole: their pages come first ("медь", "кованое железо") */
+  const metalRows = $derived(typing ? metalMatches(dataset, query) : [])
+  /** every row the keyboard moves through: metal pages, then items */
+  const rowCount = $derived(metalRows.length + results.length)
 
   function close() {
     query = ''
@@ -61,10 +71,21 @@
     close()
   }
 
+  /** a metal row opens that metal's page, as the metal menu does */
+  function pickMetal(x: Metal) {
+    appState.setUi({ metal: x.key, group: 'tool' })
+    close()
+  }
+
+  function pickRow(i: number) {
+    if (i < metalRows.length) pickMetal(metalRows[i]!)
+    else pick(results[i - metalRows.length]!)
+  }
+
   function onkeydown(ev: KeyboardEvent) {
     if (ev.key === 'Escape') return close()
-    if (!open || !results.length) return
-    const n = results.length
+    if (!open || !rowCount) return
+    const n = rowCount
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
       ev.preventDefault()
       const step = ev.key === 'ArrowDown' ? 1 : -1
@@ -72,7 +93,7 @@
       document.getElementById(`recipe-opt-${activeIndex}`)?.scrollIntoView?.({ block: 'nearest' })
     } else if (ev.key === 'Enter') {
       ev.preventDefault()
-      pick(results[Math.max(activeIndex, 0)]!)
+      pickRow(Math.max(activeIndex, 0))
     }
   }
 </script>
@@ -126,7 +147,27 @@
     <div class="panel">
       <p class="found" role="status">{typing ? m.search_found({ count: results.length }) : m.fav_title()}</p>
       <div class="list" id="recipe-results" role="listbox" aria-label={m.search_results()}>
-        {#each results as res, i (res.option.goal.id)}
+        {#each metalRows as x, i (x.key)}
+          <button
+            class="item"
+            class:active={i === activeIndex}
+            type="button"
+            id="recipe-opt-{i}"
+            role="option"
+            aria-selected={i === activeIndex}
+            tabindex="-1"
+            data-testid="search-metal"
+            onclick={() => pickMetal(x)}
+          >
+            {#if x.icon !== undefined}<Icon index={x.icon} />{/if}
+            <span class="nm">
+              <span class="title">{withAlt(x.name, locale)}</span>
+              <small>{m.search_metal_page()}</small>
+            </span>
+          </button>
+        {/each}
+        {#each results as res, j (res.option.goal.id)}
+          {@const i = j + metalRows.length}
           {@const r = res.option.goal}
           {@const n = res.entry.options.length}
           <button
@@ -165,7 +206,7 @@
             {#if res.option.metalName}<span class="metal">{res.option.metalName}</span>{/if}
           </button>
         {:else}
-          <p class="note empty">{m.search_empty()}</p>
+          {#if !metalRows.length}<p class="note empty">{m.search_empty()}</p>{/if}
         {/each}
       </div>
     </div>

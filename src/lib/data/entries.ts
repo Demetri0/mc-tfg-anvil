@@ -1,5 +1,5 @@
 /** Goal list entries for the picker (one group + metal) and for search (every item once, in all its metals). Pure. */
-import { matchDoc, otherLayout, type SearchDoc } from '../core/search'
+import { isNameOf, matchDoc, otherLayout, type SearchDoc } from '../core/search'
 import { favouriteGoals, selOf, goalsOf, groupMetals } from './select'
 import {
   GROUPS,
@@ -10,6 +10,7 @@ import {
   type Group,
   type Locale,
   type Goal,
+  type Metal,
   isWeld,
 } from './schema'
 
@@ -253,4 +254,9 @@ export function favouriteResults(entries: readonly SearchEntry[], ids: readonly 
     }
     return []
   })
+}
+
+/** Metals the query names whole, in any locale and any form ("медь", "кованое железо"): search offers their pages. */
+export function metalMatches(d: Dataset, query: string): Metal[] {
+  return d.metals.filter((x) => [x.name.en, x.name.ru].some((n) => !!n && isNameOf(query, n)))
 }

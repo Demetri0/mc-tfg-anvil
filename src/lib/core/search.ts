@@ -180,6 +180,8 @@ export interface DocMatch {
 const METAL_WEIGHT = 0.9
 const ITEM_WEIGHT = 0.95
 const EXTRA_WEIGHT = 0.5
+/** at most this much for naming a metal whole, by the share of its name's words named */
+const METAL_WHOLE = 20
 /** a prefix match in a metal name (80 × 0.9) still counts as strong */
 const STRONG = 72
 
@@ -239,6 +241,12 @@ export function matchDoc(query: string, doc: SearchDoc): DocMatch {
     total += best
   }
 
+  // a metal named whole beats one the query names only in part: "железо" is Iron before Wrought Iron
+  metalWs.forEach((ws, i) => {
+    if (!ws.length) return
+    const named = ws.filter((w) => ts.some((t) => tokenScore(t, [w], w) >= 95)).length
+    if (named) perOption[i]! += (METAL_WHOLE * named) / ws.length
+  })
   const top = Math.max(0, ...perOption)
   // an option only when it stands out: words every option shares ("оголовье топора") leave the choice open
   const metal = top > 0 && top > Math.min(...perOption) ? perOption.indexOf(top) : -1
@@ -259,6 +267,11 @@ export function matchDoc(query: string, doc: SearchDoc): DocMatch {
     total += bonus
   }
 
+  // the chosen option's metal bonus counts in the score too, so items of the metal named whole come first
+  if (metal >= 0 && metalWs[metal]!.length) {
+    const ws = metalWs[metal]!
+    total += (METAL_WHOLE * ws.filter((w) => ts.some((t) => tokenScore(t, [w], w) >= 95)).length) / ws.length
+  }
   return { score: total, metal, strong }
 }
 
@@ -276,4 +289,11 @@ export function otherLayout(query: string): string | null {
       : null
   const out = /[a-z]/.test(q) ? swap(EN_KEYS, RU_KEYS) : /[а-яё]/.test(q) ? swap(RU_KEYS, EN_KEYS) : null
   return out && out !== q ? out : null
+}
+
+/** The query is this name, word by word and in any form of each word: "кованое железо" is "Кованое железо". */
+export function isNameOf(query: string, name: string): boolean {
+  const ts = words(query)
+  const ws = words(name)
+  return ts.length > 0 && ts.length === ws.length && ts.every((t, k) => tokenScore(t, [ws[k]!], ws[k]!) >= 95)
 }

@@ -192,5 +192,6 @@
   "pack_upstream_newer": "Вышла TerraFirmaGreg-Modern {version}, её рецептов здесь пока нет.",
   "github_star": "Star",
   "github_star_label": "Поставить звезду проекту на GitHub",
-  "search_empty": "Ничего не нашлось. Проверьте написание или введите название, как в игре."
+  "search_empty": "Ничего не нашлось. Проверьте написание или введите название, как в игре.",
+  "search_metal_page": "Страница металла"
 }

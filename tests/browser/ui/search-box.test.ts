@@ -97,7 +97,8 @@ describe('keyboard choice from search results', () => {
       .getAttribute('data-recipe')
 
   test('arrow down moves through the results and enter picks one', async () => {
-    const { search, screen, onselect, appState } = await typed('copper')
+    // 'copp', not 'copper': a whole metal name puts that metal's page first
+    const { search, screen, onselect, appState } = await typed('copp')
     await userEvent.keyboard('{ArrowDown}')
     expect(active(screen)).toBe('tfc:anvil/copper_pickaxe_head')
     await userEvent.keyboard('{ArrowDown}')
@@ -256,6 +257,20 @@ test('no results: the advice fits search, which already covers every metal; the 
   await expect.element(screen.getByText('1 item found')).toBeVisible()
 })
 
+test('a query that names a metal offers its page first; Enter opens it', async () => {
+  const { screen, appState } = await renderSearch()
+  appState.setUi({ metal: 'bronze', group: 'tool' })
+  const field = screen.getByLabelText('Search recipes')
+  await field.fill('copper')
+  const row = screen.getByTestId('search-metal')
+  await expect.poll(() => row.element().textContent).toMatch(/Copper/)
+  expect(screen.getByRole('option').all()[0]!.element()).toBe(row.element())
+  await userEvent.keyboard('{Enter}')
+  expect(appState.ui.metal).toBe('copper')
+  expect(appState.ui.group).toBe('tool')
+  await expect.element(field).toHaveValue('')
+})
+
 test('on a short phone screen result rows do not overlap', async () => {
   // Regression: in the height-limited panel every grid row shrank to its 52 px minimum, so a two-line subtitle was
   // drawn over the next row's title.
@@ -389,7 +404,7 @@ describe('favourites panel', () => {
     await expect.element(screen.getByRole('listbox')).toBeInTheDocument()
     await userEvent.click(document.querySelector('.backdrop')!)
     await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument()
-    await search.fill('copper')
+    await search.fill('copp')
     expect(screen.getByRole('option').all()[0]!.element().getAttribute('data-recipe')).toBe(
       'tfc:anvil/copper_sword_blade',
     )
