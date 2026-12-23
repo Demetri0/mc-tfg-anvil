@@ -16,13 +16,11 @@
   "seed_rename": "Rename",
   "seed_delete": "Delete",
   "seed_delete_confirm": "Delete the seed “{name}”?",
-  "seed_use": "Use",
   "seed_active": "active",
   "seed_library_title": "Seeds",
   "save": "Save",
   "cancel": "Cancel",
   "close": "Close",
-  "welcome_title": "Anvil calculator for TerraFirmaGreg",
   "welcome_intro": "TerraFirmaCraft gives every anvil recipe a hidden target that depends on the world seed. Enter your world's seed, pick an item, and get the target and the shortest sequence of hits that meets the recipe's rules.",
   "welcome_versions": "Recipe data: TerraFirmaGreg-Modern {pack}, Minecraft 1.20.1",
   "welcome_seed_help": "In game, the /seed command shows it, but it needs operator rights. On a server, ask the admin to run seed in the server console.",
@@ -39,7 +37,6 @@
   "group_armor": "Armor",
   "group_part": "Parts",
   "group_other": "Other",
-  "metal_label": "Metal",
   "picker_empty": "Nothing found. Try another metal.",
   "picker_change": "Change recipe",
   "picker_from": "from: {input}",
@@ -73,7 +70,7 @@
   "footer_formula": "Target = 40 + Xoroshiro(seed).forkPositional().fromHashOf(recipe id).nextInt(74), as in TFC's AnvilRecipe.computeTarget; checked against the game's own output.",
   "footer_limits": "Plans never take the work below 0 or above 150, where the workpiece breaks.",
   "footer_credits": "Unofficial. Icons and names belong to the mods' authors.",
-  "state_newer": "A newer version of this site is open in another tab. Reload this page; changes made here are not saved.",
+  "state_newer": "A newer version of this site was opened in this browser. Reload this page; changes made here are not saved.",
   "welcome_tagline": "for TerraFirmaGreg-Modern",
   "welcome_step_seed": "Add your world seed",
   "welcome_step_item": "Pick what to forge",
@@ -85,7 +82,6 @@
   "theme_system": "Auto",
   "theme_light": "Light",
   "theme_dark": "Dark",
-  "seed_chip": "Seed: {name}",
   "search_found": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -111,7 +107,6 @@
   "seed_save_link": "Save to library",
   "picker_from_group": "From: {input}",
   "nav_metals": "Metals",
-  "nav_choose": "Metal and type",
   "card_tier_plus": "T{tier}+",
   "card_anvil_label": "Needs an anvil of tier {tier} or higher: {anvil}",
   "search_metals": [
@@ -165,18 +160,7 @@
       }
     }
   ],
-  "chain_details": "Step details",
   "search_weld": "Weld: {a} + {b}",
-  "hits_count": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} hit",
-        "countPlural=*": "{count} hits"
-      }
-    }
-  ],
   "chain_work": "Work {current} of target {target}",
   "chain_target_details": "Target {target}, step details",
   "fav_add": "Add to favourites",

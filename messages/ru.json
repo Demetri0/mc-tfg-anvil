@@ -16,13 +16,11 @@
   "seed_rename": "Переименовать",
   "seed_delete": "Удалить",
   "seed_delete_confirm": "Удалить сид «{name}»?",
-  "seed_use": "Выбрать",
   "seed_active": "активный",
   "seed_library_title": "Сиды",
   "save": "Сохранить",
   "cancel": "Отмена",
   "close": "Закрыть",
-  "welcome_title": "Калькулятор наковальни для TerraFirmaGreg",
   "welcome_intro": "В TerraFirmaCraft у каждого рецепта наковальни есть скрытая цель, и она зависит от сида мира. Введите сид своего мира, выберите предмет — и получите цель и самый короткий порядок ударов, который выполняет правила рецепта.",
   "welcome_versions": "Данные рецептов: TerraFirmaGreg-Modern {pack}, Minecraft 1.20.1",
   "welcome_seed_help": "В игре его показывает команда /seed, но ей нужны права оператора. На сервере попросите администратора выполнить seed в консоли сервера.",
@@ -39,7 +37,6 @@
   "group_armor": "Броня",
   "group_part": "Детали",
   "group_other": "Прочее",
-  "metal_label": "Металл",
   "picker_empty": "Ничего не нашлось. Попробуйте другой металл.",
   "picker_change": "Сменить рецепт",
   "picker_from": "из: {input}",
@@ -73,7 +70,7 @@
   "footer_formula": "Цель = 40 + Xoroshiro(сид).forkPositional().fromHashOf(ID рецепта).nextInt(74), как в AnvilRecipe.computeTarget из TFC; сверено с выводом самой игры.",
   "footer_limits": "План не выводит работу за 0 и 150: там заготовка разрушается.",
   "footer_credits": "Неофициальный проект. Иконки и названия принадлежат авторам модов.",
-  "state_newer": "В другой вкладке открыта более новая версия сайта. Перезагрузите эту страницу: изменения здесь не сохраняются.",
+  "state_newer": "В этом браузере открывали более новую версию сайта. Перезагрузите страницу: изменения здесь не сохраняются.",
   "welcome_tagline": "для TerraFirmaGreg-Modern",
   "welcome_step_seed": "Добавьте сид мира",
   "welcome_step_item": "Выберите, что ковать",
@@ -85,7 +82,6 @@
   "theme_system": "Системная",
   "theme_light": "Светлая",
   "theme_dark": "Тёмная",
-  "seed_chip": "Сид: {name}",
   "search_found": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -113,7 +109,6 @@
   "seed_save_link": "Сохранить в библиотеку",
   "picker_from_group": "Из: {input}",
   "nav_metals": "Металлы",
-  "nav_choose": "Металл и тип",
   "card_tier_plus": "T{tier}+",
   "card_anvil_label": "Нужна наковальня уровня {tier} или выше: {anvil}",
   "search_metals": [
@@ -172,20 +167,7 @@
       }
     }
   ],
-  "chain_details": "Подробности шага",
   "search_weld": "Сварка: {a} + {b}",
-  "hits_count": [
-    {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{count} удар",
-        "countPlural=few": "{count} удара",
-        "countPlural=many": "{count} ударов",
-        "countPlural=*": "{count} удара"
-      }
-    }
-  ],
   "chain_work": "Работа {current}, цель {target}",
   "chain_target_details": "Цель {target}, подробности шага",
   "fav_add": "Добавить в избранное",

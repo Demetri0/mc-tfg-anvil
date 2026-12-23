@@ -19,7 +19,7 @@ The design is in `docs/superpowers/specs/2026-12-02-anvil-calculator-design.md`.
 | `npm run build` / `npm run preview`                      | production build into `dist/` / serve it                                             |
 | `npm run check`                                          | `svelte-check` + `tsc` (strict)                                                      |
 | `npm run lint`                                           | ESLint + Prettier check (`npm run format` fixes formatting)                          |
-| `npm run i18n:check`                                     | `messages/en.json` and `messages/ru.json` have the same keys                         |
+| `npm run i18n:check`                                     | `messages/en.json` and `messages/ru.json` have the same keys, every key is used      |
 | `npm test`                                               | all Vitest tests: `unit` (Node) and `browser` (real Chromium and Firefox)            |
 | `npm run test:unit` / `npm run test:browser`             | one Vitest project only                                                              |
 | `npm run e2e`                                            | Playwright on phone (360×740), desktop Chrome and Firefox; run `npm run build` first |
@@ -73,7 +73,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 ## Rules
 
 1. **No hardcoded UI strings.** Every text a user sees comes from `m.*()` (Paraglide). Add the key to both `messages/en.json` and `messages/ru.json`. English is the base locale.
-2. **Game names are data, not UI strings.** Item, metal and input names come from the dataset (`nameIn(name, locale)`), never from `messages/`.
+2. **Game names are data, not UI strings.** Item, metal and input names come from the dataset (`nameIn(name, locale)`), never from `messages/`. The one exception is `chain_plate_hint`, which names GregTech machines by the owner's decision.
 3. **Data only through `DataSource`.** The UI never imports dataset files directly. Everything about sources is async, including `listSources()`.
 4. **`src/lib/core` stays pure.** No imports from Svelte, the DOM or `src/lib/state`.
 5. **Every bug fix gets a regression test** that fails before the fix.

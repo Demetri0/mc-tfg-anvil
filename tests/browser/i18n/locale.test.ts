@@ -19,18 +19,18 @@ test('any other browser language gets english', () => {
   expect(currentLocale()).toBe('en')
 })
 
-test('russian plural forms of the hit count', () => {
+test('russian plural forms of the weld count', () => {
   firstVisit(['ru'])
-  expect([1, 3, 5, 21, 12].map((count) => m.hits_count({ count }, { locale: 'ru' }))).toEqual([
-    '1 удар',
-    '3 удара',
-    '5 ударов',
-    '21 удар',
-    '12 ударов',
+  expect([1, 3, 5, 21, 12].map((count) => m.chain_welds({ count }, { locale: 'ru' }))).toEqual([
+    '1 сварка',
+    '3 сварки',
+    '5 сварок',
+    '21 сварка',
+    '12 сварок',
   ])
 })
 
-test('english plural forms of the hit count', () => {
+test('english plural forms of the weld count', () => {
   firstVisit(['en'])
-  expect([1, 5].map((count) => m.hits_count({ count }, { locale: 'en' }))).toEqual(['1 hit', '5 hits'])
+  expect([1, 5].map((count) => m.chain_welds({ count }, { locale: 'en' }))).toEqual(['1 weld', '5 welds'])
 })
