@@ -5,6 +5,14 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.7.1] - 2026-12-24
+
+### Fixed
+
+- The metal menu keeps one order in every pack version: by tier, the main metals in progression order, then the
+  rest by name. It no longer reshuffles when a version adds recipes.
+- The GitHub star button in the menu can be reached with Tab.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added
@@ -137,6 +145,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.7.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.1...v0.6.2
