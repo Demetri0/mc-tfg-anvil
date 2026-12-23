@@ -4,7 +4,8 @@ import type { Locale } from '../data/schema'
 
 export const currentLocale = (): Locale => getLocale() as Locale
 
-/** Switching reloads the page (Paraglide's default); all app state is persisted, so nothing is lost. */
+/** Switching reloads the page (Paraglide's default); the address and storage bring the screen back, hit marks
+ * (tab memory only) are cleared. */
 export function switchLocale(locale: Locale): void {
   if (locale !== currentLocale()) setLocale(locale)
 }

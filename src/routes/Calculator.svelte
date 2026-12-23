@@ -1,22 +1,14 @@
 <script lang="ts">
   import { buildHash } from '../lib/share'
   import { APP_VERSION, CHANGELOG_URL } from '../lib/version'
-  import { chainTo } from '../lib/core/chain'
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ChainCard from '../lib/components/ChainCard.svelte'
-  import { chainView, type ChainView } from '../lib/data/chain-view'
+  import { chainView, chooseVia, type ChainView } from '../lib/data/chain-view'
   import MetalNav from '../lib/components/MetalNav.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
   import { nameIn } from '../lib/data/schema'
-  import {
-    browseMetal,
-    goalsOf,
-    graphOf,
-    producerOfGoal,
-    resolveSelection,
-    siblingsOf,
-  } from '../lib/data/select'
+  import { browseMetal, goalsOf, resolveSelection, siblingsOf } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { useStores } from '../lib/state/stores.svelte'
@@ -122,18 +114,7 @@
     }
   })
   function via(id: string) {
-    const selected = goalsOf(dataset).find((g) => g.id === id)
-    if (!selected) return
-    const keep = appState.chain.via.filter(
-      (v) => goalsOf(dataset).find((g) => g.id === v)?.output.item !== selected.output.item,
-    )
-    const goal = recipe
-    if (!goal) return
-    const defaultStep = chainTo(graphOf(dataset), producerOfGoal(goal), {
-      quantity: appState.chain.quantity,
-      via: keep,
-    }).steps.find((s) => s.producer.output === selected.output.item)
-    appState.setChain({ via: defaultStep?.producer.id === id ? keep : [...keep, id] })
+    if (recipe) appState.setChain({ via: chooseVia(dataset, recipe, appState.chain, id) })
   }
 </script>
 

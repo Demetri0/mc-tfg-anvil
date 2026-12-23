@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte'
+  import { onDestroy, onMount, untrack } from 'svelte'
   import Header from './lib/components/Header.svelte'
   import LoadState from './lib/components/LoadState.svelte'
   import MenuDrawer from './lib/components/MenuDrawer.svelte'
@@ -16,6 +16,7 @@
   let { stores = createStores() }: { stores?: Stores } = $props()
   // svelte-ignore state_referenced_locally
   const { appState, datasetState } = provideStores(stores)
+  onDestroy(() => appState.dispose())
 
   let menuOpen = $state(false)
 

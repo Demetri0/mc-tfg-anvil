@@ -87,3 +87,24 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
     flux: chain.welds,
   }
 }
+
+/** The producer variants a goal's chain can take: `via` without ids that no step of the chain offers. */
+export function allowedVia(d: Dataset, goal: Goal, opts: ChainOptions): string[] {
+  const offered = new Set(
+    chainTo(graphOf(d), producerOfGoal(goal), opts).steps.flatMap((step) => step.options.map((p) => p.id)),
+  )
+  return (opts.via ?? []).filter((id) => offered.has(id))
+}
+
+/** `via` after choosing producer `id` for its step: it replaces the choice for the same item, and is left out
+ * when it is what the chain picks by default anyway. */
+export function chooseVia(d: Dataset, goal: Goal, opts: ChainOptions, id: string): string[] {
+  const chosen = goalsOf(d).find((g) => g.id === id)
+  const via = opts.via ?? []
+  if (!chosen) return [...via]
+  const keep = via.filter((v) => goalsOf(d).find((g) => g.id === v)?.output.item !== chosen.output.item)
+  const step = chainTo(graphOf(d), producerOfGoal(goal), { ...opts, via: keep }).steps.find(
+    (s) => s.producer.output === chosen.output.item,
+  )
+  return step?.producer.id === id ? keep : [...keep, id]
+}

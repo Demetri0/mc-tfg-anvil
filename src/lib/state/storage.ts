@@ -17,7 +17,7 @@ export interface SeedEntry {
 export interface UiState {
   group?: string
   metal?: string
-  /** "recipe:<id>" | "custom" */
+  /** "family:<key>" (an item, looked up in the open metal) | "recipe:<id>" | "custom" */
   selected?: string
   custom?: { id: string; rules: string[] }
 }

@@ -2,16 +2,8 @@
  * The address and the app state, both ways: `applyLink` puts a parsed address into the state, `linkOf` gives the
  * address of what the state shows. Pure apart from the AppState calls; App.svelte keeps the two in sync.
  */
-import { chainTo } from '../core/chain'
-import {
-  selOf,
-  browseMetal,
-  browsePlace,
-  goalsOf,
-  graphOf,
-  producerOfGoal,
-  resolveSelection,
-} from '../data/select'
+import { allowedVia } from '../data/chain-view'
+import { selOf, browseMetal, browsePlace, goalsOf, resolveSelection } from '../data/select'
 import type { Dataset } from '../data/schema'
 import type { Link, LinkParts } from '../share'
 import type { AppState, ChainState } from './app-state.svelte'
@@ -49,14 +41,7 @@ export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | '
   }
   const goal = resolveSelection(dataset, app.ui.selected, app.ui.metal)
   const options = { quantity: link.quantity ?? 1, via: link.via ?? [] }
-  const allowed = new Set(
-    goal
-      ? chainTo(graphOf(dataset), producerOfGoal(goal), options).steps.flatMap((step) =>
-          step.options.map((p) => p.id),
-        )
-      : [],
-  )
-  app.setChain({ quantity: options.quantity, via: options.via.filter((id) => allowed.has(id)) })
+  app.setChain({ quantity: options.quantity, via: goal ? allowedVia(dataset, goal, options) : [] })
   return 'ok'
 }
 

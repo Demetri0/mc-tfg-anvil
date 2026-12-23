@@ -22,9 +22,9 @@ export function createDatasetState(app: AppState) {
       sources = await listSources()
       const s = sources.find((x) => x.id === app.sourceId) ?? sources[0]
       if (!s) throw new DataLoadError('http', 'no data sources')
-      source = s
       const d = await s.load()
       if (gen !== generation) return
+      source = s
       dataset = d
       status = 'ready'
     } catch (e) {

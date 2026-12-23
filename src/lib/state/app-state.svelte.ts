@@ -37,26 +37,26 @@ export function createAppState() {
     if (!saveState($state.snapshot(doc) as StoredState)) persistent = false
   }
 
-  if (typeof window !== 'undefined') {
-    window.addEventListener('storage', (e) => {
-      if (e.key !== STATE_KEY) return
-      const next = loadState()
-      if (next.newer) {
-        newerVersion = true
-        persistent = false
-      } else if (next.persistent && !newerVersion) {
-        // Take the other tab's seed library and favourites, but keep this tab's own recipe, metal and active seed, so
-        // a pick or a shared link opened in another tab never swaps this card mid-hammering.
-        const keepActive = next.state.seeds.some((s) => s.id === doc.activeSeedId)
-        const { ui, ...rest } = next.state // eslint: rest sibling, `ui` deliberately dropped
-        doc = {
-          ...rest,
-          activeSeedId: keepActive ? doc.activeSeedId : next.state.activeSeedId,
-          ...(doc.ui ? { ui: doc.ui } : {}),
-        }
+  /** Another tab changed the stored document. */
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== STATE_KEY) return
+    const next = loadState()
+    if (next.newer) {
+      newerVersion = true
+      persistent = false
+    } else if (next.persistent && !newerVersion) {
+      // Take the other tab's seed library and favourites, but keep this tab's own recipe, metal and active seed, so
+      // a pick or a shared link opened in another tab never swaps this card mid-hammering.
+      const keepActive = next.state.seeds.some((s) => s.id === doc.activeSeedId)
+      const { ui, ...rest } = next.state // eslint: rest sibling, `ui` deliberately dropped
+      doc = {
+        ...rest,
+        activeSeedId: keepActive ? doc.activeSeedId : next.state.activeSeedId,
+        ...(doc.ui ? { ui: doc.ui } : {}),
       }
-    })
+    }
   }
+  if (typeof window !== 'undefined') window.addEventListener('storage', onStorage)
 
   const activeSeed = $derived(doc.seeds.find((s) => s.id === doc.activeSeedId) ?? null)
   const activeSeedValue = $derived(activeSeed ? (parseSeed(activeSeed.input)?.value ?? null) : null)
@@ -77,6 +77,10 @@ export function createAppState() {
   })
 
   return {
+    /** Stop following other tabs; the App calls it when it is destroyed, so an old state never keeps changing. */
+    dispose() {
+      if (typeof window !== 'undefined') window.removeEventListener('storage', onStorage)
+    },
     get chain(): ChainState {
       return chain
     },

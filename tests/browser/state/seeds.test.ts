@@ -152,3 +152,13 @@ test('another tab syncs favourites while keeping this tab ui', () => {
   expect(app.favourites).toEqual(['z'])
   expect(app.ui).toEqual({ metal: 'copper' })
 })
+
+test('a disposed state no longer follows other tabs', () => {
+  // Regression: every createAppState left a global storage listener that kept changing old instances
+  const app = createAppState()
+  app.dispose()
+  const other = { ...emptyState(), seeds: [{ id: 'x', name: 'other tab', input: '2', createdAt: 'z' }] }
+  localStorage.setItem(STATE_KEY, JSON.stringify(other))
+  window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
+  expect(app.seeds).toEqual([])
+})
