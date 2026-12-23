@@ -36,3 +36,6 @@ that recipe when it is the only one, instead of the "not made here" alert.
 - Casting, alloying, bloomery costs and machine alternatives in the chain graph.
 - Long card titles break mid-word on a phone ("Пластин / а"): hyphenation or a smaller font.
 - Check every metal's data for the kind of errors already found (wrong icons, merged items, wrong tiers).
+- The pack version in the address: a link opens in the reader's chosen version, which may lack the recipe (foil on
+  0.13.19) or differ in its rules.
+- One Russian name for cupronickel: the metal menu says "мельхиор" (our override), GT's items say "Купроникель".

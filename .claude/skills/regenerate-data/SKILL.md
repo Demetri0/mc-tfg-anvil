@@ -12,15 +12,19 @@ Launcher instance and is never edited by hand (AGENTS.md rule 6).
 
 ## 1. The instance
 
-Prism is a flatpak here: `P=~/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances`. Several
-instances may hold the same pack version; use the one whose `minecraft/local/kubejs/export` is not empty:
+Prism is a flatpak here: `P=~/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances`. Every
+bundled version is generated from an instance of **that** pack version (`ManagedPackVersionName` in its
+`instance.cfg`), and only one with a non-empty `minecraft/local/kubejs/export`. Several instances may have an
+export (an old pack version kept beside the new one, a copy of the same version); list them:
 
 ```bash
 for d in "$P"/*/; do n=$(ls "$d/minecraft/local/kubejs/export" 2>/dev/null | wc -l); [ "$n" -gt 0 ] && echo "$d $(grep -h ManagedPackVersionName "$d/instance.cfg")"; done
 ```
 
-The instance path to pass is that directory plus `/minecraft`. If no instance has an export, the user has to run
-`/kubejs export` in game; ask them, the generator cannot work without it.
+Pick the line whose version is the `--pack-version` you build; the instance path to pass is that directory plus
+`/minecraft`. If no instance of that version has an export, the user has to run `/kubejs export` in game; ask them,
+the generator cannot work without it. A generator change touches every bundled version: rebuild each one from its
+own instance and check each (step 3).
 
 ## 2. Run
 
@@ -34,8 +38,10 @@ python3 tools/datagen/generate.py --instance "$I" --pack-version <version> --gen
 
 - Rebuilding a version that is already bundled: `--generated-at` takes the current `generatedAt` from its
   `dataset.json`, so the diff shows only what the change did.
-- A new pack version: leave `--generated-at` out, then add the version to `BUNDLED_PACK_VERSIONS` in
-  `src/lib/data/registry.ts`.
+- A new pack version: leave `--generated-at` out, then add the version to the front of `BUNDLED_PACK_VERSIONS` in
+  `src/lib/data/registry.ts` (newest first: the first one is the default). Older versions stay. Compare the new
+  dataset with the previous version's (`check-dataset.py new.json public/data/<previous>/dataset.json`): the change
+  list is what the pack changed, and new recipes often bring forms or names the generator does not know yet.
 
 The last line it prints counts recipes, welds, items, icons and `missing icons`; that list must be empty.
 

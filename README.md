@@ -6,13 +6,15 @@ An anvil calculator for [TerraFirmaGreg-Modern](https://github.com/TerraFirmaGre
 - Russian and English interface.
 - Works on a phone lying next to your keyboard.
 
-Live site: **https://demetri0.github.io/mc-tfg-anvil/** · recipe data: TerraFirmaGreg-Modern 0.13.19.
+Live site: **https://demetri0.github.io/mc-tfg-anvil/** · recipe data: TerraFirmaGreg-Modern 0.13.21 and 0.13.19.
 
 - Search any recipe from anywhere with **Ctrl+K** (⌘K on a Mac), by item and metal: "copper axe", "медный топор".
 - The address always holds the chosen recipe and seed: copy it to share exactly what you see. Opening a link does not touch your seed library; save the link's seed from the menu if you want to keep it.
 - The whole crafting chain to an item, welds included, with a target and a hit plan for every forging and a
   quantity stepper.
 - Favourites, a Main / All metal list in progression order, and the steps that make each metal first on its page.
+- The newest pack version by default, an older one in the menu for a server that has not updated yet; the menu
+  says when the pack has a newer release than the site's data.
 - Light, dark or automatic theme; Russian names come with the English ones in brackets.
 
 What changed in each release: `CHANGELOG.md`.
@@ -34,5 +36,5 @@ See `AGENTS.md` for the architecture and the project rules.
 ## Updating the recipe data
 
 Run `/kubejs export` in game, then
-`python3 tools/datagen/generate.py --instance <prism instance>/minecraft --pack-version <version>`.
-See `AGENTS.md` for the details.
+`python3 tools/datagen/generate.py --instance <prism instance>/minecraft --pack-version <version>` and add the
+version to `BUNDLED_PACK_VERSIONS` in `src/lib/data/registry.ts`. See `AGENTS.md` for the details.

@@ -30,9 +30,11 @@ The design is in `docs/superpowers/specs/2026-12-02-anvil-calculator-design.md`.
 ## Module map
 
 ```
-src/lib/core/        pure logic, no DOM, no Svelte: target formula, rules, solver, seed parsing, search, recipe-id check;
+src/lib/core/        pure logic, no DOM, no Svelte: target formula, rules, solver, seed parsing, search, recipe-id check,
+                     version comparison (semver.ts);
                      chain.ts builds the producer graph (buildGraph) and resolves quantities and variants (chainTo)
-src/lib/data/        DataSource interface, async source registry, Zod dataset schema, bundled source,
+src/lib/data/        DataSource interface, async source registry (registry.ts: BUNDLED_PACK_VERSIONS, newest first),
+                     Zod dataset schema, bundled source,
                      selection rules shared by picker and calculator (select.ts: goalsOf, producerOfGoal, graphOf, siblingsOf);
                      entries.ts: picker, search and favourite entries, makingGoals;
                      chain-view.ts turns the core chain into named steps, materials and variant choices (and via rules)
@@ -47,15 +49,17 @@ src/lib/prefs.ts     small view preferences under their own localStorage keys (F
 src/lib/offscreen.ts watches when an element scrolls up under the sticky search bar (the compact sticky card)
 src/lib/wake-lock.ts keeps the phone screen on while a plan is in progress
 src/lib/theme.ts     auto/light/dark theme under its own localStorage key; index.html applies it before paint
-src/lib/github.ts    the pack's latest GitHub release, cached 6 h (GithubStars.svelte: the star button, github-buttons)
+src/lib/github.ts    the pack's latest GitHub release, cached 6 h, and the project's repository link
 src/lib/version.ts   the release from package.json (Vite `define`) and the changelog link, shown in the footer
 src/lib/share.ts     the address format (pure): recipe, metal page, Other page, Favourites, seed, quantity and producer
                      variants; src/lib/state/links.ts maps it to the state
 src/lib/components/  Svelte components: ChainCard owns the full chain and progress; ForgeStep, WeldStep,
-                     StepDetails and PlanChips render steps; ChainCompact renders sticky rows with tappable chips
+                     StepDetails and PlanChips render steps; ChainCompact renders sticky rows with tappable chips;
+                     PackSwitch picks the pack version (menu); GithubStars is the star button (github-buttons)
 src/routes/          screens: Welcome, Calculator (hash router)
 messages/            UI translations (Paraglide), one JSON file per locale
-public/data/<ver>/   generated dataset.json + icons.png (items and step icons, 32 px cells), committed
+public/data/<ver>/   generated dataset.json + icons.png (items and step icons, 32 px cells), committed, one folder
+                     per bundled pack version
 tools/datagen/       Python generator of public/data from a TFG instance
 tools/java-oracle/   Java program that produced the target fixtures from the game's own code
 tests/unit/          Vitest in Node: pure logic (core, data, share links); no DOM
@@ -93,7 +97,10 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 - **Add a UI language:** add the locale to `project.inlang/settings.json`, create `messages/<locale>.json` with every key, extend `LOCALES` in `src/lib/data/schema.ts`, and add it to the option list in `src/lib/components/LocaleSwitch.svelte`. Game names in that language need more: `LocalizedNameSchema` (`schema.ts`) and the search index (`src/lib/data/entries.ts`) name `en` and `ru` explicitly, and the generator writes only `('en', 'ru')` (`generate.py`, `extract.py`) with Russian form nouns from `overrides/names.ru.json`.
 - **Regenerate data for a pack version:**
   `python3 tools/datagen/generate.py --instance <prism instance>/minecraft --pack-version <version>`.
-  The instance needs a fresh `/kubejs export` (in game). Then add the version to `BUNDLED_PACK_VERSIONS` in `src/lib/data/registry.ts` and run `npm run verify`.
+  The instance needs a fresh `/kubejs export` (in game) and must be of that pack version: keep the old version's
+  instance while its data is bundled. Then add the version to the front of `BUNDLED_PACK_VERSIONS` in
+  `src/lib/data/registry.ts` and run `npm run verify`. A generator change is rebuilt and checked for every bundled
+  version (`.claude/skills/regenerate-data/SKILL.md`).
   When regenerating a version that is already bundled (a generator fix), pass `--generated-at` with the current
   `generatedAt` from its `dataset.json`, so the diff shows only what the fix changed. A full run takes a few minutes.
   Every icon is drawn from the canonical item the dataset names (TFG replaces many TFC items with GT ones), so an
@@ -112,6 +119,8 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   The header and the welcome screen show the loaded dataset's `packVersion`. "(latest)" next to the newest is shown
   only when the pack's GitHub releases confirm it (`src/lib/github.ts`, cached 6 h under
   `mc-tfg-anvil:upstream-latest`); a newer release there shows a note instead, and no answer claims nothing.
+- **The GitHub star button** (`github-buttons`, at its original size) sits in the header on screens 600 px and wider
+  and in the menu; it draws itself in the page's theme and fetches the count from GitHub on its own.
 - **Favourites can be grouped by metal** (a switch on the Favourites page, default on) under its own localStorage key `mc-tfg-anvil:fav-grouped`, outside `StoredState` (`src/lib/prefs.ts`).
 - **The metal menu has a Main / All switch** (default Main) under its own localStorage key `mc-tfg-anvil:metals-main`, outside `StoredState`. Main lists the pack's main progression metals, marked `main` in the dataset from `tools/datagen/overrides/progression.json`; the open metal stays listed. Search, links and favourites reach every metal. A metal's tier is the anvil most of its forging recipes need (welds do not count), and metals are ordered by tier, then main metals in progression order.
 - **A metal page starts with "Making the metal"** (under Favourites): the steps that make that metal's ingot, found from data (`makingGoals`). A plate forged from a double ingot shows a fixed hint that machines make plates from fewer ingots (`chain_plate_hint`).
