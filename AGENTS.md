@@ -84,7 +84,7 @@ legacy/              the original single-page artifact and scratch scripts; read
 - **Release (every deploy to `main`):** raise `version` in `package.json` and `package-lock.json` (a feature
   raises the minor number, a fix the patch number), add a section to `CHANGELOG.md` written for people using the
   calculator, commit, then tag that commit `v<version>` (annotated) and push the tag with the branch. The footer
-  shows the version.
+  shows the version. The full procedure is the `release` skill in `.claude/skills/release/SKILL.md`.
 - **Check the target formula against a new game version:** see `tools/java-oracle/README.md`.
 
 ## Behaviour worth knowing
