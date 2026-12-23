@@ -73,6 +73,19 @@
     min-height: var(--tap);
     display: flex;
     align-items: center;
+    gap: 8px;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* flex drops the native marker: draw one, turned down when open */
+  summary::before {
+    content: '▸';
+    color: var(--muted);
+  }
+  .custom[open] summary::before {
+    transform: rotate(90deg);
   }
   form {
     display: grid;

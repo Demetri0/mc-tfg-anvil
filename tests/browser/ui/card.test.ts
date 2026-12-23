@@ -194,3 +194,14 @@ test('tapping a marked chip undoes it', async () => {
   await tile.click()
   expect(tile.element().classList.contains('done')).toBe(false)
 })
+
+test('the collapsed custom recipe shows a marker that it opens', async () => {
+  // Regression: display: flex on <summary> dropped the disclosure marker, so the heading looked like an empty section
+  const app = await openPickaxe()
+  const summary = app.getByText('Custom recipe').element()
+  const marker = getComputedStyle(summary, '::before').content
+  expect(marker).not.toMatch(/^(none|normal|"")$/)
+  const closed = getComputedStyle(summary, '::before').transform
+  await app.getByText('Custom recipe').click()
+  expect(getComputedStyle(summary, '::before').transform).not.toBe(closed)
+})
