@@ -30,7 +30,7 @@ jobs:
       # browsers first: verify runs the browser test suite too
       - run: npx playwright install --with-deps chromium firefox
       - run: npm run verify
-      - run: pip install pillow && python3 -m unittest discover -s tools/datagen/tests -v
+      - run: pip install pillow==13.0.0 && python3 -m unittest discover -s tools/datagen/tests -v
       - run: npm run build
       - run: npx playwright test
       - uses: actions/upload-artifact@v7
