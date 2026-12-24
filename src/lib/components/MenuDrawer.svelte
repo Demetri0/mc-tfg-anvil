@@ -7,11 +7,12 @@
   import { seedLabel } from '../state/seed-label'
   import { useStores } from '../state/stores.svelte'
   import { getTheme, setTheme, type Theme } from '../theme'
+  import type { RulerLook } from '../prefs'
   import LocaleSwitch from './LocaleSwitch.svelte'
   import PackSwitch from './PackSwitch.svelte'
   import GithubStars from './GithubStars.svelte'
 
-  const { appState } = useStores()
+  const { appState, view } = useStores()
 
   let { onclose }: { onclose: () => void } = $props()
 
@@ -24,6 +25,10 @@
   let deleting = $state<string | null>(null)
   let adding = $state(false)
   let theme = $state<Theme>(getTheme())
+  const rulers: { value: RulerLook; label: () => string }[] = [
+    { value: 'standard', label: m.ruler_standard },
+    { value: 'simple', label: m.ruler_simple },
+  ]
   const themes: { value: Theme; label: () => string }[] = [
     { value: 'system', label: m.theme_system },
     { value: 'light', label: m.theme_light },
@@ -315,6 +320,23 @@
               }}
             />
             <span>{t.label()}</span>
+          </label>
+        {/each}
+      </div>
+    </fieldset>
+    <fieldset class="theme" data-testid="ruler-look">
+      <legend>{m.ruler_label()}</legend>
+      <div class="segs" style:grid-template-columns="repeat({rulers.length}, minmax(0, 1fr))">
+        {#each rulers as r (r.value)}
+          <label class="seg">
+            <input
+              type="radio"
+              name="ruler"
+              value={r.value}
+              checked={view.rulerLook === r.value}
+              onchange={() => (view.rulerLook = r.value)}
+            />
+            <span>{r.label()}</span>
           </label>
         {/each}
       </div>

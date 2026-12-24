@@ -427,3 +427,23 @@ test('SVG rulers fit the chain at 360 px', async () => {
     await page.viewport(1280, 720)
   }
 })
+
+test('the menu switches the work bar between its looks, and the choice is remembered', async () => {
+  const app = await open()
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  expect(app.container.querySelector('[role="meter"]')!.getAttribute('data-look')).toBe('standard')
+  await userEvent.click(page.getByRole('button', { name: 'Menu' }))
+  const radios = page.getByTestId('ruler-look').getByRole('radio')
+  for (const [k, look] of [
+    [1, 'simple'],
+    [0, 'standard'],
+  ] as const) {
+    await userEvent.click(radios.nth(k))
+    for (const meter of app.container.querySelectorAll('[role="meter"]')) {
+      expect(meter.getAttribute('data-look')).toBe(look)
+      expect(meter.querySelector('[data-testid="ruler-current"]')).not.toBeNull()
+      expect(meter.querySelector('[data-testid="ruler-target"]')).not.toBeNull()
+    }
+    expect(localStorage.getItem('mc-tfg-anvil:ruler')).toBe(look)
+  }
+})

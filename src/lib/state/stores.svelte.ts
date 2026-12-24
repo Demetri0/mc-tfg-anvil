@@ -6,10 +6,12 @@
 import { getContext, setContext } from 'svelte'
 import { createAppState, type AppState } from './app-state.svelte'
 import { createDatasetState, type DatasetState } from './dataset.svelte'
+import { createViewState, type ViewState } from './view.svelte'
 
 export interface Stores {
   appState: AppState
   datasetState: DatasetState
+  view: ViewState
 }
 
 export const STORES_KEY = Symbol('stores')
@@ -17,7 +19,7 @@ export const STORES_KEY = Symbol('stores')
 /** Fresh state, read from localStorage. */
 export function createStores(): Stores {
   const appState = createAppState()
-  return { appState, datasetState: createDatasetState(appState) }
+  return { appState, datasetState: createDatasetState(appState), view: createViewState() }
 }
 
 /** Make the state available to the calling component's children. Call during component init. */

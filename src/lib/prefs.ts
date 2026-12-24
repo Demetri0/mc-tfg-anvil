@@ -57,3 +57,27 @@ export const recentGoals = {
     }
   },
 }
+
+export const RULER_LOOKS = ['standard', 'simple'] as const
+export type RulerLook = (typeof RULER_LOOKS)[number]
+
+/** How a forging's work bar is drawn (the menu's setting) */
+export const rulerLook = {
+  key: 'mc-tfg-anvil:ruler',
+  get(): RulerLook {
+    try {
+      const v = localStorage.getItem(this.key)
+      return RULER_LOOKS.find((l) => l === v) ?? 'standard'
+    } catch {
+      return 'standard'
+    }
+  },
+  /** Storage blocked: the choice lasts until the page reloads. */
+  set(look: RulerLook): void {
+    try {
+      localStorage.setItem(this.key, look)
+    } catch {
+      // storage blocked
+    }
+  },
+}

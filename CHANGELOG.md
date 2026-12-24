@@ -11,6 +11,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 
 - Each forging shows its work bar the way the game does: labels every 20, ticks every 10 and 5, the striped bar,
   the red target arrow above and the green work arrow below. Mark your hits and compare the arrow with the game's.
+- The menu offers a simpler look of that bar, in plain lines.
 
 ## [0.8.0] - 2026-12-24
 

@@ -188,5 +188,8 @@
   "search_empty": "Nothing found. Check the spelling, or type the name as the game shows it.",
   "search_metal_page": "Metal page",
   "search_recent": "Recent",
-  "search_without": "No match for every word; results without “{word}”"
+  "search_without": "No match for every word; results without “{word}”",
+  "ruler_label": "Work bar",
+  "ruler_standard": "Standard",
+  "ruler_simple": "Simple"
 }
