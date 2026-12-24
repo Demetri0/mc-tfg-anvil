@@ -12,9 +12,27 @@ export default defineConfig({
   base: '/mc-tfg-anvil/',
   // the release shown in the footer; bumped with each deploy (see CHANGELOG.md)
   define: { __APP_VERSION__: JSON.stringify(version) },
-  // exports/ holds the local /kubejs export backups (~390,000 files): watching them exhausts the system's file
-  // watchers (ENOSPC). tools/ and legacy/ are never part of the app either.
-  server: { watch: { ignored: ['**/exports/**', '**/tools/**', '**/legacy/**'] } },
+  // Watch only what the app is built from. exports/ holds the /kubejs export backups (~390,000 files) and alone
+  // exhausts the system's file watchers (ENOSPC); the rest is build output, reports, docs, tooling and agent notes.
+  // Vite already skips .git, node_modules and test-results. tests/ stays watched: Vitest's watch mode uses this server.
+  server: {
+    watch: {
+      ignored: [
+        '**/exports/**',
+        '**/dist/**',
+        '**/playwright-report/**',
+        '**/docs/**',
+        '**/tools/**',
+        '**/legacy/**',
+        '**/e2e/**',
+        '**/scripts/**',
+        '**/.github/**',
+        '**/.claude/**',
+        '**/.superpowers/**',
+        '**/__pycache__/**',
+      ],
+    },
+  },
   plugins: [
     svelte(),
     paraglideVitePlugin({
