@@ -5,15 +5,15 @@ import { STEPS, WORK_LIMIT, type StepId } from '../../../src/lib/core/steps'
 const value = (s: StepId) => STEPS.find((x) => x.id === s)!.value
 const rules = (...raw: string[]): Rule[] => raw.map((r) => parseRule(r)!)
 
-function assertValidPlan(plan: StepId[], goal: number, rs: Rule[]) {
-  let w = 0
+function assertValidPlan(plan: StepId[], goal: number, rs: Rule[], start = 0, history: StepId[] = []) {
+  let w = start
   for (const s of plan) {
     w += value(s)
     expect(w).toBeGreaterThanOrEqual(0)
     expect(w).toBeLessThanOrEqual(WORK_LIMIT)
   }
   expect(w).toBe(goal)
-  const tail = plan.slice(-3).reverse()
+  const tail = [...history, ...plan].slice(-3).reverse()
   for (const r of rs) expect(ruleMetByTail(r, tail)).toBe(true)
 }
 
@@ -90,4 +90,35 @@ test('a plan formats as short text for chat', async () => {
     ]),
   ).toBe('+2 +13x4 +16 -3x3')
   expect(formatPlan([])).toBe('')
+})
+
+describe('replanning from the middle: the work so far and the hits already made', () => {
+  const rs = rules('hit_last', 'bend_not_last', 'draw_not_last')
+
+  test('from any work 0…150 a plan reaches every goal and meets the rules', () => {
+    for (let start = 0; start <= WORK_LIMIT; start += 7)
+      for (const goal of [40, 77, 113]) {
+        const history: StepId[] = ['upset', 'punch']
+        const plan = solve(goal, rs, start, history)
+        expect(plan, `${start} → ${goal}`).not.toBeNull()
+        assertValidPlan(plan!, goal, rs, start, history)
+      }
+  })
+
+  test('hits already made count for the rules', () => {
+    // the upset already made is the second last hit: one more upset finishes
+    expect(solve(26, rules('upset_last', 'upset_second_last'), 13, ['upset'])).toEqual(['upset'])
+    // without it, one upset is not enough
+    expect(solve(26, rules('upset_last', 'upset_second_last'), 13)).not.toEqual(['upset'])
+  })
+
+  test('the work already on the goal with the rules met needs no more hits', () => {
+    expect(solve(29, rules('upset_last', 'shrink_second_last'), 29, ['shrink', 'upset'])).toEqual([])
+  })
+
+  test('on the goal but with the rules unmet, a plan that comes back', () => {
+    const plan = solve(29, rules('punch_last'), 29, ['shrink', 'upset'])!
+    expect(plan.length).toBeGreaterThan(0)
+    assertValidPlan(plan, 29, rules('punch_last'), 29, ['shrink', 'upset'])
+  })
 })

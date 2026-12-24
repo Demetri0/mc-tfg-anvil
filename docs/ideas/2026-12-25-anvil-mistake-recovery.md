@@ -38,8 +38,9 @@ target arrow.
 Effort: S small, M medium, L large.
 
 ### Core, needed by every in-tool option
-1. Replan from the middle (S): `solve` from the current value and the hits already made; today any `start = 0`
-   counts as a fresh piece where a minus is forbidden.
+1. Replan from the middle (S): **done** — `solve(goal, rules, start, history)` plans from the work now and counts
+   the hits already made for the rules; on the goal with the rules met it returns no hits. (The old "no minus at
+   0" check was redundant: a minus at 0 always leaves the bar.)
 2. Big pluses first (S): same plan length, 28× fewer destroying mistakes. Changes the order players see (owner's
    decision).
 
