@@ -59,8 +59,9 @@ Effort: S small, M medium, L large.
 
 ### Preventing mistakes
 12. Checkpoints in the plan (S): under hit groups show the expected value with a ruler hint ("60 and 4 ticks"); the
-    main one is the value before the last hits (target minus their sum). **Owner: show the same ruler as the game.** Stage 1, the ruler itself, is done (`AnvilRuler`); the number next to
-    the arrow and the checkpoints are the next stages.
+    main one is the value before the last hits (target minus their sum). **Owner: show the same ruler as the game.** The ruler itself is done (`AnvilRuler`). A number next to the arrow
+    and the work after each hit group under the chips were built and rejected by the owner (2026-12-25): not to
+    be proposed again.
 13. Match the game's icons (S): "after this hit the game shows [+16][+16][+13]".
 14. Tell the approach from the finish (S): mark the last three hits, where the rules apply.
 15. Warnings (S): work cannot be reset; leaving 0…150 destroys the piece.
