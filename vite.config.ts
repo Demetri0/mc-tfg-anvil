@@ -12,6 +12,9 @@ export default defineConfig({
   base: '/mc-tfg-anvil/',
   // the release shown in the footer; bumped with each deploy (see CHANGELOG.md)
   define: { __APP_VERSION__: JSON.stringify(version) },
+  // exports/ holds the local /kubejs export backups (~390,000 files): watching them exhausts the system's file
+  // watchers (ENOSPC). tools/ and legacy/ are never part of the app either.
+  server: { watch: { ignored: ['**/exports/**', '**/tools/**', '**/legacy/**'] } },
   plugins: [
     svelte(),
     paraglideVitePlugin({
