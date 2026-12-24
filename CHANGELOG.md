@@ -17,12 +17,18 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - An empty search field lists recently opened items under Favourites.
 - One word too many: results without the word that matches nothing, and the panel says which.
 - Result rows show the item they open, as in Favourites and on the card, and the anvil tier.
+- Words players use besides the game's names: "лампа", "лист", "бур", "кирка", "скребок", "шестерёнка".
+- Typing the start of a metal's name ("латун") offers its page too.
 
 ### Changed
 
 - A favourite rises among comparable results but no longer above better matches.
 - A result opens in the metal you are browsing, even when another metal of it is starred.
 - A swap of two neighbouring letters counts as one typo ("мендый").
+- Russian item names are the game's own: "Оголовье кирки", "Недоделанный шлем", "Прут" instead of our
+  "Наконечник кирки", "Заготовка шлема", "Длинный стержень".
+- Weak matches far below the best are no longer listed; long result lists load as you scroll.
+- Search answers each keystroke about ten times faster.
 
 ### Fixed
 
