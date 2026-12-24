@@ -5,6 +5,13 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.9.0] - 2026-12-25
+
+### Changed
+
+- Each forging shows its work bar the way the game does: labels every 20, ticks every 10 and 5, the striped bar,
+  the red target arrow above and the green work arrow below. Mark your hits and compare the arrow with the game's.
+
 ## [0.8.0] - 2026-12-24
 
 ### Added
@@ -178,6 +185,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.9.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.6.3...v0.7.0

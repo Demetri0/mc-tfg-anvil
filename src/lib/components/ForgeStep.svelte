@@ -3,8 +3,9 @@
   import { nameIn } from '../data/schema'
   import { currentLocale } from '../i18n/locale'
   import { simulate } from '../core/solver'
-  import { WORK_LIMIT, type StepId } from '../core/steps'
+  import { type StepId } from '../core/steps'
   import { m } from '../paraglide/messages.js'
+  import AnvilRuler from './AnvilRuler.svelte'
   import Icon from './Icon.svelte'
   import PlanChips from './PlanChips.svelte'
   import StepDetails from './StepDetails.svelte'
@@ -42,20 +43,7 @@
     </span>
   </button>
 </div>
-<div
-  class="track"
-  class:complete
-  role="meter"
-  aria-label={m.chain_work({ current, target })}
-  aria-valuemin="0"
-  aria-valuemax={WORK_LIMIT}
-  aria-valuenow={current}
-  aria-valuetext={m.chain_work({ current, target })}
->
-  <span class="fill" style:width="{(current / WORK_LIMIT) * 100}%"></span>
-  <span class="notch" style:left="{(target / WORK_LIMIT) * 100}%"></span>
-  <span class="marker" style:left="{(current / WORK_LIMIT) * 100}%"></span>
-</div>
+<AnvilRuler {current} {target} {complete} />
 {#if plan}<PlanChips {plan} {done} {onmark} />{:else}<p class="err">{m.no_plan()}</p>{/if}
 {#if details}<StepDetails {step} {plan} />{/if}
 {#if step.plateHint}<p class="hint" data-testid="plate-hint">{m.chain_plate_hint()}</p>{/if}
@@ -124,40 +112,6 @@
     height: 23px;
     background: var(--pos);
     border-radius: 2px;
-  }
-  .track {
-    position: relative;
-    height: 4px;
-    background: var(--line);
-    margin: 4px 0 8px;
-  }
-  .fill {
-    display: block;
-    height: 100%;
-    background: var(--muted);
-    border-radius: inherit;
-  }
-  .notch,
-  .marker {
-    position: absolute;
-    transform: translateX(-50%);
-  }
-  .notch {
-    top: -4px;
-    width: 3px;
-    height: 12px;
-    background: var(--pos);
-  }
-  .marker {
-    top: -2px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--fg);
-  }
-  .complete .fill,
-  .complete .marker {
-    background: var(--pos);
   }
   .err {
     color: var(--neg);

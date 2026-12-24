@@ -258,7 +258,9 @@ test('every forge meter follows marked hits through completion', async () => {
     expect(meter.getAttribute('aria-valuemin')).toBe('0')
     expect(meter.getAttribute('aria-valuemax')).toBe('150')
     expect(meter.getAttribute('aria-valuenow')).toBe('0')
-    expect((meter.querySelector('.marker') as HTMLElement).style.left).toBe('0%')
+    const at = (id: string) =>
+      parseFloat((meter.querySelector(`[data-testid="${id}"]`) as HTMLElement).style.left)
+    expect(at('ruler-current')).toBeCloseTo((0.5 / 151) * 100)
     let work = 0
     for (const tile of row.querySelectorAll<HTMLButtonElement>('.chip')) {
       const value = Number(tile.querySelector('.v')!.textContent!.replace('−', '-'))
@@ -267,6 +269,7 @@ test('every forge meter follows marked hits through completion', async () => {
         await userEvent.click(tile)
         work += value
         expect(meter.getAttribute('aria-valuenow')).toBe(String(work))
+        expect(at('ruler-current')).toBeCloseTo(((work + 0.5) / 151) * 100)
         expect(meter.getAttribute('aria-valuetext')).toBe(
           `Work ${work} of target ${row.querySelector('[data-testid="target"]')!.textContent}`,
         )
@@ -274,9 +277,7 @@ test('every forge meter follows marked hits through completion', async () => {
     }
     expect(work).toBe(Number(row.querySelector('[data-testid="target"]')!.textContent))
     expect(meter.classList.contains('complete')).toBe(true)
-    expect(getComputedStyle(meter.querySelector('.fill')!).backgroundColor).toBe(
-      getComputedStyle(meter.querySelector('.notch')!).backgroundColor,
-    )
+    expect(at('ruler-current')).toBeCloseTo(at('ruler-target'))
   }
 })
 
@@ -401,4 +402,28 @@ test('the card title is the item it makes; the metal shows under it only when th
   const bloom = await open('tfc:anvil/refined_iron_bloom')
   await expect.element(bloom.getByTestId('card-title')).toHaveTextContent('Refined Iron Bloom')
   expect(bloom.getByTestId('chain').element().querySelector('.meta')?.textContent).toBe('Wrought Iron · T2')
+})
+
+test('SVG rulers fit the chain at 360 px', async () => {
+  await page.viewport(360, 740)
+  try {
+    const app = await open()
+    await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+    const meters = app.getByRole('meter').elements()
+    expect(meters).toHaveLength(2)
+    for (const meter of meters) {
+      const ruler = meter.querySelector('svg')!.getBoundingClientRect()
+      expect(ruler.width).toBeGreaterThan(150)
+      expect(ruler.left).toBeGreaterThanOrEqual(0)
+      expect(ruler.right).toBeLessThanOrEqual(360)
+      for (const arrow of meter.querySelectorAll('[data-testid^="ruler-"]')) {
+        const bounds = arrow.getBoundingClientRect()
+        expect(bounds.left).toBeGreaterThanOrEqual(meter.getBoundingClientRect().left)
+        expect(bounds.right).toBeLessThanOrEqual(meter.getBoundingClientRect().right)
+      }
+    }
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360)
+  } finally {
+    await page.viewport(1280, 720)
+  }
 })

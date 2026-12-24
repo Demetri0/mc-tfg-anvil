@@ -56,7 +56,8 @@ src/lib/share.ts     the address format (pure): recipe, metal page, Other page, 
                      variants; src/lib/state/links.ts maps it to the state
 src/lib/components/  Svelte components: ChainCard owns the full chain and progress; ForgeStep, WeldStep,
                      StepDetails and PlanChips render steps; ChainCompact renders sticky rows with tappable chips;
-                     PackSwitch picks the pack version (menu); GithubStars is the star button (github-buttons)
+                     PackSwitch picks the pack version (menu); GithubStars is the star button (github-buttons);
+                     AnvilRuler is a forging's work bar, laid out like the game's ruler
 src/routes/          screens: Welcome, Calculator (hash router)
 messages/            UI translations (Paraglide), one JSON file per locale
 public/data/<ver>/   generated dataset.json + icons.png (items and step icons, 32 px cells), committed, one folder
@@ -156,6 +157,11 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   by the family's metal-less name; the metal shows under the title only when the title does not name it.
 - **The menu is a modal:** focus moves in, Tab stays inside, the page behind is `inert`, Ctrl+K is ignored while it is open.
 - **The address is the screen's state** (`docs/superpowers/specs/2026-12-05-address-is-the-state-design.md`): `#/r/<recipe id>?seed=…[&rules=…][&at=<metal>|other|fav][&n=<quantity>][&via=<producer ids>]`, `#/m/<metal>?seed=…[&item=<family>]`, `#/other?seed=…`, `#/fav?seed=…`. Every change is a history entry (`pushState`), so Back and Forward undo and redo; `App.svelte` applies the address on load and on `hashchange`, `src/lib/state/links.ts` converts both ways. Storage only remembers where the user stopped, for an address without a seed or page. A seed in the address that the library has becomes the active one (`AppState.openSeed`); any other is temporary, never added to the library unless the user presses "Save to library" in the menu.
+- **Each forging shows the game's work bar** (`AnvilRuler`): labels every 20, ticks every 10 and 5, the bar striped
+  unit by unit as in the game (each value one unit-wide column), the red target arrow above and the green work arrow
+  below, which follows the marked hits, so the player can match it against the game. Its greys follow the site's
+  theme; the arrows keep the game's colours. Ideas for recovering from a wrong hit, of which this is the first step,
+  are in `docs/ideas/2026-12-25-anvil-mistake-recovery.md`.
 - **The chain card shows every step** in working order, including welds, with a separate target and hit plan for each forging. The quantity stepper updates runs, materials and spares. Intermediate variants change the route; a goal sibling opens a new goal. `n` is the goal output quantity (1…999, omitted at 1); `via` is a comma-separated list of non-default producer ids. Both live only in runtime state and the address, never storage. Hit marks stay in tab memory and clear when seed, goal, quantity or variants change. The existing PlanChips chips are used in the card and compact view; compact chips are tappable and share marks (owner’s decision, 2026-12-08).
 
 ## CI
