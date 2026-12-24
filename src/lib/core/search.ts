@@ -41,6 +41,10 @@ const ADJ_ENDINGS = [
   'ему',
   'ыми',
   'ими',
+  'ых',
+  'их',
+  'ым',
+  'им',
   'ая',
   'яя',
   'ое',
@@ -99,7 +103,13 @@ const fleeting = (s: string): string | null => {
  * (слитки/слиток), and for an adjective the root before its suffix (латунный → латун, like латунь). Two words
  * are forms of one word when their stems meet. A non-Cyrillic word is its own only stem.
  */
+const stemCache = new Map<string, string[]>()
 export function ruStems(w: string): string[] {
+  let c = stemCache.get(w)
+  if (!c) stemCache.set(w, (c = ruStemsRaw(w)))
+  return c
+}
+function ruStemsRaw(w: string): string[] {
   if (!CYRILLIC.test(w)) return [w]
   const out: string[] = []
   const add = (x: string | null) => {
@@ -133,19 +143,36 @@ const subseq = (t: string, w: string): boolean => {
   return i === t.length
 }
 
+/** the score of one query word against one word, memoised: the index has a few hundred distinct words */
+const pairCache = new Map<string, Map<string, number>>()
+function wordScore(t: string, w: string): number {
+  let m = pairCache.get(t)
+  if (!m) {
+    if (pairCache.size > 200) pairCache.clear()
+    pairCache.set(t, (m = new Map()))
+  }
+  let v = m.get(w)
+  if (v === undefined) m.set(w, (v = wordScoreRaw(t, w)))
+  return v
+}
+function wordScoreRaw(t: string, w: string): number {
+  if (w === t) return 100
+  if (sameWord(t, w)) return 95
+  if (w.startsWith(t)) return 80
+  if (w.includes(t)) return 60
+  const max = t.length >= 8 ? 2 : t.length >= 4 ? 1 : 0
+  if (max && lev(t, w, max) <= max) return 45
+  if (max && lev(t, w.slice(0, t.length + max), max) <= max) return 40
+  if (t.length >= 3 && t[0] === w[0] && subseq(t, w)) return 20
+  return 0
+}
+
 function tokenScore(t: string, ws: string[], joined: string): number {
   let best = 0
   for (const w of ws) {
-    if (w === t) return 100
-    if (sameWord(t, w)) best = Math.max(best, 95)
-    else if (w.startsWith(t)) best = Math.max(best, 80)
-    else if (w.includes(t)) best = Math.max(best, 60)
-    else {
-      const max = t.length >= 8 ? 2 : t.length >= 4 ? 1 : 0
-      if (max && lev(t, w, max) <= max) best = Math.max(best, 45)
-      else if (max && lev(t, w.slice(0, t.length + max), max) <= max) best = Math.max(best, 40)
-      else if (t.length >= 3 && t[0] === w[0] && subseq(t, w)) best = Math.max(best, 20)
-    }
+    const v = wordScore(t, w)
+    if (v === 100) return 100
+    if (v > best) best = v
   }
   if (!best && joined.includes(t)) best = 50
   return best
@@ -175,6 +202,8 @@ export interface DocMatch {
   metal: number
   /** every query word matched a word whole, in another form or as its start, in a name or a metal */
   strong: boolean
+  /** Every query word matches whole or as a Russian form. */
+  whole: boolean
 }
 
 const METAL_WEIGHT = 0.9
@@ -190,31 +219,95 @@ const STRONG = 72
  * extra words (in that order of weight). On top: a name equal to the query (+60), a name starting with it (+30),
  * and the share of a name's words the query covers (up to +30), so "rod" puts "Rod" above "Long Rod".
  */
-export function matchDoc(query: string, doc: SearchDoc): DocMatch {
-  const ts = words(query)
-  if (!ts.length) return { score: 1, metal: -1, strong: false }
+const isMetalWord = (w: string, ms: string[]) => ms.some((m) => wordScore(w, m) >= 95)
+/** a name's words without its metal's words and short joining words ("из", "of"); the name itself if that leaves nothing */
+function kindOf(ws: string[], metal: (w: string) => boolean): string[] {
+  const k = ws.filter((w) => !metal(w) && w.length > 2)
+  return k.length ? k : ws
+}
+
+interface Prepared {
+  names: string[]
+  nameWs: string[]
+  nameJoined: string
+  metalWs: string[][]
+  itemWs: string[][]
+  inputWs: string[][]
+  extraWs: string[]
+  extraJoined: string
+  nameWords: string[][]
+  metalNameWords: string[][][]
+  metalJoined: string[]
+  itemJoined: string[]
+  inputJoined: string[]
+  itemWords: string[][][]
+}
+const prepared = new WeakMap<SearchDoc, Prepared>()
+function prepare(doc: SearchDoc): Prepared {
+  let p = prepared.get(doc)
+  if (p) return p
   const names = doc.names.filter(Boolean)
   const nameWs = names.flatMap(words)
-  const nameJoined = nameWs.join('')
   const n = doc.metals.length
   const optionWs = (lists: string[][] | undefined) =>
     Array.from({ length: n }, (_, i) => (lists?.[i] ?? []).filter(Boolean).flatMap(words))
+  const extraWs = doc.extra.flatMap(words)
   const metalWs = optionWs(doc.metals)
   const itemWs = optionWs(doc.items)
   const inputWs = optionWs(doc.inputs)
-  const extraWs = doc.extra.flatMap(words)
-  const extraJoined = extraWs.join('')
+  p = {
+    metalNameWords: Array.from({ length: n }, (_, i) => (doc.metals[i] ?? []).filter(Boolean).map(words)),
+    metalJoined: metalWs.map((w) => w.join('')),
+    itemJoined: itemWs.map((w) => w.join('')),
+    inputJoined: inputWs.map((w) => w.join('')),
+    names,
+    nameWs,
+    nameJoined: nameWs.join(''),
+    metalWs,
+    itemWs,
+    inputWs,
+    extraWs,
+    extraJoined: extraWs.join(''),
+    // the kind of a name without its metal: "Медь (Прут)" → "Прут", "Прутья из стали" → "Прутья";
+    // coverage and lead are measured on what the query must say besides the metal
+    nameWords: names.map((x) =>
+      kindOf(words(x), (w) => metalWs.length > 0 && metalWs.every((ms) => isMetalWord(w, ms))),
+    ),
+    itemWords: (doc.items ?? []).map((l, i) =>
+      l.filter(Boolean).map((x) => kindOf(words(x), (w) => isMetalWord(w, metalWs[i] ?? []))),
+    ),
+  }
+  prepared.set(doc, p)
+  return p
+}
+
+/** the words that count: a short joining word before the last ("из", "of", "с") is ignored, the last is being typed */
+const queryWords = (query: string): string[] => {
+  const all = words(query)
+  const ts = all.filter((t, k) => t.length > 2 || k === all.length - 1)
+  return ts.length ? ts : all
+}
+
+export function matchDoc(query: string, doc: SearchDoc): DocMatch {
+  const ts = queryWords(query)
+  if (!ts.length) return { score: 1, metal: -1, strong: false, whole: false }
+  const p = prepare(doc)
+  const { names, nameWs, nameJoined, metalWs, itemWs, inputWs, extraWs, extraJoined } = p
   const perOption = doc.metals.map(() => 0)
-  const score = (t: string, ws: string[]) => (ws.length ? tokenScore(t, ws, ws.join('')) : 0)
 
   let total = 0
   let inName = false
   let strong = true
+  let whole = true
   for (const t of ts) {
     const nm = tokenScore(t, nameWs, nameJoined)
-    const items = itemWs.map((ws) => score(t, ws) * ITEM_WEIGHT)
+    const items = itemWs.map((ws, i) => (ws.length ? tokenScore(t, ws, p.itemJoined[i]!) : 0) * ITEM_WEIGHT)
     const opts = metalWs.map((ws, i) =>
-      Math.max(score(t, ws) * METAL_WEIGHT, items[i]!, score(t, inputWs[i]!) * EXTRA_WEIGHT),
+      Math.max(
+        (ws.length ? tokenScore(t, ws, p.metalJoined[i]!) : 0) * METAL_WEIGHT,
+        items[i]!,
+        (inputWs[i]!.length ? tokenScore(t, inputWs[i]!, p.inputJoined[i]!) : 0) * EXTRA_WEIGHT,
+      ),
     )
     const e = tokenScore(t, extraWs, extraJoined) * EXTRA_WEIGHT
     const best = Math.max(nm, ...opts, e)
@@ -223,7 +316,7 @@ export function matchDoc(query: string, doc: SearchDoc): DocMatch {
       const q = ts.length === 1 && t.length >= 2 ? t : ''
       if (
         q &&
-        names.some(
+        (names.length ? names : (doc.items ?? []).flat().filter(Boolean)).some(
           (x) =>
             words(x).length >= 2 &&
             words(x)
@@ -232,47 +325,54 @@ export function matchDoc(query: string, doc: SearchDoc): DocMatch {
               .startsWith(q),
         )
       )
-        return { score: 90, metal: -1, strong: true }
-      return { score: 0, metal: -1, strong: false }
+        return { score: 90, metal: -1, strong: true, whole: false }
+      return { score: 0, metal: -1, strong: false, whole: false }
     }
     if (nm === best || items.includes(best)) inName = true
     if (best < STRONG) strong = false
+    if (Math.max(nm, ...items, ...metalWs.map((ws) => tokenScore(t, ws, ws.join('')))) < 95 * ITEM_WEIGHT)
+      whole = false
     opts.forEach((s, i) => (perOption[i]! += s))
     total += best
   }
 
   // a metal named whole beats one the query names only in part: "железо" is Iron before Wrought Iron
-  metalWs.forEach((ws, i) => {
-    if (!ws.length) return
-    const named = ws.filter((w) => ts.some((t) => tokenScore(t, [w], w) >= 95)).length
-    if (named) perOption[i]! += (METAL_WHOLE * named) / ws.length
-  })
+  // by the best of its names, each on its own: "железо" names all of "Железо" and half of "Кованое железо"
+  const wholeOf = (i: number) =>
+    Math.max(
+      0,
+      ...p.metalNameWords[i]!.map(
+        (ws) => ws.filter((w) => ts.some((t) => tokenScore(t, [w], w) >= 95)).length / ws.length,
+      ),
+    ) * METAL_WHOLE
+  metalWs.forEach((_, i) => (perOption[i]! += wholeOf(i)))
   const top = Math.max(0, ...perOption)
   // an option only when it stands out: words every option shares ("оголовье топора") leave the choice open
-  const metal = top > 0 && top > Math.min(...perOption) ? perOption.indexOf(top) : -1
+  // (a standalone recipe's single option is its own)
+  const metal =
+    top > 0 && (perOption.length === 1 || top > Math.min(...perOption)) ? perOption.indexOf(top) : -1
+  // the words that name the item, not its metal: "медная пластина" leads "Пластина" as "пластина" does
+  const kindTs = metal >= 0 ? ts.filter((t) => !isMetalWord(t, metalWs[metal]!)) : ts
+  const lts = kindTs.length ? kindTs : ts
 
   if (inName) {
-    const own = metal >= 0 ? [doc.items?.[metal] ?? []] : (doc.items ?? [])
+    const own = metal >= 0 ? [p.itemWords[metal] ?? []] : p.itemWords
     let bonus = 0
-    for (const name of [...names, ...own.flat().filter(Boolean)]) {
-      const ws = words(name)
+    for (const ws of [...p.nameWords, ...own.flat()]) {
       if (!ws.length) continue
       // how much of the name the query covers, each word by how well it matched: "нож" covers "Поножи" weakly
       const covered =
         ws.reduce((sum, w) => sum + Math.max(0, ...ts.map((t) => tokenScore(t, [w], w))) / 100, 0) / ws.length
       // the name is the query, or starts with it, word by word and in any form: "пластины" is "Пластина (лист)"
-      const lead = ts.every((t, k) => !!ws[k] && tokenScore(t, [ws[k]!], ws[k]!) >= 95)
-      bonus = Math.max(bonus, (lead ? (ws.length === ts.length ? 60 : 30) : 0) + 30 * covered)
+      const lead = lts.every((t, k) => !!ws[k] && tokenScore(t, [ws[k]!], ws[k]!) >= 95)
+      bonus = Math.max(bonus, (lead ? (ws.length === lts.length ? 60 : 30) : 0) + 30 * covered)
     }
     total += bonus
   }
 
   // the chosen option's metal bonus counts in the score too, so items of the metal named whole come first
-  if (metal >= 0 && metalWs[metal]!.length) {
-    const ws = metalWs[metal]!
-    total += (METAL_WHOLE * ws.filter((w) => ts.some((t) => tokenScore(t, [w], w) >= 95)).length) / ws.length
-  }
-  return { score: total, metal, strong }
+  if (metal >= 0) total += wholeOf(metal)
+  return { score: total, metal, strong, whole }
 }
 
 const EN_KEYS = "`qwertyuiop[]asdfghjkl;'zxcvbnm,."
@@ -292,6 +392,11 @@ export function otherLayout(query: string): string | null {
 }
 
 /** The query is this name, word by word and in any form of each word: "кованое железо" is "Кованое железо". */
+export function isPrefixOfName(query: string, name: string): boolean {
+  const q = words(query).join(' ')
+  return q.length >= 3 && words(name).join(' ').startsWith(q)
+}
+
 export function isNameOf(query: string, name: string): boolean {
   const ts = words(query)
   const ws = words(name)

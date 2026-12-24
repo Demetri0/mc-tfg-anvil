@@ -1,0 +1,2546 @@
+[
+  {
+    "cat": "ru-word",
+    "q": "кирка",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "топор",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "лопата",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_shovel_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "мотыга",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_hoe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "молот",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_hammer_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "пила",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_saw_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "нож",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_knife_blade", "tfc_anvil_m_knife_butchery_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "меч",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sword_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "коса",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_scythe_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "копьё",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_javelin_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "зубило",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_chisel_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "напильник",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_file_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "булава",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_mace_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "стержень",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "шлем",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_helmet", "tfc_anvil_m_unfinished_helmet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "нагрудник",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_chestplate", "tfc_anvil_m_unfinished_chestplate"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "поножи",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_greaves", "tfc_anvil_m_unfinished_greaves"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "ботинки",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_boots", "tfc_anvil_m_unfinished_boots"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "щит",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_shield"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "шестерня",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_gear", "tfc_anvil_m_small_gear"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "пружина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_spring", "tfc_anvil_m_small_spring"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "болт",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_bolt_from_ingot", "tfc_anvil_m_bolt_from_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "винт",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_screw_from_ingot", "tfc_anvil_m_screw_from_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "кольцо",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_ring_from_ingot", "tfc_anvil_m_ring_from_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "фольга",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_foil_from_ingot", "tfc_anvil_m_foil_from_plate"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "самородок",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_nugget"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "цепь",
+    "loc": "ru",
+    "expect": ["tfg_anvil_m_chain"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "монета",
+    "loc": "ru",
+    "expect": ["tfg_anvil_m_ingot_to_coin", "tfg_anvil_m_nugget_to_coin"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "фурма",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_tuyere"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "люк",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_trapdoor"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "решётка",
+    "loc": "ru",
+    "expect": [
+      "tfg_anvil_create_m_bars",
+      "tfg_anvil_create_m_bars_double",
+      "tfg_anvil_createdeco_m_bars",
+      "tfg_anvil_createdeco_m_bars_double"
+    ],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "лампа",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_lamp"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "клещи",
+    "loc": "ru",
+    "expect": ["tfchotornot_anvil_tong_part_m"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "крючок",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_fish_hook"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "кусачки",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_wire_cutter_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "отвёртка",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_screwdriver_tip"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "ключ",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_wrench_tip"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "заступ",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_spade_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "скребок",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_scraping_knife_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "ножницы",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_shears"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "веретено",
+    "loc": "ru",
+    "expect": ["tfg_anvil_m_spindle_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "двойная пластина",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_doubleplate"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "двойной слиток",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_doubleingot"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "длинный стержень",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_longrod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "прут",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_longrod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "прутья",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_bars", "tfc_anvil_m_bars_double"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "лист",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "кайло",
+    "loc": "ru",
+    "expect": ["rnr_anvil_m_mattock_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "шестерёнка",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_gear", "tfc_anvil_m_small_gear"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-word",
+    "q": "подкова",
+    "loc": "ru",
+    "expect": ["sns_anvil_metal_horseshoe_m"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "ведро",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_bucket", "recipe:tfg:anvil/vanilla_bucket"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "сверло",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_drill"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "бур",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_drill"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "якорь",
+    "loc": "ru",
+    "expect": ["recipe:tfg:anvil/alekiships/anchor"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "бумага",
+    "loc": "ru",
+    "expect": ["recipe:tfg:anvil/soaked_unrefined_paper"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "крица",
+    "loc": "ru",
+    "expect": ["recipe:tfc:anvil/refined_iron_bloom"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "фляга",
+    "loc": "ru",
+    "expect": ["waterflasks_anvil_unfinished_m_flask"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "дверь",
+    "loc": "ru",
+    "expect": [
+      "tfg_anvil_createdeco_m_door",
+      "recipe:tfc:anvil/iron_door",
+      "recipe:tfg:anvil/createdeco_industrial_iron_door"
+    ]
+  },
+  {
+    "cat": "ru-word",
+    "q": "уключина",
+    "loc": "ru",
+    "expect": ["tfg_anvil_alekiships_oarlock_m"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "капсула",
+    "loc": "ru",
+    "expect": ["tfg_anvil_fluid_cell_m"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "трубка",
+    "loc": "ru",
+    "expect": ["recipe:tfc:anvil/blowpipe"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "секстант",
+    "loc": "ru",
+    "expect": ["recipe:firmaciv:anvil/unfinished_sextant"]
+  },
+  {
+    "cat": "ru-word",
+    "q": "пряжка",
+    "loc": "ru",
+    "expect": ["recipe:sns:anvil/buckle", "recipe:sns:anvil/buckle2"]
+  },
+  {
+    "cat": "en-word",
+    "q": "pickaxe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "axe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_axe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "shovel",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_shovel_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "hoe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_hoe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "hammer",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_hammer_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "saw",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_saw_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "knife",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_knife_blade", "tfc_anvil_m_knife_butchery_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "sword",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sword_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "scythe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_scythe_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "javelin",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_javelin_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "chisel",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_chisel_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "file",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_file_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "mace",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_mace_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "plate",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "sheet",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "rod",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "stick",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "helmet",
+    "loc": "en",
+    "expect": ["tfc_welding_m_helmet", "tfc_anvil_m_unfinished_helmet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "chestplate",
+    "loc": "en",
+    "expect": ["tfc_welding_m_chestplate", "tfc_anvil_m_unfinished_chestplate"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "greaves",
+    "loc": "en",
+    "expect": ["tfc_welding_m_greaves", "tfc_anvil_m_unfinished_greaves"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "boots",
+    "loc": "en",
+    "expect": ["tfc_welding_m_boots", "tfc_anvil_m_unfinished_boots"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "shield",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_shield"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "gear",
+    "loc": "en",
+    "expect": ["tfc_welding_m_gear", "tfc_anvil_m_small_gear"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "spring",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_spring", "tfc_anvil_m_small_spring"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "bolt",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_bolt_from_ingot", "tfc_anvil_m_bolt_from_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "screw",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_screw_from_ingot", "tfc_anvil_m_screw_from_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "ring",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_ring_from_ingot", "tfc_anvil_m_ring_from_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "foil",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_foil_from_ingot", "tfc_anvil_m_foil_from_plate"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "nugget",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_nugget"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "chain",
+    "loc": "en",
+    "expect": ["tfg_anvil_m_chain"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "coin",
+    "loc": "en",
+    "expect": ["tfg_anvil_m_ingot_to_coin", "tfg_anvil_m_nugget_to_coin"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "tuyere",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_tuyere"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "trapdoor",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_trapdoor"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "bars",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_bars", "tfc_anvil_m_bars_double"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "lamp",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_lamp"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "tongs",
+    "loc": "en",
+    "expect": ["tfchotornot_anvil_tong_part_m"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "fish hook",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_fish_hook"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "wire cutter",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_wire_cutter_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "screwdriver",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_screwdriver_tip"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "wrench",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_wrench_tip"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "spade",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_spade_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "shears",
+    "loc": "en",
+    "expect": ["tfc_welding_m_shears"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "double plate",
+    "loc": "en",
+    "expect": ["tfc_welding_m_doubleplate"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "double ingot",
+    "loc": "en",
+    "expect": ["tfc_welding_m_doubleingot"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "long rod",
+    "loc": "en",
+    "expect": ["tfc_welding_m_longrod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "mattock",
+    "loc": "en",
+    "expect": ["rnr_anvil_m_mattock_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "propick",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_propick_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "prospector pick",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_propick_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "mining hammer",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_mining_hammer_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "helm",
+    "loc": "en",
+    "expect": ["tfc_welding_m_helmet", "tfc_anvil_m_unfinished_helmet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "blade",
+    "loc": "en",
+    "expect": [
+      "tfc_anvil_m_sword_blade",
+      "tfc_anvil_m_knife_blade",
+      "tfc_anvil_m_scraping_knife_blade",
+      "tfc_anvil_m_buzzsaw_blade",
+      "tfc_anvil_m_scythe_blade"
+    ],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-word",
+    "q": "bucket",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_bucket", "recipe:tfg:anvil/vanilla_bucket"]
+  },
+  {
+    "cat": "en-word",
+    "q": "drill",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_drill"]
+  },
+  {
+    "cat": "en-word",
+    "q": "anchor",
+    "loc": "en",
+    "expect": ["recipe:tfg:anvil/alekiships/anchor"]
+  },
+  {
+    "cat": "en-word",
+    "q": "paper",
+    "loc": "en",
+    "expect": ["recipe:tfg:anvil/soaked_unrefined_paper"]
+  },
+  {
+    "cat": "en-word",
+    "q": "bloom",
+    "loc": "en",
+    "expect": ["recipe:tfc:anvil/refined_iron_bloom"]
+  },
+  {
+    "cat": "en-word",
+    "q": "blowpipe",
+    "loc": "en",
+    "expect": ["recipe:tfc:anvil/blowpipe"]
+  },
+  {
+    "cat": "en-word",
+    "q": "horseshoe",
+    "loc": "en",
+    "expect": ["sns_anvil_metal_horseshoe_m"]
+  },
+  {
+    "cat": "en-word",
+    "q": "flask",
+    "loc": "en",
+    "expect": ["waterflasks_anvil_unfinished_m_flask"]
+  },
+  {
+    "cat": "en-word",
+    "q": "chainsaw",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_chainsaw_head"]
+  },
+  {
+    "cat": "en-word",
+    "q": "buzzsaw",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_buzzsaw_blade"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "медная кирка",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head@copper"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "бронзовый топор",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head@bronze"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "стальная пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "пластина кованого железа",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@wrought_iron"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "кованое железо пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@wrought_iron"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "меч чёрная сталь",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sword_blade@black_steel"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "синяя сталь ведро",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_bucket@blue_steel"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "красная сталь ведро",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_bucket@red_steel", "recipe:tfg:anvil/vanilla_bucket"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "медный шлем",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_helmet@copper"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "бронзовые ботинки",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_boots@bronze"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "латунный болт",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_bolt_from_ingot@brass", "tfc_anvil_m_bolt_from_rod@brass"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "золотая фольга",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_foil_from_ingot@gold", "tfc_anvil_m_foil_from_plate@gold"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "серебряное кольцо",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_ring_from_ingot@silver", "tfc_anvil_m_ring_from_rod@silver"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "висмутовая бронза кирка",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head@bismuth_bronze"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "кирка из висмутовой бронзы",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head@bismuth_bronze"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "чугунная пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@iron"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "стальной молот",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_hammer_head@steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "медная пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@copper"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "стальной стержень",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_rod@steel"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "оловянный стержень",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_rod@tin"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "свинцовая пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@lead"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "никелевая пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@nickel"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "цинковое кольцо",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_ring_from_ingot@zinc", "tfc_anvil_m_ring_from_rod@zinc"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "чёрная бронза шестерня",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_gear@black_bronze"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "синий стальной меч",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sword_blade@blue_steel"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "бронзовая кирка",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head@bronze"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "медный нож",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_knife_blade@copper", "tfc_anvil_m_knife_butchery_head@copper"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "медные прутья",
+    "loc": "ru",
+    "expect": [
+      "tfc_anvil_m_bars@copper",
+      "tfc_anvil_m_bars_double@copper",
+      "tfg_anvil_create_m_bars@copper",
+      "tfg_anvil_createdeco_m_bars@copper",
+      "tfg_anvil_create_m_bars_double@copper",
+      "tfg_anvil_createdeco_m_bars_double@copper"
+    ]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "медь прут",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_longrod@copper"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "стальные прутья",
+    "loc": "ru",
+    "expect": [
+      "recipe:tfg:anvil/createdeco_industrial_iron_bars",
+      "recipe:tfg:anvil/createdeco_industrial_iron_bars_double",
+      "tfc_anvil_m_bars@steel",
+      "tfc_anvil_m_bars_double@steel"
+    ]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "железная дверь",
+    "loc": "ru",
+    "expect": ["recipe:tfc:anvil/iron_door"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "стальная дверь",
+    "loc": "ru",
+    "expect": ["recipe:tfg:anvil/createdeco_industrial_iron_door"]
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "пластина стали",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-metal-item",
+    "q": "стальных пластин",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "copper pickaxe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head@copper"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "bronze axe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_axe_head@bronze"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "steel plate",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "wrought iron plate",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@wrought_iron"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "black steel sword",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sword_blade@black_steel"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "blue steel bucket",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_bucket@blue_steel"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "red steel bucket",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_bucket@red_steel", "recipe:tfg:anvil/vanilla_bucket"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "cast iron rod",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_rod@iron"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "iron rod",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_rod@iron", "tfc_anvil_m_rod@wrought_iron"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "gold foil",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_foil_from_ingot@gold", "tfc_anvil_m_foil_from_plate@gold"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "silver ring",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_ring_from_ingot@silver", "tfc_anvil_m_ring_from_rod@silver"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "bismuth bronze pickaxe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head@bismuth_bronze"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "brass bolt",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_bolt_from_ingot@brass", "tfc_anvil_m_bolt_from_rod@brass"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "iron door",
+    "loc": "en",
+    "expect": ["recipe:tfc:anvil/iron_door"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "steel door",
+    "loc": "en",
+    "expect": ["recipe:tfg:anvil/createdeco_industrial_iron_door"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "copper sheet",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@copper"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "steel rod",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_rod@steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "rose gold plate",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@rose_gold"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "sterling silver plate",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@sterling_silver"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "tin plate",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@tin"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "steel helmet",
+    "loc": "en",
+    "expect": ["tfc_welding_m_helmet@steel"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "bronze pickaxe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head@bronze"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "long copper rod",
+    "loc": "en",
+    "expect": ["tfc_welding_m_longrod@copper"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "wrought iron ingot",
+    "loc": "en",
+    "expect": ["recipe:tfc:anvil/wrought_iron_from_bloom"]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "high carbon steel",
+    "loc": "en",
+    "expect": [
+      "recipe:tfc:anvil/high_carbon_steel_ingot",
+      "tfc_anvil_m_ingot",
+      "tfg_welding_high_carbon_m_ingot"
+    ]
+  },
+  {
+    "cat": "en-metal-item",
+    "q": "steel bars",
+    "loc": "en",
+    "expect": [
+      "recipe:tfg:anvil/createdeco_industrial_iron_bars",
+      "recipe:tfg:anvil/createdeco_industrial_iron_bars_double",
+      "tfc_anvil_m_bars@steel",
+      "tfc_anvil_m_bars_double@steel"
+    ]
+  },
+  {
+    "cat": "metal-only",
+    "q": "медь",
+    "loc": "ru",
+    "expect": ["metal:copper"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "metal-only",
+    "q": "бронза",
+    "loc": "ru",
+    "expect": ["metal:bronze"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "сталь",
+    "loc": "ru",
+    "expect": ["metal:steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "железо",
+    "loc": "ru",
+    "expect": ["metal:iron"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "кованое железо",
+    "loc": "ru",
+    "expect": ["metal:wrought_iron"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "латунь",
+    "loc": "ru",
+    "expect": ["metal:brass"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "золото",
+    "loc": "ru",
+    "expect": ["metal:gold"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "серебро",
+    "loc": "ru",
+    "expect": ["metal:silver"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "чёрная сталь",
+    "loc": "ru",
+    "expect": ["metal:black_steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "синяя сталь",
+    "loc": "ru",
+    "expect": ["metal:blue_steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "висмутовая бронза",
+    "loc": "ru",
+    "expect": ["metal:bismuth_bronze"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "медный",
+    "loc": "ru",
+    "expect": ["metal:copper"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "metal-only",
+    "q": "мельхиор",
+    "loc": "ru",
+    "expect": ["metal:cupronickel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "copper",
+    "loc": "en",
+    "expect": ["metal:copper"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "metal-only",
+    "q": "steel",
+    "loc": "en",
+    "expect": ["metal:steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "iron",
+    "loc": "en",
+    "expect": ["metal:iron"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "bronze",
+    "loc": "en",
+    "expect": ["metal:bronze"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "black steel",
+    "loc": "en",
+    "expect": ["metal:black_steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "blue steel",
+    "loc": "en",
+    "expect": ["metal:blue_steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "wrought iron",
+    "loc": "en",
+    "expect": ["metal:wrought_iron"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "brass",
+    "loc": "en",
+    "expect": ["metal:brass"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "gold",
+    "loc": "en",
+    "expect": ["metal:gold"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "tin",
+    "loc": "en",
+    "expect": ["metal:tin"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "cast iron",
+    "loc": "en",
+    "expect": ["metal:iron"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "чугун",
+    "loc": "ru",
+    "expect": ["metal:iron"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "metal-only",
+    "q": "купроникель",
+    "loc": "ru",
+    "expect": ["metal:cupronickel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "кирки",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "кирку",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "пластины",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "пластин",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "стержни",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "слитки",
+    "loc": "ru",
+    "expect": [
+      "tfc_welding_m_doubleingot",
+      "tfc_anvil_m_ingot",
+      "recipe:tfc:anvil/wrought_iron_from_bloom",
+      "tfg_welding_high_carbon_m_ingot"
+    ],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "топоры",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "ножи",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_knife_blade", "tfc_anvil_m_knife_butchery_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "молота",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_hammer_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "шестерни",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_gear", "tfc_anvil_m_small_gear"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "медные пластины",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@copper"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "бронзовых топоров",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head@bronze"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "клещей",
+    "loc": "ru",
+    "expect": ["tfchotornot_anvil_tong_part_m"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "поножей",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_greaves", "tfc_anvil_m_unfinished_greaves"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "ботинок",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_boots", "tfc_anvil_m_unfinished_boots"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "лопаты",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_shovel_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "шлемы",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_helmet", "tfc_anvil_m_unfinished_helmet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "болты",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_bolt_from_ingot", "tfc_anvil_m_bolt_from_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "кольца",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_ring_from_ingot", "tfc_anvil_m_ring_from_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "мечи",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sword_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "пилы",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_saw_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ru-forms",
+    "q": "стальную пластину",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "кирак",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "пластнина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "плстина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "топр",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "мотвга",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_hoe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "стрежень",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "шлм",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_helmet", "tfc_anvil_m_unfinished_helmet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "лопта",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_shovel_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "напилник",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_file_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "зубила",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_chisel_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "мендый топор",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head@copper"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "медая пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@copper"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "бронзоый топор",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head@bronze"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "стальая пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "pickaxw",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "pikaxe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "shovle",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_shovel_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "hamer",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_hammer_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "chisle",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_chisel_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "plaet",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "stel plate",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "coper axe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_axe_head@copper"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "bronz axe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_axe_head@bronze"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "sowrd",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sword_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "helmat",
+    "loc": "en",
+    "expect": ["tfc_welding_m_helmet", "tfc_anvil_m_unfinished_helmet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "typo",
+    "q": "scyth",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_scythe_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "layout",
+    "q": "njgjh",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "layout",
+    "q": "rbhrf",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "layout",
+    "q": "gkfcnbyf",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "layout",
+    "q": "vtlm",
+    "loc": "ru",
+    "expect": ["metal:copper"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "layout",
+    "q": "сщззук",
+    "loc": "en",
+    "expect": ["metal:copper"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "layout",
+    "q": "зшслфчу",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "layout",
+    "q": "здфеу",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "layout",
+    "q": "ыргмуд",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_shovel_head"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "prefix",
+    "q": "ки",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "кир",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "кирк",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "пл",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "пла",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "плас",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "топ",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "лоп",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_shovel_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "напи",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_file_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "шле",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_helmet", "tfc_anvil_m_unfinished_helmet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "сте",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "стер",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "мол",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_hammer_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "нагр",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_chestplate", "tfc_anvil_m_unfinished_chestplate"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "двой",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_doubleingot", "tfc_welding_m_doubleplate"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "медная пл",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@copper"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "prefix",
+    "q": "стальная пла",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "бронзовый то",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head@bronze"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "pi",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "pic",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "pick",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "sho",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_shovel_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "ham",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_hammer_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "pla",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "hel",
+    "loc": "en",
+    "expect": ["tfc_welding_m_helmet", "tfc_anvil_m_unfinished_helmet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "sw",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sword_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "ro",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_rod"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "copper pi",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head@copper"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "prefix",
+    "q": "bronze ax",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_axe_head@bronze"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "steel pl",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "dou",
+    "loc": "en",
+    "expect": ["tfc_welding_m_doubleingot", "tfc_welding_m_doubleplate"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "prefix",
+    "q": "cop",
+    "loc": "en",
+    "expect": ["metal:copper"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "prefix",
+    "q": "мед",
+    "loc": "ru",
+    "expect": ["metal:copper"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "prefix",
+    "q": "ста",
+    "loc": "ru",
+    "expect": ["metal:steel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "оголовье кирки",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "оголовье топора",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "оголовье кайла",
+    "loc": "ru",
+    "expect": ["rnr_anvil_m_mattock_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "головка геологического молотка",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_propick_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "недоделанный шлем",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_unfinished_helmet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "навершие булавы",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_mace_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "торцевая головка",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_wrench_tip"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "насадка кусачек",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_wire_cutter_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "цепная пила",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_chainsaw_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "диск пилы",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_buzzsaw_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "маленькая шестерня",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_small_gear"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "малая пружина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_small_spring"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "серый чугун",
+    "loc": "ru",
+    "expect": ["metal:iron"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "серый чугун стержень",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_rod@iron"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "купроникель пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@cupronickel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "оголовье тесака",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_knife_butchery_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "оголовье ножа",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_knife_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "pickaxe head",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "unfinished helmet",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_unfinished_helmet"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "small gear",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_small_gear"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "cupronickel plate",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@cupronickel"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "refined iron bloom",
+    "loc": "en",
+    "expect": ["recipe:tfc:anvil/refined_iron_bloom"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "high carbon ingot",
+    "loc": "en",
+    "expect": ["tfg_welding_high_carbon_m_ingot"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "butchery knife",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_knife_butchery_head"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "scraping knife",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_scraping_knife_blade"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "металлические прутья",
+    "loc": "ru",
+    "expect": ["tfg_anvil_create_m_bars", "tfg_anvil_create_m_bars_double"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "прутья с панелью",
+    "loc": "ru",
+    "expect": ["tfg_anvil_createdeco_m_bars_overlay", "tfg_anvil_createdeco_m_bars_overlay_double"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "жидкостная капсула",
+    "loc": "ru",
+    "expect": ["tfg_anvil_fluid_cell_m"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "часть клещей",
+    "loc": "ru",
+    "expect": ["tfchotornot_anvil_tong_part_m"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "ingame-name",
+    "q": "tong part",
+    "loc": "en",
+    "expect": ["tfchotornot_anvil_tong_part_m"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "favourite",
+    "q": "нож",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_knife_blade", "tfc_anvil_m_knife_butchery_head"],
+    "favs": ["tfc:welding/copper_greaves"]
+  },
+  {
+    "cat": "favourite",
+    "q": "пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet"],
+    "favs": ["tfc:welding/copper_helmet"]
+  },
+  {
+    "cat": "favourite",
+    "q": "plate",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@copper"],
+    "browsed": "copper",
+    "favs": ["tfc:anvil/steel_sheet"]
+  },
+  {
+    "cat": "favourite",
+    "q": "plate",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@steel"],
+    "favs": ["tfc:anvil/steel_sheet"]
+  },
+  {
+    "cat": "favourite",
+    "q": "пластина",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_doubleplate@copper"],
+    "favs": ["tfc:welding/copper_doubleplate"]
+  },
+  {
+    "cat": "favourite",
+    "q": "топор",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head"],
+    "browsed": "copper",
+    "favs": ["tfc:anvil/copper_hammer_head"]
+  },
+  {
+    "cat": "favourite",
+    "q": "молот",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_hammer_head"],
+    "browsed": "copper",
+    "favs": ["tfc:anvil/copper_mining_hammer_head"]
+  },
+  {
+    "cat": "favourite",
+    "q": "болт",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_bolt_from_rod@copper"],
+    "browsed": "copper",
+    "favs": ["tfc:anvil/copper_bolt_from_rod"]
+  },
+  {
+    "cat": "favourite",
+    "q": "ножницы",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_shears"],
+    "browsed": "copper",
+    "favs": ["tfc:anvil/copper_knife_blade"]
+  },
+  {
+    "cat": "favourite",
+    "q": "кирка",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head"],
+    "browsed": "copper",
+    "favs": ["tfc:anvil/copper_propick_head"]
+  },
+  {
+    "cat": "favourite",
+    "q": "pickaxe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_pickaxe_head@copper"],
+    "browsed": "copper",
+    "favs": ["tfc:anvil/steel_pickaxe_head"]
+  },
+  {
+    "cat": "favourite",
+    "q": "шлем",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_helmet@copper"],
+    "browsed": "copper",
+    "favs": ["tfc:anvil/copper_unfinished_helmet"]
+  },
+  {
+    "cat": "favourite",
+    "q": "стержень",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_rod@copper"],
+    "browsed": "copper",
+    "favs": ["tfc:welding/copper_longrod"]
+  },
+  {
+    "cat": "favourite",
+    "q": "ro",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_rod"],
+    "browsed": "copper",
+    "favs": ["tfc:anvil/copper_trapdoor"]
+  },
+  {
+    "cat": "favourite",
+    "q": "pl",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet"],
+    "browsed": "copper",
+    "favs": ["tfc:welding/copper_chestplate"]
+  },
+  {
+    "cat": "browsed",
+    "q": "пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@bronze"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "browsed",
+    "q": "кирка",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head@steel"],
+    "browsed": "steel"
+  },
+  {
+    "cat": "browsed",
+    "q": "прут",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_longrod@copper"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "browsed",
+    "q": "прутья",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_bars@copper", "tfc_anvil_m_bars_double@copper"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "browsed",
+    "q": "дверь",
+    "loc": "ru",
+    "expect": ["tfg_anvil_createdeco_m_door@copper"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "browsed",
+    "q": "rod",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_rod@iron"],
+    "browsed": "iron"
+  },
+  {
+    "cat": "browsed",
+    "q": "plate",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@black_steel"],
+    "browsed": "black_steel"
+  },
+  {
+    "cat": "browsed",
+    "q": "шлем",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_helmet@bronze", "tfc_anvil_m_unfinished_helmet@bronze"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "browsed",
+    "q": "пластина",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@copper"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "browsed",
+    "q": "bars",
+    "loc": "en",
+    "expect": [
+      "tfc_anvil_m_bars@steel",
+      "tfc_anvil_m_bars_double@steel",
+      "recipe:tfg:anvil/createdeco_industrial_iron_bars",
+      "recipe:tfg:anvil/createdeco_industrial_iron_bars_double"
+    ],
+    "browsed": "steel"
+  },
+  {
+    "cat": "browsed",
+    "q": "door",
+    "loc": "en",
+    "expect": ["tfg_anvil_createdeco_m_door@copper"],
+    "browsed": "copper"
+  },
+  {
+    "cat": "browsed",
+    "q": "шестерня",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_gear@bronze"],
+    "browsed": "bronze"
+  },
+  {
+    "cat": "browsed",
+    "q": "coin",
+    "loc": "en",
+    "expect": ["tfg_anvil_m_ingot_to_coin@gold", "tfg_anvil_m_nugget_to_coin@gold"],
+    "browsed": "gold"
+  },
+  {
+    "cat": "relaxed",
+    "q": "медный топор большой",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_axe_head@copper"]
+  },
+  {
+    "cat": "relaxed",
+    "q": "кирка для шахты",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head"]
+  },
+  {
+    "cat": "relaxed",
+    "q": "медная кирка новая",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_pickaxe_head@copper"]
+  },
+  {
+    "cat": "relaxed",
+    "q": "bronze axe head big",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_axe_head@bronze"]
+  },
+  {
+    "cat": "relaxed",
+    "q": "стальной шлем крафт",
+    "loc": "ru",
+    "expect": ["tfc_welding_m_helmet@steel"]
+  },
+  {
+    "cat": "relaxed",
+    "q": "copper plate recipe",
+    "loc": "en",
+    "expect": ["tfc_anvil_m_sheet@copper"]
+  },
+  {
+    "cat": "relaxed",
+    "q": "как сделать стальную пластину",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@steel"]
+  },
+  {
+    "cat": "relaxed",
+    "q": "пластина медь 1",
+    "loc": "ru",
+    "expect": ["tfc_anvil_m_sheet@copper"]
+  }
+]

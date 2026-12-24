@@ -1,5 +1,5 @@
 /** Goal list entries for the picker (one group + metal) and for search (every item once, in all its metals). Pure. */
-import { isNameOf, matchDoc, otherLayout, type SearchDoc } from '../core/search'
+import { isPrefixOfName, isNameOf, matchDoc, otherLayout, type SearchDoc } from '../core/search'
 import { favouriteGoals, selOf, goalsOf, groupMetals } from './select'
 import {
   GROUPS,
@@ -107,9 +107,57 @@ export interface SearchEntry {
   doc: SearchDoc
 }
 
+/**
+ * Other names the game gives a metal, from its items' names without their kind: "Купроникель (Слиток)" →
+ * "Купроникель" (the metal is "Мельхиор"), "Cast Iron Rod" → "Cast Iron", "Серый чугун (Стержень)" → "Серый чугун".
+ */
+const aliasCache = new WeakMap<Dataset, Map<string, string[]>>()
+export function metalAliases(d: Dataset): Map<string, string[]> {
+  const c = aliasCache.get(d)
+  if (c) return c
+  const r = metalAliasesRaw(d)
+  aliasCache.set(d, r)
+  return r
+}
+function metalAliasesRaw(d: Dataset): Map<string, string[]> {
+  const seen = new Map<string, Map<string, number>>()
+  const lower = (x: string) => x.toLowerCase().replace(/ё/g, 'е')
+  const ws = (x: string) =>
+    lower(x)
+      .split(/[^a-zа-я0-9]+/)
+      .filter(Boolean)
+  const own = new Map(d.metals.map((x) => [x.key, [x.name.en, x.name.ru ?? ''].map(lower)]))
+  for (const it of Object.values(d.items)) {
+    if (!it.metal || !it.kind || !own.has(it.metal)) continue
+    for (const loc of ['en', 'ru'] as const) {
+      const n = it.name[loc]
+      const k = it.kind[loc]
+      if (!n || !k) continue
+      const kw = ws(k)
+      // the name without its kind, in brackets or as words: "Купроникель (Слиток)", "Cast Iron Rod"
+      const rest = n.replace(/\s*\([^)]*\)\s*/g, (m) => (kw.join(' ') === ws(m).join(' ') ? ' ' : m)).trim()
+      const words = rest.split(/\s+/).filter((w) => !kw.includes(lower(w)))
+      const alias = words.join(' ')
+      if (
+        !alias ||
+        /[()]/.test(alias) ||
+        ws(alias).some((w) => kw.includes(w)) ||
+        alias[0] !== alias[0]!.toUpperCase()
+      )
+        continue
+      if (own.get(it.metal)!.includes(lower(alias))) continue
+      const m = seen.get(it.metal) ?? new Map<string, number>()
+      seen.set(it.metal, m.set(alias, (m.get(alias) ?? 0) + 1))
+    }
+  }
+  // a name two items share is the metal's, one item's is that item's own ("Кусочек золота")
+  return new Map([...seen].map(([k, m]) => [k, [...m].filter(([, c]) => c >= 2).map(([a]) => a)]))
+}
+
 /** Every item once, for search: a family lists its metals as options; a standalone recipe is its own item. */
 export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
   const metals = new Map(d.metals.map((x, i) => [x.key, { metal: x, order: i }]))
+  const aliases = metalAliases(d)
   const byCost = (a: Goal, b: Goal) =>
     a.tier - b.tier || (metals.get(a.metal!)?.order ?? 0) - (metals.get(b.metal!)?.order ?? 0)
   const metalOf = (r: Goal) => (r.metal ? metals.get(r.metal)?.metal : undefined)
@@ -121,7 +169,7 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
   const metalNames = (rs: Goal[]) =>
     rs.map((r) => {
       const mt = metalOf(r)
-      return mt ? [mt.name.en, mt.name.ru ?? ''] : []
+      return mt ? [mt.name.en, mt.name.ru ?? '', ...(aliases.get(mt.key) ?? [])] : []
     })
   /** aligned with the options: each recipe's in-game output names and its input names */
   const itemNames = (rs: Goal[]) => rs.map((r) => [r.output.name.en, r.output.name.ru ?? ''])
@@ -157,8 +205,10 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
       alt: altName(r.output.name, locale),
       options: [option(r)],
       doc: {
-        names: [r.output.name.en, r.output.name.ru ?? ''],
+        // its in-game name weighs like a family's item names, so it never outranks them by that alone
+        names: [],
         metals: metalNames([r]),
+        items: itemNames([r]),
         inputs: inputNames([r]),
         extra: [r.id],
       },
@@ -179,6 +229,10 @@ export interface SearchResult {
  */
 /** how much a starred item may trail a better match and still come first */
 const FAVOURITE_BONUS = 30
+/** a weak match (an input, a part of a word, a typo) far below the best is noise */
+const CUT = 0.5
+/** an item of the browsed metal leads among near-equal matches: on the copper page "прутья" is copper bars */
+const HERE_BONUS = 10
 
 export function searchResults(
   entries: readonly SearchEntry[],
@@ -200,9 +254,12 @@ function rankResults(
 ): SearchResult[] {
   const favouriteIds = new Set(favourites)
   const browsed = (o: SearchOption) => !!browsedMetal && o.goal.metal === browsedMetal
-  return entries
+  const matches = entries.map((entry) => matchDoc(query, entry.doc))
+  const bestScore = Math.max(0, ...matches.map((m) => m.score))
+  const bestWhole = matches.some((m) => m.whole && m.score === bestScore)
+  const ranked = entries
     .map((entry, i) => {
-      const m = matchDoc(query, entry.doc)
+      const m = matches[i]!
       const named = entry.options[m.metal]
       // the metal named in the query, else the one being browsed, else a starred one, else the cheapest:
       // a starred copper pickaxe never answers "bronze pickaxe", a starred steel plate never "plate" on copper
@@ -217,18 +274,28 @@ function rankResults(
         entry,
         option,
         // a favourite rises among real matches; a weak one (an input, a part of a word) it never lifts
-        score: m.score + (favourite && m.strong ? FAVOURITE_BONUS : 0),
+        score:
+          m.score +
+          (favourite && m.strong && (m.whole || !bestWhole) ? FAVOURITE_BONUS : 0) +
+          (m.score > 0 && browsed(option) ? HERE_BONUS : 0),
         here: browsed(option),
-        tier: entry.options[0]!.goal.tier,
+        strong: m.strong,
+        tier: option.goal.tier,
+        len: entry.title.split(/\s+/).length,
         i,
       }
     })
     .filter((x) => x.score > 0)
+  const best = Math.max(0, ...ranked.map((x) => x.score))
+  return ranked
+    .filter((x) => x.strong || x.score >= CUT * best)
     .sort(
       (a, b) =>
         b.score - a.score ||
         Number(b.favourite) - Number(a.favourite) ||
         Number(b.here) - Number(a.here) ||
+        b.entry.options.length - a.entry.options.length ||
+        a.len - b.len ||
         a.tier - b.tier ||
         a.i - b.i,
     )
@@ -269,17 +336,61 @@ export function relaxedSearch(
 ): { results: SearchResult[]; without: string } | null {
   const ws = query.trim().split(/\s+/)
   if (ws.length < 2) return null
-  let best: { results: SearchResult[]; without: string; score: number } | null = null
-  for (const [k, without] of ws.entries()) {
-    const rest = ws.filter((_, j) => j !== k).join(' ')
-    const results = searchResults(entries, rest, browsedMetal, favourites)
-    const score = results[0] ? matchDoc(rest, results[0].entry.doc).score : 0
-    if (results.length && (!best || score > best.score)) best = { results, without, score }
+  // drop words one by one until something is found: "кирка для шахты" → "кирка" (without "шахты", then "для")
+  const strongHits = new Map(ws.map((w) => [w, entries.filter((e) => matchDoc(w, e.doc).strong).length]))
+  let rest = [...ws]
+  const dropped: string[] = []
+  while (rest.length > 1) {
+    // a word that finds nothing goes first, then a short one ("для", "как"), then the commonest
+    const junk = (w: string) => [strongHits.get(w) === 0 ? 2 : w.length <= 3 ? 1 : 0, strongHits.get(w)!]
+    const w = rest.reduce((a, b) => {
+      const [ja, ha] = junk(a)
+      const [jb, hb] = junk(b)
+      return jb! > ja! || (jb === ja && hb! >= ha!) ? b : a
+    })
+    rest = rest.filter((x) => x !== w)
+    dropped.push(w)
+    const results = searchResults(entries, rest.join(' '), browsedMetal, favourites)
+    if (results.length) return { results, without: ws.filter((x) => dropped.includes(x)).join(' ') }
   }
-  return best && { results: best.results, without: best.without }
+  return null
 }
 
 /** Metals the query names whole, in any locale and any form ("медь", "кованое железо"): search offers their pages. */
 export function metalMatches(d: Dataset, query: string): Metal[] {
-  return d.metals.filter((x) => [x.name.en, x.name.ru].some((n) => !!n && isNameOf(query, n)))
+  const aliases = metalAliases(d)
+  const named = (q: string) =>
+    d.metals.filter((x) =>
+      [x.name.en, x.name.ru, ...(aliases.get(x.key) ?? [])].some((n) => !!n && isNameOf(q, n)),
+    )
+  const prefix = (q: string) => {
+    const found = d.metals.filter((x) =>
+      [x.name.en, x.name.ru, ...(aliases.get(x.key) ?? [])].some((n) => !!n && isPrefixOfName(q, n)),
+    )
+    return found.length === 1 ? found : []
+  }
+  // A shared suffix can name a metal by itself when only that metal uses it (for example cast iron).
+  const suffix = (q: string) => {
+    const length = q.trim().split(/\s+/).length
+    const found = d.metals.filter((x) =>
+      [x.name.en, x.name.ru, ...(aliases.get(x.key) ?? [])].some(
+        (n) => !!n && isNameOf(q, n.split(/\s+/).slice(-length).join(' ')),
+      ),
+    )
+    return found.length === 1 ? found : []
+  }
+  const found = named(query)
+  if (found.length) return found
+  const short = suffix(query)
+  if (short.length) return short
+  const typed = prefix(query)
+  if (typed.length) return typed
+  const other = found.length ? null : otherLayout(query)
+  return other
+    ? named(other).length
+      ? named(other)
+      : suffix(other).length
+        ? suffix(other)
+        : prefix(other)
+    : found
 }

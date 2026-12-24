@@ -97,14 +97,16 @@ describe('keyboard choice from search results', () => {
       .getAttribute('data-recipe')
 
   test('arrow down moves through the results and enter picks one', async () => {
-    // 'copp', not 'copper': a whole metal name puts that metal's page first
+    // A unique metal prefix now offers its metal page before the items.
     const { search, screen, onselect, appState } = await typed('copp')
+    await userEvent.keyboard('{ArrowDown}')
+    expect(screen.getByTestId('search-metal').element().getAttribute('aria-selected')).toBe('true')
     await userEvent.keyboard('{ArrowDown}')
     expect(active(screen)).toBe('tfc:anvil/copper_pickaxe_head')
     await userEvent.keyboard('{ArrowDown}')
     expect(active(screen)).toBe('tfc:anvil/copper_sword_blade')
     expect(search.element().getAttribute('aria-activedescendant')).toBe(
-      screen.getByRole('option').all()[1]!.element().id,
+      screen.getByRole('option').all()[2]!.element().id,
     )
     await userEvent.keyboard('{Enter}')
     expect(onselect).toHaveBeenCalledWith('family:sword_blade')
@@ -425,7 +427,7 @@ describe('favourites panel', () => {
     await userEvent.click(document.querySelector('.backdrop')!)
     await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument()
     await search.fill('copp')
-    expect(screen.getByRole('option').all()[0]!.element().getAttribute('data-recipe')).toBe(
+    expect(screen.getByTestId('search-result').all()[0]!.element().getAttribute('data-recipe')).toBe(
       'tfc:anvil/copper_sword_blade',
     )
     await expect.element(screen.getByText('Favourite', { exact: true })).toHaveClass('sr-only')
@@ -511,4 +513,57 @@ test('screen readers hear the count once typing pauses, not on every key', async
   const announce = screen.getByTestId('search-announce')
   expect(announce.element().textContent).toBe('')
   await expect.element(announce).toHaveTextContent('1 item found')
+})
+
+test('large searches render in batches and keyboard navigation reaches the last result', async () => {
+  await page.viewport(360, 740)
+  const d = pickerDataset()
+  const base = d.recipes[0]!
+  for (let i = 0; i < 65; i++) {
+    d.families.push({ key: `batch_${i}`, name: { en: `Batch ${i}` }, group: 'tool' })
+    d.recipes.push({
+      ...base,
+      id: `test:batch_${i}`,
+      family: `batch_${i}`,
+      output: { ...base.output, name: { en: `Batch ${i}` } },
+    })
+  }
+  const onselect = vi.fn()
+  const screen = await renderWith(SearchBox, { dataset: d, locale: 'en', onselect })
+  const input = screen.getByRole('combobox')
+  await input.fill('batch')
+  expect(screen.getByTestId('search-result').all()).toHaveLength(30)
+  await userEvent.keyboard('{ArrowUp}')
+  await expect.poll(() => screen.getByTestId('search-result').all().length).toBe(65)
+  const active = screen
+    .getByRole('option')
+    .all()
+    .find((r) => r.element().getAttribute('aria-selected') === 'true')!
+  expect(active.element().getAttribute('aria-posinset')).toBe('65')
+  expect(active.element().getAttribute('aria-setsize')).toBe('65')
+  await userEvent.keyboard('{Enter}')
+  expect(onselect).toHaveBeenCalledWith(expect.stringMatching(/^family:batch_/))
+})
+
+test('large searches reveal further results when scrolled', async () => {
+  await page.viewport(360, 740)
+  const d = pickerDataset()
+  const base = d.recipes[0]!
+  for (let i = 0; i < 65; i++) {
+    d.families.push({ key: `scroll_${i}`, name: { en: `Scroll ${i}` }, group: 'tool' })
+    d.recipes.push({
+      ...base,
+      id: `test:scroll_${i}`,
+      family: `scroll_${i}`,
+      output: { ...base.output, name: { en: `Scroll ${i}` } },
+    })
+  }
+  const screen = await renderWith(SearchBox, { dataset: d, locale: 'en', onselect: vi.fn() })
+  await screen.getByRole('combobox').fill('scroll')
+  const list = screen.getByRole('listbox').element() as HTMLElement
+  list.scrollTop = list.scrollHeight
+  list.dispatchEvent(new Event('scroll'))
+  await expect.poll(() => screen.getByTestId('search-result').all().length).toBeGreaterThan(30)
+  await screen.getByRole('combobox').fill('copper')
+  expect(screen.getByTestId('search-result').all().length).toBeLessThanOrEqual(30)
 })

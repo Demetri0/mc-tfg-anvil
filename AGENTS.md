@@ -128,15 +128,20 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 - **The GitHub star button** (`github-buttons`, at its original size) sits in the header on screens 600 px and wider
   and in the menu; it draws itself in the page's theme and fetches the count from GitHub on its own.
 - **Search** (`src/lib/core/search.ts`, `searchEntries`/`searchResults` in `src/lib/data/entries.ts`) indexes an
-  item's family name and, per metal, the metal name, the in-game output names and the input names; a word that
-  matches one metal's words more than the others opens that metal, and words every metal shares leave the browsed
-  one. Russian word forms meet (plurals, cases, fleeting vowels, adjective and noun), a swap of two letters is one
-  typo, a query that finds nothing is retried on the other keyboard layout, then without its one word that matches
-  nothing. A query that names a metal whole offers that metal's page first. Rows are titled by the item they open.
-  A favourite gets a bounded bonus only when every word matched whole or as a start: it rises among comparable
-  matches, never above a better one (owner's decision). An empty field lists Favourites, then the last eight
-  opened items (`mc-tfg-anvil:recent`, outside `StoredState`). `tests/unit/data/search-quality.test.ts` checks
-  real queries on the newest bundled data.
+  item's family name and, per metal, its metal names, in-game output names and input names. Normalized document
+  words and word-pair scores are cached. Russian word forms meet (plurals, cases, fleeting vowels, adjective and
+  noun); swapping adjacent letters is one typo. Name coverage ignores the metal and short joining words.
+  The option order is query-named metal, browsed metal, starred, then cheapest. The browsed metal gets a small
+  preference among near-equal rows. A favourite gets a bounded bonus only on strong matches, and a prefix cannot
+  overtake the best whole-word match through that bonus. Weak rows below half the best score are hidden. Equal rows
+  prefer more metal options, shorter titles, then the opened option's tier. Metal aliases come from item names in
+  the dataset. Metal pages appear for whole names, unambiguous name suffixes and unique prefixes of at least three
+  letters; both item and metal searches retry the other keyboard layout. When every word together finds nothing,
+  relaxation drops dead words, short joining words, then common words until something matches. Rows use the output
+  names of the items they open. SearchBox renders 30 item rows initially and reveals more on scroll or keyboard
+  navigation. An empty field lists Favourites, then the last eight opened items (`mc-tfg-anvil:recent`, outside
+  `StoredState`). `tests/unit/data/search-quality.test.ts` checks real queries; `search-eval.test.ts` checks the
+  frozen audit judgments on both bundled versions at most one point below the measured relevance.
 - **Favourites can be grouped by metal** (a switch on the Favourites page, default on) under its own localStorage key `mc-tfg-anvil:fav-grouped`, outside `StoredState` (`src/lib/prefs.ts`).
 - **The metal menu has a Main / All switch** (default Main) under its own localStorage key `mc-tfg-anvil:metals-main`, outside `StoredState`. Main lists the pack's main progression metals, marked `main` in the dataset from `tools/datagen/overrides/progression.json`; the open metal stays listed. Search, links and favourites reach every metal. A metal's tier is the anvil most of its forging recipes need (welds do not count), and metals are ordered by tier, then main metals in progression order, then the rest by English name: fixed facts
   only, so a pack version that adds recipes does not reorder the menu.

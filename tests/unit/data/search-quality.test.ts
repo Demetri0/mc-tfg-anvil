@@ -173,3 +173,76 @@ describe('the browsed metal comes before a starred one', () => {
     expect(top('plate', 'en', undefined, ['tfc:anvil/steel_sheet'])).toBe('family:tfc_anvil_m_sheet @ steel')
   })
 })
+
+describe('accepted relevance audit proposals', () => {
+  test.each([
+    ['прут', 'family:tfc_welding_m_longrod'],
+    ['плас', 'family:tfc_anvil_m_sheet'],
+    ['пластнина', 'family:tfc_anvil_m_sheet'],
+    ['стальных пластин', 'family:tfc_anvil_m_sheet'],
+    ['бронзовых топоров', 'family:tfc_anvil_m_axe_head'],
+    ['кирка из висмутовой бронзы', 'family:tfc_anvil_m_pickaxe_head'],
+  ])('kind coverage, typos and inflections: %s', (q, expected) => {
+    expect(sel(top(q, 'ru', 'copper'))).toBe(expected)
+  })
+
+  test('a starred prefix stays below an unstarred whole word', () => {
+    const rs = search('нож', 'ru', undefined, ['tfc:welding/copper_shears']).map(sel)
+    expect(rs.indexOf('family:tfc_welding_m_shears')).toBeGreaterThan(
+      rs.indexOf('family:tfc_anvil_m_knife_blade'),
+    )
+  })
+
+  test('a plate stays above a starred double plate that matches less well', () => {
+    expect(sel(top('пластина', 'ru', 'copper', ['tfc:welding/copper_doubleplate']))).toBe(
+      'family:tfc_anvil_m_sheet',
+    )
+  })
+
+  test('input-only plate matches far below the best are removed as noise', () => {
+    expect(search('пластина').map(sel)).not.toContain('family:tfc_welding_m_helmet')
+  })
+
+  test('browsed copper bars lead standalone steel bars', () => {
+    expect(top('прутья', 'ru', 'copper')).toMatch(/ @ copper$/)
+  })
+
+  test('relaxation removes several dead or joining words and preserves the item', () => {
+    const r = relaxedSearch(index.ru, 'кирка для шахты', 'copper')
+    expect(r?.without).toBe('для шахты')
+    expect(r?.results[0]?.entry.sel).toBe('family:tfc_anvil_m_pickaxe_head')
+  })
+
+  test.each([
+    ['купроникель', 'cupronickel'],
+    ['чугун', 'iron'],
+    ['cast iron', 'iron'],
+    ['vtlm', 'copper'],
+    ['cop', 'copper'],
+    ['ста', 'steel'],
+  ])('metal aliases, layouts and unique prefixes: %s', (q, expected) => {
+    expect(metalMatches(d, q).map((m) => m.key)).toEqual([expected])
+  })
+
+  test('an ambiguous metal prefix does not offer an arbitrary metal', () => {
+    expect(metalMatches(d, 'ste')).toEqual([])
+  })
+
+  test('equal matches prefer more metal options before their original data order', () => {
+    const base = index.en.find((e) => e.options.length >= 2)!
+    const rare = {
+      ...base,
+      sel: 'family:rare',
+      title: 'Widget',
+      options: [base.options[0]!],
+      doc: { names: ['Widget'], metals: [[]], extra: [] },
+    }
+    const common = {
+      ...rare,
+      sel: 'family:common',
+      options: [base.options[0]!, base.options[1]!],
+      doc: { names: ['Widget'], metals: [[], []], extra: [] },
+    }
+    expect(searchResults([rare, common], 'widget', undefined)[0]!.entry.sel).toBe('family:common')
+  })
+})

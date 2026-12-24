@@ -4,6 +4,7 @@
    * every group and every metal, metal names count as search words ("copper axe", "медный топор").
    * Arrows move, Enter picks (the first result when none is highlighted), Escape or a click outside closes.
    */
+  import { tick } from 'svelte'
   import {
     favouriteResults,
     metalMatches,
@@ -71,6 +72,18 @@
   const relaxed = $derived(
     typing && !exact.length ? relaxedSearch(all, query, here, appState.favourites) : null,
   )
+  const PAGE_SIZE = 30
+  let list: HTMLElement | undefined = $state()
+  let visibleCount = $state(PAGE_SIZE)
+  $effect(() => {
+    void query
+    visibleCount = PAGE_SIZE
+    if (list) list.scrollTop = 0
+  })
+  function revealOnScroll(ev: Event) {
+    const el = ev.currentTarget as HTMLElement
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 200) visibleCount += PAGE_SIZE
+  }
   const results = $derived(typing ? (relaxed?.results ?? exact) : [...favourites, ...recents])
   /** metals the query names whole: their pages come first ("медь", "кованое железо") */
   const metalRows = $derived(typing ? metalMatches(dataset, query) : [])
@@ -141,7 +154,7 @@
     else pick(results[i - metalRows.length]!)
   }
 
-  function onkeydown(ev: KeyboardEvent) {
+  async function onkeydown(ev: KeyboardEvent) {
     if (ev.key === 'Escape') return close()
     if (!open || !rowCount) return
     const n = rowCount
@@ -149,6 +162,8 @@
       ev.preventDefault()
       const step = ev.key === 'ArrowDown' ? 1 : -1
       activeIndex = activeIndex < 0 ? (step > 0 ? 0 : n - 1) : (activeIndex + step + n) % n
+      visibleCount = Math.max(visibleCount, activeIndex - metalRows.length + 1)
+      await tick()
       document.getElementById(`recipe-opt-${activeIndex}`)?.scrollIntoView?.({ block: 'nearest' })
     } else if (ev.key === 'Enter') {
       ev.preventDefault()
@@ -214,7 +229,14 @@
             : m.search_recent()}
       </p>
       {#if typing}<p class="sr-only" role="status" data-testid="search-announce">{announced}</p>{/if}
-      <div class="list" id="recipe-results" role="listbox" aria-label={m.search_results()}>
+      <div
+        bind:this={list}
+        class="list"
+        id="recipe-results"
+        role="listbox"
+        aria-label={m.search_results()}
+        onscroll={revealOnScroll}
+      >
         {#each metalRows as x, i (x.key)}
           <button
             class="item"
@@ -224,6 +246,8 @@
             role="option"
             aria-selected={i === activeIndex}
             tabindex="-1"
+            aria-setsize={rowCount}
+            aria-posinset={i + 1}
             data-testid="search-metal"
             onclick={() => pickMetal(x)}
           >
@@ -234,7 +258,7 @@
             </span>
           </button>
         {/each}
-        {#each results as res, j (res.option.goal.id)}
+        {#each results.slice(0, visibleCount) as res, j (res.option.goal.id)}
           {@const i = j + metalRows.length}
           {#if !typing && favourites.length && j === favourites.length}
             <p class="group" role="presentation">{m.search_recent()}</p>
@@ -253,6 +277,8 @@
             role="option"
             aria-selected={i === activeIndex}
             tabindex="-1"
+            aria-setsize={rowCount}
+            aria-posinset={i + 1}
             data-testid="search-result"
             data-recipe={r.id}
             data-favourite={typing && appState.isFavourite(r.id) ? 'true' : undefined}
