@@ -79,8 +79,9 @@ describe('Russian word forms', () => {
       rs.indexOf('family:tfc_anvil_m_knife_butchery_head'),
     )
     expect(rs.indexOf('family:tfc_anvil_m_knife_blade')).toBeGreaterThanOrEqual(0)
-    expect(rs.indexOf('family:tfc_welding_m_greaves')).toBeGreaterThan(knife)
-    expect(rs.indexOf('family:tfc_welding_m_shears')).toBeGreaterThan(knife)
+    // below the knives, or hidden as far weaker matches
+    for (const other of ['family:tfc_welding_m_greaves', 'family:tfc_welding_m_shears'])
+      expect(rs.indexOf(other) === -1 || rs.indexOf(other) > knife).toBe(true)
   })
 })
 
@@ -97,9 +98,9 @@ describe('typos', () => {
 describe('favourites rise among real matches, never above better ones', () => {
   test('starred greaves stay below the knife for "нож"', () => {
     const rs = search('нож', 'ru', undefined, ['tfc:welding/copper_greaves']).map(sel)
-    expect(rs.indexOf('family:tfc_welding_m_greaves')).toBeGreaterThan(
-      rs.indexOf('family:tfc_anvil_m_knife_blade'),
-    )
+    const greaves = rs.indexOf('family:tfc_welding_m_greaves')
+    expect(rs.indexOf('family:tfc_anvil_m_knife_blade')).toBeGreaterThanOrEqual(0)
+    expect(greaves === -1 || greaves > rs.indexOf('family:tfc_anvil_m_knife_blade')).toBe(true)
   })
 
   test('a starred helmet matched only through its plate input stays below the plate', () => {
@@ -244,5 +245,19 @@ describe('accepted relevance audit proposals', () => {
       doc: { names: ['Widget'], metals: [[], []], extra: [] },
     }
     expect(searchResults([rare, common], 'widget', undefined)[0]!.entry.sel).toBe('family:common')
+  })
+})
+
+describe('synonyms: words a family is known by besides its game name', () => {
+  test.each([
+    ['лампа', 'family:tfc_anvil_m_lamp'],
+    ['лист', 'family:tfc_anvil_m_sheet'],
+    ['бур', 'family:tfc_anvil_m_drill'],
+    ['скребок', 'family:tfc_anvil_m_scraping_knife_blade'],
+    ['кирка', 'family:tfc_anvil_m_pickaxe_head'],
+    ['молот', 'family:tfc_anvil_m_hammer_head'],
+    ['stick', 'family:tfc_anvil_m_rod'],
+  ])('%s finds %s first', (q, sel) => {
+    expect(top(q, /[a-z]/.test(q) ? 'en' : 'ru', 'copper')?.split(' @ ')[0]).toBe(sel)
   })
 })

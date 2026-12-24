@@ -75,6 +75,12 @@ def load_progression():
     return read_json(p) if os.path.exists(p) else []
 
 
+def load_synonyms():
+    """Search words per family key (overrides/synonyms.json)."""
+    p = os.path.join(HERE, 'overrides', 'synonyms.json')
+    return read_json(p) if os.path.exists(p) else {}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--instance', required=True, help='path to the instance minecraft/ folder')
@@ -119,6 +125,7 @@ def main():
     overrides = load_overrides()
     data = X.build_dataset(recipes, names, materials, icon_fn, overrides, a.pack_version, generated_at, gt_parse,
                            tags, X.load_weld_recipes(export), load_progression())
+    X.add_synonyms(data, load_synonyms())
 
     data['anvils'] = X.anvils_by_tier(names, lambda item: atlas.add('anvil:' + item, renderer.render_anvil(item)),
                                       overrides=overrides)

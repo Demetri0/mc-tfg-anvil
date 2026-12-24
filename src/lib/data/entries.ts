@@ -190,7 +190,8 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
       alt: altName(f.name, locale),
       options: rs.map(option),
       doc: {
-        names: [f.name.en, f.name.ru ?? ''],
+        // its synonyms count as its names: "лампа" finds the lamp as its own name would
+        names: [f.name.en, f.name.ru ?? '', ...(f.synonyms ?? [])],
         metals: metalNames(rs),
         items: itemNames(rs),
         inputs: inputNames(rs),

@@ -522,3 +522,13 @@ class GameFamilyNameRu(unittest.TestCase):
 
     def test_no_metal_word_means_no_name(self):
         self.assertIsNone(X.game_family_name([('Уключина', 'Медь')]))
+
+
+class Synonyms(unittest.TestCase):
+    """Search words a family is known by besides its game name (overrides/synonyms.json)."""
+
+    def test_a_family_gets_its_synonyms_and_others_none(self):
+        d = {'families': [{'key': 'lamp', 'name': {'en': 'Unfinished Lamp'}}, {'key': 'rod', 'name': {'en': 'Rod'}}]}
+        X.add_synonyms(d, {'lamp': ['Лампа', 'Фонарь'], 'gone': ['Нет']})
+        self.assertEqual(d['families'][0]['synonyms'], ['Лампа', 'Фонарь'])
+        self.assertNotIn('synonyms', d['families'][1])

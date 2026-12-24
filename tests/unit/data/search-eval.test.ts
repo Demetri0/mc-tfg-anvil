@@ -12,8 +12,8 @@ function accepts(row: string, expected: string): boolean {
 }
 
 test.each([
-  ['0.13.21', 95.64032697547684, 97.00272479564033],
-  ['0.13.19', 94.00544959128065, 95.36784741144415],
+  ['0.13.21', 98.64, 99.73],
+  ['0.13.19', 97.0, 98.09],
 ] as const)('search judgments on %s stay within one point of the measured relevance', (version, s1, s3) => {
   const d = DatasetSchema.parse(JSON.parse(readFileSync(`public/data/${version}/dataset.json`, 'utf8')))
   const indexes = { en: searchEntries(d, 'en'), ru: searchEntries(d, 'ru') }

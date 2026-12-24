@@ -328,6 +328,15 @@ def game_family_name(pairs):
     return best if 2 * n > len(pairs) else None
 
 
+def add_synonyms(data, synonyms):
+    """synonyms = {family key: [search word, ...]}: words a family is known by besides its game name; a key the
+    dataset lacks (a family of another pack version) is skipped."""
+    for f in data['families']:
+        if synonyms.get(f['key']):
+            f['synonyms'] = list(synonyms[f['key']])
+    return data
+
+
 def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, generated_at, gt_parse=lambda item: None,
                   tags=None, welds=None, progression=None):
     """overrides = {'ru': {'family:<key>' | 'recipe:<id>' | 'metal:<key>': name}, 'en': {...}};

@@ -72,7 +72,13 @@ const MetalSchema = z.object({
   main: z.literal(true).optional(),
 })
 
-const FamilySchema = z.object({ key: z.string().min(1), name: LocalizedNameSchema, group: z.enum(GROUPS) })
+const FamilySchema = z.object({
+  key: z.string().min(1),
+  name: LocalizedNameSchema,
+  group: z.enum(GROUPS),
+  /** search words the family is known by besides its game name: "Лампа" for "Недоделанный фонарь" */
+  synonyms: z.array(z.string().min(1)).optional(),
+})
 
 export const DatasetSchema = z
   .object({
