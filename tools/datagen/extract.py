@@ -283,6 +283,51 @@ def result_stack(result):
     return result['stack'] if 'stack' in result else result
 
 
+def _metal_word(word, metal_words):
+    """A word is a form of one of the metal's words: медный/медь, бронзы/бронза, кованого/кованое."""
+    w = word.lower().replace('ё', 'е')
+    for mw in metal_words:
+        n = 0
+        while n < min(len(w), len(mw)) and w[n] == mw[n]:
+            n += 1
+        if n >= max(3, len(mw) - 2):
+            return True
+    return False
+
+
+def _without_metal(name, metal):
+    """The item name without its metal ("Оголовье кирки (Медь)" -> "Оголовье кирки"), or None."""
+    if not name or not metal:
+        return None
+    m = re.fullmatch(r'(.+?) \((.+)\)', name)
+    if m and m.group(1).lower() == metal.lower():
+        return m.group(2)
+    if m and m.group(2).lower() == metal.lower():
+        return m.group(1)
+    mws = [w.replace('ё', 'е') for w in metal.lower().split()]
+    ws = name.split()
+    # "Часть клещей из висмутовой бронзы": "из" and the metal's words end the name
+    k = len(ws) - len(mws) - 1
+    if k > 0 and ws[k] == 'из' and all(_metal_word(w, [mw]) for w, mw in zip(ws[k + 1:], mws)):
+        return ' '.join(ws[:k])
+    rest = [w for w in ws if not _metal_word(w, mws)]
+    if not rest or len(rest) == len(ws):
+        return None
+    out = ' '.join(rest)
+    return out[:1].upper() + out[1:]
+
+
+def game_family_name(pairs):
+    """pairs = [(item name, metal name)] of a family's items in one locale: the name most of them share once their
+    metal is taken out, or None when most do not agree (then an override or nothing names the family)."""
+    names = [_without_metal(n, mt) for n, mt in pairs]
+    c = collections.Counter(n for n in names if n)
+    if not c:
+        return None
+    best, n = c.most_common(1)[0]
+    return best if 2 * n > len(pairs) else None
+
+
 def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, generated_at, gt_parse=lambda item: None,
                   tags=None, welds=None, progression=None):
     """overrides = {'ru': {'family:<key>' | 'recipe:<id>' | 'metal:<key>': name}, 'en': {...}};
@@ -429,7 +474,9 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         en = ov['en'].get(f'family:{key}') or generic
         path = tmpl.split(':', 1)[1]
         group = 'armor' if GROUP_ARMOR.search(path) else 'tool' if GROUP_TOOL.search(path) else 'part'
-        out_families.append({'key': key, 'name': localized(en, ov['ru'].get(f'family:{key}')), 'group': group})
+        ru = ov['ru'].get(f'family:{key}') or game_family_name(
+            [(item_name(recipes[rid]['result']['item'], 'ru'), names.material(m, 'ru')) for m, rid in mm.items()])
+        out_families.append({'key': key, 'name': localized(en, ru), 'group': group})
         for m, rid in sorted(mm.items()):
             in_family.add(rid)
             out_recipes.append(recipe_entry(rid, recipes[rid], {'family': key, 'metal': m, 'group': group}))
@@ -477,9 +524,9 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
         j = welds[mm[rep]]
         rep_name = item_name(j['result']['item'], 'en')
         generic = rep_name.replace(names.material(rep, 'en'), '').replace('  ', ' ').strip()
-        out_families.append({'key': key,
-                             'name': localized(ov['en'].get(f'family:{key}') or generic,
-                                               ov['ru'].get(f'family:{key}')),
+        ru = ov['ru'].get(f'family:{key}') or game_family_name(
+            [(item_name(welds[rid]['result']['item'], 'ru'), names.material(m, 'ru')) for m, rid in mm.items()])
+        out_families.append({'key': key, 'name': localized(ov['en'].get(f'family:{key}') or generic, ru),
                              'group': weld_group(j)})
         for rid in mm.values():
             weld_family[rid] = key

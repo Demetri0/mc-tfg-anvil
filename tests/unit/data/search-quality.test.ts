@@ -108,9 +108,10 @@ describe('favourites rise among real matches, never above better ones', () => {
     )
   })
 
-  test('a starred item comes first among matches as good as it', () => {
-    expect(top('пластина', 'ru', undefined, ['tfc:welding/copper_doubleplate'])).toBe(
-      'family:tfc_welding_m_doubleplate @ copper',
+  test('a starred item comes first among matches as good as it: the bolt from a rod over the one from an ingot', () => {
+    expect(top('болт', 'ru', 'copper')).toBe('family:tfc_anvil_m_bolt_from_ingot @ copper')
+    expect(top('болт', 'ru', 'copper', ['tfc:anvil/copper_bolt_from_rod'])).toBe(
+      'family:tfc_anvil_m_bolt_from_rod @ copper',
     )
   })
 })

@@ -107,6 +107,10 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   `generatedAt` from its `dataset.json`, so the diff shows only what the fix changed. A full run takes a few minutes.
   Every icon is drawn from the canonical item the dataset names (TFG replaces many TFC items with GT ones), so an
   item has one icon everywhere.
+- **Russian family names come from the game:** the item name without its metal, as most of the family's metals
+  give it ("Оголовье кирки (Медь)" → "Оголовье кирки"; `game_family_name` in `extract.py`), like the English ones.
+  A `family:` override is only for what the game cannot give: a name no metal-free form exists for, or a mod
+  suffix that tells apart families the game names alike ("Решётка (Create)").
 - **Fix a name:** add `"family:<family key>"`, `"recipe:<recipe id>"`, `"metal:<metal key>"` or `"item:<item id>"` (any item, anvils included) with the name to `tools/datagen/overrides/names.<locale>.json` and regenerate. Family keys are in `dataset.json`.
 - **Release:** every push to `main` deploys, so every push is a release with a version, a `CHANGELOG.md`
   section and an annotated `v<version>` tag. Follow `.claude/skills/release/SKILL.md`.

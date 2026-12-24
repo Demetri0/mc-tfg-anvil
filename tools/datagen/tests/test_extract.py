@@ -498,3 +498,27 @@ class ChainDataTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class GameFamilyNameRu(unittest.TestCase):
+    """The Russian family name is the game's item name without its metal, as the English one is."""
+
+    def test_the_metal_is_taken_out_in_every_form(self):
+        cases = [
+            ([('Оголовье кирки (Медь)', 'Медь'), ('Оголовье кирки (Бронза)', 'Бронза')], 'Оголовье кирки'),
+            ([('Медь (Прут)', 'Медь'), ('Сталь (Прут)', 'Сталь')], 'Прут'),
+            ([('Недоделанный медный шлем', 'Медь'), ('Недоделанный бронзовый шлем', 'Бронза')], 'Недоделанный шлем'),
+            ([('Часть клещей из бронзы', 'Бронза'), ('Часть клещей из висмутовой бронзы', 'Висмутовая бронза')],
+             'Часть клещей'),
+            ([('Медные прутья', 'Медь'), ('Серебряные прутья', 'Серебро')], 'Прутья'),
+        ]
+        for pairs, want in cases:
+            self.assertEqual(X.game_family_name(pairs), want, pairs)
+
+    def test_most_metals_must_agree(self):
+        self.assertIsNone(X.game_family_name([('Медные прутья', 'Медь'), ('Медная решётка', 'Медь')]))
+        self.assertEqual(X.game_family_name([('Медь (Болт)', 'Медь'), ('Сталь (Болт)', 'Сталь'),
+                                             ('Странное имя', 'Олово')]), 'Болт')
+
+    def test_no_metal_word_means_no_name(self):
+        self.assertIsNone(X.game_family_name([('Уключина', 'Медь')]))
