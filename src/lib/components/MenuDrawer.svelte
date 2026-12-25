@@ -7,6 +7,7 @@
   import { seedLabel } from '../state/seed-label'
   import { useStores } from '../state/stores.svelte'
   import { getTheme, setTheme, type Theme } from '../theme'
+  import type { HitOrder } from '../core/solver'
   import type { RulerLook } from '../prefs'
   import LocaleSwitch from './LocaleSwitch.svelte'
   import PackSwitch from './PackSwitch.svelte'
@@ -28,6 +29,10 @@
   const rulers: { value: RulerLook; label: () => string }[] = [
     { value: 'standard', label: m.ruler_standard },
     { value: 'simple', label: m.ruler_simple },
+  ]
+  const orders: { value: HitOrder; label: () => string }[] = [
+    { value: 'runs', label: m.order_runs },
+    { value: 'pairs', label: m.order_pairs },
   ]
   const themes: { value: Theme; label: () => string }[] = [
     { value: 'system', label: m.theme_system },
@@ -341,6 +346,24 @@
         {/each}
       </div>
     </fieldset>
+    <fieldset class="theme" data-testid="hit-order">
+      <legend>{m.order_label()}</legend>
+      <div class="segs" style:grid-template-columns="repeat({orders.length}, minmax(0, 1fr))">
+        {#each orders as o (o.value)}
+          <label class="seg">
+            <input
+              type="radio"
+              name="order"
+              value={o.value}
+              checked={view.hitOrder === o.value}
+              onchange={() => (view.hitOrder = o.value)}
+            />
+            <span>{o.label()}</span>
+          </label>
+        {/each}
+      </div>
+      <p class="hint">{view.hitOrder === 'pairs' ? m.order_pairs_hint() : m.order_runs_hint()}</p>
+    </fieldset>
     <!-- not last: github-buttons draws it in a closed shadow root that trapTab cannot see, so the last item must be
          one it can -->
     <GithubStars />
@@ -586,6 +609,11 @@
   .seg:has(input:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
+  }
+  .hint {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--muted);
   }
   .about {
     color: var(--accent);

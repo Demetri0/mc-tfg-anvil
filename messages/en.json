@@ -191,5 +191,10 @@
   "search_without": "No match for every word; results without “{word}”",
   "ruler_label": "Work bar",
   "ruler_standard": "Standard",
-  "ruler_simple": "Simple"
+  "ruler_simple": "Simple",
+  "order_label": "Hit order",
+  "order_runs": "Runs",
+  "order_pairs": "Pairs",
+  "order_runs_hint": "Equal hits together: fewer button changes.",
+  "order_pairs_hint": "At most two equal hits in a row where the plan allows: three equal icons in the game mean one press too many."
 }

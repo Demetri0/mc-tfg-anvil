@@ -12,6 +12,10 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - Each forging shows its work bar the way the game does: labels every 20, ticks every 10 and 5, the striped bar,
   the red target arrow above and the green work arrow below. Mark your hits and compare the arrow with the game's.
 - The menu offers a simpler look of that bar, in plain lines.
+- Plans put the big pluses first where that costs no extra hit, so one wrong button almost never destroys the piece
+  (from about 2 such buttons per plan down to 0.05).
+- The menu offers a second hit order, Pairs: at most two equal hits in a row where the plan allows, so three equal
+  icons in the game mean one press too many. Runs, with fewer button changes, stays the default.
 
 ## [0.8.0] - 2026-12-24
 

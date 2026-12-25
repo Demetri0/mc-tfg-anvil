@@ -44,15 +44,17 @@
     onsibling: (id: string) => void
     onmaterial: (id: string, count: number) => void
   } = $props()
-  const { datasetState, appState } = useStores()
+  const { datasetState, appState, view: settings } = useStores()
   const goalId = $derived(view.steps.find((step) => step.isGoal)?.id)
   const canFavourite = $derived(
     datasetState.dataset && goalsOf(datasetState.dataset).some((goal) => goal.id === goalId),
   )
   const favourite = $derived(goalId !== undefined && appState.isFavourite(goalId))
   let done = $state<Record<string, number>>({})
+  // marks count hits of a plan: a new plan (another order of hits included) starts over
   $effect(() => {
     void progressKey
+    void settings.hitOrder
     done = {}
   })
   let editing = $state(false)
@@ -74,6 +76,9 @@
               plan: solve(
                 target,
                 s.rules.map(parseRule).filter((r) => r !== null),
+                0,
+                [],
+                settings.hitOrder,
               ),
             },
           ]

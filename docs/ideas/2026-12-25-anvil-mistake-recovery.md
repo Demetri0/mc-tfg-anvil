@@ -40,9 +40,12 @@ Effort: S small, M medium, L large.
 ### Core, needed by every in-tool option
 1. Replan from the middle (S): **done** — `solve(goal, rules, start, history)` plans from the work now and counts
    the hits already made for the rules; on the goal with the rules met it returns no hits. (The old "no minus at
-   0" check was redundant: a minus at 0 always leaves the bar.)
-2. Big pluses first (S): same plan length, 28× fewer destroying mistakes. Changes the order players see (owner's
-   decision).
+   0" check was redundant: the bounds check refuses it, as the game refuses a minus on a fresh piece.)
+2. Big pluses first (S): **done**, as a cost rather than a sort: among the shortest plans the solver takes the one
+   with fewest buttons that would destroy the piece (2.01 → 0.045 per plan on 0.13.21). Plus a hit order setting
+   from the designer's grouping review: Runs (default, owner's decision 2026-12-26: fewer button changes, 2.98 per
+   plan) or Pairs (no three equal hits in a row where avoidable: runs of 3+ in 15% of plans instead of 86%, an extra
+   press visible in the game's three icons in 96% of cases; 4.46 button changes).
 
 ### Correcting a mistake in the tool
 3. Fix on the chip (S–M): tapping a hit offers "pressed as planned", "pressed once more", "pressed this instead"

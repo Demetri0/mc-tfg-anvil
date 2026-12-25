@@ -1,4 +1,5 @@
 /** Small view preferences, each under its own localStorage key, outside the versioned app document (StoredState). */
+import { HIT_ORDERS, type HitOrder } from './core/solver'
 
 export interface BoolPref {
   readonly key: string
@@ -58,26 +59,38 @@ export const recentGoals = {
   },
 }
 
+export interface ChoicePref<T extends string> {
+  readonly key: string
+  get(): T
+  /** Storage blocked: the choice lasts until the page reloads. */
+  set(value: T): void
+}
+
+function choicePref<T extends string>(key: string, values: readonly T[], fallback: T): ChoicePref<T> {
+  return {
+    key,
+    get() {
+      try {
+        const v = localStorage.getItem(key)
+        return values.find((x) => x === v) ?? fallback
+      } catch {
+        return fallback
+      }
+    },
+    set(value) {
+      try {
+        localStorage.setItem(key, value)
+      } catch {
+        // storage blocked
+      }
+    },
+  }
+}
+
 export const RULER_LOOKS = ['standard', 'simple'] as const
 export type RulerLook = (typeof RULER_LOOKS)[number]
 
 /** How a forging's work bar is drawn (the menu's setting) */
-export const rulerLook = {
-  key: 'mc-tfg-anvil:ruler',
-  get(): RulerLook {
-    try {
-      const v = localStorage.getItem(this.key)
-      return RULER_LOOKS.find((l) => l === v) ?? 'standard'
-    } catch {
-      return 'standard'
-    }
-  },
-  /** Storage blocked: the choice lasts until the page reloads. */
-  set(look: RulerLook): void {
-    try {
-      localStorage.setItem(this.key, look)
-    } catch {
-      // storage blocked
-    }
-  },
-}
+export const rulerLook = choicePref<RulerLook>('mc-tfg-anvil:ruler', RULER_LOOKS, 'standard')
+/** The order of hits in a plan (the menu's setting): long runs of equal hits, or pairs */
+export const hitOrder = choicePref<HitOrder>('mc-tfg-anvil:order', HIT_ORDERS, 'runs')

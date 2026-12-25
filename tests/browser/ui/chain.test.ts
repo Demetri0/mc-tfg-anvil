@@ -1,4 +1,6 @@
 import { page, userEvent } from 'vitest/browser'
+import { parseRule } from '../../../src/lib/core/rules'
+import { formatPlan, solve } from '../../../src/lib/core/solver'
 import { computeTarget } from '../../../src/lib/core/target'
 import { chainDataset } from '../../fixtures/datasets'
 import { renderApp, countHistoryEntries } from '../helpers'
@@ -446,4 +448,52 @@ test('the menu switches the work bar between its looks, and the choice is rememb
     }
     expect(localStorage.getItem('mc-tfg-anvil:ruler')).toBe(look)
   }
+})
+
+test('the menu switches the hit order: every plan follows, marks start over, the choice is remembered', async () => {
+  const dataset = chainDataset()
+  const app = await open('tfc:anvil/wrought_iron_shield', dataset)
+  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
+  // each forging's chips as formatPlan writes a plan: "+2 +13x4 -3"
+  const shown = () =>
+    Object.fromEntries(
+      app
+        .getByTestId('chain-step')
+        .elements()
+        .filter((row) => row.querySelector('.chip'))
+        .map((row) => [
+          row.getAttribute('data-id'),
+          [...row.querySelectorAll('.chip')]
+            .map(
+              (c) =>
+                c.querySelector('.v')!.textContent!.replace('−', '-') +
+                (c.querySelector('.x')?.textContent?.replace('×', 'x') ?? ''),
+            )
+            .join(' '),
+        ]),
+    )
+  const expected = (order: 'runs' | 'pairs') =>
+    Object.fromEntries(
+      Object.keys(shown()).map((id) => {
+        const recipe = dataset.recipes.find((r) => r.id === id)!
+        const rules = recipe.rules.map(parseRule).filter((r) => r !== null)
+        return [id, formatPlan(solve(computeTarget(12345n, id), rules, 0, [], order)!)]
+      }),
+    )
+  expect(shown()).toEqual(expected('runs'))
+  expect(expected('pairs')).not.toEqual(expected('runs')) // the switch has something to change
+  const chip = app
+    .getByTestId('chain')
+    .element()
+    .querySelector<HTMLButtonElement>('[data-testid="chain-step"] .chip')!
+  await userEvent.click(chip)
+  await expect
+    .poll(() => app.getByTestId('chain').element().querySelectorAll('.chip.done, .dot.on').length)
+    .toBeGreaterThan(0)
+
+  await userEvent.click(page.getByRole('button', { name: 'Menu' }))
+  await userEvent.click(page.getByTestId('hit-order').getByRole('radio').nth(1))
+  expect(localStorage.getItem('mc-tfg-anvil:order')).toBe('pairs')
+  await expect.poll(shown).toEqual(expected('pairs'))
+  expect(app.getByTestId('chain').element().querySelectorAll('.chip.done, .dot.on').length).toBe(0)
 })
