@@ -8,6 +8,7 @@ import { parseRule, type Rule } from '../../../src/lib/core/rules'
 import { formatPlan, simulate, solve, type HitOrder } from '../../../src/lib/core/solver'
 import type { StepId } from '../../../src/lib/core/steps'
 import { computeTarget } from '../../../src/lib/core/target'
+import { solve as solveV08 } from '../../fixtures/solver-v0.8'
 
 // ForgeStep: the work each button adds; LIMIT = 150
 const GAME_STEPS: Record<StepId, number> = {
@@ -64,15 +65,25 @@ const U = -1821804697021268181n
 
 /**
  * Reference plans, one line per recipe and seed. The targets come from the game's formula (checked against the
- * game by tools/java-oracle); each plan was checked by gameVerdict and by hand: its hits add up to the target and its
- * last three hits meet the rules.
+ * game by tools/java-oracle). `v08` is the plan of the v0.8.0 solver (tests/fixtures/solver-v0.8.ts), whose plans
+ * were checked in the game; `runs` and `pairs` are the current solver's, checked by gameVerdict and by hand: their
+ * hits add up to the target and their last three hits meet the rules.
  */
-const GOLDEN: { id: string; seed: bigint; target: number; rules: string[]; runs: string; pairs: string }[] = [
+const GOLDEN: {
+  id: string
+  seed: bigint
+  target: number
+  rules: string[]
+  v08: string
+  runs: string
+  pairs: string
+}[] = [
   {
     id: 'tfc:anvil/brass_bolt_from_ingot',
     seed: U,
     target: 87,
     rules: ['punch_last', 'draw_second_last', 'draw_third_last'],
+    v08: '+2 +13x5 +16x3 -15x2 +2',
     runs: '+16x3 +2 +13x5 -15x2 +2',
     pairs: '+16 +2 +7 +16x2 +13x2 +16x2 -15x2 +2',
   },
@@ -81,6 +92,7 @@ const GOLDEN: { id: string; seed: bigint; target: number; rules: string[]; runs:
     seed: 12345n,
     target: 91,
     rules: ['punch_last', 'bend_not_last', 'draw_not_last'],
+    v08: '+13x5 +16x2 -15 +7 +2',
     runs: '+16x2 +13x5 -15 +7 +2',
     pairs: '+16x2 +13x2 +16x2 +7x2 -15 +2',
   },
@@ -89,6 +101,7 @@ const GOLDEN: { id: string; seed: bigint; target: number; rules: string[]; runs:
     seed: U,
     target: 55,
     rules: ['hit_last', 'hit_second_last', 'hit_third_last'],
+    v08: '+16x4 -3x3',
     runs: '+16x4 -3x3',
     pairs: '+16x4 -3x3',
   },
@@ -97,6 +110,7 @@ const GOLDEN: { id: string; seed: bigint; target: number; rules: string[]; runs:
     seed: U,
     target: 82,
     rules: ['punch_last', 'bend_not_last', 'bend_not_last'],
+    v08: '+16x4 +7x2 +2x2',
     runs: '+16x4 +7x2 +2x2',
     pairs: '+16x2 +2 +16x2 +7x2 +2',
   },
@@ -105,6 +119,7 @@ const GOLDEN: { id: string; seed: bigint; target: number; rules: string[]; runs:
     seed: U,
     target: 89,
     rules: ['bend_any', 'draw_any', 'hit_any'],
+    v08: '+16x6 +7x2 -6 -15',
     runs: '+16x6 +7x2 -6 -15',
     pairs: '+16 +13x2 +16x2 +13x2 -3 -15 +7',
   },
@@ -113,6 +128,7 @@ const GOLDEN: { id: string; seed: bigint; target: number; rules: string[]; runs:
     seed: U,
     target: 75,
     rules: ['draw_last', 'punch_not_last', 'bend_not_last'],
+    v08: '+13x5 +16 +2 +7 -15',
     runs: '+16 +13x5 +2 +7 -15',
     pairs: '+16 +13x2 +16x2 +7x2 +2 -15',
   },
@@ -121,6 +137,7 @@ const GOLDEN: { id: string; seed: bigint; target: number; rules: string[]; runs:
     seed: U,
     target: 67,
     rules: ['upset_last', 'shrink_any'],
+    v08: '+2 +7 +16x2 +13x2',
     runs: '+16 +2 +7 +16 +13x2',
     pairs: '+16 +2 +7 +16 +13x2',
   },
@@ -129,6 +146,7 @@ const GOLDEN: { id: string; seed: bigint; target: number; rules: string[]; runs:
     seed: 12345n,
     target: 87,
     rules: ['hit_last', 'draw_not_last', 'punch_not_last'],
+    v08: '+7 +16x6 -15 +2 -3',
     runs: '+16x4 +13x3 -15 +2 -3',
     pairs: '+16x2 +13x2 +16x2 +13 -15 +2 -3',
   },
@@ -177,9 +195,17 @@ describe('reference plans', () => {
     }
   })
 
+  test('the v0.8.0 solver, checked in the game, still gives its reference plans, and the checker accepts them', () => {
+    for (const g of GOLDEN) {
+      const plan = solveV08(g.target, parse(g.rules))!
+      expect(formatPlan(plan), g.id).toBe(g.v08)
+      expect(gameVerdict(plan, g.target, g.rules), g.id).toBeNull()
+    }
+  })
+
   test('the reference plans add up as written', () => {
     for (const g of GOLDEN)
-      for (const order of ORDERS) {
+      for (const order of ['v08', ...ORDERS] as const) {
         const sum = g[order]
           .split(' ')
           .map((part) => {
@@ -221,6 +247,26 @@ describe('every rule set of the bundled packs, every target', { timeout: 120_000
         `${rules.join(',')} → ${target}: ${formatPlan(plan!)}`,
       ).toBeNull()
     }
+  })
+
+  let v08: StepId[][] | undefined
+  const old = () =>
+    (v08 ??= RULE_SETS.flatMap((rules) => TARGETS.map((target) => solveV08(target, parse(rules))!)))
+
+  test('the checker accepts every plan of the v0.8.0 solver, checked in the game', () => {
+    all('runs').forEach(([rules, target], i) => {
+      const plan = old()[i]!
+      expect(
+        gameVerdict(plan, target, rules),
+        `${rules.join(',')} → ${target}: ${formatPlan(plan)}`,
+      ).toBeNull()
+    })
+  })
+
+  test.each(ORDERS)('%s: as many hits as the v0.8.0 solver, every rule set and target', (order) => {
+    all(order).forEach(([rules, target, plan], i) =>
+      expect(plan!.length, `${rules.join(',')} → ${target}`).toBe(old()[i]!.length),
+    )
   })
 
   test('the order of hits never changes how many hits a plan takes', () => {
