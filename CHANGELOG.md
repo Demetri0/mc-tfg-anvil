@@ -5,7 +5,7 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
-## [0.9.0] - 2026-12-25
+## [0.9.0] - 2026-12-26
 
 ### Changed
 
