@@ -69,7 +69,8 @@ tools/java-oracle/   Java program that produced the target fixtures from the gam
 tests/unit/          Vitest in Node: pure logic (core, data, share links); no DOM
 tests/browser/       Vitest Browser Mode in real Chromium and Firefox: components (ui/), storage, theme, locale, wake lock;
                      helpers.ts renders the App or one component with fresh state, storage.ts blocks storage
-tests/fixtures/      shared test data: datasets.ts (minimal dataset), targets/ = ground-truth targets from the game
+tests/fixtures/      shared test data: datasets.ts (minimal dataset), targets/ = ground-truth targets from the game,
+                     game-rules.ts = the game's verdict on a hit plan, written from TFC's sources (solver tests)
 e2e/                 Playwright tests
 scripts/             check-i18n.mjs (locale key parity, unused keys)
 .claude/skills/      project skills (see Skills below)
