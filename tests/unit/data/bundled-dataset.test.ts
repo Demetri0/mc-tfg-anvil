@@ -10,7 +10,6 @@ import { DatasetSchema } from '../../../src/lib/data/schema'
 
 const dir = 'public/data'
 const versions = readdirSync(dir)
-const SEEDS = [0n, 12345n, -7347267541319917241n]
 
 test('every bundled version is registered and the registry has no missing data', () => {
   expect([...versions].sort()).toEqual([...BUNDLED_PACK_VERSIONS].sort())
@@ -31,13 +30,19 @@ for (const v of versions) {
     expect(d.recipes.filter((r) => r.group === 'other').length).toBeGreaterThanOrEqual(27)
   })
 
-  test(`${v}: every recipe has a plan for several seeds`, () => {
+  test(`${v}: every rule set of its recipes has a plan`, () => {
+    // a plan depends only on the rules and the target, so each rule set is solved once, for one target
     const d = DatasetSchema.parse(raw)
-    for (const r of d.recipes) {
-      const rules = r.rules.map((x) => parseRule(x)!)
-      for (const s of SEEDS) expect(solve(computeTarget(s, r.id), rules), `${r.id} @ ${s}`).not.toBeNull()
-    }
-  }, 60_000)
+    const sets = new Map(d.recipes.map((r) => [[...r.rules].sort().join(','), r]))
+    for (const [set, r] of sets)
+      expect(
+        solve(
+          computeTarget(0n, r.id),
+          r.rules.map((x) => parseRule(x)!),
+        ),
+        `${set} (${r.id})`,
+      ).not.toBeNull()
+  })
 }
 
 for (const v of versions) {

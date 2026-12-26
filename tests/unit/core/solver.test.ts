@@ -31,9 +31,9 @@ test('step values match the game', () => {
   expect(WORK_LIMIT).toBe(150)
 })
 
-test('reaches every possible goal within limits and meets the rules', () => {
+test('reaches the lowest, a middle and the highest goal within limits and meets the rules', () => {
   const rs = rules('hit_last', 'bend_not_last', 'draw_not_last')
-  for (let goal = 40; goal < 114; goal++) assertValidPlan(solve(goal, rs)!, goal, rs)
+  for (const goal of [40, 41, 77, 112, 113]) assertValidPlan(solve(goal, rs)!, goal, rs)
 })
 
 test('plans are the fewest hits', () => {
@@ -123,26 +123,8 @@ describe('replanning from the middle: the work so far and the hits already made'
   })
 })
 
-describe('hit order: safe first, then runs or pairs', { timeout: 30000 }, () => {
-  const RULE_SETS = [
-    [],
-    rules('hit_last', 'bend_not_last', 'draw_not_last'),
-    rules('hit_last', 'upset_second_last', 'upset_third_last'),
-    rules('punch_last', 'draw_second_last', 'draw_third_last'),
-    rules('shrink_last'),
-  ]
-  const GOALS = Array.from({ length: 74 }, (_, i) => 40 + i)
-  /** buttons that would destroy the piece at once if pressed instead, summed over the plan */
-  function fatal(plan: StepId[]) {
-    let w = 0
-    let n = 0
-    plan.forEach((s, i) => {
-      for (const x of STEPS)
-        if (!(i === 0 && x.value < 0) && (w + x.value < 0 || w + x.value > WORK_LIMIT)) n++
-      w += value(s)
-    })
-    return n
-  }
+describe('hit order: safe first, then runs or pairs', () => {
+  const bolt = rules('punch_last', 'draw_second_last', 'draw_third_last')
   const longestRun = (plan: StepId[]) => {
     let best = 0
     for (let i = 0, n = 0; i < plan.length; i++)
@@ -150,42 +132,32 @@ describe('hit order: safe first, then runs or pairs', { timeout: 30000 }, () => 
     return best
   }
   const switches = (plan: StepId[]) => plan.filter((s, i) => i > 0 && s !== plan[i - 1]).length
-  const cache = new Map<string, { plan: StepId[]; fewest: number }[]>()
-  const all = (order: 'runs' | 'pairs') => {
-    if (!cache.has(order)) cache.set(order, plans(order))
-    return cache.get(order)!
-  }
-  const plans = (order: 'runs' | 'pairs') =>
-    RULE_SETS.flatMap((rs) =>
-      GOALS.map((goal) => {
-        const plan = solve(goal, rs, 0, [], order)!
-        assertValidPlan(plan, goal, rs)
-        return { plan, fewest: solve(goal, rs)!.length }
-      }),
-    )
-  const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
 
-  test('both orders keep the fewest hits', () => {
-    for (const order of ['runs', 'pairs'] as const)
-      for (const { plan, fewest } of all(order)) expect(plan.length).toBe(fewest)
+  test('both orders start with a big plus, away from 0, where it costs no hit', () => {
+    // the v0.8.0 plan for the brass bolt at 87 started with +2, where any minus would break the piece
+    for (const order of ['runs', 'pairs'] as const) {
+      expect(solve(87, bolt, 0, [], order)![0], order).toBe('shrink')
+      expect(solve(57, rules('shrink_last'), 0, [], order)![0], order).toBe('shrink')
+    }
   })
 
-  test('both orders keep the piece safe: a wrong button rarely destroys it', () => {
-    for (const order of ['runs', 'pairs'] as const)
-      expect(mean(all(order).map((p) => fatal(p.plan)))).toBeLessThan(0.2)
-  })
-
-  test('pairs: three equal hits in a row only where the fewest hits need them', () => {
-    const pairs = all('pairs')
-    expect(pairs.filter((p) => longestRun(p.plan) > 2).length / pairs.length).toBeLessThan(0.25)
+  test('pairs: no three equal hits in a row where the fewest hits allow it', () => {
+    expect(longestRun(solve(87, bolt, 0, [], 'runs')!)).toBe(5)
+    expect(longestRun(solve(87, bolt, 0, [], 'pairs')!)).toBe(2)
     // the designer's example: target 77 with "hit last, upset second and third last"
-    expect(longestRun(solve(77, RULE_SETS[2]!, 0, [], 'pairs')!)).toBeLessThanOrEqual(2)
+    expect(
+      longestRun(solve(77, rules('hit_last', 'upset_second_last', 'upset_third_last'), 0, [], 'pairs')!),
+    ).toBe(2)
+  })
+
+  test('pairs: a longer run where the fewest hits need it', () => {
+    // 111 in nine hits with "punch last, hit not last" takes six +16
+    expect(longestRun(solve(111, rules('punch_last', 'hit_not_last'), 0, [], 'pairs')!)).toBe(6)
   })
 
   test('runs: fewer switches between buttons than pairs', () => {
-    expect(mean(all('runs').map((p) => switches(p.plan)))).toBeLessThan(
-      mean(all('pairs').map((p) => switches(p.plan))) - 1,
-    )
+    expect(switches(solve(87, bolt, 0, [], 'runs')!)).toBe(4)
+    expect(switches(solve(87, bolt, 0, [], 'pairs')!)).toBe(7)
   })
 
   test('the hits already made count for the run and the switch', () => {

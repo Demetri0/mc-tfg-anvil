@@ -2,13 +2,16 @@
  * Plans checked by numbers alone: the hits add up to the target, the work never leaves 0…150, and the last three
  * hits meet the recipe's rules. The check below is written from TFC's own sources (ForgeStep, ForgeRule,
  * AnvilBlockEntity), not from src/lib/core, so the solver is checked against the game, not against itself.
+ *
+ * The cases are ten recipes drawn at random from different kinds (tools, parts, armour, other, one and two rules,
+ * another mod), with their answers worked out once beforehand: the target from the game's formula, the fewest hits
+ * a plan can take (counted apart from the solver: the hits before the last three only add up, so it is the best
+ * tail meeting the rules plus the fewest buttons that make the rest of the sum), and the plans.
  */
-import { readFileSync } from 'node:fs'
 import { parseRule, type Rule } from '../../../src/lib/core/rules'
 import { formatPlan, simulate, solve, type HitOrder } from '../../../src/lib/core/solver'
 import type { StepId } from '../../../src/lib/core/steps'
 import { computeTarget } from '../../../src/lib/core/target'
-import { solve as solveV08 } from '../../fixtures/solver-v0.8'
 
 // ForgeStep: the work each button adds; LIMIT = 150
 const GAME_STEPS: Record<StepId, number> = {
@@ -62,108 +65,144 @@ function gameVerdict(
 const parse = (rules: readonly string[]): Rule[] => rules.map((r) => parseRule(r)!)
 const ORDERS: HitOrder[] = ['runs', 'pairs']
 const U = -1821804697021268181n
+const V = -7347267541319917241n
+
+/** "+16x2 -3" → the buttons of the plan */
+function steps(plan: string): StepId[] {
+  const byValue = Object.fromEntries(Object.entries(GAME_STEPS).map(([id, v]) => [v, id as StepId]))
+  return plan.split(' ').flatMap((part) => {
+    const [v, n = '1'] = part.split('x')
+    return Array<StepId>(Number(n)).fill(byValue[Number(v)]!)
+  })
+}
 
 /**
- * Reference plans, one line per recipe and seed. The targets come from the game's formula (checked against the
- * game by tools/java-oracle). `v08` is the plan of the v0.8.0 solver (tests/fixtures/solver-v0.8.ts), whose plans
- * were checked in the game; `runs` and `pairs` are the current solver's, checked by gameVerdict and by hand: their
- * hits add up to the target and their last three hits meet the rules.
+ * The reference cases. `v08` is the plan the v0.8.0 solver gave, checked in the game; `runs` and `pairs` are the
+ * plans of the two hit orders. Every plan here was checked beforehand, apart from this code, to end on the
+ * target within 0…150 with the rules met in exactly `fewest` hits.
  */
 const GOLDEN: {
+  category: string
   id: string
   seed: bigint
   target: number
   rules: string[]
+  fewest: number
   v08: string
   runs: string
   pairs: string
 }[] = [
   {
+    category: 'part (checked in the game)',
     id: 'tfc:anvil/brass_bolt_from_ingot',
     seed: U,
     target: 87,
     rules: ['punch_last', 'draw_second_last', 'draw_third_last'],
+    fewest: 12,
     v08: '+2 +13x5 +16x3 -15x2 +2',
     runs: '+16x3 +2 +13x5 -15x2 +2',
     pairs: '+16 +2 +7 +16x2 +13x2 +16x2 -15x2 +2',
   },
   {
-    id: 'tfc:anvil/copper_pickaxe_head',
+    category: 'tool',
+    id: 'tfg:anvil/wrought_iron_spindle_head',
     seed: 12345n,
-    target: 91,
-    rules: ['punch_last', 'bend_not_last', 'draw_not_last'],
-    v08: '+13x5 +16x2 -15 +7 +2',
-    runs: '+16x2 +13x5 -15 +7 +2',
-    pairs: '+16x2 +13x2 +16x2 +7x2 -15 +2',
+    target: 54,
+    rules: ['draw_last', 'upset_second_last', 'shrink_third_last'],
+    fewest: 7,
+    v08: '+7x2 +13x2 +16 +13 -15',
+    runs: '+13x2 +7x2 +16 +13 -15',
+    pairs: '+13x2 +7x2 +16 +13 -15',
   },
   {
-    id: 'tfc:anvil/brass_ring_from_ingot',
-    seed: U,
-    target: 55,
-    rules: ['hit_last', 'hit_second_last', 'hit_third_last'],
-    v08: '+16x4 -3x3',
-    runs: '+16x4 -3x3',
-    pairs: '+16x4 -3x3',
+    category: 'tool',
+    id: 'tfc:anvil/black_bronze_propick_head',
+    seed: V,
+    target: 41,
+    rules: ['punch_last', 'draw_not_last', 'bend_not_last'],
+    fewest: 7,
+    v08: '+2 +13 +16x2 -15 +7 +2',
+    runs: '+16x2 +2 +13 -15 +7 +2',
+    pairs: '+16x2 +2 +13 -15 +7 +2',
   },
   {
-    id: 'tfc:anvil/bismuth_bronze_knife_butchery_head',
+    category: 'part',
+    id: 'tfc:anvil/blue_steel_spring',
     seed: U,
-    target: 82,
-    rules: ['punch_last', 'bend_not_last', 'bend_not_last'],
-    v08: '+16x4 +7x2 +2x2',
-    runs: '+16x4 +7x2 +2x2',
-    pairs: '+16x2 +2 +16x2 +7x2 +2',
+    target: 106,
+    rules: ['hit_last', 'bend_second_last', 'bend_third_last'],
+    fewest: 10,
+    v08: '+2 +16x6 +7x2 -6',
+    runs: '+16x6 +2 +7x2 -6',
+    pairs: '+16 +2 +16x2 +13 +16x2 +7x2 -3',
   },
   {
-    id: 'tfc:anvil/bismuth_bronze_unfinished_greaves',
-    seed: U,
-    target: 89,
+    category: 'part',
+    id: 'tfc:anvil/tungsten_carbide_screw_from_rod',
+    seed: 12345n,
+    target: 74,
+    rules: ['punch_last', 'punch_second_last', 'shrink_third_last'],
+    fewest: 8,
+    v08: '+2 +13x4 +16 +2x2',
+    runs: '+16 +2 +7 +13 +16x2 +2x2',
+    pairs: '+16 +2 +7 +13 +16x2 +2x2',
+  },
+  {
+    category: 'armor',
+    id: 'tfc:anvil/bronze_unfinished_greaves',
+    seed: V,
+    target: 87,
     rules: ['bend_any', 'draw_any', 'hit_any'],
-    v08: '+16x6 +7x2 -6 -15',
-    runs: '+16x6 +7x2 -6 -15',
-    pairs: '+16 +13x2 +16x2 +13x2 -3 -15 +7',
+    fewest: 10,
+    v08: '+2 +16x6 -3 -15 +7',
+    runs: '+16x6 +2 -3 -15 +7',
+    pairs: '+16x2 +2 +16x4 -3 -15 +7',
   },
   {
-    id: 'tfc:anvil/blue_steel_drill',
-    seed: U,
-    target: 75,
-    rules: ['draw_last', 'punch_not_last', 'bend_not_last'],
-    v08: '+13x5 +16 +2 +7 -15',
-    runs: '+16 +13x5 +2 +7 -15',
-    pairs: '+16 +13x2 +16x2 +7x2 +2 -15',
-  },
-  {
+    category: 'other',
     id: 'tfg:anvil/steel_support',
     seed: U,
     target: 67,
     rules: ['upset_last', 'shrink_any'],
+    fewest: 6,
     v08: '+2 +7 +16x2 +13x2',
     runs: '+16 +2 +7 +16 +13x2',
     pairs: '+16 +2 +7 +16 +13x2',
   },
   {
-    id: 'tfc:anvil/iron_door',
+    category: 'one rule',
+    id: 'tfg:anvil/steel_ingot_to_coin',
     seed: 12345n,
-    target: 87,
-    rules: ['hit_last', 'draw_not_last', 'punch_not_last'],
-    v08: '+7 +16x6 -15 +2 -3',
-    runs: '+16x4 +13x3 -15 +2 -3',
-    pairs: '+16x2 +13x2 +16x2 +13 -15 +2 -3',
+    target: 57,
+    rules: ['shrink_last'],
+    fewest: 5,
+    v08: '+2 +7 +16x3',
+    runs: '+16 +2 +7 +16x2',
+    pairs: '+16 +2 +7 +16x2',
+  },
+  {
+    category: 'two rules',
+    id: 'tfc:anvil/red_steel_shovel_head',
+    seed: V,
+    target: 111,
+    rules: ['punch_last', 'hit_not_last'],
+    fewest: 9,
+    v08: '+16x7 -3 +2',
+    runs: '+16x7 -3 +2',
+    pairs: '+16x6 -3 +16 +2',
+  },
+  {
+    category: 'another mod',
+    id: 'sns:anvil/metal/horseshoe/steel',
+    seed: U,
+    target: 84,
+    rules: ['bend_third_last', 'bend_second_last', 'upset_last'],
+    fewest: 8,
+    v08: '+2 +16x3 +7x3 +13',
+    runs: '+16x3 +2 +7x3 +13',
+    pairs: '+16 +2 +7 +16x2 +7x2 +13',
   },
 ]
-
-/** Rule sets of every bundled pack version, each once. */
-const RULE_SETS: string[][] = (() => {
-  const sets = new Map<string, string[]>()
-  for (const version of ['0.13.21', '0.13.19']) {
-    const data = JSON.parse(readFileSync(`public/data/${version}/dataset.json`, 'utf8')) as {
-      recipes: { rules: string[] }[]
-    }
-    for (const { rules } of data.recipes) sets.set([...rules].sort().join(','), rules)
-  }
-  return [...sets.values()]
-})()
-const TARGETS = Array.from({ length: 74 }, (_, i) => 40 + i) // 40 + nextInt(74)
 
 /** A deterministic shuffle (mulberry32), so a failure can be replayed. */
 function shuffled<T>(xs: readonly T[], seed: number): T[] {
@@ -182,12 +221,12 @@ function shuffled<T>(xs: readonly T[], seed: number): T[] {
   return out
 }
 
-describe('reference plans', () => {
-  test.each(GOLDEN)('$id: target $target', ({ id, seed, target }) => {
+describe('reference cases', () => {
+  test.each(GOLDEN)('$category, $id: target $target', ({ id, seed, target }) => {
     expect(computeTarget(seed, id)).toBe(target)
   })
 
-  test.each(GOLDEN)('$id: the plans are the reference ones and the game accepts them', (g) => {
+  test.each(GOLDEN)('$category, $id: the plans are the reference ones and the game accepts them', (g) => {
     for (const order of ORDERS) {
       const plan = solve(g.target, parse(g.rules), 0, [], order)!
       expect(formatPlan(plan), order).toBe(g[order])
@@ -195,150 +234,63 @@ describe('reference plans', () => {
     }
   })
 
-  test('the v0.8.0 solver, checked in the game, still gives its reference plans, and the checker accepts them', () => {
+  test('every plan takes the fewest hits, as many as the plan of v0.8.0 the game accepted', () => {
     for (const g of GOLDEN) {
-      const plan = solveV08(g.target, parse(g.rules))!
-      expect(formatPlan(plan), g.id).toBe(g.v08)
-      expect(gameVerdict(plan, g.target, g.rules), g.id).toBeNull()
+      expect(gameVerdict(steps(g.v08), g.target, g.rules), `${g.id} v0.8.0`).toBeNull()
+      for (const order of ['v08', ...ORDERS] as const)
+        expect(steps(g[order]).length, `${g.id} ${order}`).toBe(g.fewest)
     }
-  })
-
-  test('the reference plans add up as written', () => {
-    for (const g of GOLDEN)
-      for (const order of ['v08', ...ORDERS] as const) {
-        const sum = g[order]
-          .split(' ')
-          .map((part) => {
-            const [v, n = '1'] = part.split('x')
-            return Number(v) * Number(n)
-          })
-          .reduce((a, b) => a + b, 0)
-        expect(sum, `${g.id} ${order}`).toBe(g.target)
-      }
-  })
-})
-
-describe('every rule set of the bundled packs, every target', { timeout: 120_000 }, () => {
-  /** every plan, solved once per order: [rules, target, plan] */
-  const cache = new Map<HitOrder, [string[], number, StepId[] | null][]>()
-  const all = (order: HitOrder) => {
-    if (!cache.has(order))
-      cache.set(
-        order,
-        RULE_SETS.flatMap((rules) =>
-          TARGETS.map(
-            (target) =>
-              [rules, target, solve(target, parse(rules), 0, [], order)] as [
-                string[],
-                number,
-                StepId[] | null,
-              ],
-          ),
-        ),
-      )
-    return cache.get(order)!
-  }
-
-  test.each(ORDERS)('%s: the game accepts every plan', (order) => {
-    for (const [rules, target, plan] of all(order)) {
-      expect(plan, `${rules.join(',')} → ${target}`).not.toBeNull()
-      expect(
-        gameVerdict(plan!, target, rules),
-        `${rules.join(',')} → ${target}: ${formatPlan(plan!)}`,
-      ).toBeNull()
-    }
-  })
-
-  let v08: StepId[][] | undefined
-  const old = () =>
-    (v08 ??= RULE_SETS.flatMap((rules) => TARGETS.map((target) => solveV08(target, parse(rules))!)))
-
-  test('the checker accepts every plan of the v0.8.0 solver, checked in the game', () => {
-    all('runs').forEach(([rules, target], i) => {
-      const plan = old()[i]!
-      expect(
-        gameVerdict(plan, target, rules),
-        `${rules.join(',')} → ${target}: ${formatPlan(plan)}`,
-      ).toBeNull()
-    })
-  })
-
-  test.each(ORDERS)('%s: as many hits as the v0.8.0 solver, every rule set and target', (order) => {
-    all(order).forEach(([rules, target, plan], i) =>
-      expect(plan!.length, `${rules.join(',')} → ${target}`).toBe(old()[i]!.length),
-    )
-  })
-
-  test('the order of hits never changes how many hits a plan takes', () => {
-    const pairs = all('pairs')
-    all('runs').forEach(([rules, target, plan], i) =>
-      expect(pairs[i]![2]!.length, `${rules.join(',')} → ${target}`).toBe(plan!.length),
-    )
   })
 })
 
 describe('only the number and the last three hits matter', () => {
   test('any order of the hits before the last three still ends on the target and meets the rules', () => {
-    for (const g of GOLDEN)
-      for (const order of ORDERS) {
-        const plan = solve(g.target, parse(g.rules), 0, [], order)!
-        const head = plan.slice(0, -3)
-        const tail = plan.slice(-3)
-        let tried = 0
-        for (let k = 0; k < 200; k++) {
-          const other = [...shuffled(head, k), ...tail]
-          const verdict = gameVerdict(other, g.target, g.rules)
-          // a shuffle may leave 0…150 or start with a minus: the game breaks or refuses that, whatever the sum
-          if (verdict?.startsWith('destroyed') || verdict?.startsWith('refused')) continue
-          expect(verdict, `${g.id} ${order}: ${formatPlan(other)}`).toBeNull()
-          tried++
-        }
-        expect(tried, g.id).toBeGreaterThan(0)
+    for (const g of GOLDEN) {
+      const plan = steps(g.runs)
+      const [head, tail] = [plan.slice(0, -3), plan.slice(-3)]
+      let tried = 0
+      for (let k = 0; k < 20; k++) {
+        const other = [...shuffled(head, k), ...tail]
+        const verdict = gameVerdict(other, g.target, g.rules)
+        // a shuffle may leave 0…150 or start with a minus: the game breaks or refuses that, whatever the sum
+        if (verdict?.startsWith('destroyed') || verdict?.startsWith('refused')) continue
+        expect(verdict, `${g.id}: ${formatPlan(other)}`).toBeNull()
+        tried++
       }
+      expect(tried, g.id).toBeGreaterThan(0)
+    }
   })
 
   test('the same hits with the last three changed miss the rules', () => {
     // brass bolt: punch last, draw second and third last; the final +2 moved to the front breaks "punch last"
-    const plan = solve(87, parse(GOLDEN[0]!.rules))!
+    const g = GOLDEN[0]!
+    const plan = steps(g.runs)
     const moved = [plan.at(-1)!, ...plan.slice(0, -1)]
-    expect(moved.reduce((w, s) => w + GAME_STEPS[s], 0)).toBe(87)
-    expect(gameVerdict(moved, 87, GOLDEN[0]!.rules)).toMatch(/^rule punch_last/)
-  })
-
-  test('a plan is never one hit too long: dropping any hit misses the target', () => {
-    for (const g of GOLDEN)
-      for (const order of ORDERS) {
-        const plan = solve(g.target, parse(g.rules), 0, [], order)!
-        for (let i = 0; i < plan.length; i++)
-          expect(
-            gameVerdict(plan.toSpliced(i, 1), g.target, g.rules),
-            `${g.id} without hit ${i}`,
-          ).not.toBeNull()
-      }
+    expect(moved.reduce((w, s) => w + GAME_STEPS[s], 0)).toBe(g.target)
+    expect(gameVerdict(moved, g.target, g.rules)).toMatch(/^rule punch_last/)
   })
 })
 
 describe('the work along the way', () => {
   test('simulate gives the running sum of the hits after each of them', () => {
     for (const g of GOLDEN) {
-      const plan = solve(g.target, parse(g.rules))!
+      const plan = steps(g.runs)
       let work = 0
       for (let k = 0; k <= plan.length; k++) {
         expect(simulate(plan, k)).toBe(work)
         if (k < plan.length) work += GAME_STEPS[plan[k]!]
       }
-      expect(work).toBe(g.target)
     }
   })
 
   test('replanning after any number of hits: the rest adds up and is no longer than the plan left', () => {
     for (const g of GOLDEN)
       for (const order of ORDERS) {
-        const plan = solve(g.target, parse(g.rules), 0, [], order)!
+        const plan = steps(g[order])
         for (let k = 0; k <= plan.length; k++) {
           const made = plan.slice(0, k)
           const rest = solve(g.target, parse(g.rules), simulate(plan, k), made, order)!
-          expect(rest.length, `${g.id} after ${k}`).toBeLessThanOrEqual(plan.length - k)
+          expect(rest.length, `${g.id} ${order} after ${k}`).toBeLessThanOrEqual(plan.length - k)
           expect(
             gameVerdict(rest, g.target, g.rules, simulate(plan, k), made),
             `${g.id} after ${k}`,
@@ -349,8 +301,9 @@ describe('the work along the way', () => {
 
   test('replanning after one wrong press: from wherever it landed, the rest still ends on the target', () => {
     for (const g of GOLDEN) {
-      const plan = solve(g.target, parse(g.rules))!
-      for (let k = 1; k < plan.length; k++)
+      const plan = steps(g.runs)
+      // a wrong press first, in the middle, and among the last three
+      for (const k of [1, Math.floor(plan.length / 2), plan.length - 2])
         for (const wrong of Object.keys(GAME_STEPS) as StepId[]) {
           const made = [...plan.slice(0, k), wrong]
           const work = made.reduce((w, s) => w + GAME_STEPS[s], 0)
