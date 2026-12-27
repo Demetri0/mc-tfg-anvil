@@ -1,0 +1,184 @@
+import { page } from 'vitest/browser'
+import { m } from '../../../src/lib/paraglide/messages.js'
+import { dataset } from '../../fixtures/dataset-builder'
+import { chainDataset, minimalDataset } from '../../fixtures/datasets'
+import { renderApp } from '../support/render'
+import { chainCard, chips, isMarked, startingWith } from '../support/queries'
+import { wakeLock } from '../support/wake-lock'
+
+const SHIELD = '#/r/tfc:anvil/wrought_iron_shield?seed=12345'
+const PICKAXE = '#/r/tfc:anvil/copper_pickaxe_head?seed=1'
+
+test('opening another goal starts the marks over', async () => {
+  await renderApp({ dataset: chainDataset(), hash: SHIELD })
+  // the plate's plan is Shrink +16 ×6, Punch +2, Light Hit −3 ×3: tapping Punch marks hits 1–7, so Shrink is done
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  await page.getByRole('combobox', { name: m.search_label() }).fill('bolt')
+  await page
+    .getByRole('option', { name: startingWith('Wrought Iron bolt') })
+    .first()
+    .click()
+  await expect.poll(() => location.hash).toContain('tfc:anvil/wrought_iron_bolt_from_ingot')
+  history.back()
+  await expect
+    .element(page.getByRole('button', { name: m.chain_target_details({ target: 97 }) }))
+    .toBeVisible()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(false)
+})
+
+test('finishing the plan releases the wake lock', async () => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  await chips(chainCard()).first().click()
+  await expect.poll(() => wakeLock().held).toBe(true)
+  // the plan ends in a single Punch +2: tapping it marks every hit
+  await chips(chainCard()).last().click()
+  await expect.poll(() => wakeLock().held).toBe(false)
+  expect(wakeLock()).toMatchObject({ requests: 1, releases: 1 })
+})
+
+test('closing the card releases the wake lock', async () => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  await chips(chainCard()).first().click()
+  await expect.poll(() => wakeLock().held).toBe(true)
+  await page.getByRole('button', { name: m.nav_menu() }).click()
+  await page.getByRole('link', { name: m.nav_about() }).click()
+  await expect.element(page.getByRole('heading', { level: 1, name: m.app_title() })).toBeVisible()
+  await expect.poll(() => wakeLock()).toMatchObject({ held: false, requests: 1, releases: 1 })
+})
+
+// chip index and the work after the tap, for the plate's Runs plan at seed 12345 (target 89)
+const PLATE_TAPS = [
+  [0, 16],
+  [0, 32],
+  [0, 48],
+  [0, 64],
+  [0, 80],
+  [0, 96],
+  [1, 98],
+  [2, 95],
+  [2, 92],
+  [2, 89],
+] as const
+
+test('a work bar follows its marked hits to the target', async () => {
+  await renderApp({ dataset: chainDataset(), hash: SHIELD })
+  const plate = page.getByTestId('chain-step').nth(1)
+  const meter = plate.getByRole('meter')
+  await expect.element(meter).toHaveAttribute('aria-valuenow', '0')
+  for (const [chip, work] of PLATE_TAPS) {
+    await chips(plate).nth(chip).click()
+    await expect
+      .element(meter, { message: `after the tap that makes ${work}` })
+      .toHaveAttribute('aria-valuenow', String(work))
+  }
+  await expect.element(meter).toHaveAttribute('aria-valuetext', m.chain_work({ current: 89, target: 89 }))
+})
+
+function chainBuilder(base: ReturnType<typeof chainDataset>) {
+  const rod = base.recipes.find((r) => r.id.endsWith('_bolt_from_rod'))!
+  return dataset({ ...base, recipes: base.recipes.filter((r) => r.id !== rod.id) }).recipe(rod.id, {
+    input: rod.input.item,
+    output: rod.output.item,
+    count: rod.output.count,
+    rules: rod.rules,
+    tier: rod.tier,
+    metal: rod.metal,
+    sameOutputAs: 'tfc:anvil/wrought_iron_bolt_from_ingot',
+  })
+}
+
+const step = (i: number) => page.getByTestId('chain-step').nth(i)
+
+test('switching the seed starts the marks over', async () => {
+  await renderApp({
+    dataset: chainDataset(),
+    hash: SHIELD,
+    seeds: [
+      { input: '12345', name: 'Base' },
+      { input: '1', name: 'Mine' },
+    ],
+  })
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  await page.getByRole('button', { name: m.nav_menu() }).click()
+  await page.getByRole('button', { name: m.seed_use_named({ name: 'Mine' }) }).click()
+  await expect
+    .poll(() =>
+      chips(chainCard())
+        .all()
+        .some((c) => isMarked(c)),
+    )
+    .toBe(false)
+})
+
+test('tapping a marked chip undoes it', async () => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => isMarked(chips(chainCard()).nth(0))).toBe(true)
+  await chips(chainCard()).nth(0).click()
+  await expect.poll(() => isMarked(chips(chainCard()).nth(0))).toBe(false)
+})
+
+test('choosing a variant clears marks', async () => {
+  const d = chainBuilder(chainDataset())
+    .item('test:goal', { en: 'Goal', metal: 'wrought_iron' })
+    .recipe('test:goal', { input: 'tfc:metal/bolt/wrought_iron', output: 'test:goal', metal: 'wrought_iron' })
+    .build()
+  await renderApp({ dataset: d, hash: '#/r/test:goal?seed=12345' })
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  await page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: false }).click()
+  await expect
+    .poll(() =>
+      chips(chainCard())
+        .all()
+        .some((c) => isMarked(c)),
+    )
+    .toBe(false)
+})
+
+test('changing quantity clears marks', async () => {
+  await renderApp({ dataset: chainDataset(), hash: SHIELD })
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  await page.getByRole('button', { name: m.chain_quantity_more() }).click()
+  await expect
+    .poll(() =>
+      chips(chainCard())
+        .all()
+        .some((c) => isMarked(c)),
+    )
+    .toBe(false)
+})
+
+test('the wake lock is not released between hits', async () => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  await chips(chainCard()).first().click()
+  await expect.poll(() => wakeLock().held).toBe(true)
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => wakeLock()).toMatchObject({ requests: 1, releases: 0 })
+})
+
+test("marking a step changes only that step's marks", async () => {
+  await renderApp({ dataset: chainDataset(), hash: SHIELD })
+  // the shield's plan is Shrink +16 ×5, Upset +13 ×2, Light Hit −3 ×3: a tap on Upset marks hits 1–6, so Shrink is done
+  await chips(step(3)).nth(1).click()
+  await expect.poll(() => isMarked(chips(step(3)).nth(0))).toBe(true)
+  await expect.poll(() => isMarked(chips(step(3)).nth(1))).toBe(false)
+  await expect
+    .poll(() =>
+      chips(step(1))
+        .all()
+        .some((c) => isMarked(c)),
+    )
+    .toBe(false)
+  await chips(step(3)).nth(0).click()
+  await expect
+    .poll(() =>
+      chips(step(3))
+        .all()
+        .some((c) => isMarked(c)),
+    )
+    .toBe(false)
+})
