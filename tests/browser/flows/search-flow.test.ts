@@ -1,0 +1,86 @@
+import { page, userEvent } from 'vitest/browser'
+import { m } from '../../../src/lib/paraglide/messages.js'
+import { dataset } from '../../fixtures/dataset-builder'
+import { pickerDataset } from '../../fixtures/datasets'
+import { renderApp } from '../support/render'
+import { blurToNowhere } from '../support/actions'
+import { currentPage, startingWith } from '../support/queries'
+
+const field = () => page.getByRole('combobox', { name: m.search_label() })
+const metalButton = (name: string) =>
+  page.getByRole('navigation', { name: m.nav_metals() }).getByRole('button', { name: startingWith(name) })
+
+test('picking a bronze item from search opens the Bronze page', async () => {
+  await renderApp({ dataset: pickerDataset(), hash: '#/m/copper?seed=1' })
+  await field().fill('bronze pickaxe')
+  await page.getByRole('option', { name: startingWith('Bronze Pickaxe Head') }).click()
+  await expect.element(currentPage('Bronze')).toBeVisible()
+  await expect.element(metalButton('Bronze')).toHaveAttribute('aria-current', 'true')
+})
+
+test('Enter on a copper item opens the Copper page from another metal', async () => {
+  await renderApp({ dataset: pickerDataset(), hash: '#/m/bronze?seed=1' })
+  await field().fill('sword')
+  await userEvent.keyboard('{ArrowDown}{Enter}')
+  await expect.element(currentPage('Copper')).toBeVisible()
+})
+
+test('a query that names a metal opens its page with Enter and clears the field', async () => {
+  await renderApp({ dataset: pickerDataset(), hash: '#/m/bronze?seed=1' })
+  await field().fill('copper')
+  await expect.element(page.getByRole('option').first()).toHaveAccessibleName(startingWith('Copper'))
+  await userEvent.keyboard('{ArrowDown}{Enter}')
+  await expect.element(currentPage('Copper')).toBeVisible()
+  await expect.element(field()).toHaveValue('')
+})
+
+test('a favourite picked with the keyboard from the empty field opens its metal page', async () => {
+  await renderApp({
+    dataset: pickerDataset(),
+    hash: '#/m/bronze?seed=1',
+    stored: { favourites: ['tfc:anvil/bronze_pickaxe_head', 'tfc:anvil/copper_sword_blade'] },
+  })
+  await field().click()
+  await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+  await expect.element(currentPage('Copper')).toBeVisible()
+})
+
+test('a recipe outside a family that has a metal opens that metal page, not Other', async () => {
+  const d = dataset(pickerDataset())
+    .item('test:copper_tap', { en: 'Copper Tap' })
+    .recipe('test:anvil/copper_tap', {
+      input: 'tfc:metal/ingot/copper',
+      output: 'test:copper_tap',
+      metal: 'copper',
+      group: 'other',
+    })
+    .build()
+  await renderApp({ dataset: d, hash: '#/m/bronze?seed=1' })
+  await field().fill('copper tap')
+  await page.getByRole('option', { name: startingWith('Copper Tap') }).click()
+  await expect.element(currentPage('Copper')).toBeVisible()
+})
+
+test('an opened recipe is the first recent item', async () => {
+  await renderApp({ dataset: pickerDataset(), hash: '#/r/tfc:anvil/copper_sword_blade?seed=1' })
+  await expect.element(page.getByTestId('chain-step')).toBeVisible()
+  await field().click()
+  await expect
+    .element(page.getByRole('listbox').getByRole('option').first())
+    .toHaveAccessibleName(startingWith('Copper Sword Blade'))
+})
+
+test('favourites stay open when focus leaves the field for nothing, and close when it moves to another control', async () => {
+  await renderApp({
+    dataset: pickerDataset(),
+    hash: '#/m/bronze?seed=1',
+    stored: { favourites: ['tfc:anvil/bronze_pickaxe_head'] },
+  })
+  await field().click()
+  await expect.element(page.getByRole('listbox')).toBeVisible()
+  blurToNowhere(field())
+  await expect.element(page.getByRole('listbox')).toBeVisible()
+  await field().click()
+  await userEvent.tab()
+  await expect.element(page.getByRole('listbox')).not.toBeInTheDocument()
+})
