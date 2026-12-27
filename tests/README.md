@@ -26,9 +26,10 @@ context, the production build, or real keystrokes the browser intercepts? → e2
 
 Per-test caps are enforced by the runner: a test over its timeout fails, and Vitest marks one over its slow
 threshold. Never raise a cap to make a test pass; make the test cheaper (the `writing-tests` skill, "A slow or
-flaky test"). Vitest 5 takes `slowTestThreshold` only globally, so `vite.config.ts` uses 1500 ms when only the browser
-project runs and 500 ms otherwise. The browser project runs at most 4 workers: beside 23 other tabs a Firefox test
-ran four times slower and broke its cap, and Firefox once ran out of memory at 6.
+flaky test"). Vitest 5 takes `slowTestThreshold` only globally, so `vite.config.ts` uses 500 ms when only the unit
+project runs (`npm run test:unit`) and 1500 ms otherwise. The browser project runs at most 4 workers, shared by both browsers: more are faster but slow each test (at 8 the
+suite took 39 s and a Firefox test 4.5 s against its 5 s cap, at 12 some broke it); at 4 the slowest takes 1.8 s.
+`npx vitest run --project browser --sequence.shuffle` passes, so no test depends on another's order.
 
 Suite times, measured 2026-12-28 on an Intel Core i7-13700HX (24 threads), three runs each, all green; runner time
 is what Vitest or Playwright prints, wall time includes npm and Paraglide. A CI runner takes about twice as long.
@@ -39,8 +40,9 @@ is what Vitest or Playwright prints, wall time includes npm and Paraglide. A CI 
 | Browser | 5000 ms      | 1500 ms        | 53.5, 53.7, 55.2 s      | —                     | < 30 s |
 | E2e     | 10000 ms     | —              | 29.8, 28.4, 28.2 s      | 30.9, 30.1, 29.2 s    | < 20 s |
 
-The browser and e2e suites are over their targets: a new test there should not add to it, and a change that brings
-a suite back under its target is welcome.
+The browser and e2e suites are over their targets. The plan's clone ran the browser project in 28 s, but at the
+default worker count, where tests broke their caps. Single Firefox tests take 1 to 1.8 s even alone; making them
+cheaper is the way back under the target, not more workers. A new test should not add to the overrun.
 
 ## A2. Layout and naming
 

@@ -8,6 +8,12 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
   version: string
 }
 
+/** `vitest run --project unit` (either spelling), the one run whose slow mark is the unit budget. */
+function onlyUnit(): boolean {
+  const args = process.argv
+  return args.some((a, i) => a === '--project=unit' || (a === '--project' && args[i + 1] === 'unit'))
+}
+
 export default defineConfig({
   base: '/mc-tfg-anvil/',
   // the release shown in the footer; bumped with each deploy (see CHANGELOG.md)
@@ -46,10 +52,9 @@ export default defineConfig({
   resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
   test: {
     globals: true,
-    // Vitest 5 reports slow tests globally; combined runs use the stricter unit budget.
-    slowTestThreshold: process.argv.some((arg) => arg === 'browser' || arg === '--project=browser')
-      ? 1500
-      : 500,
+    // Vitest 5 takes the slow threshold only globally: 500 ms when only the unit project runs, else the browser
+    // project's 1500 ms (500 would mark most browser tests, so a run that includes them could not use the mark)
+    slowTestThreshold: onlyUnit() ? 500 : 1500,
     projects: [
       {
         // pure logic: solver, data, links. Runs in Node, no DOM.
@@ -67,8 +72,8 @@ export default defineConfig({
         test: {
           name: 'browser',
           testTimeout: 5000,
-          // beside 23 other tabs a Firefox test ran 4x slower and broke the cap, and Firefox ran out of memory once at 6;
-          // 4 stays green (54 s here against 45 s at 6). A CI runner has 4 cores, so it ran fewer anyway
+          // one limit for both browsers. More workers are faster but slow each test: at 8 (39 s) a Firefox test took
+          // 4.5 s against its 5 s cap, at 12 some broke it; at 4 (54 s) the slowest takes 1.8 s
           maxWorkers: 4,
           // a project with its own maxWorkers runs as its own group, after the unit tests
           sequence: { groupOrder: 1 },
