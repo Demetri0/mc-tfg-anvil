@@ -138,21 +138,25 @@ export class DatasetBuilder {
 export function dataset(base?: Dataset): DatasetBuilder {
   return new DatasetBuilder(base)
 }
-export function manyRecipes(b: DatasetBuilder, prefix: string, n: number): DatasetBuilder {
+export function manyRecipes(
+  b: DatasetBuilder,
+  prefix: string,
+  n: number,
+  { metal = 'copper', input = 'tfc:metal/ingot/copper' }: { metal?: string; input?: string } = {},
+): DatasetBuilder {
   const d = b.build()
-  if (!d.items['tfc:metal/ingot/copper'] || !d.metals.some((m) => m.key === 'copper'))
-    throw new Error('manyRecipes needs tfc:metal/ingot/copper')
+  if (!d.items[input] || !d.metals.some((m) => m.key === metal)) throw new Error(`manyRecipes needs ${input}`)
   for (let i = 0; i < n; i++) {
     const key = `${prefix}_${i}`
     const en = `${prefix.charAt(0).toUpperCase()}${prefix.slice(1)} ${i}`
     b.family(key, { en, group: 'tool' })
       .item(`test:${key}`, { en })
       .recipe(`test:${key}`, {
-        input: 'tfc:metal/ingot/copper',
-        inputName: d.recipes.find((r) => r.input.item === 'tfc:metal/ingot/copper')?.input.name,
+        input,
+        inputName: d.recipes.find((r) => r.input.item === input)?.input.name,
         output: `test:${key}`,
         family: key,
-        metal: 'copper',
+        metal,
         group: 'tool',
         rules: ['hit_last'],
         tier: 1,

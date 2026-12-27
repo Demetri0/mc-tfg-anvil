@@ -1,11 +1,10 @@
 import { page, userEvent } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
-import { chainDataset, minimalDataset } from '../../fixtures/datasets'
+import { chainBuilder, chainDataset, minimalDataset } from '../../fixtures/datasets'
 import { renderApp, reopenApp, countHistoryEntries } from '../support/render'
 import { onTestFinished } from 'vitest'
 import { targetIn } from '../../fixtures/targets'
 import targets from '../../fixtures/targets/seed_-7347267541319917241.txt?raw'
-import { dataset } from '../../fixtures/dataset-builder'
 import { startingWith, names, chips, chainCard } from '../support/queries'
 import { anvilLabel, stepLabel } from '../../../src/lib/i18n/labels'
 
@@ -232,19 +231,6 @@ test('an unsolvable step shows no-plan while the other steps still render', asyn
   await expect.poll(() => page.getByTestId('chain-step').elements().length).toBe(4)
   await expect.poll(() => page.getByRole('group', { name: m.chain_hit_plan() }).elements().length).toBe(1)
 })
-
-function chainBuilder(base: ReturnType<typeof chainDataset>) {
-  const rod = base.recipes.find((r) => r.id.endsWith('_bolt_from_rod'))!
-  return dataset({ ...base, recipes: base.recipes.filter((r) => r.id !== rod.id) }).recipe(rod.id, {
-    input: rod.input.item,
-    output: rod.output.item,
-    count: rod.output.count,
-    rules: rod.rules,
-    tier: rod.tier,
-    metal: rod.metal,
-    sameOutputAs: 'tfc:anvil/wrought_iron_bolt_from_ingot',
-  })
-}
 
 function variantDataset() {
   return chainBuilder(chainDataset())

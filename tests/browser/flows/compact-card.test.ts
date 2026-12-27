@@ -1,41 +1,16 @@
 import { page } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { dataset, manyRecipes } from '../../fixtures/dataset-builder'
-import { chainDataset, minimalDataset } from '../../fixtures/datasets'
+import { chainBuilder, chainDataset, minimalDataset } from '../../fixtures/datasets'
 import { renderApp } from '../support/render'
 import { chainCard, chips, isMarked, names } from '../support/queries'
 import { scrollToEnd } from '../support/actions'
 
-function chainBuilder(base: ReturnType<typeof chainDataset>) {
-  const rod = base.recipes.find((r) => r.id.endsWith('_bolt_from_rod'))!
-  return dataset({ ...base, recipes: base.recipes.filter((r) => r.id !== rod.id) }).recipe(rod.id, {
-    input: rod.input.item,
-    output: rod.output.item,
-    count: rod.output.count,
-    rules: rod.rules,
-    tier: rod.tier,
-    metal: rod.metal,
-    sameOutputAs: 'tfc:anvil/wrought_iron_bolt_from_ingot',
-  })
-}
-
 function longChain() {
-  const b = chainBuilder(chainDataset())
-  for (let i = 0; i < 65; i++) {
-    const key = `batch_${i}`
-    b.family(key, { en: `Batch ${i}`, group: 'tool' })
-      .item(`test:${key}`, { en: `Batch ${i}` })
-      .recipe(`test:${key}`, {
-        input: 'gtceu:wrought_iron_ingot',
-        output: `test:${key}`,
-        family: key,
-        metal: 'wrought_iron',
-        group: 'tool',
-        rules: ['hit_last'],
-        tier: 1,
-      })
-  }
-  return b.build()
+  return manyRecipes(chainBuilder(chainDataset()), 'batch', 65, {
+    metal: 'wrought_iron',
+    input: 'gtceu:wrought_iron_ingot',
+  }).build()
 }
 
 const PICKAXE = '#/r/tfc:anvil/copper_pickaxe_head?seed=1'

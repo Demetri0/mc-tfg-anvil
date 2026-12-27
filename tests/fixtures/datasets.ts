@@ -276,3 +276,17 @@ export function mainMetalsDataset() {
     })
     .build()
 }
+
+/** Reopens a chain dataset for edits while preserving its sibling bolt producers. */
+export function chainBuilder(base: ReturnType<typeof chainDataset>) {
+  const rod = base.recipes.find((r) => r.id.endsWith('_bolt_from_rod'))!
+  return dataset({ ...base, recipes: base.recipes.filter((r) => r.id !== rod.id) }).recipe(rod.id, {
+    input: rod.input.item,
+    output: rod.output.item,
+    count: rod.output.count,
+    rules: rod.rules,
+    tier: rod.tier,
+    metal: rod.metal,
+    sameOutputAs: 'tfc:anvil/wrought_iron_bolt_from_ingot',
+  })
+}

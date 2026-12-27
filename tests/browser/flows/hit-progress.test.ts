@@ -1,7 +1,6 @@
 import { page } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
-import { dataset } from '../../fixtures/dataset-builder'
-import { chainDataset, minimalDataset } from '../../fixtures/datasets'
+import { chainBuilder, chainDataset, minimalDataset } from '../../fixtures/datasets'
 import { renderApp } from '../support/render'
 import { chainCard, chips, isMarked, startingWith } from '../support/queries'
 import { wakeLock } from '../support/wake-lock'
@@ -74,19 +73,6 @@ test('a work bar follows its marked hits to the target', async () => {
   }
   await expect.element(meter).toHaveAttribute('aria-valuetext', m.chain_work({ current: 89, target: 89 }))
 })
-
-function chainBuilder(base: ReturnType<typeof chainDataset>) {
-  const rod = base.recipes.find((r) => r.id.endsWith('_bolt_from_rod'))!
-  return dataset({ ...base, recipes: base.recipes.filter((r) => r.id !== rod.id) }).recipe(rod.id, {
-    input: rod.input.item,
-    output: rod.output.item,
-    count: rod.output.count,
-    rules: rod.rules,
-    tier: rod.tier,
-    metal: rod.metal,
-    sameOutputAs: 'tfc:anvil/wrought_iron_bolt_from_ingot',
-  })
-}
 
 const step = (i: number) => page.getByTestId('chain-step').nth(i)
 
