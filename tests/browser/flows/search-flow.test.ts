@@ -1,7 +1,7 @@
 import { page, userEvent } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { dataset } from '../../fixtures/dataset-builder'
-import { pickerDataset } from '../../fixtures/datasets'
+import { chainDataset, pickerDataset } from '../../fixtures/datasets'
 import { renderApp } from '../support/render'
 import { blurToNowhere } from '../support/actions'
 import { currentPage, startingWith } from '../support/queries'
@@ -83,4 +83,14 @@ test('favourites stay open when focus leaves the field for nothing, and close wh
   await field().click()
   await userEvent.tab()
   await expect.element(page.getByRole('listbox')).not.toBeInTheDocument()
+})
+
+test('search opens a weld goal as a full chain', async () => {
+  const d = chainDataset()
+  const name = d.items['tfc:metal/chestplate/wrought_iron']!.name.en
+  await renderApp({ dataset: d, hash: '#/m/wrought_iron?seed=12345' })
+  await field().fill('chestplate')
+  await page.getByRole('option', { name: startingWith(name) }).click()
+  await expect.element(page.getByRole('article', { name, exact: true })).toBeVisible()
+  await expect.poll(() => page.getByTestId('chain-step').elements().length).toBe(5)
 })

@@ -1,16 +1,9 @@
 import { page } from 'vitest/browser'
 import { chainDataset } from '../../fixtures/datasets'
-import { renderApp, countHistoryEntries } from '../support/render'
+import { renderApp } from '../support/render'
 
 const open = (goal = 'tfc:anvil/wrought_iron_shield', dataset = chainDataset(), locale: 'en' | 'ru' = 'en') =>
   renderApp({ dataset, hash: `#/r/${goal}?seed=12345`, locale })
-
-test('the goal sibling opens another address', async () => {
-  const app = await open('tfc:anvil/wrought_iron_bolt_from_rod')
-  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
-  await app.getByRole('button', { name: /^Wrought Iron Ingot.*from Wrought Iron Ingot/ }).click()
-  await expect.poll(() => location.hash).toContain('tfc:anvil/wrought_iron_bolt_from_ingot')
-})
 
 test('Russian chestplate at 360 px has no horizontal overflow', async () => {
   await page.viewport(360, 740)
@@ -37,33 +30,6 @@ test('Russian chestplate at 360 px has no horizontal overflow', async () => {
   } finally {
     await page.viewport(1280, 720)
   }
-})
-
-test('search opens a weld goal as a full chain', async () => {
-  const app = await renderApp({ dataset: chainDataset(), hash: '#/m/wrought_iron?seed=12345', locale: 'en' })
-  await app.getByRole('combobox').fill('chestplate')
-  await app.getByTestId('search-result').first().click()
-  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
-  await expect
-    .element(app.getByRole('article', { name: 'Wrought Iron chestplate', exact: true }))
-    .toBeVisible()
-})
-
-test('sibling keeps twenty bolts in one history entry', async () => {
-  const app = await renderApp({
-    dataset: chainDataset(),
-    hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=12345&n=20',
-    locale: 'en',
-  })
-  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
-  await expect.poll(() => location.hash).toContain('n=20')
-  const entries = countHistoryEntries()
-  await app.getByRole('button', { name: /^Wrought Iron Ingot.*from Wrought Iron Ingot/ }).click()
-  await expect.poll(() => location.hash).toContain('bolt_from_ingot')
-  expect(app.stores.appState.chain.quantity).toBe(20)
-  await expect.element(app.getByRole('button', { name: 'Quantity', exact: true })).toHaveTextContent('20')
-  expect(location.hash).toContain('n=20')
-  expect(entries()).toBe(1)
 })
 
 test('long Russian weld titles reserve room for the badge at 360px', async () => {

@@ -1,76 +1,10 @@
 import { page } from 'vitest/browser'
-import { chainDataset } from '../../fixtures/datasets'
-import { DatasetSchema, nameIn } from '../../../src/lib/data/schema'
-import { m } from '../../../src/lib/paraglide/messages.js'
+import { DatasetSchema } from '../../../src/lib/data/schema'
 import { renderApp } from '../support/render'
-import { routeNetwork } from '../support/network'
 
 const raw = await (await fetch(`${import.meta.env.BASE_URL}data/0.13.19/dataset.json`)).json()
 const dataset = () => DatasetSchema.parse(raw)
 const goal = 'tfc:welding/wrought_iron_doubleingot'
-
-test('tab title follows the goal, locale reload and pages without a goal', async () => {
-  for (const locale of ['en', 'ru'] as const) {
-    const app = await renderApp({ dataset: dataset(), hash: `#/r/${goal}?seed=12345`, locale })
-    await expect.element(app.getByTestId('card-title')).toBeInTheDocument()
-    const title = nameIn(dataset().welds.find((g) => g.id === goal)!.output.name, locale)
-    await expect.poll(() => document.title).toBe(`${title} — ${m.app_title()}`)
-    location.hash = '#/fav?seed=12345'
-    await expect.poll(() => document.title).toBe(m.app_title())
-    await app.unmount()
-  }
-})
-
-test('tab title follows dataset reloads without repeating metal names', async () => {
-  const d = dataset()
-  const weld = d.welds.find((g) => g.id === goal)!
-  weld.output.name = { en: 'Wrought Iron Double Ingot' }
-  const app = await renderApp({ dataset: d, hash: `#/r/${goal}?seed=12345`, locale: 'en' })
-  await expect.poll(() => document.title).toBe(`Wrought Iron Double Ingot — ${m.app_title()}`)
-  const updated = structuredClone(d)
-  updated.welds.find((g) => g.id === goal)!.output.name = { en: 'Renamed Double Ingot' }
-  routeNetwork({ dataset: updated })
-  await app.stores.datasetState.reload()
-  await expect.poll(() => document.title).toBe(`Renamed Double Ingot — ${m.app_title()}`)
-  location.hash = '#/welcome'
-  await expect.poll(() => document.title).toBe(m.app_title())
-})
-
-test('custom recipe uses its card title in the tab', async () => {
-  const app = await renderApp({
-    dataset: dataset(),
-    hash: '#/r/test:custom?seed=12345&rules=hit_last',
-    locale: 'en',
-  })
-  await expect.element(app.getByTestId('card-title')).toBeInTheDocument()
-  await expect
-    .poll(() => document.title)
-    .toBe(`${app.getByTestId('card-title').element().textContent} — ${m.app_title()}`)
-})
-
-test('sibling navigation stays on Favourites', async () => {
-  const app = await renderApp({
-    dataset: chainDataset(),
-    hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=12345&at=fav',
-  })
-  await app.getByRole('button', { name: /^Wrought Iron Ingot.*from Wrought Iron Ingot/ }).click()
-  await expect.poll(() => location.hash).toContain('tfc:anvil/wrought_iron_bolt_from_ingot')
-  expect(location.hash).toContain('at=fav')
-  expect(app.stores.appState.ui.group).toBe('fav')
-})
-
-test('Russian inflected output name is the complete tab title', async () => {
-  const d = chainDataset()
-  const app = await renderApp({
-    dataset: d,
-    hash: '#/r/tfc:anvil/wrought_iron_from_bloom?seed=12345',
-    locale: 'ru',
-  })
-  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
-  await expect
-    .poll(() => document.title)
-    .toBe(`${d.recipes.find((r) => r.id.endsWith('from_bloom'))!.output.name.ru} — ${m.app_title()}`)
-})
 
 test('wrapped material buttons have separate tap areas at 360 px', async () => {
   await page.viewport(360, 740)

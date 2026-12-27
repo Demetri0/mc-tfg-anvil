@@ -1,0 +1,353 @@
+/** The address is the screen's state: every change is a history entry, and Back / Forward walk through them. */
+import { computeTarget } from '../../../src/lib/core/target'
+import { page } from 'vitest/browser'
+import { m } from '../../../src/lib/paraglide/messages.js'
+import { chainBuilder, chainDataset, twoMetalsWithIngotDataset } from '../../fixtures/datasets'
+import { currentPage, startingWith, chainCard } from '../support/queries'
+import { renderApp, reopenApp, countHistoryEntries, type Setup } from '../support/render'
+
+// A floor entry: if the app ever stops adding history entries, Back lands here (a plain failure) instead of
+// leaving the test page and taking the whole run down.
+beforeEach(() => history.pushState(null, '', location.href))
+
+const start = (more: Setup = {}) =>
+  renderApp({
+    seeds: [
+      { input: '1', name: 'A' },
+      { input: '2', name: 'B' },
+    ],
+    dataset: twoMetalsWithIngotDataset(),
+    ...more,
+  })
+
+type App = Awaited<ReturnType<typeof start>>
+const hash = () => location.hash
+const titles: Record<string, string> = {
+  'tfc:anvil/copper_pickaxe_head': 'Copper Pickaxe Head',
+  'tfc:anvil/copper_ingot': 'Copper Ingot',
+  'tfc:anvil/bronze_helmet': 'Bronze Helmet',
+}
+const recipeShown = async (_app: App, id: string) =>
+  await expect.element(page.getByRole('article', { name: titles[id], exact: true })).toBeVisible()
+const nav = (_app: App) => page.getByRole('navigation', { name: m.nav_metals() })
+const pick = async (_app: App, name: RegExp) => {
+  await page.getByRole('button', { name }).click()
+}
+async function openIngot(_app: App) {
+  await page.getByRole('combobox', { name: m.search_label() }).fill('Copper Ingot')
+  await page.getByRole('option', { name: startingWith('Copper Ingot') }).click()
+}
+
+test('Back after searching for another goal returns to the item', async () => {
+  const app = await start()
+  await pick(app, /Pickaxe Head/)
+  await recipeShown(app, 'tfc:anvil/copper_pickaxe_head')
+  await openIngot(app)
+  await recipeShown(app, 'tfc:anvil/copper_ingot')
+
+  history.back()
+  await recipeShown(app, 'tfc:anvil/copper_pickaxe_head')
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_pickaxe_head?seed=1')
+
+  history.forward()
+  await recipeShown(app, 'tfc:anvil/copper_ingot')
+})
+
+test('the metal page is in the address, and Back undoes a metal switch', async () => {
+  const app = await start()
+  await expect.poll(hash).toBe('#/m/copper?seed=1')
+  await nav(app)
+    .getByRole('button', { name: /^Bronze/ })
+    .click()
+  await expect.poll(hash).toBe('#/m/bronze?seed=1')
+  await nav(app)
+    .getByRole('button', { name: startingWith(m.group_other()) })
+    .click()
+  await expect.poll(hash).toBe('#/other?seed=1')
+
+  history.back()
+  await expect.poll(hash).toBe('#/m/bronze?seed=1')
+  await expect
+    .element(nav(app).getByRole('button', { name: /^Bronze/ }))
+    .toHaveAttribute('aria-current', 'true')
+})
+
+test('an item kept on a metal that does not make it has an address, and Back brings it back', async () => {
+  const app = await start()
+  await nav(app)
+    .getByRole('button', { name: /^Bronze/ })
+    .click()
+  await pick(app, /Helmet/)
+  await recipeShown(app, 'tfc:anvil/bronze_helmet')
+  await nav(app)
+    .getByRole('button', { name: /^Copper/ })
+    .click()
+  await expect
+    .element(
+      page.getByRole('status').filter({ hasText: m.card_not_in_metal({ item: 'Helmet', metal: 'Copper' }) }),
+    )
+    .toBeInTheDocument()
+  await expect.poll(hash).toBe('#/m/copper?seed=1&item=helmet')
+
+  history.back()
+  await recipeShown(app, 'tfc:anvil/bronze_helmet')
+})
+
+test('Back undoes a seed switch', async () => {
+  const app = await start()
+  await pick(app, /Pickaxe Head/)
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_pickaxe_head?seed=1')
+  await app.getByRole('button', { name: m.nav_menu() }).click()
+  await page
+    .getByRole('dialog', { name: m.nav_menu() })
+    .getByRole('button', { name: m.seed_use_named({ name: 'B' }) })
+    .click()
+  await page.getByRole('button', { name: m.close() }).click()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_pickaxe_head?seed=2')
+
+  history.back()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_pickaxe_head?seed=1')
+  await expect.element(app.getByRole('button', { name: startingWith('A'), exact: true })).toBeInTheDocument()
+})
+
+test('each change is one history entry', async () => {
+  const app = await start()
+  await expect.poll(hash).toBe('#/m/copper?seed=1')
+  const push = vi.spyOn(history, 'pushState')
+  await pick(app, /Pickaxe Head/)
+  await expect.poll(() => push.mock.calls.length).toBe(1)
+  // A search pick changes the page and the recipe at once: still one step.
+  await openIngot(app)
+  await recipeShown(app, 'tfc:anvil/copper_ingot')
+  await expect.poll(() => push.mock.calls.length).toBe(2)
+})
+
+test('filling in a bare address adds no history entry', async () => {
+  const push = vi.spyOn(history, 'pushState')
+  const app = await start({ hash: '' })
+  await expect.element(nav(app)).toBeInTheDocument()
+  await expect.poll(hash).toBe('#/m/copper?seed=1')
+  await expect.poll(() => push.mock.calls.length).toBe(0)
+})
+
+test('a bare address opens where the user stopped', async () => {
+  const app = await start({
+    hash: '',
+    stored: { ui: { selected: 'family:helmet', metal: 'bronze', group: 'armor' } },
+  })
+  await recipeShown(app, 'tfc:anvil/bronze_helmet')
+  await expect.poll(hash).toBe('#/r/tfc:anvil/bronze_helmet?seed=1')
+})
+
+test('an address with a page opens that page', async () => {
+  const app = await start({ hash: '#/m/bronze?seed=2' })
+  await expect
+    .element(nav(app).getByRole('button', { name: /^Bronze/ }))
+    .toHaveAttribute('aria-current', 'true')
+  await expect.element(app.getByRole('button', { name: startingWith('B'), exact: true })).toBeInTheDocument()
+})
+
+describe('no step that Back would bounce off', () => {
+  /** label the current history entry, to tell later whether we are still on it */
+  const mark = () => history.replaceState({ mark: 'here' }, '', location.href)
+  const stillMarked = () => (history.state as { mark?: string } | null)?.mark
+
+  test('starting from the welcome screen', async () => {
+    const app = await renderApp({ dataset: twoMetalsWithIngotDataset() })
+    mark()
+    await app.getByLabelText(m.seed_label()).fill('1')
+    await app.getByRole('button', { name: m.welcome_start() }).click()
+    await expect.poll(hash).toBe('#/m/copper?seed=1')
+    await expect.poll(stillMarked).toBe('here')
+  })
+
+  test('About from the menu, then back to the calculator', async () => {
+    const app = await start()
+    await expect.poll(hash).toBe('#/m/copper?seed=1')
+    mark()
+    await app.getByRole('button', { name: m.nav_menu() }).click()
+    await page.getByRole('dialog', { name: m.nav_menu() }).getByRole('link', { name: m.nav_about() }).click()
+    await expect.element(page.getByRole('button', { name: m.welcome_back() })).toBeInTheDocument()
+    await app.getByRole('button', { name: m.welcome_back() }).click()
+    await expect.element(page.getByRole('combobox', { name: m.search_label() })).toBeInTheDocument()
+    await expect.poll(hash).toBe('#/m/copper?seed=1')
+    await expect.poll(stillMarked).toBe('here')
+  })
+
+  test('the title in the header', async () => {
+    await start()
+    await expect.poll(hash).toBe('#/m/copper?seed=1')
+    mark()
+    await page
+      .getByRole('banner')
+      .getByRole('link', { name: startingWith(m.app_title()) })
+      .click()
+    await expect.element(page.getByRole('combobox', { name: m.search_label() })).toBeInTheDocument()
+    await expect.poll(hash).toBe('#/m/copper?seed=1')
+    await expect.poll(stillMarked).toBe('here')
+  })
+})
+
+test('changing quantity pushes a history entry and Back restores the previous quantity', async () => {
+  const app = await start({ hash: '#/r/tfc:anvil/copper_pickaxe_head?seed=1' })
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_pickaxe_head?seed=1')
+  await recipeShown(app, 'tfc:anvil/copper_pickaxe_head')
+  const push = vi.spyOn(history, 'pushState')
+  await page.getByRole('button', { name: m.chain_quantity_more() }).click()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_pickaxe_head?seed=1&n=2')
+  await expect.poll(() => push.mock.calls.length).toBe(1)
+  history.back()
+  await expect
+    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .toHaveTextContent('1')
+  history.forward()
+  await expect
+    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .toHaveTextContent('2')
+})
+
+test('changing via pushes a history entry and Back restores the previous variants', async () => {
+  const dataset = chainBuilder(chainDataset())
+    .item('test:goal', { en: 'Goal', metal: 'wrought_iron' })
+    .recipe('test:goal', { input: 'tfc:metal/bolt/wrought_iron', output: 'test:goal', metal: 'wrought_iron' })
+    .build()
+  await start({ dataset, hash: '#/r/test:goal?seed=1' })
+  const variants = page.getByRole('group', { name: m.chain_variants() })
+  const original = variants.getByRole('button', { name: /from Wrought Iron Ingot/ })
+  await expect.element(original).toHaveAttribute('aria-pressed', 'true')
+  const next = variants.getByRole('button', { pressed: false })
+  const push = vi.spyOn(history, 'pushState')
+  await next.click()
+  await expect.poll(hash).toContain('&via=tfc%3Aanvil%2Fwrought_iron_bolt_from_rod')
+  await expect.poll(() => push.mock.calls.length).toBe(1)
+  history.back()
+  await expect.element(original).toHaveAttribute('aria-pressed', 'true')
+  history.forward()
+  await expect.element(original).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('changing the metal of a family resets quantity and Back restores it', async () => {
+  const app = await start({ hash: '#/r/tfc:anvil/copper_pickaxe_head?seed=1&n=20' })
+  await recipeShown(app, 'tfc:anvil/copper_pickaxe_head')
+  await nav(app)
+    .getByRole('button', { name: /^Bronze/ })
+    .click()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/bronze_pickaxe_head?seed=1')
+  await expect
+    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .toHaveTextContent('1')
+  history.back()
+  await expect
+    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .toHaveTextContent('20')
+})
+
+const ID = 'tfc:anvil/copper_pickaxe_head'
+test('choosing a recipe puts it and the seed in the address', async () => {
+  await renderApp({ seeds: [{ input: '-7347267541319917241' }] })
+  await page.getByRole('button', { name: startingWith('Pickaxe Head') }).click()
+  await expect.poll(() => location.hash).toBe(`#/r/${ID}?seed=-7347267541319917241`)
+})
+
+test('a custom recipe travels with its rules', async () => {
+  await renderApp({
+    seeds: [{ input: '1' }],
+    hash: '#/r/tfc:anvil/test?seed=1&rules=hit_last,draw_last',
+  })
+  await expect.element(page.getByText(m.no_plan())).toBeInTheDocument()
+})
+
+test('pasting a new link into the address bar switches to it', async () => {
+  await renderApp({ seeds: [{ input: '1' }] })
+  await expect.element(page.getByRole('button', { name: startingWith('Pickaxe Head') })).toBeInTheDocument()
+  location.hash = `#/r/${ID}?seed=777`
+  await expect
+    .element(page.getByRole('button', { name: m.chain_target_details({ target: computeTarget(777n, ID) }) }))
+    .toBeVisible()
+})
+
+test('an unknown recipe in a link says so', async () => {
+  const app = await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/nope?seed=1' })
+  await expect.element(app.getByText(/tfc:anvil\/nope/)).toBeInTheDocument()
+})
+
+test('the unknown-recipe notice goes away once another recipe is picked', async () => {
+  // Regression: only a hashchange cleared it, and picking writes the address with pushState
+  const app = await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/nope?seed=1' })
+  await expect.element(app.getByText(/tfc:anvil\/nope/)).toBeInTheDocument()
+  await page.getByRole('button', { name: startingWith('Pickaxe Head') }).click()
+  await expect.element(chainCard()).toBeInTheDocument()
+  await expect.element(app.getByText(/tfc:anvil\/nope/)).not.toBeInTheDocument()
+})
+
+test('a custom recipe without rules is still shareable', async () => {
+  const app = await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/mine?seed=1&rules=' })
+  await app
+    .getByRole('button', { name: m.chain_target_details({ target: computeTarget(1n, 'tfc:anvil/mine') }) })
+    .click()
+  await expect.element(app.getByText('tfc:anvil/mine')).toBeInTheDocument()
+})
+
+test.each([
+  ['#/m/andesite?seed=1', '#/m/wrought_iron?seed=1'],
+  ['#/r/tfc:anvil/wrought_iron_from_bloom?seed=1', '#/r/tfc:anvil/wrought_iron_from_bloom?seed=1'],
+  ['#/r/tfc:welding/wrought_iron_chestplate?seed=1', '#/r/tfc:welding/wrought_iron_chestplate?seed=1'],
+])('an address opens its goal: %s', async (hash, canonical) => {
+  await renderApp({ dataset: chainDataset(), hash })
+  await expect.poll(() => location.hash).toBe(canonical)
+})
+test('quantity and variants are never stored', async () => {
+  await renderApp({
+    seeds: [{ input: '1', name: 'Base' }],
+    dataset: chainDataset(),
+    hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=1&n=20&via=tfc:anvil/wrought_iron_rod,tfc:anvil/nope,tfc:anvil/wrought_iron_plate',
+  })
+  await expect
+    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .toHaveTextContent('20')
+  await reopenApp({ dataset: chainDataset() })
+  await expect
+    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .toHaveTextContent('1')
+  await expect.poll(() => location.hash).not.toContain('via=')
+})
+test('a second custom link fills the custom recipe form with its own id', async () => {
+  // Regression: the form kept the first link's id.
+  await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/first?seed=1&rules=hit_last' })
+  await expect.element(chainCard()).toBeVisible()
+  location.hash = '#/r/tfc:anvil/second?seed=1&rules=hit_last'
+  await page
+    .getByRole('group')
+    .filter({ hasText: m.custom_help() })
+    .getByText(m.custom_title(), { exact: true })
+    .click()
+  await expect.element(page.getByLabelText(m.custom_id_label())).toHaveValue('tfc:anvil/second')
+})
+test('the goal sibling opens another address', async () => {
+  await renderApp({ dataset: chainDataset(), hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=12345' })
+  await page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: false }).click()
+  await expect.poll(() => location.hash).toBe('#/r/tfc:anvil/wrought_iron_bolt_from_ingot?seed=12345')
+})
+test('sibling keeps twenty bolts in one history entry', async () => {
+  await renderApp({
+    dataset: chainDataset(),
+    hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=12345&n=20',
+  })
+  await expect.element(chainCard()).toBeVisible()
+  const entries = countHistoryEntries()
+  await page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: false }).click()
+  await expect.poll(() => location.hash).toBe('#/r/tfc:anvil/wrought_iron_bolt_from_ingot?seed=12345&n=20')
+  await expect
+    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .toHaveTextContent('20')
+  await expect.poll(entries).toBe(1)
+})
+test('sibling navigation stays on Favourites', async () => {
+  await renderApp({
+    dataset: chainDataset(),
+    hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=12345&at=fav',
+  })
+  await page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: false }).click()
+  await expect.poll(() => location.hash).toBe('#/r/tfc:anvil/wrought_iron_bolt_from_ingot?seed=12345&at=fav')
+  await expect.element(currentPage(m.fav_title())).toBeVisible()
+})
