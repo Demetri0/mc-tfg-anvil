@@ -147,6 +147,17 @@ expect.extend({
         `expected ${(out.length ? out : els).map((e) => `${label(e)} [${px(box(e).left)}, ${px(box(e).right)}] × [${px(box(e).top)}, ${px(box(e).bottom)}]`).join(', ')} ${out.length ? '' : 'not '}to lie inside ${label(c)} [${px(o.left)}, ${px(o.right)}] × [${px(o.top)}, ${px(o.bottom)}] with margin ${JSON.stringify(margin)}`,
     }
   },
+  toEndInVisualViewport(received: Target) {
+    const els = requireElements(received, 'toEndInVisualViewport')
+    // the visual viewport shrinks under an on-screen keyboard; the layout viewport and <body> do not
+    const height = window.visualViewport?.height ?? window.innerHeight
+    const bad = els.filter((e) => box(e).bottom > height + 0.5)
+    return {
+      pass: bad.length === 0,
+      message: () =>
+        `expected ${(bad.length ? bad : els).map((e) => `${label(e)} (bottom ${px(box(e).bottom)})`).join(', ')} ${bad.length ? 'not ' : ''}to end below the visual viewport (height ${px(height)})`,
+    }
+  },
   toOverlap(received: Target, other: Target) {
     const els = requireElements(received, 'toOverlap')
     const b = requireElements(other, 'toOverlap', 'other')[0]!
@@ -189,6 +200,7 @@ declare module 'vitest' {
       container: Target,
       margin?: { left?: number; right?: number; top?: number; bottom?: number },
     ): R
+    toEndInVisualViewport(): R
     toOverlap(other: Target): R
     toStartBelow(other: Target, maxGap?: number): R
   }

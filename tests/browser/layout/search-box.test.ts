@@ -1,8 +1,8 @@
 import SearchBox from '../../../src/lib/components/SearchBox.svelte'
 import { page } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
-import { dataset } from '../../fixtures/dataset-builder'
-import { chainDataset, pickerDataset } from '../../fixtures/datasets'
+import { dataset, manyRecipes } from '../../fixtures/dataset-builder'
+import { chainDataset, minimalDataset, pickerDataset } from '../../fixtures/datasets'
 import { renderWith } from '../support/render'
 import { pageRoot, touchTargets } from '../support/queries'
 
@@ -50,8 +50,10 @@ test.each(['en', 'ru'] as const)(
 
 test('the panel ends inside the visible viewport, above an on-screen keyboard', async () => {
   await page.viewport(360, 380)
-  await renderWith(SearchBox, { dataset: pickerDataset(), locale: 'en', onselect: vi.fn() })
-  await page.getByRole('combobox', { name: m.search_label() }).fill('copp')
+  // 65 rows are far taller than the 380 px left above the keyboard, so only the panel's own limit keeps it inside
+  const many = manyRecipes(dataset(minimalDataset()), 'batch', 65).build()
+  await renderWith(SearchBox, { dataset: many, locale: 'en', onselect: vi.fn() })
+  await page.getByRole('combobox', { name: m.search_label() }).fill('batch')
   await expect.element(page.getByRole('listbox')).toBeVisible()
-  await expect.element(page.getByRole('listbox')).toLieInside(pageRoot())
+  await expect.element(page.getByRole('listbox')).toEndInVisualViewport()
 })

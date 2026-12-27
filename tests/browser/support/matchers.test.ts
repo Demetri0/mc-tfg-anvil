@@ -31,6 +31,12 @@ test('toOverlap and toStartBelow compare two boxes', async () => {
   await expect.element(c).not.toStartBelow(a, 7)
 })
 
+test('toEndInVisualViewport compares the bottom edge with the visual viewport height', async () => {
+  const h = window.visualViewport!.height
+  await expect.element(box(`top:${h - 30}px;left:0;width:10px;height:20px`)).toEndInVisualViewport()
+  await expect.element(box(`top:${h - 10}px;left:0;width:10px;height:20px`)).not.toEndInVisualViewport()
+})
+
 test('toLieInside keeps a margin', async () => {
   const outer = box('top:0;left:0;width:100px;height:100px')
   await expect.element(box('top:10px;left:10px;width:80px;height:20px')).toLieInside(outer, { right: 8 })
