@@ -35,9 +35,54 @@ test('toLieInside keeps a margin', async () => {
   await expect.element(box('top:10px;left:10px;width:85px;height:20px')).not.toLieInside(outer, { right: 8 })
 })
 
-test('a matcher on a locator that matches nothing fails', async () => {
-  await expect.poll(() => page.getByRole('button', { name: 'nothing has this name' })).not.toBeTouchSized()
+// Regression: an absent element passed a negated layout assertion.
+test.each([
+  [
+    'toBeTouchSized',
+    (x: unknown) => expect(x).toBeTouchSized(),
+    (x: unknown) => expect(x).not.toBeTouchSized(),
+  ],
+  [
+    'toBeWiderThan',
+    (x: unknown) => expect(x).toBeWiderThan(10),
+    (x: unknown) => expect(x).not.toBeWiderThan(10),
+  ],
+  [
+    'toHaveNoHorizontalOverflow',
+    (x: unknown) => expect(x).toHaveNoHorizontalOverflow(),
+    (x: unknown) => expect(x).not.toHaveNoHorizontalOverflow(),
+  ],
+  ['toLieInside', (x: unknown) => expect(x).toLieInside([]), (x: unknown) => expect(x).not.toLieInside([])],
+  ['toOverlap', (x: unknown) => expect(x).toOverlap([]), (x: unknown) => expect(x).not.toOverlap([])],
+  [
+    'toStartBelow',
+    (x: unknown) => expect(x).toStartBelow([]),
+    (x: unknown) => expect(x).not.toStartBelow([]),
+  ],
+] as const)('%s rejects an empty received target in both forms', (matcher, positive, negative) => {
+  const missing = page.getByRole('button', { name: 'nothing has this name' })
+  for (const target of [missing, []]) {
+    expect(() => negative(target), matcher).toThrow(`${matcher}: received locator matched no element`)
+    expect(() => positive(target), matcher).toThrow(`${matcher}: received locator matched no element`)
+  }
 })
+
+// Regression: an absent comparison element passed a negated layout assertion.
+test.each(['toLieInside', 'toOverlap', 'toStartBelow'] as const)(
+  '%s rejects an empty comparison target in both forms',
+  (matcher) => {
+    const el = box('width:50px;height:50px').element()
+    const missing = page.getByRole('button', { name: 'nothing has this name' })
+    for (const other of [missing, []]) {
+      expect(() => expect(el).not[matcher](other), matcher).toThrow(
+        `${matcher}: other locator matched no element`,
+      )
+      expect(() => expect(el)[matcher](other), matcher).toThrow(
+        `${matcher}: other locator matched no element`,
+      )
+    }
+  },
+)
 
 test('toBeWiderThan passes above the width and fails at it', async () => {
   const el = box('width:151px;height:10px')

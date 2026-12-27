@@ -10,17 +10,16 @@ const label = (e: Element) =>
 const box = (e: Element) => e.getBoundingClientRect()
 const px = (n: number) => Math.round(n * 10) / 10
 
-function none(received: unknown) {
-  return {
-    pass: false,
-    message: () => `expected ${String(received)} to match at least one element, it matches none`,
-  }
+function requireElements(target: Target, matcher: string, argument = 'received'): Element[] {
+  const elements = all(target)
+  if (!elements.length)
+    throw new Error(`${matcher}: ${argument} locator matched no element (${String(target)})`)
+  return elements
 }
 
 expect.extend({
   toBeTouchSized(received: Target) {
-    const els = all(received)
-    if (!els.length) return none(received)
+    const els = requireElements(received, 'toBeTouchSized')
     const small = els.filter((e) => box(e).width < 44 || box(e).height < 44)
     return {
       pass: small.length === 0,
@@ -31,8 +30,7 @@ expect.extend({
     }
   },
   toBeWiderThan(received: Target, minWidth: number) {
-    const els = all(received)
-    if (!els.length) return none(received)
+    const els = requireElements(received, 'toBeWiderThan')
     const narrow = els.filter((e) => box(e).width <= minWidth)
     return {
       pass: narrow.length === 0,
@@ -43,8 +41,7 @@ expect.extend({
     }
   },
   toHaveNoHorizontalOverflow(received: Target) {
-    const els = all(received)
-    if (!els.length) return none(received)
+    const els = requireElements(received, 'toHaveNoHorizontalOverflow')
     const wide = els.filter((e) => e.scrollWidth > e.clientWidth)
     return {
       pass: wide.length === 0,
@@ -59,9 +56,8 @@ expect.extend({
     container: Target,
     margin: { left?: number; right?: number; top?: number; bottom?: number } = {},
   ) {
-    const els = all(received)
-    const [c] = all(container)
-    if (!els.length || !c) return none(received)
+    const els = requireElements(received, 'toLieInside')
+    const c = requireElements(container, 'toLieInside', 'other')[0]!
     const o = box(c)
     const out = els.filter((e) => {
       const r = box(e)
@@ -79,9 +75,8 @@ expect.extend({
     }
   },
   toOverlap(received: Target, other: Target) {
-    const els = all(received)
-    const [b] = all(other)
-    if (!els.length || !b) return none(received)
+    const els = requireElements(received, 'toOverlap')
+    const b = requireElements(other, 'toOverlap', 'other')[0]!
     const q = box(b)
     const hit = els.filter((e) => {
       const r = box(e)
@@ -94,9 +89,8 @@ expect.extend({
     }
   },
   toStartBelow(received: Target, other: Target, maxGap = 1) {
-    const els = all(received)
-    const [b] = all(other)
-    if (!els.length || !b) return none(received)
+    const els = requireElements(received, 'toStartBelow')
+    const b = requireElements(other, 'toStartBelow', 'other')[0]!
     const bottom = box(b).bottom
     const bad = els.filter((e) => box(e).top < bottom - 0.5 || box(e).top > bottom + maxGap)
     return {

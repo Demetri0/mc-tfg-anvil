@@ -21,23 +21,76 @@ const testidRule = {
   message: 'Find it by role, label or text (tests/README.md A3); this test id is not on the allowlist.',
 }
 const timeout = 'No raised timeouts: make the test faster (tests/README.md A12).'
-const noRaisedTimeouts = [
-  { selector: 'CallExpression[callee.name=/^(test|it)$/][arguments.length=3]', message: timeout },
-  { selector: "CallExpression[callee.callee.property.name='each'][arguments.length=3]", message: timeout },
-  {
-    selector:
-      "CallExpression[callee.name=/^(test|it|describe)$/] > ObjectExpression > Property[key.name='timeout']",
-    message: timeout,
+/** Follow only the callee chain: callbacks and table data cannot name the called API. */
+function apiPath(node) {
+  if (node.type === 'Identifier') return [node.name]
+  if (node.type === 'CallExpression') return apiPath(node.callee)
+  if (node.type === 'TaggedTemplateExpression') return apiPath(node.tag)
+  if (node.type === 'MemberExpression') {
+    const name = node.computed ? node.property.value : node.property.name
+    return [...apiPath(node.object), name]
+  }
+  return []
+}
+const timeoutPlugin = {
+  rules: {
+    'no-raised-timeouts': {
+      meta: { type: 'problem', schema: [], messages: { timeout } },
+      create(context) {
+        return {
+          CallExpression(node) {
+            const path = apiPath(node.callee)
+            const root = path[0]
+            const method = path.at(-1)
+            const suite = /^(test|it|describe)$/.test(root)
+            const hook = /^(beforeEach|afterEach|beforeAll|afterAll)$/.test(root)
+            const waiting =
+              (root === 'vi' && /^(waitFor|waitUntil)$/.test(method)) ||
+              (root === 'expect' && /^(poll|element)$/.test(method))
+            // The inner each(table) call supplies data, not a test or suite timeout.
+            if (suite && method === 'each' && node.callee.type === 'MemberExpression') return
+            if (
+              (suite && node.arguments.length >= 3) ||
+              (hook && node.arguments.length >= 2) ||
+              (root === 'vi' && method === 'setConfig')
+            ) {
+              context.report({ node, messageId: 'timeout' })
+              return
+            }
+            if (!suite && !hook && !waiting) return
+            for (const arg of node.arguments) {
+              if (arg.type !== 'ObjectExpression') continue
+              for (const property of arg.properties) {
+                if (
+                  property.type === 'Property' &&
+                  (property.key.name === 'timeout' || property.key.value === 'timeout')
+                )
+                  context.report({ node: property, messageId: 'timeout' })
+              }
+            }
+          },
+        }
+      },
+    },
   },
-  {
-    selector:
-      "CallExpression[callee.object.name='expect'][callee.property.name=/^(poll|element)$/] > ObjectExpression > Property[key.name='timeout']",
-    message: timeout,
-  },
-  { selector: "CallExpression[callee.object.name='vi'][callee.property.name='setConfig']", message: timeout },
-]
+}
+const sleepBan = {
+  name: 'setTimeout',
+  message: 'No sleeps: wait with expect.element or expect.poll (tests/README.md A5).',
+}
+const styleBan = {
+  name: 'getComputedStyle',
+  message: 'Looks belong to the visual suite (tests/README.md A11).',
+}
+const qualifiedBans = (includeStyle) =>
+  ['window', 'globalThis'].flatMap((object) =>
+    (includeStyle ? [sleepBan, styleBan] : [sleepBan]).map(({ name, message }) => ({
+      object,
+      property: name,
+      message,
+    })),
+  )
 const browserSyntax = [
-  ...noRaisedTimeouts,
   {
     selector:
       "CallExpression[callee.object.name='vi'][callee.property.name='stubGlobal'][arguments.0.value='fetch']",
@@ -74,7 +127,8 @@ const uiSyntax = [
     message: 'Geometry only through the layout matchers (tests/README.md A7, A10).',
   },
   {
-    selector: "MemberExpression[object.name='localStorage']",
+    selector:
+      "MemberExpression[object.name='localStorage'], MemberExpression[object.name=/^(window|globalThis)$/][property.name='localStorage']",
     message: 'Prove persistence with reopenApp(), arrange with Setup.stored (tests/README.md A4, A5).',
   },
   {
@@ -88,6 +142,7 @@ const uiSyntax = [
   },
 ]
 const vitestRules = {
+  'test-policy/no-raised-timeouts': 'error',
   ...vitest.configs.recommended.rules,
   'vitest/valid-expect': ['error', { maxArgs: 2 }],
   'vitest/no-focused-tests': 'error',
@@ -110,29 +165,29 @@ export default [
   {
     files: ['tests/unit/**/*.test.ts', 'tests/browser/**/*.test.ts'],
     ignores: LEGACY,
-    plugins: { vitest },
-    rules: { ...vitestRules, 'no-restricted-syntax': ['error', ...noRaisedTimeouts] },
+    plugins: { vitest, 'test-policy': timeoutPlugin },
+    rules: vitestRules,
   },
   {
     files: ['tests/browser/**/*.test.ts'],
     ignores: LEGACY,
     rules: {
       'no-restricted-syntax': ['error', ...browserSyntax],
-      'no-restricted-globals': [
-        'error',
-        {
-          name: 'setTimeout',
-          message: 'No sleeps: wait with expect.element or expect.poll (tests/README.md A5).',
-        },
-        { name: 'getComputedStyle', message: 'Looks belong to the visual suite (tests/README.md A11).' },
-      ],
+      'no-restricted-globals': ['error', sleepBan, styleBan],
+      'no-restricted-properties': ['error', ...qualifiedBans(true)],
     },
   },
   {
     files: ['tests/browser/{components,flows,layout}/**/*.test.ts'],
     rules: { 'no-restricted-syntax': ['error', ...uiSyntax] },
   },
-  { files: ['tests/browser/style/**/*.test.ts'], rules: { 'no-restricted-globals': 'off' } },
+  {
+    files: ['tests/browser/style/**/*.test.ts'],
+    rules: {
+      'no-restricted-globals': ['error', sleepBan],
+      'no-restricted-properties': ['error', ...qualifiedBans(false)],
+    },
+  },
   {
     ...playwright.configs['flat/recommended'],
     files: ['e2e/**/*.spec.ts'],

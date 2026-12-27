@@ -27,7 +27,7 @@ test('names lists accessible names in document order', async () => {
   const metals = page.getByRole('navigation', { name: m.nav_metals() }).getByRole('button')
   await expect
     .poll(() => names(metals))
-    .toEqual(expect.arrayContaining([nameStarting('Copper'), nameStarting('Bronze')]))
+    .toEqual([`${m.fav_title()} 0`, nameStarting('Copper'), nameStarting('Bronze'), `${m.group_other()} 1`])
 })
 
 test('startingWith matches a whole first word, not a prefix of it', () => {

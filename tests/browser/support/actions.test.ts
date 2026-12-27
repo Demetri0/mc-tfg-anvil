@@ -51,3 +51,22 @@ test('tabCycle gives up after max presses', async () => {
   scope.element().querySelector('button')!.focus()
   await expect(tabCycle(scope, { max: 1 })).rejects.toThrow('did not return')
 })
+
+// Regression: returning to an outside start was checked as leaving the scope.
+test('tabCycle accepts the return to the start before checking the scope', async () => {
+  const scope = ring('<button>inside</button>')
+  const start = document.createElement('button')
+  start.textContent = 'start'
+  document.body.append(start)
+  made.push(start)
+  const outside = page.getByRole('button', { name: 'start' })
+  await outside.click()
+  const trap = (e: KeyboardEvent) => {
+    if (e.key !== 'Tab') return
+    e.preventDefault()
+    outside.element().focus()
+  }
+  document.addEventListener('keydown', trap)
+  onTestFinished(() => document.removeEventListener('keydown', trap))
+  expect(await tabCycle(scope)).toEqual([outside.element()])
+})

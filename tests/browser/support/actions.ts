@@ -2,14 +2,14 @@
 import { userEvent, type Locator } from 'vitest/browser'
 import { computeAccessibleName } from 'dom-accessibility-api'
 
-const describe = (e: Element | null) =>
+const nameOf = (e: Element | null) =>
   e
     ? `${e.tagName.toLowerCase()}${computeAccessibleName(e) ? ` "${computeAccessibleName(e)}"` : ''}`
     : 'nothing'
 
 /**
  * Presses Tab (Shift+Tab with `back`) until focus returns to where it started, and returns every element focused on
- * the way, the start last. Focus inside a closed shadow root shows as its host. Throws at the first press that
+ * the way, the start last. The start must be inside `scope`. Focus inside a closed shadow root shows as its host. Throws at the first press that
  * leaves `scope`, lands nowhere, repeats an element before returning, or after `max` presses.
  */
 export async function tabCycle(
@@ -26,17 +26,17 @@ export async function tabCycle(
     const now = document.activeElement
     if (!now || now === document.body || !now.isConnected)
       throw new Error(`tabCycle: press ${i} focused nothing`)
-    if (!root.contains(now)) throw new Error(`tabCycle: press ${i} left the scope for ${describe(now)}`)
     if (now === start) return [...seen, now]
+    if (!root.contains(now)) throw new Error(`tabCycle: press ${i} left the scope for ${nameOf(now)}`)
     if (seen.includes(now))
-      throw new Error(`tabCycle: press ${i} came back to ${describe(now)} before the start`)
+      throw new Error(`tabCycle: press ${i} came back to ${nameOf(now)} before the start`)
     seen.push(now)
   }
-  throw new Error(`tabCycle: focus did not return to ${describe(start)} in ${max} presses`)
+  throw new Error(`tabCycle: focus did not return to ${nameOf(start)} in ${max} presses`)
 }
 
-/** Scrolls to the end of the page, so the chain card goes under the sticky search bar. */
-export async function scrollToEnd(): Promise<void> {
+/** Scrolls to the end of the page, callers must poll for the resulting sticky state. */
+export function scrollToEnd(): void {
   window.scrollTo(0, document.documentElement.scrollHeight)
 }
 
