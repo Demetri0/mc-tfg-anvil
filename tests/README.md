@@ -3,6 +3,9 @@
 The rules a machine can check are in `eslint.tests.js`; the judgment calls are here and in
 `.claude/skills/writing-tests/`.
 
+**An AI agent reads `.claude/skills/writing-tests/SKILL.md` before writing or changing a test, deadline or not.** It
+says which level a case belongs to and what the reply must show (the failing run, the full `npm run verify`).
+
 ## A1. Which level
 
 | Level              | Folder                                                                                                      | Runs in                                                    | Put here                                                                                                                                                                                                                                              | Never here                                                             |
@@ -243,7 +246,7 @@ node a support test added to `<body>` itself (removed in a `finally` or a file-l
 report the node as left behind; checked on the planning clone).
 
 A flaky test is a bug in the test: it is fixed in the same change that sees it, never retried (`retries: 0` in
-every config) or skipped. To find one, run the file with `--repeat=20` (Vitest) or `--repeat-each=20` (Playwright);
+every config) or skipped. To find one, run the file with `--repeats=20` (Vitest) or `--repeat-each=20` (Playwright);
 every new e2e test is run that way once before its commit. Task 18 runs the browser suite once with
 `--sequence.shuffle` to find order dependence.
 

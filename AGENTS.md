@@ -99,7 +99,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 7. **Never reset users' stored state.** Change `StoredState` only with a new `version` and a `migrate()` step plus a test.
 8. **Code, comments and docs in English.** Russian lives only in `messages/ru.json`, dataset names and name overrides (`tools/datagen/overrides/names.ru.json`, form nouns included as `kind:<form>`) and search synonyms (`tools/datagen/overrides/synonyms.json`). The one exception is the Russian adjective endings the search strips (`src/lib/core/search.ts`): they are matching rules, not text.
 9. **Mobile first.** No horizontal overflow at 360 px, touch targets at least 44×44 px, nothing only on hover. The GitHub star button keeps its original size (owner's decision).
-10. **Tests follow tests/README.md.** ESLint enforces part of it (eslint.tests.js).
+10. **Tests follow tests/README.md.** Load the `writing-tests` skill before adding, changing or fixing a test. ESLint enforces part of it (eslint.tests.js).
 
 ## How to
 
