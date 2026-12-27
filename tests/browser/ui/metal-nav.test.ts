@@ -1,27 +1,14 @@
 import MetalNav from '../../../src/lib/components/MetalNav.svelte'
 import { page } from 'vitest/browser'
 import { renderApp, renderWith } from '../support/render'
-import type { Dataset } from '../../../src/lib/data/schema'
-import { minimalDataset } from '../../fixtures/datasets'
+import { twoMetalsDataset, mainMetalsDataset } from '../../fixtures/datasets'
 import { metalsMain } from '../../../src/lib/prefs'
 
 const METALS_MAIN_KEY = metalsMain.key
 
-function navDataset(): Dataset {
-  const d = minimalDataset()
-  d.metals.push({ key: 'bronze', name: { en: 'Bronze', ru: 'бронза' }, tier: 2 })
-  d.families.push({ key: 'helmet', name: { en: 'Helmet' }, group: 'armor' })
-  const base = d.recipes[0]!
-  d.recipes.push(
-    { ...base, id: 'tfc:anvil/bronze_pickaxe_head', metal: 'bronze', tier: 2 },
-    { ...base, id: 'tfc:anvil/bronze_helmet', family: 'helmet', metal: 'bronze', group: 'armor' },
-  )
-  return d
-}
-
 async function renderNav(locale: 'en' | 'ru' = 'en') {
   const onpick = vi.fn()
-  const tl = await renderWith(MetalNav, { dataset: navDataset(), locale, onpick })
+  const tl = await renderWith(MetalNav, { dataset: twoMetalsDataset(), locale, onpick })
   const { appState } = tl.stores
   return { ...tl, screen: tl, appState, onpick }
 }
@@ -83,7 +70,7 @@ test('on a phone the metals open in a drawer that closes once something is picke
 test('choosing another metal keeps the open item and shows it in that metal', async () => {
   const app = await renderApp({
     seeds: [{ input: '1' }],
-    dataset: navDataset(),
+    dataset: twoMetalsDataset(),
   })
   const nav = app.getByRole('navigation', { name: 'Metals' })
   await nav.getByRole('button', { name: /^Bronze/ }).click()
@@ -103,7 +90,7 @@ test('choosing another metal keeps the open item and shows it in that metal', as
 test('a metal without the open item says so, keeps the choice, and shows it again on a metal that has it', async () => {
   const app = await renderApp({
     seeds: [{ input: '1' }],
-    dataset: navDataset(),
+    dataset: twoMetalsDataset(),
   })
   const nav = app.getByRole('navigation', { name: 'Metals' })
   await nav.getByRole('button', { name: /^Bronze/ }).click()
@@ -127,7 +114,7 @@ test('a metal without the open item says so, keeps the choice, and shows it agai
 
 test('a recipe without a family stays on its own page: another metal or Other says where it is made', async () => {
   // Regression: the red steel bucket and the paper (no family) stayed open on every metal page
-  const d = navDataset()
+  const d = twoMetalsDataset()
   d.recipes.push({
     ...d.recipes[1]!,
     id: 'tfc:anvil/bronze_bucket',
@@ -213,20 +200,11 @@ test.each(['light', 'dark'])(
   },
 )
 
-/** copper and tin are main metals, bronze is not */
-function mainDataset(): Dataset {
-  const d = navDataset()
-  d.metals = d.metals.map((x) => (x.key === 'bronze' ? x : { ...x, main: true as const }))
-  d.metals.push({ key: 'tin', name: { en: 'Tin' }, tier: 2, main: true })
-  d.recipes.push({ ...d.recipes[0]!, id: 'tfc:anvil/tin_pickaxe_head', metal: 'tin', tier: 2 })
-  return d
-}
-
 const listed = (root: HTMLElement) =>
   [...root.querySelectorAll('[data-metal]')].map((x) => (x as HTMLElement).dataset.metal)
 
 test('the menu shows the main metals by default, with Main pressed', async () => {
-  const screen = await renderWith(MetalNav, { dataset: mainDataset(), locale: 'en' })
+  const screen = await renderWith(MetalNav, { dataset: mainMetalsDataset(), locale: 'en' })
   const group = screen.getByRole('group', { name: 'Metals shown' })
   await expect.element(group.getByRole('button', { name: 'Main' })).toHaveAttribute('aria-pressed', 'true')
   await expect.element(group.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false')
@@ -240,13 +218,17 @@ test('the menu shows the main metals by default, with Main pressed', async () =>
 })
 
 test('All lists every metal and is remembered for the next menu', async () => {
-  const screen = await renderWith(MetalNav, { dataset: mainDataset(), locale: 'en' })
+  const screen = await renderWith(MetalNav, { dataset: mainMetalsDataset(), locale: 'en' })
   await screen.getByRole('button', { name: 'All' }).click()
   expect(listed(screen.container)).toEqual(['copper', 'bronze', 'tin'])
   expect(localStorage.getItem(METALS_MAIN_KEY)).toBe('false')
   screen.unmount()
 
-  const again = await renderWith(MetalNav, { dataset: mainDataset(), locale: 'en' }, { keepStorage: true })
+  const again = await renderWith(
+    MetalNav,
+    { dataset: mainMetalsDataset(), locale: 'en' },
+    { keepStorage: true },
+  )
   await expect.element(again.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true')
   expect(listed(again.container)).toEqual(['copper', 'bronze', 'tin'])
   await again.getByRole('button', { name: 'Main' }).click()
@@ -255,7 +237,7 @@ test('All lists every metal and is remembered for the next menu', async () => {
 })
 
 test('Main keeps the open metal listed even when it is not a main one', async () => {
-  const screen = await renderWith(MetalNav, { dataset: mainDataset(), locale: 'en' })
+  const screen = await renderWith(MetalNav, { dataset: mainMetalsDataset(), locale: 'en' })
   screen.stores.appState.setUi({ metal: 'bronze', group: 'tool' })
   await expect.poll(() => listed(screen.container)).toEqual(['copper', 'bronze', 'tin'])
   await expect
@@ -270,7 +252,7 @@ test('a dataset without main metals shows no switch', async () => {
 
 test('the switch buttons are touch-sized and fit the phone drawer', async () => {
   await page.viewport(360, 740)
-  const screen = await renderWith(MetalNav, { dataset: mainDataset(), locale: 'ru' }, { locale: 'ru' })
+  const screen = await renderWith(MetalNav, { dataset: mainMetalsDataset(), locale: 'ru' }, { locale: 'ru' })
   for (const name of ['Основные', 'Все']) {
     const box = screen.getByRole('button', { name }).element().getBoundingClientRect()
     expect(box.height).toBeGreaterThanOrEqual(44)

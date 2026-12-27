@@ -1,39 +1,11 @@
 /** The address is the screen's state: every change is a history entry, and Back / Forward walk through them. */
 import { page } from 'vitest/browser'
-import type { Dataset } from '../../../src/lib/data/schema'
-import { chainDataset, minimalDataset } from '../../fixtures/datasets'
+import { chainDataset, twoMetalsWithIngotDataset } from '../../fixtures/datasets'
 import { renderApp, type Setup } from '../support/render'
 
 // A floor entry: if the app ever stops adding history entries, Back lands here (a plain failure) instead of
 // leaving the test page and taking the whole run down.
 beforeEach(() => history.pushState(null, '', location.href))
-
-/** copper and bronze pickaxe heads, a bronze-only helmet, and a recipe that makes the copper ingot */
-function dataset(): Dataset {
-  const d = minimalDataset()
-  d.metals.push({ key: 'bronze', name: { en: 'Bronze' }, tier: 2 })
-  d.families.push({ key: 'helmet', name: { en: 'Helmet' }, group: 'armor' })
-  const base = d.recipes[0]!
-  d.recipes.push(
-    { ...base, id: 'tfc:anvil/bronze_pickaxe_head', metal: 'bronze', tier: 2 },
-    { ...base, id: 'tfc:anvil/bronze_helmet', family: 'helmet', metal: 'bronze', group: 'armor' },
-    {
-      id: 'tfc:anvil/copper_ingot',
-      rules: ['hit_last'],
-      tier: 1,
-      input: { item: 'tfc:metal/double_ingot/copper', name: { en: 'Copper Double Ingot' } },
-      output: { item: 'tfc:metal/ingot/copper', name: { en: 'Copper Ingot' }, count: 2 },
-      metal: 'copper',
-      group: 'other',
-    },
-  )
-  d.items['tfc:metal/double_ingot/copper'] = {
-    name: { en: 'Copper Double Ingot' },
-    metal: 'copper',
-    form: 'double_ingot',
-  }
-  return d
-}
 
 const start = (more: Setup = {}) =>
   renderApp({
@@ -41,7 +13,7 @@ const start = (more: Setup = {}) =>
       { input: '1', name: 'A' },
       { input: '2', name: 'B' },
     ],
-    dataset: dataset(),
+    dataset: twoMetalsWithIngotDataset(),
     ...more,
   })
 
@@ -179,7 +151,7 @@ describe('no step that Back would bounce off', () => {
   const stillMarked = () => (history.state as { mark?: string } | null)?.mark
 
   test('starting from the welcome screen', async () => {
-    const app = await renderApp({ dataset: dataset() })
+    const app = await renderApp({ dataset: twoMetalsWithIngotDataset() })
     mark()
     await app.getByLabelText('World seed').fill('1')
     await app.getByRole('button', { name: 'Start forging' }).click()

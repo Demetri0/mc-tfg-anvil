@@ -1,216 +1,277 @@
-import type { Dataset } from '../../src/lib/data/schema'
+import { dataset } from './dataset-builder'
 
-/** The smallest valid dataset: one metal, one family, one family recipe and one standalone recipe. */
-export function minimalDataset(): Dataset {
-  return {
-    schema: 2,
-    packVersion: '0.13.19',
-    generatedAt: '2026-12-02T00:00:00Z',
-    icons: { atlas: 'icons.png', cell: 32, cols: 4, rows: 2 },
-    steps: { hit_light: { icon: 0 } },
-    anvils: {
-      '1': { item: 'tfc:metal/anvil/copper', name: { en: 'Copper Anvil', ru: 'Медная наковальня' }, icon: 3 },
-    },
-    metals: [{ key: 'copper', name: { en: 'Copper', ru: 'медь' }, tier: 1, icon: 1 }],
-    families: [{ key: 'pickaxe_head', name: { en: 'Pickaxe Head', ru: 'оголовье кирки' }, group: 'tool' }],
-    recipes: [
-      {
-        id: 'tfc:anvil/copper_pickaxe_head',
-        rules: ['punch_last', 'bend_not_last', 'draw_not_last'],
-        tier: 1,
-        input: { item: 'tfc:metal/ingot/copper', name: { en: 'Copper Ingot', ru: 'Медный слиток' } },
-        output: {
-          item: 'tfc:metal/pickaxe_head/copper',
-          name: { en: 'Copper Pickaxe Head' },
-          count: 1,
-          icon: 2,
-        },
-        family: 'pickaxe_head',
-        metal: 'copper',
-        group: 'tool',
-      },
-      {
-        id: 'afc:anvil/tree_tap',
-        rules: ['hit_last', 'upset_second_last', 'upset_third_last'],
-        tier: 1,
-        input: { item: 'minecraft:copper_ingot', name: { en: 'Copper Ingot' } },
-        output: { item: 'afc:tree_tap', name: { en: 'Tree Tap' }, count: 1 },
-        group: 'other',
-      },
-    ],
-    welds: [],
-    items: {
-      'tfc:metal/ingot/copper': { name: { en: 'Copper Ingot' }, metal: 'copper', form: 'ingot' },
-      'minecraft:copper_ingot': { name: { en: 'Copper Ingot' }, metal: 'copper', form: 'ingot' },
-      'tfc:metal/pickaxe_head/copper': { name: { en: 'Copper Pickaxe Head' } },
-      'afc:tree_tap': { name: { en: 'Tree Tap' } },
-    },
-  }
+export function minimalDataset() {
+  return dataset()
+    .metal('copper', { en: 'Copper', ru: 'медь', tier: 1, icon: 1 })
+    .family('pickaxe_head', { en: 'Pickaxe Head', ru: 'оголовье кирки', group: 'tool' })
+    .item('tfc:metal/ingot/copper', { en: 'Copper Ingot', metal: 'copper', form: 'ingot' })
+    .item('minecraft:copper_ingot', { en: 'Copper Ingot', metal: 'copper', form: 'ingot' })
+    .item('tfc:metal/pickaxe_head/copper', { en: 'Copper Pickaxe Head' })
+    .item('afc:tree_tap', { en: 'Tree Tap' })
+    .anvil('1', { en: 'Copper Anvil', ru: 'Медная наковальня', item: 'tfc:metal/anvil/copper', icon: 3 })
+    .recipe('tfc:anvil/copper_pickaxe_head', {
+      rules: ['punch_last', 'bend_not_last', 'draw_not_last'],
+      tier: 1,
+      family: 'pickaxe_head',
+      metal: 'copper',
+      group: 'tool',
+      input: 'tfc:metal/ingot/copper',
+      output: 'tfc:metal/pickaxe_head/copper',
+      count: 1,
+      inputName: { en: 'Copper Ingot', ru: 'Медный слиток' },
+      outputIcon: 2,
+    })
+    .recipe('afc:anvil/tree_tap', {
+      rules: ['hit_last', 'upset_second_last', 'upset_third_last'],
+      tier: 1,
+      group: 'other',
+      input: 'minecraft:copper_ingot',
+      output: 'afc:tree_tap',
+      count: 1,
+    })
+    .build()
 }
 
-/** The minimal dataset plus the bloom chain: raw bloom → refined bloom → wrought iron ingot → rod (×2). */
-function bloomDataset(): Dataset {
-  const d = minimalDataset()
-  d.metals.push({ key: 'wrought_iron', name: { en: 'Wrought Iron' }, tier: 2 })
-  const hits = ['hit_last', 'hit_second_last', 'hit_third_last']
-  const item = (id: string, en: string, ru?: string) => ({ item: id, name: ru ? { en, ru } : { en } })
-  d.recipes.push(
-    {
-      id: 'tfc:anvil/refined_iron_bloom',
-      rules: hits,
+export function chainDataset() {
+  return dataset()
+    .metal('wrought_iron', { en: 'Wrought Iron', ru: 'Кованое железо', tier: 2 })
+    .family('double_ingot', { en: 'double_ingot', ru: 'Двойной слиток', group: 'part' })
+    .family('double_plate', { en: 'double_plate', ru: 'Двойной лист', group: 'part' })
+    .family('chestplate', { en: 'chestplate', ru: 'Нагрудник', group: 'armor' })
+    .item('tfc:raw_iron_bloom', { en: 'Raw Iron Bloom', ru: 'Сырая железная крица' })
+    .item('tfc:refined_iron_bloom', { en: 'Refined Iron Bloom', ru: 'Очищенная железная крица' })
+    .item('gtceu:wrought_iron_ingot', {
+      en: 'Wrought Iron Ingot',
+      ru: 'Слиток кованого железа',
+      metal: 'wrought_iron',
+      form: 'ingot',
+    })
+    .item('gtceu:wrought_iron_rod', { en: 'Wrought Iron Rod', ru: 'Стержень из кованого железа' })
+    .item('tfc:metal/double_ingot/wrought_iron', {
+      en: 'Wrought Iron double ingot',
+      ru: 'Двойной слиток из кованого железа',
+      metal: 'wrought_iron',
+      form: 'double_ingot',
+    })
+    .item('tfc:metal/sheet/wrought_iron', {
+      en: 'Wrought Iron sheet',
+      ru: 'Лист кованого железа',
+      metal: 'wrought_iron',
+      form: 'sheet',
+    })
+    .item('tfc:metal/double_sheet/wrought_iron', {
+      en: 'Wrought Iron double sheet',
+      ru: 'Двойной лист кованого железа',
+      metal: 'wrought_iron',
+      form: 'double_sheet',
+    })
+    .item('tfc:metal/unfinished_chestplate/wrought_iron', {
+      en: 'Wrought Iron unfinished chestplate',
+      ru: 'Незаконченный кованый нагрудник',
+      metal: 'wrought_iron',
+      form: 'unfinished_chestplate',
+    })
+    .item('tfc:metal/shield/wrought_iron', {
+      en: 'Wrought Iron shield',
+      ru: 'Щит из кованого железа',
+      metal: 'wrought_iron',
+      form: 'shield',
+    })
+    .item('tfc:metal/chestplate/wrought_iron', {
+      en: 'Wrought Iron chestplate',
+      ru: 'Кованый нагрудник',
+      metal: 'wrought_iron',
+      form: 'chestplate',
+    })
+    .item('tfc:metal/bolt/wrought_iron', {
+      en: 'Wrought Iron bolt',
+      ru: 'Болт из кованого железа',
+      metal: 'wrought_iron',
+      form: 'bolt',
+    })
+    .anvil('2', {
+      en: 'Wrought Iron Anvil',
+      ru: 'Наковальня из кованого железа',
+      item: 'tfc:metal/anvil/wrought_iron',
+    })
+    .recipe('tfc:anvil/refined_iron_bloom', {
+      rules: ['hit_last', 'hit_second_last', 'hit_third_last'],
       tier: 2,
-      input: item('tfc:raw_iron_bloom', 'Raw Iron Bloom', 'Сырая крица'),
-      output: { ...item('tfc:refined_iron_bloom', 'Refined Iron Bloom', 'Очищенная крица'), count: 1 },
       group: 'other',
-    },
-    {
-      id: 'tfc:anvil/wrought_iron_from_bloom',
-      rules: hits,
+      metal: 'wrought_iron',
+      input: 'tfc:raw_iron_bloom',
+      output: 'tfc:refined_iron_bloom',
+      count: 1,
+    })
+    .recipe('tfc:anvil/wrought_iron_from_bloom', {
+      rules: ['hit_last', 'hit_second_last', 'hit_third_last'],
       tier: 2,
-      input: item('tfc:refined_iron_bloom', 'Refined Iron Bloom', 'Очищенная крица'),
-      output: {
-        ...item('gtceu:wrought_iron_ingot', 'Wrought Iron Ingot', 'Слиток кованого железа'),
-        count: 1,
-      },
       group: 'other',
-    },
-    {
-      id: 'tfc:anvil/wrought_iron_rod',
+      metal: 'wrought_iron',
+      input: 'tfc:refined_iron_bloom',
+      output: 'gtceu:wrought_iron_ingot',
+      count: 1,
+    })
+    .recipe('tfc:anvil/wrought_iron_rod', {
       rules: ['draw_last'],
       tier: 2,
-      input: item('gtceu:wrought_iron_ingot', 'Wrought Iron Ingot', 'Слиток кованого железа'),
-      output: { ...item('gtceu:wrought_iron_rod', 'Wrought Iron Rod'), count: 2 },
       group: 'other',
-    },
-  )
-  d.items['tfc:raw_iron_bloom'] = { name: { en: 'Raw Iron Bloom' } }
-  d.items['tfc:refined_iron_bloom'] = { name: { en: 'Refined Iron Bloom' } }
-  d.items['gtceu:wrought_iron_ingot'] = {
-    name: { en: 'Wrought Iron Ingot' },
-    metal: 'wrought_iron',
-    form: 'ingot',
-  }
-  d.items['gtceu:wrought_iron_rod'] = { name: { en: 'Wrought Iron Rod' } }
-  return d
-}
-
-/** Wrought iron producers for chain tests, including weld goals and alternate bolt routes. */
-export function chainDataset(): Dataset {
-  const d = bloomDataset()
-  d.metals = d.metals.filter((m) => m.key === 'wrought_iron')
-  d.anvils = { '2': { item: 'tfc:metal/anvil/wrought_iron', name: { en: 'Wrought Iron Anvil' } } }
-  d.families = []
-  d.recipes = d.recipes.filter((r) => r.id.includes('bloom') || r.id === 'tfc:anvil/wrought_iron_rod')
-  d.items = Object.fromEntries(
-    Object.entries(d.items).filter(([id]) => !id.includes('copper') && id !== 'afc:tree_tap'),
-  )
-  const item = (form: string) => {
-    const id = `tfc:metal/${form}/wrought_iron`
-    const name = { en: `Wrought Iron ${form.replaceAll('_', ' ')}` }
-    d.items[id] = { name, metal: 'wrought_iron', form }
-    return { item: id, name }
-  }
-  const ingot = { item: 'gtceu:wrought_iron_ingot', name: { en: 'Wrought Iron Ingot' } }
-  const rod = { item: 'gtceu:wrought_iron_rod', name: { en: 'Wrought Iron Rod' } }
-  const doubleIngot = item('double_ingot')
-  const plate = item('sheet')
-  const doublePlate = item('double_sheet')
-  const unfinished = item('unfinished_chestplate')
-  const weld = (
-    form: string,
-    inputs: [typeof ingot, typeof ingot],
-    output: typeof ingot,
-    group: 'part' | 'armor' = 'part',
-  ) => {
-    d.families.push({ key: form, name: { en: form }, group })
-    d.welds.push({
-      id: `tfc:welding/wrought_iron_${form}`,
-      inputs: [{ ...inputs[0] }, { ...inputs[1] }],
-      output: { ...output, count: 1 },
-      tier: 2,
-      family: form,
       metal: 'wrought_iron',
-      group,
+      input: 'gtceu:wrought_iron_ingot',
+      output: 'gtceu:wrought_iron_rod',
+      count: 2,
     })
-  }
-  const forge = (
-    form: string,
-    input: typeof ingot,
-    output: typeof ingot,
-    count = 1,
-    group: 'part' | 'armor' = 'part',
-  ) => {
-    d.recipes.push({
-      id: `tfc:anvil/wrought_iron_${form}`,
-      input,
-      output: { ...output, count },
+    .recipe('tfc:anvil/wrought_iron_plate', {
       rules: ['hit_last', 'hit_second_last', 'hit_third_last'],
       tier: 2,
       metal: 'wrought_iron',
-      group,
+      group: 'part',
+      input: 'tfc:metal/double_ingot/wrought_iron',
+      output: 'tfc:metal/sheet/wrought_iron',
+      count: 1,
     })
-  }
-  weld('double_ingot', [ingot, ingot], doubleIngot)
-  forge('plate', doubleIngot, plate)
-  weld('double_plate', [plate, plate], doublePlate)
-  forge('shield', doublePlate, item('shield'), 1, 'armor')
-  forge('unfinished_chestplate', doublePlate, unfinished, 1, 'armor')
-  weld('chestplate', [unfinished, doublePlate], item('chestplate'), 'armor')
-  const bolt = item('bolt')
-  forge('bolt_from_ingot', ingot, bolt, 8)
-  forge('bolt_from_rod', rod, bolt, 4)
-  for (const r of d.recipes) r.metal = 'wrought_iron'
-  const russian: Record<string, string> = {
-    'Wrought Iron': 'Кованое железо',
-    'Wrought Iron Anvil': 'Наковальня из кованого железа',
-    'Raw Iron Bloom': 'Сырая железная крица',
-    'Refined Iron Bloom': 'Очищенная железная крица',
-    'Wrought Iron Ingot': 'Слиток кованого железа',
-    'Wrought Iron Rod': 'Стержень из кованого железа',
-    'Wrought Iron double ingot': 'Двойной слиток из кованого железа',
-    'Wrought Iron sheet': 'Лист кованого железа',
-    'Wrought Iron double sheet': 'Двойной лист кованого железа',
-    'Wrought Iron unfinished chestplate': 'Незаконченный кованый нагрудник',
-    'Wrought Iron chestplate': 'Кованый нагрудник',
-    'Wrought Iron shield': 'Щит из кованого железа',
-    'Wrought Iron bolt': 'Болт из кованого железа',
-    double_ingot: 'Двойной слиток',
-    double_plate: 'Двойной лист',
-    chestplate: 'Нагрудник',
-  }
-  function localize(value: unknown): void {
-    if (!value || typeof value !== 'object') return
-    const object = value as Record<string, unknown>
-    if (typeof object.en === 'string') {
-      if (!russian[object.en]) throw new Error(`Missing Russian chain name: ${object.en}`)
-      object.ru = russian[object.en]
-    } else for (const child of Object.values(object)) localize(child)
-  }
-  localize(d)
-  return d
+    .recipe('tfc:anvil/wrought_iron_shield', {
+      rules: ['hit_last', 'hit_second_last', 'hit_third_last'],
+      tier: 2,
+      metal: 'wrought_iron',
+      group: 'armor',
+      input: 'tfc:metal/double_sheet/wrought_iron',
+      output: 'tfc:metal/shield/wrought_iron',
+      count: 1,
+    })
+    .recipe('tfc:anvil/wrought_iron_unfinished_chestplate', {
+      rules: ['hit_last', 'hit_second_last', 'hit_third_last'],
+      tier: 2,
+      metal: 'wrought_iron',
+      group: 'armor',
+      input: 'tfc:metal/double_sheet/wrought_iron',
+      output: 'tfc:metal/unfinished_chestplate/wrought_iron',
+      count: 1,
+    })
+    .recipe('tfc:anvil/wrought_iron_bolt_from_ingot', {
+      rules: ['hit_last', 'hit_second_last', 'hit_third_last'],
+      tier: 2,
+      metal: 'wrought_iron',
+      group: 'part',
+      input: 'gtceu:wrought_iron_ingot',
+      output: 'tfc:metal/bolt/wrought_iron',
+      count: 8,
+    })
+    .recipe('tfc:anvil/wrought_iron_bolt_from_rod', {
+      rules: ['hit_last', 'hit_second_last', 'hit_third_last'],
+      tier: 2,
+      metal: 'wrought_iron',
+      group: 'part',
+      input: 'gtceu:wrought_iron_rod',
+      output: 'tfc:metal/bolt/wrought_iron',
+      count: 4,
+      sameOutputAs: 'tfc:anvil/wrought_iron_bolt_from_ingot',
+    })
+    .weld('tfc:welding/wrought_iron_double_ingot', {
+      tier: 2,
+      family: 'double_ingot',
+      metal: 'wrought_iron',
+      group: 'part',
+      inputs: ['gtceu:wrought_iron_ingot', 'gtceu:wrought_iron_ingot'],
+      output: 'tfc:metal/double_ingot/wrought_iron',
+    })
+    .weld('tfc:welding/wrought_iron_double_plate', {
+      tier: 2,
+      family: 'double_plate',
+      metal: 'wrought_iron',
+      group: 'part',
+      inputs: ['tfc:metal/sheet/wrought_iron', 'tfc:metal/sheet/wrought_iron'],
+      output: 'tfc:metal/double_sheet/wrought_iron',
+    })
+    .weld('tfc:welding/wrought_iron_chestplate', {
+      tier: 2,
+      family: 'chestplate',
+      metal: 'wrought_iron',
+      group: 'armor',
+      inputs: ['tfc:metal/unfinished_chestplate/wrought_iron', 'tfc:metal/double_sheet/wrought_iron'],
+      output: 'tfc:metal/chestplate/wrought_iron',
+    })
+    .build()
 }
 
-/** Copper and bronze pickaxe heads and a copper sword blade: two metals, two families. */
-export function pickerDataset(): Dataset {
-  const d = minimalDataset()
-  d.metals.push({ key: 'bronze', name: { en: 'Bronze', ru: 'бронза' }, tier: 2 })
-  d.families.push({ key: 'sword_blade', name: { en: 'Sword Blade' }, group: 'tool' })
-  const base = d.recipes[0]!
-  d.recipes.push(
-    {
-      ...base,
-      id: 'tfc:anvil/bronze_pickaxe_head',
+/** Copper and bronze pickaxe heads and a copper sword blade. */
+export function pickerDataset() {
+  return dataset(minimalDataset())
+    .metal('bronze', { en: 'Bronze', ru: 'бронза', tier: 2 })
+    .family('sword_blade', { en: 'Sword Blade', group: 'tool' })
+    .item('tfc:metal/pickaxe_head/bronze', { en: 'Bronze Pickaxe Head' })
+    .item('tfc:metal/sword_blade/copper', { en: 'Copper Sword Blade' })
+    .recipe('tfc:anvil/bronze_pickaxe_head', {
+      ...pickaxeOptions,
+      output: 'tfc:metal/pickaxe_head/bronze',
       metal: 'bronze',
       tier: 2,
-      output: { ...base.output, name: { en: 'Bronze Pickaxe Head' } },
-    },
-    {
-      ...base,
-      id: 'tfc:anvil/copper_sword_blade',
+    })
+    .recipe('tfc:anvil/copper_sword_blade', {
+      ...pickaxeOptions,
+      output: 'tfc:metal/sword_blade/copper',
       family: 'sword_blade',
       metal: 'copper',
-      output: { ...base.output, name: { en: 'Copper Sword Blade' } },
-    },
-  )
-  return d
+    })
+    .build()
+}
+const pickaxeOptions = {
+  input: 'tfc:metal/ingot/copper',
+  inputName: { en: 'Copper Ingot', ru: 'Медный слиток' },
+  output: 'tfc:metal/pickaxe_head/copper',
+  outputIcon: 2,
+  rules: ['punch_last', 'bend_not_last', 'draw_not_last'],
+  family: 'pickaxe_head',
+  tier: 1,
+}
+
+export function twoMetalsDataset() {
+  return dataset(minimalDataset())
+    .metal('bronze', { en: 'Bronze', ru: 'бронза', tier: 2 })
+    .family('helmet', { en: 'Helmet', group: 'armor' })
+    .item('tfc:metal/pickaxe_head/bronze', { en: 'Bronze Pickaxe Head' })
+    .item('tfc:metal/helmet/bronze', { en: 'Bronze Helmet' })
+    .recipe('tfc:anvil/bronze_pickaxe_head', {
+      ...pickaxeOptions,
+      output: 'tfc:metal/pickaxe_head/bronze',
+      metal: 'bronze',
+      tier: 2,
+    })
+    .recipe('tfc:anvil/bronze_helmet', {
+      ...pickaxeOptions,
+      output: 'tfc:metal/helmet/bronze',
+      family: 'helmet',
+      metal: 'bronze',
+      group: 'armor',
+    })
+    .build()
+}
+export function twoMetalsWithIngotDataset() {
+  return dataset(twoMetalsDataset())
+    .item('tfc:metal/double_ingot/copper', {
+      en: 'Copper Double Ingot',
+      metal: 'copper',
+      form: 'double_ingot',
+    })
+    .recipe('tfc:anvil/copper_ingot', {
+      input: 'tfc:metal/double_ingot/copper',
+      output: 'tfc:metal/ingot/copper',
+      count: 2,
+      metal: 'copper',
+    })
+    .build()
+}
+export function mainMetalsDataset() {
+  const base = twoMetalsDataset()
+  base.metals = base.metals.map((m) => (m.key === 'bronze' ? m : { ...m, main: true }))
+  return dataset(base)
+    .metal('tin', { en: 'Tin', tier: 2, main: true })
+    .item('tfc:metal/pickaxe_head/tin', { en: 'Tin Pickaxe Head' })
+    .recipe('tfc:anvil/tin_pickaxe_head', {
+      ...pickaxeOptions,
+      output: 'tfc:metal/pickaxe_head/tin',
+      metal: 'tin',
+      tier: 2,
+    })
+    .build()
 }
