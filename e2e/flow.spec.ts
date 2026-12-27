@@ -1,24 +1,10 @@
-import { expect, test, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { expect, test } from './support/test'
+import { asReturningUser, expectNoHorizontalOverflow, gameTarget, openFresh } from './support/app'
 
 const SEED = '-7347267541319917241'
-const target = Number(
-  readFileSync(`tests/fixtures/targets/seed_${SEED}.txt`, 'utf8')
-    .split('\n')
-    .find((l) => l.startsWith('tfc:anvil/copper_pickaxe_head '))!
-    .split(' ')[1],
-)
-
-async function noHorizontalOverflow(page: Page) {
-  const { scroll, width } = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    width: window.innerWidth,
-  }))
-  expect(scroll, 'page scrolls sideways').toBeLessThanOrEqual(width)
-}
+const target = gameTarget(SEED, 'tfc:anvil/copper_pickaxe_head')
 
 test('favourites', async ({ page }, info) => {
-  await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
   await page.goto(`./#/r/tfc:anvil/copper_pickaxe_head?seed=${SEED}`)
   const goal = page.getByTestId('chain-step').last()
   await expect(goal).toHaveAttribute('data-id', 'tfc:anvil/copper_pickaxe_head')
@@ -46,7 +32,7 @@ test('favourites', async ({ page }, info) => {
   await favourite.click()
   await expect(page.getByRole('listbox')).toBeHidden()
   await expect(goal).toHaveAttribute('data-id', 'tfc:anvil/copper_pickaxe_head')
-  await noHorizontalOverflow(page)
+  await expectNoHorizontalOverflow(page)
 
   if (info.project.name === 'phone') {
     await page.getByRole('button', { name: 'Change recipe' }).click()
@@ -71,17 +57,16 @@ test('favourites', async ({ page }, info) => {
 })
 
 test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
-  await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
   await page.goto('./')
   await expect(page.getByTestId('welcome-screen')).toBeVisible()
-  await noHorizontalOverflow(page)
+  await expectNoHorizontalOverflow(page)
   await page.screenshot({ path: `test-results/${info.project.name}-1-welcome.png`, fullPage: true })
 
   await page.getByLabel('World seed').fill(SEED)
   await page.getByLabel('Name (optional)').fill('TFGM1')
   await page.getByRole('button', { name: 'Start forging' }).click()
   await expect(page.getByTestId('calculator-screen')).toBeVisible()
-  await noHorizontalOverflow(page)
+  await expectNoHorizontalOverflow(page)
 
   await page.getByLabel('Search recipes').fill('copper pickaxe head')
   await page
@@ -89,7 +74,7 @@ test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
     .and(page.locator('[data-recipe="tfc:anvil/copper_pickaxe_head"]'))
     .click()
   await expect(page.getByTestId('target')).toHaveText(String(target))
-  await noHorizontalOverflow(page)
+  await expectNoHorizontalOverflow(page)
 
   const chips = page.getByTestId('chain').locator('button.chip')
   for (const box of await chips.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
@@ -103,41 +88,50 @@ test('welcome → seed → recipe → mark hits', async ({ page }, info) => {
 
   await page.getByRole('button', { name: 'Menu' }).click()
   await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
-  await noHorizontalOverflow(page)
+  await expectNoHorizontalOverflow(page)
   await page.screenshot({ path: `test-results/${info.project.name}-3-menu.png` })
 })
 
-test('on a phone the catalog collapses after choosing a recipe, the search stays', async ({ page }, info) => {
-  test.skip(info.project.name !== 'phone', 'phone layout only')
-  await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
-  await page.goto('./')
-  await page.getByLabel('World seed').fill('1')
-  await page.getByRole('button', { name: 'Start forging' }).click()
-  await page.getByTestId('recipe-item').first().click()
-  await expect(page.getByTestId('recipe-item').first()).toBeHidden()
-  await expect(page.getByLabel('Search recipes')).toBeVisible()
-  await page.getByRole('button', { name: 'Change recipe' }).click()
-  await expect(page.getByTestId('recipe-item').first()).toBeVisible()
-  // the metals open in a drawer on a phone
-  await page.locator('button[aria-haspopup="dialog"]').click()
-  await expect(page.getByRole('dialog', { name: 'Metals' })).toBeVisible()
-  await noHorizontalOverflow(page)
-})
+test(
+  'on a phone the catalog collapses after choosing a recipe, the search stays',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.goto('./')
+    await page.getByLabel('World seed').fill('1')
+    await page.getByRole('button', { name: 'Start forging' }).click()
+    await page.getByTestId('recipe-item').first().click()
+    await expect(page.getByTestId('recipe-item').first()).toBeHidden()
+    await expect(page.getByLabel('Search recipes')).toBeVisible()
+    await page.getByRole('button', { name: 'Change recipe' }).click()
+    await expect(page.getByTestId('recipe-item').first()).toBeVisible()
+    // the metals open in a drawer on a phone
+    await page.locator('button[aria-haspopup="dialog"]').click()
+    await expect(page.getByRole('dialog', { name: 'Metals' })).toBeVisible()
+    await expectNoHorizontalOverflow(page)
+  },
+)
 
-test('in russian on a phone the header fits and the menu button is on screen', async ({ page }, info) => {
-  // Regression: the long Russian title pushed the menu button off a 360 px screen.
-  test.skip(info.project.name !== 'phone', 'phone layout only')
-  await withSeed(page, { locale: 'ru', seeds: [{ id: 'a', name: '', input: '110251487', createdAt: 'x' }] })
-  await page.goto('./')
-  const menu = page.getByRole('button', { name: 'Меню' })
-  await expect(menu).toBeVisible()
-  const box = (await menu.boundingBox())!
-  expect(box.x + box.width).toBeLessThanOrEqual(360)
-  await noHorizontalOverflow(page)
+test.describe('in Russian', () => {
+  test.use({ appLocale: 'ru' })
+
+  test(
+    'in russian on a phone the header fits and the menu button is on screen',
+    { tag: '@phone' },
+    async ({ page }) => {
+      // Regression: the long Russian title pushed the menu button off a 360 px screen.
+      await asReturningUser(page, { seeds: [{ id: 'a', name: '', input: '110251487', createdAt: 'x' }] })
+      await page.goto('./')
+      const menu = page.getByRole('button', { name: 'Меню' })
+      await expect(menu).toBeVisible()
+      const box = (await menu.boundingBox())!
+      expect(box.x + box.width).toBeLessThanOrEqual(360)
+      await expectNoHorizontalOverflow(page)
+    },
+  )
 })
 
 test('search finds by metal and item on the real data, in both languages', async ({ page }) => {
-  await withSeed(page)
+  await asReturningUser(page)
   await page.goto('./')
   const search = page.getByLabel('Search recipes')
   const first = page.getByTestId('search-result').first()
@@ -151,9 +145,8 @@ test('search finds by metal and item on the real data, in both languages', async
   await expect(first).toHaveAttribute('data-recipe', 'afc:anvil/tree_tap')
 })
 
-test('arrow keys and enter choose a search result', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'keyboard flow')
-  await withSeed(page)
+test('arrow keys and enter choose a search result', { tag: '@desktop' }, async ({ page }) => {
+  await asReturningUser(page)
   await page.goto('./')
   const search = page.getByRole('combobox', { name: 'Search recipes' })
   await search.fill('bronze head')
@@ -167,7 +160,7 @@ test('arrow keys and enter choose a search result', async ({ page }, info) => {
 })
 
 test('the search bar stays on screen while scrolling', async ({ page }) => {
-  await withSeed(page, { ui: { selected: 'family:tfc_anvil_m_pickaxe_head' } })
+  await asReturningUser(page, { ui: { selected: 'family:tfc_anvil_m_pickaxe_head' } })
   await page.goto('./')
   await expect(page.getByTestId('target')).toBeVisible()
   await page.mouse.wheel(0, 2000)
@@ -181,7 +174,7 @@ test('the search bar stays on screen while scrolling', async ({ page }) => {
 
 test('ctrl+k focuses the search in a real browser', async ({ page }) => {
   // Regression: the shortcut went to the browser's address bar instead of the page.
-  await withSeed(page)
+  await asReturningUser(page)
   await page.goto('./')
   await expect(page.getByTestId('calculator-screen')).toBeVisible()
   await page.locator('body').click({ position: { x: 5, y: 300 } })
@@ -205,7 +198,7 @@ test('ctrl+k focuses the search in a real browser', async ({ page }) => {
 
 test('the open menu covers the sticky search bar', async ({ page }) => {
   // Regression: the sticky search bar was drawn on top of the menu drawer.
-  await withSeed(page)
+  await asReturningUser(page)
   await page.goto('./')
   await page.getByRole('button', { name: 'Menu' }).click()
   const drawer = page.getByRole('dialog', { name: 'Menu' })
@@ -221,8 +214,7 @@ test('the open menu covers the sticky search bar', async ({ page }) => {
   expect(insideDrawer).toBe(true)
 })
 
-test('a shared link opens the same recipe and target in a fresh browser', async ({ page, context }) => {
-  await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
+test('a shared link opens the same recipe and target in a fresh browser', async ({ page, browser }, info) => {
   await page.goto('./')
   await page.getByLabel('World seed').fill(SEED)
   await page.getByRole('button', { name: 'Start forging' }).click()
@@ -232,16 +224,13 @@ test('a shared link opens the same recipe and target in a fresh browser', async 
   const link = page.url()
   expect(link).toContain('#/r/tfc:anvil/copper_pickaxe_head?seed=-7347267541319917241')
 
-  const fresh = await context.browser()!.newContext()
-  const other = await fresh.newPage()
-  await other.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
-  await other.goto(link)
-  await expect(other.getByTestId('target')).toHaveText(String(target))
+  const fresh = await openFresh(browser, info)
+  await fresh.page.goto(link)
+  await expect(fresh.page.getByTestId('target')).toHaveText(String(target))
   await fresh.close()
 })
 
 test('Back after choosing another chain returns to the item', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
   await page.goto(`./#/r/tfg:anvil/copper_spindle_head?seed=${SEED}`)
   const goal = page.getByTestId('chain-step').last()
   await expect(goal).toHaveAttribute('data-id', 'tfg:anvil/copper_spindle_head')
@@ -257,7 +246,7 @@ test('Back after choosing another chain returns to the item', async ({ page }) =
 
 test('renaming and deleting in the menu stay inside the drawer', async ({ page }) => {
   // Regression: the rename field pushed the row past the drawer's right edge.
-  await withSeed(page, {
+  await asReturningUser(page, {
     seeds: [
       { id: 'a', name: '', input: '110251487', createdAt: 'x' },
       { id: 'b', name: 'test', input: '2', createdAt: 'x' },
@@ -275,9 +264,8 @@ test('renaming and deleting in the menu stay inside the drawer', async ({ page }
   expect(overflow).toBe(0)
 })
 
-test('on a desktop the metals are a left column', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone', 'desktop layout only')
-  await withSeed(page)
+test('on a desktop the metals are a left column', { tag: '@desktop' }, async ({ page }) => {
+  await asReturningUser(page)
   await page.goto('./')
   const nav = page.getByRole('navigation', { name: 'Metals' })
   await expect(nav).toBeVisible()
@@ -288,31 +276,8 @@ test('on a desktop the metals are a left column', async ({ page }, info) => {
   )
 })
 
-interface Seeded {
-  locale?: 'en' | 'ru'
-  seeds?: { id: string; name: string; input: string; createdAt: string }[]
-  activeSeedId?: string
-  ui?: Record<string, unknown>
-}
-/** Open the app with a stored seed library (seed "1" by default) in English, as a returning user. */
-async function withSeed(page: Page, opts: Seeded = {}) {
-  const {
-    locale = 'en',
-    seeds = [{ id: 'a', name: '', input: '1', createdAt: 'x' }],
-    activeSeedId = 'a',
-    ui,
-  } = opts
-  await page.addInitScript(
-    ({ locale, state }) => {
-      localStorage.setItem('PARAGLIDE_LOCALE', locale)
-      localStorage.setItem('mc-tfg-anvil:v1:state', JSON.stringify(state))
-    },
-    { locale, state: { version: 1, seeds, activeSeedId, ...(ui ? { ui } : {}) } },
-  )
-}
-
 test('scrolling past the chain shows tappable sticky rows with shared progress', async ({ page }) => {
-  await withSeed(page)
+  await asReturningUser(page)
   await page.goto('./#/r/tfg:anvil/black_bronze_spindle_head?seed=1')
   await expect(page.getByTestId('card-title')).toBeVisible()
   await expect(page.getByTestId('card-compact')).toHaveCount(0)
@@ -345,7 +310,7 @@ test('scrolling past the chain shows tappable sticky rows with shared progress',
   const barBox = (await bar.boundingBox())!
   expect(barBox.x).toBeCloseTo(cardBox.x)
   expect(barBox.width).toBeCloseTo(cardBox.width)
-  await noHorizontalOverflow(page)
+  await expectNoHorizontalOverflow(page)
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect(bar).toHaveCount(0)
 })
@@ -353,7 +318,7 @@ test('scrolling past the chain shows tappable sticky rows with shared progress',
 test('the "not made from this metal" alert stays on screen while scrolling the list', async ({
   page,
 }, info) => {
-  await withSeed(page)
+  await asReturningUser(page)
   await page.goto('./#/r/tfg:anvil/bronze_spindle_head?seed=1')
   await expect(page.getByTestId('card-title')).toBeVisible()
   // zinc makes no spindle head
@@ -374,11 +339,10 @@ test('the "not made from this metal" alert stays on screen while scrolling the l
   await expect(alert).toBeInViewport()
   const box = (await alert.boundingBox())!
   expect(box.y).toBeLessThan(80) // pinned under the search bar
-  await noHorizontalOverflow(page)
+  await expectNoHorizontalOverflow(page)
 })
 
 test('crafting chains show the chestplate steps and materials for three shields', async ({ page }, info) => {
-  await page.addInitScript(() => localStorage.setItem('PARAGLIDE_LOCALE', 'en'))
   await page.goto('./#/r/tfc:welding/wrought_iron_chestplate?seed=12345')
   const steps = page.getByTestId('chain-step')
   await expect(steps).toHaveCount(5)
@@ -393,7 +357,7 @@ test('crafting chains show the chestplate steps and materials for three shields'
   const plate = steps.and(page.locator('[data-id="tfc:anvil/wrought_iron_sheet"]'))
   await expect(plate.getByTestId('target')).toHaveText('74')
   await expect(steps.filter({ has: page.getByTestId('target') })).toHaveCount(2)
-  await noHorizontalOverflow(page)
+  await expectNoHorizontalOverflow(page)
   await page.screenshot({ path: `test-results/${info.project.name}-4-chestplate.png`, fullPage: true })
 
   await page.getByLabel('Search recipes').fill('wrought iron shield')
@@ -406,6 +370,6 @@ test('crafting chains show the chestplate steps and materials for three shields'
   await expect(page.getByRole('button', { name: 'Quantity', exact: true })).toHaveText('3')
   await expect(page.getByTestId('chain-need')).toContainText(/12\s+Wrought Iron ingot/i)
   await expect(page).toHaveURL(/n=3/)
-  await noHorizontalOverflow(page)
+  await expectNoHorizontalOverflow(page)
   await page.screenshot({ path: `test-results/${info.project.name}-5-shields.png`, fullPage: true })
 })

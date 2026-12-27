@@ -175,4 +175,4 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 
 ## CI
 
-`.github/workflows/deploy.yml` runs `verify`, the generator tests and the Playwright flow on every push and pull request, then deploys `dist/` to GitHub Pages from `main`. Playwright runs three projects (phone, desktop Chrome, desktop Firefox); their screenshots are uploaded as the `e2e-screenshots` artifact.
+`.github/workflows/deploy.yml` runs `verify`, the generator tests and the Playwright flow on every push and pull request, then deploys `dist/` to GitHub Pages from `main`. Playwright runs three projects (phone, desktop Chrome, desktop Firefox); their report and failure traces are uploaded as the `e2e-report` artifact.
