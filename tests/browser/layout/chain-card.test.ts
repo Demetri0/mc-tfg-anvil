@@ -50,7 +50,8 @@ test('goal variants keep equal geometry when the selection changes', async () =>
   await expect.poll(() => (before = sizesOf(variants.getByRole('button')))).toHaveLength(2)
   await variants.getByRole('button', { name: /from Wrought Iron Ingot/ }).click()
   await expect.poll(() => touchTargets(variants)).toBeTouchSized()
-  await expect.poll(() => variants.getByRole('button')).toHaveSameSize(before, 0)
+  // half a pixel: Firefox rounds the same box to 58.39999 or 58.40001 between layouts
+  await expect.poll(() => variants.getByRole('button')).toHaveSameSize(before, 0.5)
   await expect.element(pageRoot()).toHaveNoHorizontalOverflow()
 })
 

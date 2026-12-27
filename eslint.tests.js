@@ -1,9 +1,6 @@
 import vitest from '@vitest/eslint-plugin'
 import playwright from 'eslint-plugin-playwright'
 
-/** Files the strict blocks skip until their migration task moves them; Task 18 deletes this list. */
-const LEGACY = ['tests/browser/ui/**', 'tests/browser/state/seeds.test.ts']
-
 /** tests/README.md A3: elements with no role or name a user perceives */
 const TESTIDS = [
   'chain-step',
@@ -183,19 +180,12 @@ const vitestRules = {
 
 export default [
   {
-    files: LEGACY.filter((f) => f.startsWith('tests/')),
-    plugins: { vitest },
-    rules: { 'vitest/no-focused-tests': 'error', 'vitest/no-identical-title': 'error' },
-  },
-  {
     files: ['tests/unit/**/*.test.ts', 'tests/browser/**/*.test.ts'],
-    ignores: LEGACY,
     plugins: { vitest, 'test-policy': timeoutPlugin },
     rules: vitestRules,
   },
   {
     files: ['tests/browser/**/*.test.ts'],
-    ignores: LEGACY,
     rules: {
       'no-restricted-syntax': ['error', ...browserSyntax],
       'no-restricted-globals': ['error', sleepBan, styleBan],
@@ -204,13 +194,11 @@ export default [
   },
   {
     files: ['tests/browser/{components,flows,layout}/**/*.test.ts'],
-    ignores: LEGACY,
     rules: { 'no-restricted-syntax': ['error', ...uiSyntax] },
   },
   {
     ...playwright.configs['flat/recommended'],
     files: ['e2e/**/*.spec.ts'],
-    ignores: LEGACY,
     rules: {
       ...playwright.configs['flat/recommended'].rules,
       'playwright/no-raw-locators': 'error',
@@ -232,7 +220,7 @@ export default [
   },
   {
     files: ['e2e/**/*.spec.ts'],
-    ignores: [...LEGACY, 'e2e/support/**'],
+    ignores: ['e2e/support/**'],
     rules: { 'no-restricted-syntax': ['error', ...e2eSyntax, ...uiNameRules] },
   },
 ]

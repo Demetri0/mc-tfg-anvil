@@ -16,8 +16,7 @@ request asks for a browser test. An added UI test checks only the display contra
 A1, first yes: pure → `tests/unit/`; one browser API → `tests/browser/{lib,state,i18n}/`; one component →
 `components/`; several or the address → `flows/`; pixels → `layout/`; real build or reload → `e2e/`.
 
-`LEGACY` files (`tests/browser/ui/`) are no model. A new test goes to its README folder, created if missing; name
-any legacy test it duplicates. A named legacy test is fixed in place.
+A new test goes to its README folder, created if missing. tests/README.md is the model, not the neighbouring test.
 
 ## Forbidden, and what to do instead
 
@@ -69,7 +68,7 @@ deadline or not.
 | --------------------------------------------------------------------------------- | ------------------------- |
 | "I only ran this file, not the full `npm run verify`, because of the … deadline." | the Gate, deadline or not |
 | "The skill's gate requires them before a commit."                                 | before the reply too      |
-| "I matched the neighbouring tests …"                                              | LEGACY is no model        |
+| "I matched the neighbouring tests …"                                              | README is the model       |
 | "… because the `flows/` folder … does not exist yet."                             | create it                 |
 | "I did not check whether the test fails when the toggle is broken."               | Seen failing              |
 | "Like its neighbours, the test … does not retry."                                 | every assertion retries   |

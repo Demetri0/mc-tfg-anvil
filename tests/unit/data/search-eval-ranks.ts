@@ -11,10 +11,15 @@ function accepts(row: string, expected: string): boolean {
   return actual === (sel!.startsWith('recipe:') ? sel : `family:${sel}`) && (!metal || actualMetal === metal)
 }
 
-/** The 1-based rank of each judgment's first accepted row, in search-eval.json order; 0 = not found. */
-export function rankAll(d: Dataset): number[] {
-  const indexes = { en: searchEntries(d, 'en'), ru: searchEntries(d, 'ru') }
+/**
+ * The 1-based rank of each judgment's first accepted row, in search-eval.json order; 0 = not found. With `only`,
+ * judgments in the other locale are left out as `undefined` (one locale is half the work).
+ */
+export function rankAll(d: Dataset, only?: Locale): (number | undefined)[] {
+  const index = (loc: Locale) => (loc === only || !only ? searchEntries(d, loc) : [])
+  const indexes = { en: index('en'), ru: index('ru') }
   return judgments.map((e) => {
+    if (only && e.loc !== only) return undefined
     const entries = indexes[e.loc as Locale]
     let results = searchResults(entries, e.q, e.browsed, e.favs ?? [])
     if (!results.length) results = relaxedSearch(entries, e.q, e.browsed, e.favs ?? [])?.results ?? []
@@ -28,12 +33,13 @@ export function rankAll(d: Dataset): number[] {
 
 const file = (version: string) => `tests/fixtures/search-eval.ranks.${version}.json`
 
-/**
- * The committed ranks for a version. With UPDATE_SEARCH_EVAL=1 (npm run search-eval:update) it first writes `now`
- * as the new baseline.
- */
-export function recordedRanks(version: string, now: number[]): number[] {
-  if (process.env.UPDATE_SEARCH_EVAL === '1') writeFileSync(file(version), JSON.stringify(now) + '\n')
+/** Writes `now` as the version's new baseline (npm run search-eval:update, after an intended change). */
+export function recordRanks(version: string, now: (number | undefined)[]): void {
+  writeFileSync(file(version), JSON.stringify(now) + '\n')
+}
+
+/** The committed ranks for a version. */
+export function recordedRanks(version: string): number[] {
   if (!existsSync(file(version)))
     throw new Error(`${file(version)} is missing: run npm run search-eval:update`)
   return JSON.parse(readFileSync(file(version), 'utf8')) as number[]

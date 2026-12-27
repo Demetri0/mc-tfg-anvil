@@ -24,6 +24,24 @@ Is the subject one component's contract (what it renders, which callback it call
 several components or the address? → flow. Is it about pixels? → layout. Does it need a real reload, a fresh
 context, the production build, or real keystrokes the browser intercepts? → e2e.
 
+Per-test caps are enforced by the runner: a test over its timeout fails, and Vitest marks one over its slow
+threshold. Never raise a cap to make a test pass; make the test cheaper (the `writing-tests` skill, "A slow or
+flaky test"). Vitest 5 takes `slowTestThreshold` only globally, so `vite.config.ts` uses 1500 ms when only the browser
+project runs and 500 ms otherwise. The browser project runs at most 4 workers: beside 23 other tabs a Firefox test
+ran four times slower and broke its cap, and Firefox once ran out of memory at 6.
+
+Suite times, measured 2026-12-28 on an Intel Core i7-13700HX (24 threads), three runs each, all green; runner time
+is what Vitest or Playwright prints, wall time includes npm and Paraglide. A CI runner takes about twice as long.
+
+| Suite   | Test timeout | Slow threshold | Runner time, three runs | Wall time, three runs | Target |
+| ------- | ------------ | -------------- | ----------------------- | --------------------- | ------ |
+| Unit    | 2000 ms      | 500 ms         | 3.65, 3.52, 3.55 s      | 7.5, 6.5, 6.9 s       | < 6 s  |
+| Browser | 5000 ms      | 1500 ms        | 53.5, 53.7, 55.2 s      | —                     | < 30 s |
+| E2e     | 10000 ms     | —              | 29.8, 28.4, 28.2 s      | 30.9, 30.1, 29.2 s    | < 20 s |
+
+The browser and e2e suites are over their targets: a new test there should not add to it, and a change that brings
+a suite back under its target is welcome.
+
 ## A2. Layout and naming
 
 - One test file per module, component or scenario. Scenario files: `first-visit`, `app-shell`, `seed-library`,
@@ -47,12 +65,11 @@ Priority, highest first:
 2. `getByLabelText` / `getByLabel` — form fields.
 3. `getByText` — non-interactive text (notes, hints).
 4. `getByAltText`, `getByTitle` — only when 1–3 cannot reach it.
-5. `getByTestId` — only for the ids in the allowlist below; ESLint rejects non-allowlisted literal arguments in `tests/browser/{components,flows,layout}/**/*.test.ts` and `e2e/**/*.spec.ts`, except files in `LEGACY`. Template literals and variable arguments are not checked.
+5. `getByTestId` — only for the ids in the allowlist below; ESLint rejects non-allowlisted literal arguments in `tests/browser/{components,flows,layout}/**/*.test.ts` and `e2e/**/*.spec.ts`. Template literals and variable arguments are not checked.
 
 Testid allowlist (elements with no role and no name a user perceives): `chain-step`, `card-compact`,
-`compact-step`, `compact-target`, `ruler-target`, `ruler-current`, `github-stars`; and, only while owner decisions
-are open: `chain` (until D4), `chip` (until D1 and D2). Scope with a locator chain (`card.getByRole(...)`), never
-with CSS.
+`compact-step`, `compact-target`, `ruler-target`, `ruler-current`, `github-stars`. Scope with a locator chain
+(`card.getByRole(...)`), never with CSS.
 
 Never: `querySelector`, `container`, `.element().children`, `closest`, `previousElementSibling`, CSS classes,
 `data-*` attributes other than the allowlisted test ids (one exception: the work bar's `data-look`, A5),
@@ -66,7 +83,7 @@ Names that start with a text: `getByRole('option', { name: startingWith('Copper'
 asymmetric matcher, only for `toEqual` over `names()`.
 
 Text: `m.key(params)` for UI text (the locale is the one `renderApp`/`renderWith` set); dataset and fixture names through variables from the fixture the test uses. In e2e, `msg('key', params, locale)` from `e2e/support/messages.ts`.
-ESLint rejects string literal `getByRole` option names (including templates without expressions) and string literal first arguments to label, placeholder and title queries in `tests/browser/{components,flows,layout}/**/*.test.ts` and `e2e/**/*.spec.ts`, except `LEGACY` files; support helpers are outside this scope.
+ESLint rejects string literal `getByRole` option names (including templates without expressions) and string literal first arguments to label, placeholder and title queries in `tests/browser/{components,flows,layout}/**/*.test.ts` and `e2e/**/*.spec.ts`; support helpers are outside this scope.
 
 ## A4. Acting
 
