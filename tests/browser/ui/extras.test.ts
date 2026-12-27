@@ -1,9 +1,9 @@
-import { routeNetwork } from '../support/network'
 import { page } from 'vitest/browser'
 import { chainDataset } from '../../fixtures/datasets'
 import { DatasetSchema, nameIn } from '../../../src/lib/data/schema'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { renderApp, countHistoryEntries } from '../support/render'
+import { routeNetwork } from '../support/network'
 
 const raw = await (await fetch(`${import.meta.env.BASE_URL}data/0.13.19/dataset.json`)).json()
 const dataset = () => DatasetSchema.parse(raw)

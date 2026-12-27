@@ -1,0 +1,124 @@
+/** Layout matchers: geometry checks live here, never in a test body. */
+import { computeAccessibleName } from 'dom-accessibility-api'
+import type { Locator } from 'vitest/browser'
+
+type Target = Locator | Element | Element[]
+const all = (x: unknown): Element[] =>
+  Array.isArray(x) ? (x as Element[]) : x instanceof Element ? [x] : (x as Locator).elements()
+const label = (e: Element) =>
+  `${e.tagName.toLowerCase()}${computeAccessibleName(e) ? ` "${computeAccessibleName(e)}"` : ''}`
+const box = (e: Element) => e.getBoundingClientRect()
+const px = (n: number) => Math.round(n * 10) / 10
+
+function none(received: unknown) {
+  return {
+    pass: false,
+    message: () => `expected ${String(received)} to match at least one element, it matches none`,
+  }
+}
+
+expect.extend({
+  toBeTouchSized(received: Target) {
+    const els = all(received)
+    if (!els.length) return none(received)
+    const small = els.filter((e) => box(e).width < 44 || box(e).height < 44)
+    return {
+      pass: small.length === 0,
+      message: () =>
+        small.length
+          ? `expected ${small.map((e) => `${label(e)} (${px(box(e).width)}×${px(box(e).height)})`).join(', ')} to be at least 44×44 px`
+          : `expected ${els.map(label).join(', ')} not to be touch-sized`,
+    }
+  },
+  toBeWiderThan(received: Target, minWidth: number) {
+    const els = all(received)
+    if (!els.length) return none(received)
+    const narrow = els.filter((e) => box(e).width <= minWidth)
+    return {
+      pass: narrow.length === 0,
+      message: () =>
+        narrow.length
+          ? `expected ${narrow.map((e) => `${label(e)} (${px(box(e).width)} px)`).join(', ')} to be wider than ${minWidth} px`
+          : `expected ${els.map(label).join(', ')} to be at most ${minWidth} px wide`,
+    }
+  },
+  toHaveNoHorizontalOverflow(received: Target) {
+    const els = all(received)
+    if (!els.length) return none(received)
+    const wide = els.filter((e) => e.scrollWidth > e.clientWidth)
+    return {
+      pass: wide.length === 0,
+      message: () =>
+        wide.length
+          ? `expected ${wide.map((e) => `${label(e)} (scrollWidth ${e.scrollWidth} > clientWidth ${e.clientWidth})`).join(', ')} not to overflow`
+          : 'expected a horizontal overflow',
+    }
+  },
+  toLieInside(
+    received: Target,
+    container: Target,
+    margin: { left?: number; right?: number; top?: number; bottom?: number } = {},
+  ) {
+    const els = all(received)
+    const [c] = all(container)
+    if (!els.length || !c) return none(received)
+    const o = box(c)
+    const out = els.filter((e) => {
+      const r = box(e)
+      return (
+        r.left < o.left + (margin.left ?? 0) - 0.5 ||
+        r.right > o.right - (margin.right ?? 0) + 0.5 ||
+        r.top < o.top + (margin.top ?? 0) - 0.5 ||
+        r.bottom > o.bottom - (margin.bottom ?? 0) + 0.5
+      )
+    })
+    return {
+      pass: out.length === 0,
+      message: () =>
+        `expected ${(out.length ? out : els).map((e) => `${label(e)} [${px(box(e).left)}, ${px(box(e).right)}] × [${px(box(e).top)}, ${px(box(e).bottom)}]`).join(', ')} ${out.length ? '' : 'not '}to lie inside ${label(c)} [${px(o.left)}, ${px(o.right)}] × [${px(o.top)}, ${px(o.bottom)}] with margin ${JSON.stringify(margin)}`,
+    }
+  },
+  toOverlap(received: Target, other: Target) {
+    const els = all(received)
+    const [b] = all(other)
+    if (!els.length || !b) return none(received)
+    const q = box(b)
+    const hit = els.filter((e) => {
+      const r = box(e)
+      return r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom
+    })
+    return {
+      pass: hit.length > 0,
+      message: () =>
+        `expected ${els.map(label).join(', ')} ${hit.length ? 'not ' : ''}to overlap ${label(b)}`,
+    }
+  },
+  toStartBelow(received: Target, other: Target, maxGap = 1) {
+    const els = all(received)
+    const [b] = all(other)
+    if (!els.length || !b) return none(received)
+    const bottom = box(b).bottom
+    const bad = els.filter((e) => box(e).top < bottom - 0.5 || box(e).top > bottom + maxGap)
+    return {
+      pass: bad.length === 0,
+      message: () =>
+        `expected ${(bad.length ? bad : els).map((e) => `${label(e)} (top ${px(box(e).top)})`).join(', ')} ${bad.length ? '' : 'not '}to start between ${px(bottom - 0.5)} and ${px(bottom + maxGap)} px, right below ${label(b)}`,
+    }
+  },
+})
+
+declare module 'vitest' {
+  // the type parameters must repeat Vitest's own declaration exactly
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface Matchers<R extends void | Promise<void> = void | Promise<void>, T = unknown> {
+    toBeTouchSized(): R
+    toBeWiderThan(minWidth: number): R
+    toHaveNoHorizontalOverflow(): R
+    toLieInside(
+      container: Target,
+      margin?: { left?: number; right?: number; top?: number; bottom?: number },
+    ): R
+    toOverlap(other: Target): R
+    toStartBelow(other: Target, maxGap?: number): R
+  }
+}

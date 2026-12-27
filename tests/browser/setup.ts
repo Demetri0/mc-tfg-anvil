@@ -5,6 +5,7 @@ import { restoreStorage } from './support/block-storage'
 import { resetDocument } from './support/document'
 import { installNetwork, unexpectedRequests } from './support/network'
 import { installFakeWakeLock, settleWakeLock } from './support/wake-lock'
+import './support/matchers'
 
 // github-buttons draws the star into a closed shadow root and asks api.github.com for the count; the fake keeps
 // the closed shadow root (the menu's Tab-trap regression depends on it) and asks nothing.

@@ -4,7 +4,6 @@ import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 import targets from '../../fixtures/targets/seed_-7347267541319917241.txt?raw'
 import { renderApp, type Setup } from '../support/render'
 import pkg from '../../../package.json'
-
 import { wakeLock } from '../support/wake-lock'
 
 const SEED = '-7347267541319917241'

@@ -66,11 +66,13 @@ public/data/<ver>/   generated dataset.json + icons.png (items and step icons, 3
 tools/datagen/       Python generator of public/data from a TFG instance
 exports/<ver>/       git-ignored local backup of each bundled version's `/kubejs export` (+ instance.cfg, options.txt)
 tools/java-oracle/   Java program that produced the target fixtures from the game's own code
-tests/unit/          Vitest in Node: pure logic (core, data, share links); no DOM
-tests/browser/       Vitest Browser Mode in real Chromium and Firefox: components (ui/), storage, theme, locale, wake lock;
-                     helpers.ts renders the App or one component with fresh state, storage.ts blocks storage
-tests/fixtures/      shared test data: datasets.ts (minimal dataset), targets/ = ground-truth targets from the game,
-                     game-rules.ts = the game's verdict on a hit plan, written from TFC's sources (solver tests)
+tests/README.md      how to write tests here: levels, queries, waiting, data, helpers (read it before adding a test)
+tests/unit/          Vitest in Node: pure logic (core, data, share links, state/links, migrate); no DOM
+tests/browser/       Vitest Browser Mode in Chromium and Firefox: lib/, state/, i18n/ (browser APIs), components/
+                     (one component), flows/ (the App), layout/ (360 px, 44 px), support/ (render, network, fakes,
+                     queries, matchers, actions)
+tests/fixtures/      dataset-builder.ts and datasets.ts, targets/ = ground truth from the game, game-rules.ts =
+                     the game's verdict on a plan, search-eval judgments and rank snapshots
 e2e/                 Playwright tests
 scripts/             check-i18n.mjs (locale key parity, unused keys)
 .claude/skills/      project skills (see Skills below)
@@ -96,6 +98,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 7. **Never reset users' stored state.** Change `StoredState` only with a new `version` and a `migrate()` step plus a test.
 8. **Code, comments and docs in English.** Russian lives only in `messages/ru.json`, dataset names and name overrides (`tools/datagen/overrides/names.ru.json`, form nouns included as `kind:<form>`) and search synonyms (`tools/datagen/overrides/synonyms.json`). The one exception is the Russian adjective endings the search strips (`src/lib/core/search.ts`): they are matching rules, not text.
 9. **Mobile first.** No horizontal overflow at 360 px, touch targets at least 44×44 px, nothing only on hover. The GitHub star button keeps its original size (owner's decision).
+10. **Tests follow tests/README.md.** ESLint enforces part of it (eslint.tests.js).
 
 ## How to
 

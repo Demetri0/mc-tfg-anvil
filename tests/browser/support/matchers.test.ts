@@ -1,0 +1,46 @@
+import { page } from 'vitest/browser'
+
+/** nodes a test adds to <body>: removed before setup.ts checks that the App left nothing there */
+const made: Element[] = []
+afterEach(() => {
+  for (const el of made.splice(0)) el.remove()
+})
+
+const box = (style: string) => {
+  const el = document.createElement('button')
+  el.style.cssText = `position:fixed;margin:0;padding:0;border:0;${style}`
+  document.body.append(el)
+  made.push(el)
+  return page.elementLocator(el)
+}
+
+test('toBeTouchSized passes at 44 px and fails at 43 px', async () => {
+  await expect.element(box('width:44px;height:44px')).toBeTouchSized()
+  await expect.element(box('width:43px;height:44px')).not.toBeTouchSized()
+})
+
+test('toOverlap and toStartBelow compare two boxes', async () => {
+  const a = box('top:0;left:0;width:50px;height:50px')
+  const b = box('top:50px;left:0;width:50px;height:50px')
+  const c = box('top:58px;left:60px;width:50px;height:50px')
+  await expect.element(b).not.toOverlap(a)
+  await expect.element(b).toStartBelow(a)
+  await expect.element(c).toStartBelow(a, 8)
+  await expect.element(c).not.toStartBelow(a, 7)
+})
+
+test('toLieInside keeps a margin', async () => {
+  const outer = box('top:0;left:0;width:100px;height:100px')
+  await expect.element(box('top:10px;left:10px;width:80px;height:20px')).toLieInside(outer, { right: 8 })
+  await expect.element(box('top:10px;left:10px;width:85px;height:20px')).not.toLieInside(outer, { right: 8 })
+})
+
+test('a matcher on a locator that matches nothing fails', async () => {
+  await expect.poll(() => page.getByRole('button', { name: 'nothing has this name' })).not.toBeTouchSized()
+})
+
+test('toBeWiderThan passes above the width and fails at it', async () => {
+  const el = box('width:151px;height:10px')
+  await expect.element(el).toBeWiderThan(150)
+  await expect.element(el).not.toBeWiderThan(151)
+})

@@ -1,4 +1,5 @@
 import { dataset, manyRecipes } from '../../fixtures/dataset-builder'
+import { minimalDataset } from '../../fixtures/datasets'
 
 const base = () =>
   dataset()
@@ -53,7 +54,6 @@ test('manyRecipes adds n uniquely named recipes', () => {
   expect(new Set(d.recipes.map((r) => r.output.item)).size).toBe(65)
 })
 
-import { minimalDataset } from '../../fixtures/datasets'
 test('manyRecipes makes the long page the compact-card tests scroll', () => {
   const d = manyRecipes(dataset(minimalDataset()), 'batch', 2).build()
   expect(d.families.slice(-2)).toEqual([

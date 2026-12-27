@@ -1,4 +1,4 @@
-import { DatasetSchema, isWeld, nameIn } from '../../../src/lib/data/schema'
+import { DatasetSchema, isWeld, nameIn, type Dataset } from '../../../src/lib/data/schema'
 import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 
 test('the minimal dataset parses', () => {
@@ -74,8 +74,7 @@ test('a weld pointing at an unknown family is rejected', () => {
   d.welds[0]!.family = 'missing'
   const result = DatasetSchema.safeParse(d)
   expect(result.success).toBe(false)
-  if (!result.success)
-    expect(result.error.issues.some((i) => i.message.includes('unknown family'))).toBe(true)
+  expect(result.error?.issues.some((i) => i.message.includes('unknown family'))).toBe(true)
 })
 
 test('recipe tags and localized weld and item metadata survive parsing', () => {
@@ -94,7 +93,7 @@ test('weld metals must be known', () => {
   d.welds[0]!.metal = 'missing'
   const result = DatasetSchema.safeParse(d)
   expect(result.success).toBe(false)
-  if (!result.success) expect(result.error.issues.some((i) => i.message.includes('unknown metal'))).toBe(true)
+  expect(result.error?.issues.some((i) => i.message.includes('unknown metal'))).toBe(true)
 })
 
 test('item metadata may describe an intermediate metal without a metal page', () => {
@@ -107,21 +106,19 @@ test('item metadata may describe an intermediate metal without a metal page', ()
   expect(DatasetSchema.safeParse(d).success).toBe(true)
 })
 
-test.each(['first input', 'second input', 'output', 'item', 'step'])(
-  '%s icons must be inside the atlas',
-  (location) => {
-    const d = chainDataset()
-    if (location === 'first input') d.welds[0]!.inputs[0].icon = 8
-    if (location === 'second input') d.welds[0]!.inputs[1].icon = 8
-    if (location === 'output') d.welds[0]!.output.icon = 8
-    if (location === 'item') d.items['gtceu:wrought_iron_ingot']!.icon = 8
-    if (location === 'step') d.steps.hit_light!.icon = 8
-    const result = DatasetSchema.safeParse(d)
-    expect(result.success).toBe(false)
-    if (!result.success)
-      expect(result.error.issues.some((i) => i.message.includes('outside the atlas'))).toBe(true)
-  },
-)
+test.each([
+  ['first input', (d: Dataset): void => void (d.welds[0]!.inputs[0].icon = 8)],
+  ['second input', (d: Dataset): void => void (d.welds[0]!.inputs[1].icon = 8)],
+  ['output', (d: Dataset): void => void (d.welds[0]!.output.icon = 8)],
+  ['item', (d: Dataset): void => void (d.items['gtceu:wrought_iron_ingot']!.icon = 8)],
+  ['step', (d: Dataset): void => void (d.steps.hit_light!.icon = 8)],
+] as const)('%s icons must be inside the atlas', (_where, breakIt) => {
+  const d = chainDataset()
+  breakIt(d)
+  const result = DatasetSchema.safeParse(d)
+  expect(result.success).toBe(false)
+  expect(result.error?.issues.some((i) => i.message.includes('outside the atlas'))).toBe(true)
+})
 
 test('welds require exactly two localized item inputs', () => {
   const weld = chainDataset().welds[0]!

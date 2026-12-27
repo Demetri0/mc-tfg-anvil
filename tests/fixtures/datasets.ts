@@ -194,6 +194,16 @@ export function chainDataset() {
     .build()
 }
 
+const pickaxeOptions = {
+  input: 'tfc:metal/ingot/copper',
+  inputName: { en: 'Copper Ingot', ru: 'Медный слиток' },
+  output: 'tfc:metal/pickaxe_head/copper',
+  outputIcon: 2,
+  rules: ['punch_last', 'bend_not_last', 'draw_not_last'],
+  family: 'pickaxe_head',
+  tier: 1,
+}
+
 /** Copper and bronze pickaxe heads and a copper sword blade. */
 export function pickerDataset() {
   return dataset(minimalDataset())
@@ -214,15 +224,6 @@ export function pickerDataset() {
       metal: 'copper',
     })
     .build()
-}
-const pickaxeOptions = {
-  input: 'tfc:metal/ingot/copper',
-  inputName: { en: 'Copper Ingot', ru: 'Медный слиток' },
-  output: 'tfc:metal/pickaxe_head/copper',
-  outputIcon: 2,
-  rules: ['punch_last', 'bend_not_last', 'draw_not_last'],
-  family: 'pickaxe_head',
-  tier: 1,
 }
 
 export function twoMetalsDataset() {
