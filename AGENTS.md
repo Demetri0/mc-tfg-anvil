@@ -150,8 +150,9 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   relaxation drops dead words, short joining words, then common words until something matches. Rows use the output
   names of the items they open. SearchBox renders 30 item rows initially and reveals more on scroll or keyboard
   navigation. An empty field lists Favourites, then the last eight opened items (`mc-tfg-anvil:recent`, outside
-  `StoredState`). `tests/unit/data/search-quality.test.ts` checks real queries; `search-eval.test.ts` checks the
-  frozen audit judgments on both bundled versions at most one point below the measured relevance.
+  `StoredState`). `tests/unit/data/search-quality.test.ts` checks real queries; `search-eval.test.ts` checks
+  that no frozen audit judgment ranks lower than its recorded rank on either bundled version
+  (`tests/fixtures/search-eval.ranks.<version>.json`; `npm run search-eval:update` after an intended change).
 - **Favourites can be grouped by metal** (a switch on the Favourites page, default on) under its own localStorage key `mc-tfg-anvil:fav-grouped`, outside `StoredState` (`src/lib/prefs.ts`).
 - **The metal menu has a Main / All switch** (default Main) under its own localStorage key `mc-tfg-anvil:metals-main`, outside `StoredState`. Main lists the pack's main progression metals, marked `main` in the dataset from `tools/datagen/overrides/progression.json`; the open metal stays listed. Search, links and favourites reach every metal. A metal's tier is the anvil most of its forging recipes need (welds do not count), and metals are ordered by tier, then main metals in progression order, then the rest by English name: fixed facts
   only, so a pack version that adds recipes does not reorder the menu.

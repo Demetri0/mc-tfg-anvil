@@ -13,6 +13,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "npm run paraglide && vitest run",
+    "search-eval:update": "UPDATE_SEARCH_EVAL=1 vitest run --project unit tests/unit/data/search-eval.test.ts",
     "test:unit": "npm run paraglide && vitest run --project unit",
     "test:browser": "npm run paraglide && vitest run --project browser",
     "e2e": "playwright test",

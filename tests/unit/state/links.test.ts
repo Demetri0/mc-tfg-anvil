@@ -1,0 +1,65 @@
+import { createAppState } from '../../../src/lib/state/app-state.svelte'
+import { applyLink, linkOf } from '../../../src/lib/state/links'
+import { buildHash, parseHash } from '../../../src/lib/share'
+import { chainDataset } from '../../fixtures/datasets'
+
+/** createAppState() without a window keeps everything in memory */
+const fresh = () => {
+  const app = createAppState()
+  onTestFinished(() => app.dispose())
+  return app
+}
+
+test.each([
+  ['#/m/andesite?seed=1', { metal: 'andesite', group: 'tool' }, '#/m/wrought_iron?seed=1'],
+  [
+    '#/r/tfc:anvil/wrought_iron_from_bloom?seed=1',
+    { selected: 'recipe:tfc:anvil/wrought_iron_from_bloom', metal: 'wrought_iron', group: 'tool' },
+    '#/r/tfc:anvil/wrought_iron_from_bloom?seed=1',
+  ],
+  [
+    '#/r/tfc:welding/wrought_iron_chestplate?seed=1',
+    { selected: 'family:chestplate', metal: 'wrought_iron', group: 'armor' },
+    '#/r/tfc:welding/wrought_iron_chestplate?seed=1',
+  ],
+] as const)('%s opens its page, and its address is written back canonically', (hash, ui, canonical) => {
+  const app = fresh()
+  const d = chainDataset()
+  expect(applyLink(app, d, parseHash(hash))).toBe('ok')
+  expect(app.ui).toMatchObject(ui)
+  expect(buildHash(linkOf(d, app.ui, '1'))).toBe(canonical)
+})
+
+test('unknown via ids are dropped', () => {
+  const app = fresh()
+  applyLink(
+    app,
+    chainDataset(),
+    parseHash(
+      '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=1&n=20&via=tfc:anvil/wrought_iron_rod,tfc:anvil/nope,tfc:anvil/wrought_iron_plate',
+    ),
+  )
+  expect(app.chain).toEqual({ quantity: 20, via: ['tfc:anvil/wrought_iron_rod'] })
+})
+
+test('an address without n or via resets them', () => {
+  const app = fresh()
+  const d = chainDataset()
+  applyLink(
+    app,
+    d,
+    parseHash('#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=1&n=20&via=tfc:anvil/wrought_iron_rod'),
+  )
+  applyLink(app, d, parseHash('#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=1'))
+  expect(app.chain).toEqual({ quantity: 1, via: [] })
+})
+
+test('a Favourites address keeps the page and the goal metal', () => {
+  const app = fresh()
+  const d = chainDataset()
+  applyLink(app, d, parseHash('#/fav?seed=1'))
+  expect(buildHash(linkOf(d, app.ui, '1'))).toBe('#/fav?seed=1')
+  applyLink(app, d, { route: 'calculator', fav: true, recipeId: 'tfc:anvil/wrought_iron_plate' })
+  expect(app.ui).toMatchObject({ group: 'fav', metal: 'wrought_iron' })
+  expect(buildHash(linkOf(d, app.ui, '1'))).toBe('#/r/tfc:anvil/wrought_iron_plate?seed=1&at=fav')
+})

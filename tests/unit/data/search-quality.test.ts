@@ -261,3 +261,11 @@ describe('synonyms: words a family is known by besides its game name', () => {
     expect(top(q, /[a-z]/.test(q) ? 'en' : 'ru', 'copper')?.split(' @ ')[0]).toBe(sel)
   })
 })
+
+test('"iron shovel" is the wrought iron shovel head', () => {
+  expect(top('iron shovel', 'en')).toBe('family:tfc_anvil_m_shovel_head @ wrought_iron')
+})
+
+test('"tree tap" is the tree tap', () => {
+  expect(top('tree tap', 'en')).toBe('recipe:afc:anvil/tree_tap @ copper')
+})

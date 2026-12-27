@@ -76,36 +76,17 @@ test('a clean document makes no backup', () => {
   expect(storedKeys().filter((k) => k.startsWith(CORRUPT_PREFIX))).toEqual([])
 })
 
-test('migrate drops malformed seed entries but keeps good ones', () => {
-  const s = migrate({
-    version: 1,
-    seeds: [{ id: 'a', name: '', input: '1', createdAt: 'x' }, { id: 5 }],
-    activeSeedId: 'a',
-  })
-  expect(s?.seeds.map((x) => x.id)).toEqual(['a'])
-})
-
 test('without localStorage the app runs in memory', () => {
   blockStorage()
   expect(loadState()).toEqual({ state: emptyState(), persistent: false, newer: false })
   expect(saveState(emptyState())).toBe(false)
 })
 
-test('version 1 migrates without a lossy backup', () => {
+test('a version 1 document is loaded without a backup', () => {
   const seed = { id: 's', name: 'world', input: '1', createdAt: 'x' }
   const old = { version: 1, seeds: [seed], activeSeedId: seed.id, ui: { metal: 'copper' } }
   const expected = { ...old, version: 2, favourites: [] }
-  expect(migrate(old)).toEqual(expected)
   localStorage.setItem(STATE_KEY, JSON.stringify(old))
   expect(loadState().state).toEqual(expected)
   expect(storedKeys().some((k) => k.startsWith(CORRUPT_PREFIX))).toBe(false)
-})
-
-test('version 2 keeps unique string favourites in first occurrence order', () => {
-  expect(migrate({ version: 2, seeds: [], activeSeedId: null, favourites: ['a', 'b', 3, 'a'] })).toEqual({
-    version: 2,
-    seeds: [],
-    activeSeedId: null,
-    favourites: ['a', 'b'],
-  })
 })

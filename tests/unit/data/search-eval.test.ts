@@ -1,32 +1,16 @@
-/** Frozen audit judgments: count metal rows first, then exact or relaxed item rows, as SearchBox does. */
+/** Frozen audit judgments: no judged query may rank lower than its recorded rank. */
 import { readFileSync } from 'node:fs'
-import { metalMatches, relaxedSearch, searchEntries, searchResults } from '../../../src/lib/data/entries'
-import { DatasetSchema, type Locale } from '../../../src/lib/data/schema'
+import { DatasetSchema } from '../../../src/lib/data/schema'
 import judgments from '../../fixtures/search-eval.json'
+import { rankAll, recordedRanks } from './search-eval-ranks'
 
-function accepts(row: string, expected: string): boolean {
-  if (expected.startsWith('metal:')) return row === expected
-  const [sel, metal] = expected.split('@')
-  const [actual, actualMetal] = row.split('@')
-  return actual === (sel!.startsWith('recipe:') ? sel : `family:${sel}`) && (!metal || actualMetal === metal)
-}
-
-test.each([
-  ['0.13.21', 98.64, 99.73],
-  ['0.13.19', 97.0, 98.09],
-] as const)('search judgments on %s stay within one point of the measured relevance', (version, s1, s3) => {
+test.each(['0.13.21', '0.13.19'])('no judged query ranks lower on %s than recorded', (version) => {
   const d = DatasetSchema.parse(JSON.parse(readFileSync(`public/data/${version}/dataset.json`, 'utf8')))
-  const indexes = { en: searchEntries(d, 'en'), ru: searchEntries(d, 'ru') }
-  const ranks = judgments.map((e) => {
-    const entries = indexes[e.loc as Locale]
-    let results = searchResults(entries, e.q, e.browsed, e.favs ?? [])
-    if (!results.length) results = relaxedSearch(entries, e.q, e.browsed, e.favs ?? [])?.results ?? []
-    const rows = [
-      ...metalMatches(d, e.q).map((m) => `metal:${m.key}`),
-      ...results.map((r) => `${r.entry.sel}@${r.option.goal.metal ?? '-'}`),
-    ]
-    return rows.findIndex((r) => e.expect.some((expected) => accepts(r, expected))) + 1
-  })
-  expect((ranks.filter((r) => r === 1).length / ranks.length) * 100).toBeGreaterThanOrEqual(s1 - 1)
-  expect((ranks.filter((r) => r > 0 && r <= 3).length / ranks.length) * 100).toBeGreaterThanOrEqual(s3 - 1)
+  const now = rankAll(d)
+  const was = recordedRanks(version, now)
+  expect(was, 'the recorded ranks cover every judgment').toHaveLength(judgments.length)
+  const worse = judgments
+    .map((j, i) => ({ q: j.q, loc: j.loc, was: was[i]!, now: now[i]! }))
+    .filter((r) => r.was !== 0 && (r.now === 0 || r.now > r.was))
+  expect(worse, 'queries that rank lower than recorded').toEqual([])
 })

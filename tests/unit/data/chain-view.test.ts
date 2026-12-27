@@ -1,7 +1,7 @@
 import { chainView } from '../../../src/lib/data/chain-view'
 import { chainDataset } from '../../fixtures/datasets'
 
-test('chainView(shield, {quantity: 3}) gives 4 steps, the plate step name.en === Plate, times 6', () => {
+test('three shields need four steps and six plates', () => {
   const d = chainDataset()
   d.items['tfc:metal/sheet/wrought_iron']!.kind = { en: 'Plate' }
   const view = chainView(

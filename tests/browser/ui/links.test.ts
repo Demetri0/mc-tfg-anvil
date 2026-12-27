@@ -1,8 +1,5 @@
 import { STATE_KEY } from '../../../src/lib/state/storage'
 import { chainDataset } from '../../fixtures/datasets'
-import { buildHash } from '../../../src/lib/share'
-import { applyLink, linkOf } from '../../../src/lib/state/links'
-import { resolveSelection } from '../../../src/lib/data/select'
 import { computeTarget } from '../../../src/lib/core/target'
 import { renderApp } from '../support/render'
 
@@ -123,9 +120,6 @@ test.each([
   const d = chainDataset()
   const app = await renderApp({ dataset: d, hash })
   await expect.element(app.getByTestId('calculator-screen')).toBeInTheDocument()
-  await expect
-    .poll(() => resolveSelection(d, app.stores.appState.ui.selected, app.stores.appState.ui.metal)?.id)
-    .toBe(id)
   await expect.poll(() => location.hash).toContain(id ? `#/r/${id}?seed=1` : '#/m/wrought_iron?seed=1')
 })
 
@@ -137,30 +131,11 @@ test('unknown via ids are dropped and chain options are runtime only and reset w
   })
   await expect.element(app.getByTestId('calculator-screen')).toBeInTheDocument()
   const state = app.stores.appState
-  expect(state.chain).toEqual({ quantity: 20, via: ['tfc:anvil/wrought_iron_rod'] })
   const before = localStorage.getItem(STATE_KEY)
   state.setChain({ quantity: 3 })
   expect(localStorage.getItem(STATE_KEY)).toBe(before)
   state.setUi({ selected: 'recipe:tfc:anvil/wrought_iron_plate' })
   await expect.poll(() => state.chain).toEqual({ quantity: 1, via: [] })
-  applyLink(state, d, { route: 'calculator', recipeId: 'tfc:anvil/wrought_iron_bolt_from_rod' })
-  expect(state.chain).toEqual({ quantity: 1, via: [] })
-})
-
-test('favourites addresses preserve the page and the goal metal', async () => {
-  const app = await renderApp({ hash: '#/fav?seed=1' })
-  await expect.poll(() => app.stores.appState.ui.group).toBe('fav')
-  expect(buildHash(linkOf(chainDataset(), app.stores.appState.ui, '1'))).toBe('#/fav?seed=1')
-  applyLink(app.stores.appState, chainDataset(), {
-    route: 'calculator',
-    fav: true,
-    recipeId: 'tfc:anvil/wrought_iron_plate',
-  })
-  await expect.poll(() => app.stores.appState.ui.group).toBe('fav')
-  expect(app.stores.appState.ui.metal).toBe('wrought_iron')
-  expect(buildHash(linkOf(chainDataset(), app.stores.appState.ui, '1'))).toBe(
-    '#/r/tfc:anvil/wrought_iron_plate?seed=1&at=fav',
-  )
 })
 
 test('a second custom link fills the custom recipe form with its own id', async () => {

@@ -32,17 +32,6 @@ test('search by metal and item: "bronze pickaxe"', async () => {
   ).toEqual(['tfc:anvil/bronze_pickaxe_head'])
 })
 
-test('search by metal and item in russian: "медь кирка"', async () => {
-  const { screen } = await renderSearch('ru')
-  await screen.getByLabelText('Search recipes').fill('медь кирка')
-  expect(
-    screen
-      .getByTestId('search-result')
-      .all()
-      .map((x) => (x.element() as HTMLElement).dataset.recipe),
-  ).toEqual(['tfc:anvil/copper_pickaxe_head'])
-})
-
 test('picking a search result switches the tab and metal to it', async () => {
   const { screen, onselect, appState } = await renderSearch()
   await screen.getByLabelText('Search recipes').fill('bronze pickaxe')
@@ -68,17 +57,6 @@ test('picking a result clears the search and closes the panel', async () => {
   await screen.getByTestId('search-result').all()[0]!.click()
   expect((search.element() as HTMLInputElement).value).toBe('')
   await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument()
-})
-
-test('russian adjective search: "медный кирка" finds the copper pickaxe', async () => {
-  const { screen } = await renderSearch('ru')
-  await screen.getByLabelText('Search recipes').fill('медный кирка')
-  expect(
-    screen
-      .getByTestId('search-result')
-      .all()
-      .map((x) => (x.element() as HTMLElement).dataset.recipe),
-  ).toEqual(['tfc:anvil/copper_pickaxe_head'])
 })
 
 describe('keyboard choice from search results', () => {

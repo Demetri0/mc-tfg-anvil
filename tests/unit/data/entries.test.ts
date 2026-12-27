@@ -7,7 +7,7 @@ import {
   searchResults,
 } from '../../../src/lib/data/entries'
 import { isWeld } from '../../../src/lib/data/schema'
-import { minimalDataset, chainDataset } from '../../fixtures/datasets'
+import { minimalDataset, chainDataset, pickerDataset } from '../../fixtures/datasets'
 
 test('picker entries for wrought iron armor include Chestplate', () => {
   const d = chainDataset()
@@ -35,15 +35,22 @@ test('weld-only metals and standalone welds are browsable and searchable by both
 
 test('favourite entries use output names and preserve favourites order', () => {
   const d = minimalDataset()
-  expect(favouriteEntries(d, 'en', ['missing', d.recipes[0]!.id, d.recipes[1]!.id])).toEqual(
-    d.recipes.map((goal) => ({
-      goal,
-      sel: goal.family ? `family:${goal.family}` : `recipe:${goal.id}`,
-      title: goal.output.name.en,
+  expect(favouriteEntries(d, 'en', ['missing', d.recipes[0]!.id, d.recipes[1]!.id])).toEqual([
+    {
+      goal: d.recipes[0],
+      sel: 'family:pickaxe_head',
+      title: 'Copper Pickaxe Head',
       alt: undefined,
-      group: goal.group,
-    })),
-  )
+      group: 'tool',
+    },
+    {
+      goal: d.recipes[1],
+      sel: 'recipe:afc:anvil/tree_tap',
+      title: 'Tree Tap',
+      alt: undefined,
+      group: 'other',
+    },
+  ])
 })
 
 test('favourite results select the starred option, and an exact name still beats it', () => {
@@ -130,5 +137,12 @@ test('making the metal follows a weld that makes the ingot material', () => {
   expect(makingGoals(d, 'black_steel').map((g) => g.id)).toEqual([
     'tfg:welding/high_carbon_black_steel_ingot',
     'tfc:anvil/black_steel_ingot',
+  ])
+})
+
+test.each(['медь кирка', 'медный кирка'])('«%s» finds only the copper pickaxe head', (q) => {
+  const d = pickerDataset()
+  expect(searchResults(searchEntries(d, 'ru'), q, undefined, []).map((r) => r.option.goal.id)).toEqual([
+    'tfc:anvil/copper_pickaxe_head',
   ])
 })
