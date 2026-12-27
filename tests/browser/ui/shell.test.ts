@@ -1,7 +1,7 @@
 import { page } from 'vitest/browser'
 import { STATE_KEY } from '../../../src/lib/state/storage'
 import { minimalDataset } from '../../fixtures/datasets'
-import { renderApp } from '../helpers'
+import { renderApp } from '../support/render'
 
 test('an empty library opens the welcome screen', async () => {
   const screen = await renderApp()
@@ -19,17 +19,19 @@ test('the about link opens the welcome screen even with seeds', async () => {
 })
 
 test('a failed data load shows an error with a working retry', async () => {
-  const fetch = vi.fn(async () => Promise.reject(new TypeError('offline')))
-  const screen = await renderApp({ seeds: [{ input: '1' }], fetch })
+  const screen = await renderApp({
+    seeds: [{ input: '1' }],
+    network: { dataset: () => Promise.reject(new TypeError('offline')) },
+  })
   await expect.element(screen.getByText('Could not load the recipe data.')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Retry' }).click()
-  expect(fetch).toHaveBeenCalledTimes(2)
+  await expect.poll(() => screen.network.requests.filter((u) => u.endsWith('/dataset.json')).length).toBe(2)
 })
 
 test('a loading indicator shows while the data loads', async () => {
   const screen = await renderApp({
     seeds: [{ input: '1' }],
-    fetch: vi.fn(() => new Promise<Response>(() => {})),
+    network: { dataset: () => new Promise<Response>(() => {}) },
   })
   await expect.element(screen.getByText('Loading recipes…')).toBeInTheDocument()
 })

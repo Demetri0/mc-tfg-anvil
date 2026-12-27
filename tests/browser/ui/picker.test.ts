@@ -1,9 +1,9 @@
 import { tick } from 'svelte'
 import RecipePicker from '../../../src/lib/components/RecipePicker.svelte'
 import { page } from 'vitest/browser'
-import { blockStorage } from '../storage'
+import { blockStorage } from '../support/block-storage'
 import { favGrouped } from '../../../src/lib/prefs'
-import { renderApp, renderWith } from '../helpers'
+import { renderApp, renderWith } from '../support/render'
 import { chainDataset, minimalDataset, pickerDataset } from '../../fixtures/datasets'
 
 async function renderPicker(locale: 'en' | 'ru' = 'en') {

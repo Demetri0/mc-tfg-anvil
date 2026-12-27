@@ -1,5 +1,5 @@
 import { STATE_KEY } from '../../../src/lib/state/storage'
-import { renderApp } from '../helpers'
+import { renderApp } from '../support/render'
 
 test('shows the data version and the minecraft version', async () => {
   const screen = await renderApp()

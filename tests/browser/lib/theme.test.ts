@@ -1,5 +1,5 @@
 import { THEME_KEY, getTheme, setTheme } from '../../../src/lib/theme'
-import { blockStorage } from '../storage'
+import { blockStorage } from '../support/block-storage'
 
 beforeEach(() => {
   delete document.documentElement.dataset.theme

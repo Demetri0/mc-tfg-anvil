@@ -1,6 +1,6 @@
 import { page, userEvent } from 'vitest/browser'
 import { chainDataset } from '../../fixtures/datasets'
-import { renderApp } from '../helpers'
+import { renderApp } from '../support/render'
 import { watchScrolledAbove } from '../../../src/lib/offscreen'
 
 // Scroll completion and the observer update are separate browser events.

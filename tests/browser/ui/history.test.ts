@@ -2,7 +2,7 @@
 import { page } from 'vitest/browser'
 import type { Dataset } from '../../../src/lib/data/schema'
 import { chainDataset, minimalDataset } from '../../fixtures/datasets'
-import { renderApp, type Setup } from '../helpers'
+import { renderApp, type Setup } from '../support/render'
 
 // A floor entry: if the app ever stops adding history entries, Back lands here (a plain failure) instead of
 // leaving the test page and taking the whole run down.

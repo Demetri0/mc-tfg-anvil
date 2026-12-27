@@ -1,6 +1,6 @@
 import MetalNav from '../../../src/lib/components/MetalNav.svelte'
 import { page } from 'vitest/browser'
-import { renderApp, renderWith } from '../helpers'
+import { renderApp, renderWith } from '../support/render'
 import type { Dataset } from '../../../src/lib/data/schema'
 import { minimalDataset } from '../../fixtures/datasets'
 import { metalsMain } from '../../../src/lib/prefs'
@@ -83,7 +83,7 @@ test('on a phone the metals open in a drawer that closes once something is picke
 test('choosing another metal keeps the open item and shows it in that metal', async () => {
   const app = await renderApp({
     seeds: [{ input: '1' }],
-    fetch: vi.fn(async () => new Response(JSON.stringify(navDataset()))),
+    dataset: navDataset(),
   })
   const nav = app.getByRole('navigation', { name: 'Metals' })
   await nav.getByRole('button', { name: /^Bronze/ }).click()
@@ -103,7 +103,7 @@ test('choosing another metal keeps the open item and shows it in that metal', as
 test('a metal without the open item says so, keeps the choice, and shows it again on a metal that has it', async () => {
   const app = await renderApp({
     seeds: [{ input: '1' }],
-    fetch: vi.fn(async () => new Response(JSON.stringify(navDataset()))),
+    dataset: navDataset(),
   })
   const nav = app.getByRole('navigation', { name: 'Metals' })
   await nav.getByRole('button', { name: /^Bronze/ }).click()
@@ -137,7 +137,7 @@ test('a recipe without a family stays on its own page: another metal or Other sa
   })
   const app = await renderApp({
     seeds: [{ input: '1' }],
-    fetch: vi.fn(async () => new Response(JSON.stringify(d))),
+    dataset: d,
   })
   const nav = app.getByRole('navigation', { name: 'Metals' })
   await nav.getByRole('button', { name: /^Bronze/ }).click()

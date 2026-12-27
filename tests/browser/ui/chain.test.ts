@@ -3,7 +3,7 @@ import { parseRule } from '../../../src/lib/core/rules'
 import { formatPlan, solve } from '../../../src/lib/core/solver'
 import { computeTarget } from '../../../src/lib/core/target'
 import { chainDataset } from '../../fixtures/datasets'
-import { renderApp, countHistoryEntries } from '../helpers'
+import { renderApp, countHistoryEntries } from '../support/render'
 
 const open = (goal = 'tfc:anvil/wrought_iron_shield', dataset = chainDataset(), locale: 'en' | 'ru' = 'en') =>
   renderApp({ dataset, hash: `#/r/${goal}?seed=12345`, locale })

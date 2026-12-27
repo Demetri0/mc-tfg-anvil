@@ -1,30 +1,34 @@
 /** Rendering helpers for the browser suite: every render gets fresh app state, read from fresh storage. */
 import type { Component } from 'svelte'
-import { render } from 'vitest-browser-svelte'
-import App from '../../src/App.svelte'
-import type { Dataset } from '../../src/lib/data/schema'
-import { STATE_KEY, emptyState } from '../../src/lib/state/storage'
-import { STORES_KEY, createStores, type Stores } from '../../src/lib/state/stores.svelte'
-import { minimalDataset } from '../fixtures/datasets'
+import { render, type RenderResult } from 'vitest-browser-svelte'
+import App from '../../../src/App.svelte'
+import type { Dataset } from '../../../src/lib/data/schema'
+import { STATE_KEY, emptyState, type StoredState } from '../../../src/lib/state/storage'
+import { STORES_KEY, createStores, type Stores } from '../../../src/lib/state/stores.svelte'
+import { routeNetwork, type NetworkLog, type NetworkRoutes } from './network'
 
-export interface Setup {
-  /** Keep existing storage to simulate a reload. */
+export interface SetupBase {
+  /** keep existing storage to simulate a reload */
   keepStorage?: boolean
   /** seeds in the library; the first is active */
   seeds?: { input: string; name?: string }[]
-  /** the dataset the app loads (default: the minimal fixture) */
-  dataset?: Dataset
-  /** replaces fetch altogether (to fail or delay loading) */
-  fetch?: typeof fetch
   /** the address hash when the app starts */
   hash?: string
   locale?: 'en' | 'ru'
-  /** extra stored state, merged over the defaults */
-  stored?: Record<string, unknown>
+  /** stored state merged over emptyState() */
+  stored?: Partial<StoredState>
 }
+export interface Setup extends SetupBase {
+  /** the dataset every version's address answers with (default minimalDataset()); ignored when `network` is given */
+  dataset?: Dataset
+  /** every route of the network, for tests about loading, versions and the pack release */
+  network?: NetworkRoutes
+}
+export type AppScreen = RenderResult<typeof App> & { stores: Stores; network: NetworkLog }
+export type ComponentScreen = RenderResult<Component> & { stores: Stores; network: NetworkLog }
 
 /** Storage, data and address as given, then fresh state read from them. */
-export function prepare(opts: Setup = {}): Stores {
+export function prepare(opts: Setup = {}): { stores: Stores; network: NetworkLog } {
   if (!opts.keepStorage) localStorage.clear()
   if (!opts.keepStorage || opts.locale) localStorage.setItem('PARAGLIDE_LOCALE', opts.locale ?? 'en')
   if (opts.seeds?.length || opts.stored) {
@@ -34,25 +38,35 @@ export function prepare(opts: Setup = {}): Stores {
         id: `s${i}`,
         name: x.name ?? '',
         input: x.input,
-        createdAt: 'x',
+        createdAt: '2026-01-01T00:00:00.000Z',
       }))
       s.activeSeedId = 's0'
     }
     localStorage.setItem(STATE_KEY, JSON.stringify(s))
   }
-  const data = opts.dataset ?? minimalDataset()
-  vi.stubGlobal('fetch', opts.fetch ?? vi.fn(async () => new Response(JSON.stringify(data))))
+  const network = routeNetwork(opts.network ?? { dataset: opts.dataset })
   // set the hash without a stale App seeing it, then tell the router
   history.replaceState(null, '', location.pathname + location.search + (opts.hash ?? ''))
   window.dispatchEvent(new HashChangeEvent('hashchange'))
-  return createStores()
+  const stores = createStores()
+  onTestFinished(() => stores.appState.dispose())
+  return { stores, network }
 }
 
+let last: AppScreen | undefined
+
 /** The whole app, with its state handed in so the test can look at it. */
-export async function renderApp(opts: Setup = {}) {
-  const stores = prepare(opts)
+export async function renderApp(opts: Setup = {}): Promise<AppScreen> {
+  const { stores, network } = prepare(opts)
   const screen = await render(App, { props: { stores } })
-  return { ...screen, stores }
+  last = { ...screen, stores, network }
+  return last
+}
+
+/** A reload: unmounts the last App and renders it again from what it stored. */
+export async function reopenApp(opts: Omit<Setup, 'keepStorage'> = {}): Promise<AppScreen> {
+  await last?.unmount()
+  return renderApp({ ...opts, keepStorage: true })
 }
 
 /** One component, with app state in its context as App would provide it. */
@@ -60,13 +74,13 @@ export async function renderWith<P extends Record<string, unknown>>(
   C: Component<P>,
   props: P,
   opts: Setup = {},
-) {
-  const stores = prepare(opts)
+): Promise<ComponentScreen> {
+  const { stores, network } = prepare(opts)
   const screen = await render(C, {
     props,
     context: new Map<unknown, unknown>([[STORES_KEY, stores]]),
   } as never)
-  return { ...screen, stores }
+  return { ...(screen as unknown as RenderResult<Component>), stores, network }
 }
 
 /**

@@ -1,6 +1,6 @@
 import SearchBox from '../../../src/lib/components/SearchBox.svelte'
 import { page, userEvent } from 'vitest/browser'
-import { renderWith } from '../helpers'
+import { renderWith } from '../support/render'
 import { chainDataset, pickerDataset } from '../../fixtures/datasets'
 
 async function renderSearch(locale: 'en' | 'ru' = 'en') {

@@ -1,6 +1,6 @@
 import { createAppState } from '../../../src/lib/state/app-state.svelte'
 import { STATE_KEY, emptyState } from '../../../src/lib/state/storage'
-import { blockStorage } from '../storage'
+import { blockStorage } from '../support/block-storage'
 
 test('the first seed becomes active and is saved', () => {
   const app = createAppState()

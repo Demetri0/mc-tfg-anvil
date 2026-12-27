@@ -6,7 +6,7 @@ import {
   saveState,
   CORRUPT_PREFIX,
 } from '../../../src/lib/state/storage'
-import { blockStorage, storedKeys } from '../storage'
+import { blockStorage, storedKeys } from '../support/block-storage'
 
 test('state survives a save and a load', () => {
   const s = emptyState()

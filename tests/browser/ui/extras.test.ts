@@ -1,8 +1,9 @@
+import { routeNetwork } from '../support/network'
 import { page } from 'vitest/browser'
 import { chainDataset } from '../../fixtures/datasets'
 import { DatasetSchema, nameIn } from '../../../src/lib/data/schema'
 import { m } from '../../../src/lib/paraglide/messages.js'
-import { renderApp, countHistoryEntries } from '../helpers'
+import { renderApp, countHistoryEntries } from '../support/render'
 
 const raw = await (await fetch(`${import.meta.env.BASE_URL}data/0.13.19/dataset.json`)).json()
 const dataset = () => DatasetSchema.parse(raw)
@@ -52,10 +53,7 @@ test('tab title follows dataset reloads without repeating metal names', async ()
   await expect.poll(() => document.title).toBe(`Wrought Iron Double Ingot — ${m.app_title()}`)
   const updated = structuredClone(d)
   updated.welds.find((g) => g.id === goal)!.output.name = { en: 'Renamed Double Ingot' }
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response(JSON.stringify(updated))),
-  )
+  routeNetwork({ dataset: updated })
   await app.stores.datasetState.reload()
   await expect.poll(() => document.title).toBe(`Renamed Double Ingot — ${m.app_title()}`)
   location.hash = '#/welcome'

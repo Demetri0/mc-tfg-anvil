@@ -2,12 +2,10 @@ import { page, userEvent } from 'vitest/browser'
 import { computeTarget } from '../../../src/lib/core/target'
 import { chainDataset, minimalDataset } from '../../fixtures/datasets'
 import targets from '../../fixtures/targets/seed_-7347267541319917241.txt?raw'
-import { renderApp, type Setup } from '../helpers'
+import { renderApp, type Setup } from '../support/render'
 import pkg from '../../../package.json'
 
-// the wake lock is the browser's: record what the card asks of it
-const wake = vi.hoisted(() => ({ calls: [] as boolean[] }))
-vi.mock('../../../src/lib/wake-lock', () => ({ holdWakeLock: (on: boolean) => wake.calls.push(on) }))
+import { wakeLock } from '../support/wake-lock'
 
 const SEED = '-7347267541319917241'
 const fixtureTarget = (id: string) =>
@@ -122,13 +120,11 @@ test('a family uses the metal the picker shows, even when another metal comes fi
 test('the wake lock is not released between hits', async () => {
   // Regression (review M-3): every chip tap released and re-requested the screen lock.
   const app = await openPickaxe()
-  wake.calls.length = 0
   const chips = app.getByTestId('chip')
   await chips.first().click()
+  await expect.poll(() => wakeLock().held).toBe(true)
   await chips.nth(1).click()
-  const afterFirstHit = wake.calls.slice(wake.calls.indexOf(true))
-  expect(afterFirstHit.length).toBeGreaterThan(0)
-  expect(afterFirstHit).not.toContain(false)
+  await expect.poll(() => wakeLock()).toMatchObject({ requests: 1, releases: 0 })
 })
 
 describe('compact sticky card', () => {

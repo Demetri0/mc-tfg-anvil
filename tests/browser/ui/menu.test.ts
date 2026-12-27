@@ -1,6 +1,6 @@
 import { STATE_KEY } from '../../../src/lib/state/storage'
 import { page, userEvent } from 'vitest/browser'
-import { renderApp } from '../helpers'
+import { renderApp } from '../support/render'
 import { minimalDataset } from '../../fixtures/datasets'
 
 async function openMenu(seeds = [{ input: '1', name: 'Home' }]) {
@@ -171,21 +171,11 @@ describe('the menu is a real modal', () => {
   })
 })
 
-/** Bundled data answers with its own version; the pack's GitHub release API with `upstream` (or fails). */
-function packFetch(upstream: string | null) {
-  return vi.fn(async (url: string) => {
-    if (String(url).startsWith('https://api.github.com/')) {
-      return upstream
-        ? new Response(JSON.stringify({ tag_name: upstream }))
-        : new Response('', { status: 403 })
-    }
-    const version = /data\/([^/]+)\/dataset\.json/.exec(String(url))?.[1] ?? '?'
-    return new Response(JSON.stringify({ ...minimalDataset(), packVersion: version }))
-  }) as unknown as typeof fetch
-}
-
 async function openPackSwitch(upstream: string | null) {
-  const app = await renderApp({ seeds: [{ input: '1' }], fetch: packFetch(upstream) })
+  const app = await renderApp({
+    seeds: [{ input: '1' }],
+    network: { dataset: (v) => ({ ...minimalDataset(), packVersion: v }), upstream },
+  })
   await expect.element(app.getByTestId('pack-version')).toHaveTextContent('0.13.21')
   await app.getByRole('button', { name: 'Menu' }).click()
   // the menu is rendered at the end of <body>, outside the app container

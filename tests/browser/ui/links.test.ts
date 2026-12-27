@@ -4,7 +4,7 @@ import { buildHash } from '../../../src/lib/share'
 import { applyLink, linkOf } from '../../../src/lib/state/links'
 import { resolveSelection } from '../../../src/lib/data/select'
 import { computeTarget } from '../../../src/lib/core/target'
-import { renderApp } from '../helpers'
+import { renderApp } from '../support/render'
 
 const ID = 'tfc:anvil/copper_pickaxe_head'
 const stored = (store: { getItem(k: string): string | null }) =>
