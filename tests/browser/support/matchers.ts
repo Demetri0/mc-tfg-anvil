@@ -2,6 +2,7 @@
 import { computeAccessibleName } from 'dom-accessibility-api'
 import type { Locator } from 'vitest/browser'
 
+type Size = { width: number; height: number }
 type Target = Locator | Element | Element[]
 const all = (x: unknown): Element[] =>
   Array.isArray(x) ? (x as Element[]) : x instanceof Element ? [x] : (x as Locator).elements()
@@ -17,7 +18,79 @@ function requireElements(target: Target, matcher: string, argument = 'received')
   return elements
 }
 
+/** Capture each box before a user action; compare in order after the action. */
+export function sizesOf(target: Target): Size[] {
+  return requireElements(target, 'sizesOf').map((e) => {
+    const { width, height } = box(e)
+    return { width, height }
+  })
+}
+
+/** The compact row's icon/count box has no accessible role or name. */
+export function compactItems(rows: Target): Element[] {
+  return requireElements(rows, 'compactItems').map((row) => {
+    const item = row.querySelector('.item')
+    if (!item) throw new Error('compactItems: row has no icon/count box')
+    return item
+  })
+}
+
 expect.extend({
+  toHaveEdgeAt(
+    received: Target,
+    edge: 'top' | 'right' | 'bottom' | 'left',
+    position: number,
+    tolerance: number,
+  ) {
+    const els = requireElements(received, 'toHaveEdgeAt')
+    const bad = els.filter((e) => Math.abs(box(e)[edge] - position) > tolerance)
+    return {
+      pass: bad.length === 0,
+      message: () =>
+        `expected ${els.map((e) => `${label(e)} (${edge} ${px(box(e)[edge])})`).join(', ')} ${bad.length ? '' : 'not '}to have ${edge} at ${position} ± ${tolerance} px`,
+    }
+  },
+  toHaveSameSize(received: Target, other: Target | Size[], tolerance: number) {
+    const els = requireElements(received, 'toHaveSameSize')
+    const reference =
+      Array.isArray(other) && other.length && !(other[0] instanceof Element)
+        ? (other as Size[])
+        : sizesOf(requireElements(other as Target, 'toHaveSameSize', 'other'))
+    const actual = sizesOf(els)
+    const pass =
+      actual.every((r, i) => {
+        const q = reference.length === 1 ? reference[0] : reference[i]
+        return q && Math.abs(r.width - q.width) <= tolerance && Math.abs(r.height - q.height) <= tolerance
+      }) &&
+      (reference.length === 1 || reference.length === actual.length)
+    return {
+      pass,
+      message: () =>
+        `expected sizes ${JSON.stringify(actual)} ${pass ? 'not ' : ''}to equal ${JSON.stringify(reference)} within ${tolerance} px`,
+    }
+  },
+  toHaveContentFit(received: Target, tolerance = 0) {
+    const els = requireElements(received, 'toHaveContentFit')
+    const bad = els.filter(
+      (e) => e.scrollHeight > e.clientHeight + tolerance || e.scrollWidth > e.clientWidth,
+    )
+    return {
+      pass: bad.length === 0,
+      message: () =>
+        `expected ${els.map((e) => `${label(e)} (scroll ${e.scrollWidth}×${e.scrollHeight}, client ${e.clientWidth}×${e.clientHeight})`).join(', ')} ${bad.length ? '' : 'not '}to fit its content within ${tolerance} px`,
+    }
+  },
+  toHaveHorizontalGap(received: Target, other: Target, minGap: number) {
+    const els = requireElements(received, 'toHaveHorizontalGap')
+    const reference = requireElements(other, 'toHaveHorizontalGap', 'other')[0]!
+    const right = box(reference).right
+    const bad = els.filter((e) => box(e).left - right < minGap)
+    return {
+      pass: bad.length === 0,
+      message: () =>
+        `expected ${els.map((e) => `${label(e)} (gap ${px(box(e).left - right)})`).join(', ')} ${bad.length ? '' : 'not '}to have a horizontal gap of at least ${minGap} px after ${label(reference)}`,
+    }
+  },
   toBeTouchSized(received: Target) {
     const els = requireElements(received, 'toBeTouchSized')
     const small = els.filter((e) => box(e).width < 44 || box(e).height < 44)
@@ -105,6 +178,10 @@ declare module 'vitest' {
   // the type parameters must repeat Vitest's own declaration exactly
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface Matchers<R extends void | Promise<void> = void | Promise<void>, T = unknown> {
+    toHaveEdgeAt(edge: 'top' | 'right' | 'bottom' | 'left', position: number, tolerance: number): R
+    toHaveSameSize(other: Target | Size[], tolerance: number): R
+    toHaveContentFit(tolerance?: number): R
+    toHaveHorizontalGap(other: Target, minGap: number): R
     toBeTouchSized(): R
     toBeWiderThan(minWidth: number): R
     toHaveNoHorizontalOverflow(): R

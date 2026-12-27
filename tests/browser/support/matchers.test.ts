@@ -1,3 +1,4 @@
+import { sizesOf } from './matchers'
 import { page } from 'vitest/browser'
 
 /** nodes a test adds to <body>: removed before setup.ts checks that the App left nothing there */
@@ -9,9 +10,10 @@ afterEach(() => {
 const box = (style: string) => {
   const el = document.createElement('button')
   el.style.cssText = `position:fixed;margin:0;padding:0;border:0;${style}`
+  el.setAttribute('aria-label', `box ${made.length}`)
   document.body.append(el)
   made.push(el)
-  return page.elementLocator(el)
+  return page.getByRole('button', { name: el.getAttribute('aria-label')!, exact: true })
 }
 
 test('toBeTouchSized passes at 44 px and fails at 43 px', async () => {
@@ -37,6 +39,26 @@ test('toLieInside keeps a margin', async () => {
 
 // Regression: an absent element passed a negated layout assertion.
 test.each([
+  [
+    'toHaveEdgeAt',
+    (x: unknown) => expect(x).toHaveEdgeAt('top', 58, 0),
+    (x: unknown) => expect(x).not.toHaveEdgeAt('top', 58, 0),
+  ],
+  [
+    'toHaveSameSize',
+    (x: unknown) => expect(x).toHaveSameSize([], 0),
+    (x: unknown) => expect(x).not.toHaveSameSize([], 0),
+  ],
+  [
+    'toHaveContentFit',
+    (x: unknown) => expect(x).toHaveContentFit(),
+    (x: unknown) => expect(x).not.toHaveContentFit(),
+  ],
+  [
+    'toHaveHorizontalGap',
+    (x: unknown) => expect(x).toHaveHorizontalGap([], 6),
+    (x: unknown) => expect(x).not.toHaveHorizontalGap([], 6),
+  ],
   [
     'toBeTouchSized',
     (x: unknown) => expect(x).toBeTouchSized(),
@@ -89,3 +111,55 @@ test('toBeWiderThan passes above the width and fails at it', async () => {
   await expect.element(el).toBeWiderThan(150)
   await expect.element(el).not.toBeWiderThan(151)
 })
+
+test('toHaveEdgeAt passes within the tolerance and fails beyond it', async () => {
+  const el = box('top:58.5px;width:50px;height:50px')
+  await expect.element(el).toHaveEdgeAt('top', 58, 0.5)
+  await expect.element(el).not.toHaveEdgeAt('top', 58, 0.4)
+})
+
+test('toHaveSameSize compares width and height within the tolerance', async () => {
+  const reference = box('width:50px;height:60px')
+  await expect.element(box('width:50.5px;height:60.5px')).toHaveSameSize(reference, 0.5)
+  await expect.element(box('width:51px;height:60px')).not.toHaveSameSize(reference, 0.5)
+  await expect.element(box('width:50px;height:61px')).not.toHaveSameSize(reference, 0.5)
+  const before = sizesOf(reference)
+  await expect.element(reference).toHaveSameSize(before, 0)
+  await expect.element(box('width:51px;height:60px')).not.toHaveSameSize(before, 0)
+})
+
+test('toHaveContentFit checks both scroll dimensions', async () => {
+  const fits = box('width:50px;height:50px;overflow:auto')
+  const tall = box('width:50px;height:50px;overflow:auto')
+  const wide = box('width:50px;height:50px;overflow:auto')
+  const vertical = document.createElement('div')
+  vertical.style.height = '80px'
+  tall.element().append(vertical)
+  const horizontal = document.createElement('div')
+  horizontal.style.width = '80px'
+  wide.element().append(horizontal)
+  await expect.element(fits).toHaveContentFit()
+  await expect.element(tall).not.toHaveContentFit()
+  await expect.element(wide).not.toHaveContentFit()
+  await expect.element(tall).toHaveContentFit(30)
+})
+
+test('toHaveHorizontalGap passes at the minimum and fails below it', async () => {
+  const left = box('left:10px;width:50px;height:50px')
+  const right = box('left:66px;width:50px;height:50px')
+  await expect.element(right).toHaveHorizontalGap(left, 6)
+  await expect.element(right).not.toHaveHorizontalGap(left, 7)
+})
+
+// Regression: absent comparison targets must fail even in negated assertions.
+test.each(['toHaveSameSize', 'toHaveHorizontalGap'] as const)(
+  '%s rejects an empty comparison target in both forms',
+  (matcher) => {
+    const el = box('width:50px;height:50px').element()
+    const missing = page.getByRole('button', { name: 'nothing has this name' })
+    for (const other of [missing, []]) {
+      expect(() => expect(el)[matcher](other, 0)).toThrow(`${matcher}: other locator matched no element`)
+      expect(() => expect(el).not[matcher](other, 0)).toThrow(`${matcher}: other locator matched no element`)
+    }
+  },
+)

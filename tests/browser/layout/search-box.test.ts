@@ -30,6 +30,7 @@ test.each(Array.from({ length: 11 }, (_, i) => i))(
     await renderWith(SearchBox, { dataset: d, locale: 'en', onselect: vi.fn() })
     await page.getByRole('combobox', { name: m.search_label() }).fill('copper')
     await expect.poll(() => results().elements().length).toBeGreaterThan(12)
+    await expect.poll(() => results()).toHaveContentFit(1)
     await expect.element(results().nth(i + 1)).not.toOverlap(results().nth(i))
     await expect.element(results().nth(i + 1)).toStartBelow(results().nth(i), 20)
   },

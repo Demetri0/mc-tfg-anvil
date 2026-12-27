@@ -1,3 +1,4 @@
+import { sizesOf } from '../support/matchers'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { page } from 'vitest/browser'
 import { chainBuilder, chainDataset } from '../../fixtures/datasets'
@@ -45,8 +46,11 @@ test('goal variants keep equal geometry when the selection changes', async () =>
   const variants = page.getByRole('group', { name: m.chain_variants() })
   await expect.element(variants).toBeVisible()
   await expect.poll(() => touchTargets(variants)).toBeTouchSized()
+  let before: ReturnType<typeof sizesOf> = []
+  await expect.poll(() => (before = sizesOf(variants.getByRole('button')))).toHaveLength(2)
   await variants.getByRole('button', { name: /from Wrought Iron Ingot/ }).click()
   await expect.poll(() => touchTargets(variants)).toBeTouchSized()
+  await expect.poll(() => variants.getByRole('button')).toHaveSameSize(before, 0)
   await expect.element(pageRoot()).toHaveNoHorizontalOverflow()
 })
 
