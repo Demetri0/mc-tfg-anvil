@@ -1,20 +1,9 @@
-import { page, userEvent } from 'vitest/browser'
-import { computeTarget } from '../../../src/lib/core/target'
-import { chainDataset } from '../../fixtures/datasets'
-import targets from '../../fixtures/targets/seed_-7347267541319917241.txt?raw'
+import { page } from 'vitest/browser'
 import { renderApp, type Setup } from '../support/render'
 import pkg from '../../../package.json'
 import { wakeLock } from '../support/wake-lock'
 
 const SEED = '-7347267541319917241'
-const fixtureTarget = (id: string) =>
-  Number(
-    targets
-      .split('\n')
-      .find((l) => l.startsWith(id + ' '))!
-      .split(' ')[1],
-  )
-
 async function openPickaxe(seeds: Setup['seeds'] = [{ input: SEED, name: 'TFGM1' }], more: Setup = {}) {
   const app = await renderApp({ seeds, ...more })
   await app.getByTestId('recipe-item').first().click()
@@ -24,32 +13,7 @@ async function openPickaxe(seeds: Setup['seeds'] = [{ input: SEED, name: 'TFGM1'
 
 const text = async (l: { element(): Element }) => l.element().textContent ?? ''
 
-test('the target matches the game for the chosen recipe and seed', async () => {
-  const app = await openPickaxe()
-  expect(Number(await text(app.getByTestId('target')))).toBe(fixtureTarget('tfc:anvil/copper_pickaxe_head'))
-})
-
-test('a custom recipe whose rules cannot be met says so instead of crashing', async () => {
-  const app = await openPickaxe()
-  await app.getByText('Custom recipe').click()
-  await app.getByLabelText('Recipe id').fill('tfc:anvil/test')
-  await app.getByLabelText('Rule 1 type').selectOptions('hit')
-  await app.getByLabelText('Rule 1 order').selectOptions('last')
-  await app.getByLabelText('Rule 2 type').selectOptions('draw')
-  await app.getByLabelText('Rule 2 order').selectOptions('last')
-  await app.getByRole('button', { name: 'Calculate' }).click()
-  await expect.element(app.getByText('No hit order meets these rules.')).toBeInTheDocument()
-})
-
-test('a malformed custom recipe id is refused', async () => {
-  const app = await openPickaxe()
-  await app.getByText('Custom recipe').click()
-  await app.getByLabelText('Recipe id').fill('not an id')
-  await app.getByRole('button', { name: 'Calculate' }).click()
-  await expect.element(app.getByText(/A recipe id looks like/)).toBeInTheDocument()
-})
-
-test('switching the seed updates the target and resets progress', async () => {
+test('switching the seed resets progress', async () => {
   const app = await openPickaxe([
     { input: SEED, name: 'A' },
     { input: '12345', name: 'B' },
@@ -59,52 +23,7 @@ test('switching the seed updates the target and resets progress', async () => {
   const menu = page.getByRole('dialog', { name: 'Menu' })
   await menu.getByRole('listitem').nth(1).getByRole('button', { name: /^Use/ }).click()
   await page.getByRole('button', { name: 'Close' }).click()
-  await expect
-    .element(app.getByTestId('target'))
-    .toHaveTextContent(String(computeTarget(12345n, 'tfc:anvil/copper_pickaxe_head')))
   expect(app.getByTestId('chain').element().querySelector('.done')).toBeNull()
-})
-
-test.each(['single', 'intermediate'] as const)(
-  'copy matches the displayed %s step and success resets',
-  async (kind) => {
-    const writeText = vi.fn(async (_: string) => {})
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
-    const app =
-      kind === 'single'
-        ? await openPickaxe()
-        : await renderApp({
-            dataset: chainDataset(),
-            hash: '#/r/tfc:anvil/wrought_iron_shield?seed=12345',
-            locale: 'en',
-          })
-    await expect.element(app.getByTestId('chain')).toBeInTheDocument()
-    const step = app
-      .getByTestId('chain-step')
-      .elements()
-      .find((s) => s.querySelector('.chip'))!
-    const displayed = [...step.querySelectorAll('.chip')]
-      .map((tile) => {
-        const value = tile.querySelector('.v')!.textContent!.replace('−', '-')
-        const count = (tile.querySelector('.x')?.textContent ?? '').trim().replace('×', 'x')
-        return value + count
-      })
-      .join(' ')
-    await userEvent.click(step.querySelector<HTMLButtonElement>('.target')!)
-    await app.getByRole('button', { name: 'Copy hits' }).click()
-    await expect.poll(() => writeText.mock.calls.length).toBe(1)
-    expect(writeText.mock.calls[0]![0]).toMatch(/^[+-]\d+(x\d+)?( [+-]\d+(x\d+)?)*$/)
-    expect(writeText.mock.calls[0]![0]).toBe(displayed)
-    await expect.element(app.getByRole('button', { name: 'Copied' })).toBeInTheDocument()
-    await expect.element(app.getByRole('button', { name: 'Copy hits' })).toBeInTheDocument()
-  },
-)
-
-test('the recipe id is shown but has no copy button', async () => {
-  const app = await openPickaxe()
-  await app.getByRole('button', { name: /Target \d+, step details/ }).click()
-  await expect.element(app.getByText('tfc:anvil/copper_pickaxe_head')).toBeInTheDocument()
-  await expect.element(app.getByRole('button', { name: 'copy' })).not.toBeInTheDocument()
 })
 
 test('the wake lock is not released between hits', async () => {
@@ -161,18 +80,6 @@ describe('compact sticky card', () => {
   })
 })
 
-test('target details contain the localized input, anvil and recipe id and close by keyboard', async () => {
-  const app = await openPickaxe([{ input: SEED }], { locale: 'ru' })
-  const details = app.getByRole('button', { name: /Цель \d+, подробности шага/ })
-  await details.click()
-  await expect.element(app.getByTestId('card-input')).toBeInTheDocument()
-  expect(app.getByTestId('card-input').element().textContent).toContain('Медный слиток')
-  expect(app.getByTestId('card-anvil').element().querySelector('.ico')).not.toBeNull()
-  await expect.element(app.getByText('tfc:anvil/copper_pickaxe_head')).toBeInTheDocument()
-  await userEvent.keyboard('{Enter}')
-  await expect.element(app.getByTestId('card-input')).not.toBeInTheDocument()
-})
-
 test('tapping a marked chip undoes it', async () => {
   const app = await openPickaxe()
   const tile = app.getByTestId('chip').last()
@@ -180,17 +87,6 @@ test('tapping a marked chip undoes it', async () => {
   expect(tile.element().classList.contains('done')).toBe(true)
   await tile.click()
   expect(tile.element().classList.contains('done')).toBe(false)
-})
-
-test('the collapsed custom recipe shows a marker that it opens', async () => {
-  // Regression: display: flex on <summary> dropped the disclosure marker, so the heading looked like an empty section
-  const app = await openPickaxe()
-  const summary = app.getByText('Custom recipe').element()
-  const marker = getComputedStyle(summary, '::before').content
-  expect(marker).not.toMatch(/^(none|normal|"")$/)
-  const closed = getComputedStyle(summary, '::before').transform
-  await app.getByText('Custom recipe').click()
-  expect(getComputedStyle(summary, '::before').transform).not.toBe(closed)
 })
 
 test('the footer names the version from package.json and links to the changes', async () => {

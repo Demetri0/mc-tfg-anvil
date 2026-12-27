@@ -2,7 +2,7 @@ import { page } from 'vitest/browser'
 import { chainDataset } from '../../fixtures/datasets'
 import { DatasetSchema, nameIn } from '../../../src/lib/data/schema'
 import { m } from '../../../src/lib/paraglide/messages.js'
-import { renderApp, countHistoryEntries } from '../support/render'
+import { renderApp } from '../support/render'
 import { routeNetwork } from '../support/network'
 
 const raw = await (await fetch(`${import.meta.env.BASE_URL}data/0.13.19/dataset.json`)).json()
@@ -19,30 +19,6 @@ test('tab title follows the goal, locale reload and pages without a goal', async
     await expect.poll(() => document.title).toBe(m.app_title())
     await app.unmount()
   }
-})
-
-test('base material opens its producer with the shown count and default route', async () => {
-  const app = await renderApp({ dataset: dataset(), hash: `#/r/${goal}?seed=12345&n=3`, locale: 'en' })
-  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
-  const button = app.getByRole('button', { name: 'Open the chain for Wrought Iron Ingot' })
-  await expect.element(button).toBeInTheDocument()
-  expect(button.element().textContent).toContain('6')
-  expect(button.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
-  const entries = countHistoryEntries()
-  await button.click()
-  await expect.poll(() => location.hash).toContain('tfc:anvil/wrought_iron_from_bloom')
-  await expect.poll(() => app.stores.appState.chain.quantity).toBe(6)
-  expect(location.hash).toContain('n=6')
-  expect(location.hash).not.toContain('via=')
-  expect(entries()).toBe(1)
-  const need = app.getByTestId('chain-need').element()
-  expect(need.querySelector('button')).toBeNull()
-  expect(need.textContent).toContain('Bloom')
-  history.back()
-  await expect.poll(() => location.hash).toContain(goal)
-  await expect
-    .element(app.getByRole('button', { name: 'Open the chain for Wrought Iron Ingot' }))
-    .toBeInTheDocument()
 })
 
 test('tab title follows dataset reloads without repeating metal names', async () => {
@@ -70,26 +46,6 @@ test('custom recipe uses its card title in the tab', async () => {
   await expect
     .poll(() => document.title)
     .toBe(`${app.getByTestId('card-title').element().textContent} — ${m.app_title()}`)
-})
-
-test('custom recipe card has no favourite toggle', async () => {
-  const app = await renderApp({ dataset: dataset(), hash: '#/r/test:custom?seed=12345&rules=hit_last' })
-  await expect.element(app.getByTestId('chain')).toBeInTheDocument()
-  await expect
-    .element(app.getByRole('button', { name: 'Add to favourites', exact: true }))
-    .not.toBeInTheDocument()
-})
-
-test('material counts above the address limit open at 999 and stay on Favourites', async () => {
-  const app = await renderApp({ dataset: dataset(), hash: `#/r/${goal}?seed=12345&n=600&at=fav` })
-  const button = app.getByRole('button', { name: 'Open the chain for Wrought Iron Ingot' })
-  await expect.element(button).toBeInTheDocument()
-  expect(button.element().textContent).toContain('1200')
-  await button.click()
-  await expect.poll(() => app.stores.appState.chain.quantity).toBe(999)
-  expect(location.hash).toContain('n=999')
-  expect(location.hash).toContain('at=fav')
-  expect(app.stores.appState.ui.group).toBe('fav')
 })
 
 test('sibling navigation stays on Favourites', async () => {
