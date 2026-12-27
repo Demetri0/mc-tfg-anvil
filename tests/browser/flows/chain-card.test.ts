@@ -390,10 +390,21 @@ test('goal siblings that make the same item are labelled by their input', async 
   await expect.element(variants.getByRole('button', { name: startingWith('Wrought Iron Rod') })).toBeVisible()
 })
 
-test.each(['en', 'ru'] as const)('the plate hint wording (%s)', async (locale) => {
-  await renderApp({ dataset: chainDataset(), hash: '#/r/tfc:anvil/wrought_iron_plate?seed=12345', locale })
-  await expect.element(step(1).getByText(m.chain_plate_hint(), { exact: true })).toBeVisible()
-})
+// The hint names GregTech machines by the owner's decision (AGENTS.md rule 2): the wording itself is the contract.
+test.each([
+  ['en', /Rolling\sMill.*LV\sBender.*1\singot.*Steam\sForge\sHammer.*2\splates\sfrom\s3\singots/],
+  [
+    'ru',
+    /прокатный\sстан.*гибочный\sстанок\sLV.*1\sслитка.*паровой\sковочный\sмолот.*2\sпластины\sиз\s3\sслитков/,
+  ],
+] as const)(
+  'the plate hint names the machines that make a plate from fewer ingots (%s)',
+  async (locale, wording) => {
+    await renderApp({ dataset: chainDataset(), hash: '#/r/tfc:anvil/wrought_iron_plate?seed=12345', locale })
+    const hint = step(1).getByText(m.chain_plate_hint(), { exact: true })
+    await expect.poll(() => hint.element().textContent).toMatch(wording)
+  },
+)
 
 test('the card is titled by the item it makes', async () => {
   const base = chainDataset()
