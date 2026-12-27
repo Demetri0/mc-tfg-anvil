@@ -1,0 +1,147 @@
+/** Looks that only a picture can check (D6). Run in the pinned Playwright container: npm run visual. */
+import type { Locator, Page } from '@playwright/test'
+import type { StoredState } from '../src/lib/state/storage.ts'
+import { asReturningUser } from './support/app.ts'
+import { msg } from './support/messages.ts'
+import { expect, test } from './support/test.ts'
+
+const PHONE = { width: 360, height: 740 }
+const DESKTOP = { width: 1280, height: 800 }
+const FAVOURITE: Partial<StoredState> = { favourites: ['tfc:anvil/copper_pickaxe_head'] }
+
+interface Row {
+  png: string
+  viewport: { width: number; height: number }
+  url: string
+  state?: Partial<StoredState>
+  ruler?: 'standard' | 'simple'
+  act?: (page: Page) => Promise<void>
+  /** the element to picture, or the top `clip` px of the page */
+  capture: ((page: Page) => Locator) | { clip: number }
+}
+
+/** Takes the row's picture: one element, or the top of the page. */
+function expectScreenshot(row: Row, page: Page, name: string): Promise<void> {
+  const mask = [page.getByTestId('github-stars')]
+  if (typeof row.capture === 'function') return expect(row.capture(page)).toHaveScreenshot(name, { mask })
+  const clip = { x: 0, y: 0, width: row.viewport.width, height: row.capture.clip }
+  return expect(page).toHaveScreenshot(name, { mask, clip })
+}
+
+const ROWS: Row[] = (
+  [
+    {
+      png: 'custom-recipe-collapsed',
+      viewport: PHONE,
+      url: './#/m/copper?seed=1',
+      capture: (page) => page.getByText(msg('custom_title'), { exact: true }),
+    },
+    {
+      png: 'custom-recipe-open',
+      viewport: PHONE,
+      url: './#/m/copper?seed=1',
+      act: (page) => page.getByText(msg('custom_title'), { exact: true }).click(),
+      capture: (page) => page.getByText(msg('custom_title'), { exact: true }),
+    },
+    {
+      png: 'weld-step',
+      viewport: PHONE,
+      url: './#/r/tfc:welding/wrought_iron_chestplate?seed=12345',
+      capture: (page) => page.getByTestId('chain-step').first(),
+    },
+    {
+      png: 'metal-nav-hover',
+      viewport: DESKTOP,
+      url: './#/m/bronze?seed=1',
+      act: (page) =>
+        page
+          .getByRole('navigation', { name: msg('nav_metals') })
+          .getByRole('button', { name: /^Copper/ })
+          .hover(),
+      capture: (page) => page.getByRole('navigation', { name: msg('nav_metals') }),
+    },
+    {
+      png: 'picker-tiles-hover',
+      viewport: DESKTOP,
+      url: './#/r/tfc:anvil/copper_pickaxe_head?seed=1',
+      act: (page) => page.getByRole('button', { name: /^Sword Head/ }).hover(),
+      capture: (page) =>
+        page
+          .getByRole('group', { name: msg('group_tool'), exact: true })
+          .filter({ has: page.getByRole('button', { name: /^Pickaxe Head/ }) }),
+    },
+    {
+      png: 'picker-tile-favourite',
+      viewport: DESKTOP,
+      url: './#/m/copper?seed=1',
+      state: FAVOURITE,
+      // the tile in the Tools group; the Favourites group's own tile is "Favourite Copper Pickaxe Head"
+      capture: (page) => page.getByRole('button', { name: new RegExp(`^${msg('fav_marker')} Pickaxe Head`) }),
+    },
+    {
+      png: 'picker-tile-weld',
+      viewport: PHONE,
+      url: './#/m/wrought_iron?seed=1',
+      capture: (page) =>
+        page.getByRole('button', { name: new RegExp(`^${msg('chain_weld_step')} Chestplate`) }),
+    },
+    {
+      png: 'favourites-title-row',
+      viewport: PHONE,
+      url: './#/fav?seed=1',
+      state: { favourites: ['tfc:anvil/copper_pickaxe_head', 'tfc:anvil/bronze_pickaxe_head'] },
+      act: (page) => expect(page.getByRole('button', { name: msg('fav_group_by_metal') })).toBeVisible(),
+      capture: { clip: 300 },
+    },
+    {
+      png: 'search-row-favourite',
+      viewport: PHONE,
+      url: './#/m/copper?seed=1',
+      state: FAVOURITE,
+      act: (page) => page.getByRole('combobox', { name: msg('search_label') }).fill('pickaxe'),
+      capture: (page) =>
+        page.getByRole('option', { name: new RegExp(`^${msg('fav_marker')} Copper Pickaxe Head`) }),
+    },
+    {
+      png: 'ruler-standard',
+      viewport: PHONE,
+      url: './#/r/tfc:anvil/copper_pickaxe_head?seed=1',
+      act: (page) =>
+        page
+          .getByRole('group', { name: msg('chain_hit_plan') })
+          .getByRole('button')
+          .first()
+          .click(),
+      capture: (page) => page.getByRole('meter'),
+    },
+    {
+      png: 'ruler-simple',
+      viewport: PHONE,
+      url: './#/r/tfc:anvil/copper_pickaxe_head?seed=1',
+      ruler: 'simple',
+      act: (page) =>
+        page
+          .getByRole('group', { name: msg('chain_hit_plan') })
+          .getByRole('button')
+          .first()
+          .click(),
+      capture: (page) => page.getByRole('meter'),
+    },
+  ] satisfies Row[]
+).map((row) => ({ ruler: 'standard', ...row }))
+
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(theme, () => {
+    test.use({ colorScheme: theme })
+    for (const row of ROWS) {
+      test(row.png, async ({ page }) => {
+        await page.setViewportSize(row.viewport)
+        await asReturningUser(page, row.state)
+        await page.addInitScript((v) => localStorage.setItem('mc-tfg-anvil:ruler', v), row.ruler)
+        await page.goto(row.url)
+        await row.act?.(page)
+        await expectScreenshot(row, page, `${row.png}-${theme}.png`)
+      })
+    }
+  })
+}

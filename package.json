@@ -17,6 +17,8 @@
     "test:unit": "npm run paraglide && vitest run --project unit",
     "test:browser": "npm run paraglide && vitest run --project browser",
     "e2e": "playwright test",
+    "visual": "npm run build && sh scripts/visual.sh",
+    "visual:update": "npm run build && sh scripts/visual.sh --update-snapshots",
     "i18n:check": "node scripts/check-i18n.mjs",
     "verify": "npm run check && npm run lint && npm run i18n:check && npm run test",
     "paraglide": "paraglide-js compile --silent --project ./project.inlang --outdir ./src/lib/paraglide --strategy localStorage preferredLanguage baseLocale"

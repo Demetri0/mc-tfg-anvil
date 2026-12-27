@@ -208,13 +208,6 @@ export default [
     rules: { 'no-restricted-syntax': ['error', ...uiSyntax] },
   },
   {
-    files: ['tests/browser/style/**/*.test.ts'],
-    rules: {
-      'no-restricted-globals': ['error', sleepBan],
-      'no-restricted-properties': ['error', ...qualifiedBans(false)],
-    },
-  },
-  {
     ...playwright.configs['flat/recommended'],
     files: ['e2e/**/*.spec.ts'],
     ignores: LEGACY,
@@ -228,7 +221,10 @@ export default [
       'playwright/no-element-handle': 'error',
       'playwright/no-page-pause': 'error',
       // e2e helpers that assert (A7) count as assertions
-      'playwright/expect-expect': ['warn', { assertFunctionNames: ['expectNoHorizontalOverflow'] }],
+      'playwright/expect-expect': [
+        'warn',
+        { assertFunctionNames: ['expectNoHorizontalOverflow', 'expectScreenshot'] },
+      ],
       'playwright/no-networkidle': 'error',
       'playwright/missing-playwright-await': 'error',
       'no-restricted-syntax': ['error', ...e2eSyntax],
