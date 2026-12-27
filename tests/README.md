@@ -62,8 +62,8 @@ Names that start with a text: `getByRole('option', { name: startingWith('Copper'
 `name` takes only a string or a `RegExp`, never an asymmetric matcher). `nameStarting(text)` is the same test as an
 asymmetric matcher, only for `toEqual` over `names()`.
 
-Text: `m.key(params)` for UI text (the locale is the one `renderApp`/`renderWith` set); dataset and fixture names as
-literals from the fixture the test uses. In e2e, `msg('key', params, locale)` from `e2e/support/messages.ts`.
+Text: `m.key(params)` for UI text (the locale is the one `renderApp`/`renderWith` set); dataset and fixture names through variables from the fixture the test uses. In e2e, `msg('key', params, locale)` from `e2e/support/messages.ts`.
+ESLint rejects string literal `getByRole` option names (including templates without expressions) and string literal first arguments to label, placeholder and title queries in `tests/browser/{components,flows,layout}/**/*.test.ts` and `e2e/**/*.spec.ts`, except `LEGACY` files; support helpers are outside this scope.
 
 ## A4. Acting
 

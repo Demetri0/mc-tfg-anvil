@@ -20,6 +20,25 @@ const testidRule = {
   selector: `CallExpression[callee.property.name='getByTestId'] > Literal:not([value=/^(${TESTIDS.join('|')})$/])`,
   message: 'Find it by role, label or text (tests/README.md A3); this test id is not on the allowlist.',
 }
+const uiNameMessage =
+  'UI names come from m.*() (e2e msg()); game names from the fixture or dataset through a variable (tests/README.md A3).'
+const roleCall = "CallExpression:matches([callee.name='getByRole'], [callee.property.name='getByRole'])"
+const labelCall =
+  'CallExpression:matches([callee.name=/^(getByLabelText|getByLabel|getByPlaceholder|getByPlaceholderText|getByTitle)$/], [callee.property.name=/^(getByLabelText|getByLabel|getByPlaceholder|getByPlaceholderText|getByTitle)$/])'
+const uiNameRules = [
+  {
+    selector: `${roleCall} > ObjectExpression.arguments > Property:matches([key.name='name'], [key.value='name']) > Literal.value[value=type(string)]`,
+    message: uiNameMessage,
+  },
+  {
+    selector: `${roleCall} > ObjectExpression.arguments > Property:matches([key.name='name'], [key.value='name']) > TemplateLiteral.value[expressions.length=0]`,
+    message: uiNameMessage,
+  },
+  {
+    selector: `${labelCall} > Literal.arguments:first-child[value=type(string)]`,
+    message: uiNameMessage,
+  },
+]
 const timeout = 'No raised timeouts: make the test faster (tests/README.md A12).'
 /** Follow only the callee chain: callbacks and table data cannot name the called API. */
 function apiPath(node) {
@@ -104,6 +123,7 @@ const browserSyntax = [
 const uiSyntax = [
   ...browserSyntax,
   testidRule,
+  ...uiNameRules,
   {
     selector: 'CallExpression[callee.property.name=/^(querySelector|querySelectorAll|closest)$/]',
     message: 'No CSS queries in tests: use a role query (tests/README.md A3).',
@@ -139,6 +159,13 @@ const uiSyntax = [
   {
     selector: 'MemberExpression[property.name=/^(toHaveClass|toHaveStyle|toContainHTML)$/]',
     message: 'Assert what a user perceives, not classes or styles (tests/README.md A5).',
+  },
+]
+const e2eSyntax = [
+  testidRule,
+  {
+    selector: "CallExpression[callee.object.name='test'][callee.property.name=/^(setTimeout|slow)$/]",
+    message: timeout,
   },
 ]
 const vitestRules = {
@@ -179,6 +206,7 @@ export default [
   },
   {
     files: ['tests/browser/{components,flows,layout}/**/*.test.ts'],
+    ignores: LEGACY,
     rules: { 'no-restricted-syntax': ['error', ...uiSyntax] },
   },
   {
@@ -205,14 +233,12 @@ export default [
       'playwright/expect-expect': ['warn', { assertFunctionNames: ['expectNoHorizontalOverflow'] }],
       'playwright/no-networkidle': 'error',
       'playwright/missing-playwright-await': 'error',
-      'no-restricted-syntax': [
-        'error',
-        testidRule,
-        {
-          selector: "CallExpression[callee.object.name='test'][callee.property.name=/^(setTimeout|slow)$/]",
-          message: timeout,
-        },
-      ],
+      'no-restricted-syntax': ['error', ...e2eSyntax],
     },
+  },
+  {
+    files: ['e2e/**/*.spec.ts'],
+    ignores: [...LEGACY, 'e2e/support/**'],
+    rules: { 'no-restricted-syntax': ['error', ...e2eSyntax, ...uiNameRules] },
   },
 ]
