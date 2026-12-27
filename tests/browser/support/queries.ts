@@ -1,4 +1,5 @@
 /** Ways to find what a user sees: roles and names first (tests/README.md A3). */
+import { m } from '../../../src/lib/paraglide/messages.js'
 import { computeAccessibleName } from 'dom-accessibility-api'
 import { page, type Locator } from 'vitest/browser'
 
@@ -17,17 +18,18 @@ export const names = (l: Locator): string[] => l.elements().map((e) => computeAc
 export const currentPage = (name: string): Locator =>
   page.getByRole('heading', { level: 2, name, exact: true })
 
-/** D2 fallback: the step itself holds the chips. */
-export const hitPlan = (step: Locator): Locator => step
+/** The named hit plan within a step. */
+export const hitPlan = (step: Locator): Locator => step.getByRole('group', { name: m.chain_hit_plan() })
 
-/** D1/D2 fallback: the chips by their allowlisted test id. */
-export const chips = (scope: Locator): Locator => scope.getByTestId('chip')
+/** The hit buttons within a named plan. */
+export const chips = (scope: Locator): Locator =>
+  scope.getByRole('group', { name: m.chain_hit_plan() }).getByRole('button')
 
-/** D1 fallback: a chip is marked when all its hits are. Only inside expect.poll. */
-export const isMarked = (chip: Locator): boolean => chip.element().classList.contains('done')
+/** A chip is marked when all its hits are. Only inside expect.poll. */
+export const isMarked = (chip: Locator): boolean => chip.element().getAttribute('aria-pressed') === 'true'
 
-/** D4 fallback. */
-export const chainCard = (): Locator => page.getByTestId('chain')
+/** The chain card article. */
+export const chainCard = (): Locator => page.getByRole('article')
 
 /** The page body: wider than the viewport only when something overflows. */
 export const pageRoot = (): Locator => page.elementLocator(document.body)

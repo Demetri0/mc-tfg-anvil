@@ -3,6 +3,7 @@
   import { stepValue, type StepId } from '../core/steps'
   import { stepLabel } from '../i18n/labels'
   import { useStores } from '../state/stores.svelte'
+  import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
 
   const { datasetState } = useStores()
@@ -37,7 +38,7 @@
   }
 </script>
 
-<div class="seq" class:compact>
+<div class="seq" class:compact role="group" aria-label={m.chain_hit_plan()}>
   {#each groups as g, k (g.start)}
     {#if k}<span class="sep" aria-hidden="true">›</span>{/if}
     <button
@@ -46,6 +47,7 @@
       class:done={done >= g.start + g.n}
       type="button"
       data-testid="chip"
+      aria-pressed={done >= g.start + g.n ? 'true' : done > g.start ? 'mixed' : 'false'}
       title="{stepLabel[g.step]()} {sg(stepValue(g.step))}{g.n > 1 ? ` ×${g.n}` : ''}"
       aria-label="{stepLabel[g.step]()} {sg(stepValue(g.step))}{g.n > 1 ? ` ×${g.n}` : ''}"
       onclick={() => tap(g.start, g.n)}

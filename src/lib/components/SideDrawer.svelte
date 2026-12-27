@@ -44,6 +44,9 @@
     others.forEach((el) => el.setAttribute('inert', ''))
     focusables()[0]?.focus()
     return () => {
+      // moved to <body> above, so Svelte would leave it there when the page under it goes away
+      // eslint-disable-next-line svelte/no-dom-manipulating
+      root?.remove()
       others.forEach((el) => el.removeAttribute('inert'))
       void tick().then(() => opener?.isConnected && opener.focus())
     }

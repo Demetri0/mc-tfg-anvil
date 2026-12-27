@@ -4,7 +4,7 @@ import playwright from 'eslint-plugin-playwright'
 /** Files the strict blocks skip until their migration task moves them; Task 18 deletes this list. */
 const LEGACY = ['tests/browser/ui/**', 'tests/browser/state/seeds.test.ts', 'e2e/flow.spec.ts']
 
-/** tests/README.md A3: elements with no role or name a user perceives; `chain` until D4, `chip` until D1 and D2 */
+/** tests/README.md A3: elements with no role or name a user perceives */
 const TESTIDS = [
   'chain-step',
   'card-compact',
@@ -13,8 +13,6 @@ const TESTIDS = [
   'ruler-target',
   'ruler-current',
   'github-stars',
-  'chain',
-  'chip',
 ]
 const testidRule = {
   selector: `CallExpression[callee.property.name='getByTestId'] > Literal:not([value=/^(${TESTIDS.join('|')})$/])`,

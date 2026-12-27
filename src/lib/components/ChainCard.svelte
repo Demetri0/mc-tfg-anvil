@@ -58,6 +58,8 @@
     done = {}
   })
   let editing = $state(false)
+  const titleId = $props.id()
+
   let article = $state<HTMLElement>()
   let rows = $state<HTMLElement>()
   let compact = $state(false)
@@ -141,11 +143,11 @@
   })
 </script>
 
-<article class="card" data-testid="chain" bind:this={article}>
+<article aria-labelledby={titleId} class="card" data-testid="chain" bind:this={article}>
   <header>
     <Icon index={goalIcon} size={40} />
     <div class="name">
-      <b data-testid="card-title">{nameIn(goalName, currentLocale())}</b>
+      <b id={titleId} data-testid="card-title">{nameIn(goalName, currentLocale())}</b>
       <div class="meta">
         {shownMetal ?? ''}{#if tier !== undefined}{shownMetal ? ' · ' : ''}{m.tier_short({ tier })}{/if}
       </div>
@@ -231,7 +233,11 @@
             done={done[step.id] ?? 0}
             onmark={(n) => (done[step.id] = n)}
           />{:else}<WeldStep {step} />{/if}
-        {#if step.isGoal && siblings.length}<div class="variants">
+        {#if step.isGoal && siblings.length}<div
+            class="variants"
+            role="group"
+            aria-label={m.chain_variants()}
+          >
             {#each goalOptions as option (option.id)}<button
                 type="button"
                 class:selected={option.id === step.id}
@@ -245,7 +251,11 @@
                 </small>
               </button>{/each}
           </div>
-        {:else if !step.isGoal && step.options.length > 1}<div class="variants">
+        {:else if !step.isGoal && step.options.length > 1}<div
+            class="variants"
+            role="group"
+            aria-label={m.chain_variants()}
+          >
             {#each step.options as option (option.id)}<button
                 type="button"
                 class:selected={option.id === step.id}
