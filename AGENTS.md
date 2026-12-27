@@ -86,6 +86,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 - `release`: ship to the live site (every push to `main` deploys): version, CHANGELOG, tag, the deploy.
 - `regenerate-data`: rebuild `public/data` from the game instance and check the result.
 - `visual-check`: screenshot the built app in Russian and dark theme, on desktop and phone.
+- `writing-tests`: add, move or fix a test the way `tests/README.md` says, including regression tests and slow tests.
 
 ## Rules
 
