@@ -7,6 +7,7 @@ import { expect, test } from './support/test.ts'
 
 const PHONE = { width: 360, height: 740 }
 const DESKTOP = { width: 1280, height: 800 }
+const WELD_OUTPUT = 'Wrought Iron Chestplate'
 const FAVOURITE: Partial<StoredState> = { favourites: ['tfc:anvil/copper_pickaxe_head'] }
 
 interface Row {
@@ -41,34 +42,51 @@ const ROWS: Row[] = (
       viewport: PHONE,
       url: './#/m/copper?seed=1',
       act: (page) => page.getByText(msg('custom_title'), { exact: true }).click(),
-      capture: (page) => page.getByText(msg('custom_title'), { exact: true }),
+      capture: (page) =>
+        page.getByRole('group').filter({ has: page.getByText(msg('custom_title'), { exact: true }) }),
     },
     {
       png: 'weld-step',
       viewport: PHONE,
       url: './#/r/tfc:welding/wrought_iron_chestplate?seed=12345',
-      capture: (page) => page.getByTestId('chain-step').first(),
+      act: (page) =>
+        page
+          .getByRole('group', { name: msg('chain_weld_step'), exact: true })
+          .filter({ hasText: WELD_OUTPUT })
+          .scrollIntoViewIfNeeded(),
+      capture: (page) =>
+        page.getByTestId('chain-step').filter({
+          has: page
+            .getByRole('group', { name: msg('chain_weld_step'), exact: true })
+            .filter({ hasText: WELD_OUTPUT }),
+        }),
     },
     {
       png: 'metal-nav-hover',
       viewport: DESKTOP,
       url: './#/m/bronze?seed=1',
-      act: (page) =>
-        page
+      act: async (page) => {
+        const target = page
           .getByRole('navigation', { name: msg('nav_metals') })
           .getByRole('button', { name: /^Copper/ })
-          .hover(),
-      capture: (page) => page.getByRole('navigation', { name: msg('nav_metals') }),
+        await target.scrollIntoViewIfNeeded()
+        await target.hover()
+        await expect.poll(() => target.evaluate((element) => element.matches(':hover'))).toBe(true)
+      },
+      capture: (page) =>
+        page.getByRole('navigation', { name: msg('nav_metals') }).getByRole('button', { name: /^Copper/ }),
     },
     {
       png: 'picker-tiles-hover',
       viewport: DESKTOP,
       url: './#/r/tfc:anvil/copper_pickaxe_head?seed=1',
-      act: (page) => page.getByRole('button', { name: /^Sword Head/ }).hover(),
-      capture: (page) =>
-        page
-          .getByRole('group', { name: msg('group_tool'), exact: true })
-          .filter({ has: page.getByRole('button', { name: /^Pickaxe Head/ }) }),
+      act: async (page) => {
+        const target = page.getByRole('button', { name: /^Sword Head/ })
+        await target.scrollIntoViewIfNeeded()
+        await target.hover()
+        await expect.poll(() => target.evaluate((element) => element.matches(':hover'))).toBe(true)
+      },
+      capture: (page) => page.getByRole('button', { name: /^Sword Head/ }),
     },
     {
       png: 'picker-tile-favourite',
