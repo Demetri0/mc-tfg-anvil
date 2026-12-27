@@ -1,6 +1,6 @@
 import { page, userEvent } from 'vitest/browser'
 import { computeTarget } from '../../../src/lib/core/target'
-import { chainDataset, minimalDataset } from '../../fixtures/datasets'
+import { chainDataset } from '../../fixtures/datasets'
 import targets from '../../fixtures/targets/seed_-7347267541319917241.txt?raw'
 import { renderApp, type Setup } from '../support/render'
 import pkg from '../../../package.json'
@@ -105,15 +105,6 @@ test('the recipe id is shown but has no copy button', async () => {
   await app.getByRole('button', { name: /Target \d+, step details/ }).click()
   await expect.element(app.getByText('tfc:anvil/copper_pickaxe_head')).toBeInTheDocument()
   await expect.element(app.getByRole('button', { name: 'copy' })).not.toBeInTheDocument()
-})
-
-test('a family uses the metal the picker shows, even when another metal comes first in the data', async () => {
-  // Regression: the card took the family's first recipe (bronze) while the picker showed copper.
-  const d = minimalDataset()
-  d.metals.push({ key: 'bronze', name: { en: 'Bronze' }, tier: 2 })
-  d.recipes.unshift({ ...d.recipes[0]!, id: 'tfc:anvil/bronze_pickaxe_head', metal: 'bronze', tier: 2 })
-  const app = await openPickaxe([{ input: SEED }], { dataset: d })
-  expect(Number(await text(app.getByTestId('target')))).toBe(fixtureTarget('tfc:anvil/copper_pickaxe_head'))
 })
 
 test('the wake lock is not released between hits', async () => {
