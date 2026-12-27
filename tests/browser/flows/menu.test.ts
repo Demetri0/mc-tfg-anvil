@@ -2,7 +2,7 @@ import { page, userEvent } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { minimalDataset } from '../../fixtures/datasets'
 import { renderApp, reopenApp } from '../support/render'
-import { tabCycle } from '../support/actions'
+import { focusControl, tabCycle } from '../support/actions'
 
 const menu = () => page.getByRole('dialog', { name: m.nav_menu() })
 const openMenu = async () => {
@@ -56,9 +56,9 @@ test('the menu closes', async () => {
 })
 test('the page behind the menu is inert', async () => {
   await openMenu()
-  // The observable inert contract: keyboard navigation never reaches the page behind the dialog.
+  // Regression: the header remained reachable behind the open menu.
   await expect.element(menu()).toHaveAttribute('aria-modal', 'true')
-  await tabCycle(menu())
+  focusControl(page.getByRole('banner').getByRole('button', { name: m.nav_menu() }))
   await expect.element(menu().getByRole('button', { name: m.close() })).toHaveFocus()
 })
 test('ctrl+k does not reach the search behind an open menu', async () => {
@@ -87,7 +87,7 @@ async function openPackSwitch(upstream: string | null) {
   await page.getByRole('button', { name: m.nav_menu() }).click()
   return menu().getByRole('combobox', { name: m.pack_label() })
 }
-test('the pack version switch loads the older data, remembers it, and the newest clears the choice', async () => {
+test('the pack version switch remembers selected data across reopen', async () => {
   let select = await openPackSwitch('0.13.21')
   await expect.element(select).toHaveValue('bundled:tfg-0.13.21')
   await expect

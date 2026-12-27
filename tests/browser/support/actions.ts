@@ -51,3 +51,8 @@ export function roomBelow(px = 3000): void {
 export function blurToNowhere(target: Locator): void {
   ;(target.element() as HTMLElement).blur()
 }
+
+/** Attempts programmatic focus, including on a control behind an inert modal. */
+export function focusControl(target: Locator): void {
+  ;(target.element() as HTMLElement).focus()
+}

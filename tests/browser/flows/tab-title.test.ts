@@ -17,7 +17,7 @@ test.each(['en', 'ru'] as const)(
     await expect.poll(() => document.title).toBe(m.app_title())
   },
 )
-test('tab title follows dataset reloads without repeating metal names', async () => {
+test('tab title follows pack changes without repeating metal names', async () => {
   const withName = (name: string) => {
     const base = chainDataset()
     return chainBuilder({ ...base, welds: base.welds.filter((g) => g.id !== goal) })
@@ -57,4 +57,21 @@ test('Russian inflected output name is the complete tab title', async () => {
   await expect
     .poll(() => document.title)
     .toBe(`${d.recipes.find((r) => r.id.endsWith('from_bloom'))!.output.name.ru} — ${m.app_title()}`)
+})
+
+// Regression: retrying the same source must update the tab title when its data becomes available.
+test('tab title follows a retry of the same source', async () => {
+  const d = chainDataset()
+  let attempts = 0
+  await renderApp({
+    hash: `#/r/${goal}?seed=12345`,
+    network: {
+      dataset: () => (++attempts === 1 ? new Response(null, { status: 503 }) : d),
+    },
+  })
+  await expect.element(page.getByRole('button', { name: m.retry() })).toBeVisible()
+  await expect.poll(() => document.title).toBe(m.app_title())
+  await page.getByRole('button', { name: m.retry() }).click()
+  const title = nameIn(d.welds.find((g) => g.id === goal)!.output.name, 'en')
+  await expect.poll(() => document.title).toBe(`${title} — ${m.app_title()}`)
 })
