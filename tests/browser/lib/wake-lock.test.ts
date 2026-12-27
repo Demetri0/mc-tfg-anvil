@@ -1,10 +1,14 @@
 import { holdWakeLock } from '../../../src/lib/wake-lock'
-import { wakeLock } from '../support/wake-lock'
+import { settleWakeLock, wakeLock } from '../support/wake-lock'
 
-test('does nothing where the API is missing', () => {
+test('does nothing where the API is missing', async () => {
   // Chromium has the API: hide it, as older Safari and Firefox do (setup.ts installs the fake again next test)
+  const fake = wakeLock()
   Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: undefined })
   expect(() => holdWakeLock(true)).not.toThrow()
+  // a reference kept from before the API went away would still reach the fake
+  await settleWakeLock()
+  expect(fake.requests).toBe(0)
 })
 
 test('requests a screen lock while active and releases it after', async () => {

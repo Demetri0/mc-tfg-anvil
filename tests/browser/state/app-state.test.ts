@@ -1,9 +1,15 @@
-import { createAppState } from '../../../src/lib/state/app-state.svelte'
+import { createAppState, type AddSeedResult } from '../../../src/lib/state/app-state.svelte'
 import { STATE_KEY, emptyState } from '../../../src/lib/state/storage'
 import { blockStorage } from '../support/block-storage'
 
+const added = (r: AddSeedResult) => {
+  expect(r).toMatchObject({ ok: true })
+  return (r as Extract<AddSeedResult, { ok: true }>).id
+}
+
 test('the first seed becomes active and is saved', () => {
   const app = createAppState()
+  onTestFinished(() => app.dispose())
   const r = app.addSeed('-7347267541319917241', 'TFGM1')
   expect(r.ok).toBe(true)
   expect(app.activeSeed?.name).toBe('TFGM1')
@@ -13,52 +19,55 @@ test('the first seed becomes active and is saved', () => {
 
 test('a seed with the same value is reported as a duplicate', () => {
   const app = createAppState()
-  const a = app.addSeed('123')
+  onTestFinished(() => app.dispose())
+  const a = added(app.addSeed('123'))
   const b = app.addSeed('+123')
-  expect(b).toMatchObject({ ok: true, duplicateOf: a.ok ? a.id : '' })
+  expect(b).toMatchObject({ ok: true, duplicateOf: a })
   expect(app.seeds).toHaveLength(2)
 })
 
 test('an invalid seed is rejected', () => {
-  expect(createAppState().addSeed('   ')).toEqual({ ok: false, reason: 'invalid' })
+  const app = createAppState()
+  onTestFinished(() => app.dispose())
+  expect(app.addSeed('   ')).toEqual({ ok: false, reason: 'invalid' })
 })
 
 test('rename changes the name only', () => {
   const app = createAppState()
-  const r = app.addSeed('5')
-  if (!r.ok) throw new Error()
-  app.renameSeed(r.id, '  Server  ')
+  onTestFinished(() => app.dispose())
+  const r = added(app.addSeed('5'))
+  app.renameSeed(r, '  Server  ')
   expect(app.seeds[0]).toMatchObject({ name: 'Server', input: '5' })
 })
 
 test('deleting the active seed activates the next one, then none', () => {
   const app = createAppState()
-  const a = app.addSeed('1')
-  const b = app.addSeed('2')
-  if (!a.ok || !b.ok) throw new Error()
-  app.setActiveSeed(a.id)
-  app.deleteSeed(a.id)
-  expect(app.activeSeed?.id).toBe(b.id)
-  app.deleteSeed(b.id)
+  onTestFinished(() => app.dispose())
+  const a = added(app.addSeed('1'))
+  const b = added(app.addSeed('2'))
+  app.setActiveSeed(a)
+  app.deleteSeed(a)
+  expect(app.activeSeed?.id).toBe(b)
+  app.deleteSeed(b)
   expect(app.activeSeed).toBeNull()
   expect(app.activeSeedValue).toBeNull()
 })
 
 test('a seed added in another tab appears here and is not overwritten', () => {
   const app = createAppState()
-  const mine = app.addSeed('1')
-  if (!mine.ok) throw new Error()
+  onTestFinished(() => app.dispose())
+  const mine = added(app.addSeed('1'))
   const other = {
     ...emptyState(),
-    seeds: [...app.seeds, { id: 'x', name: 'other tab', input: '2', createdAt: 'z' }],
+    seeds: [...app.seeds, { id: 'x', name: 'other tab', input: '2', createdAt: '2026-12-27T00:00:00.000Z' }],
   }
-  other.activeSeedId = mine.id
+  other.activeSeedId = mine
   localStorage.setItem(STATE_KEY, JSON.stringify(other))
   window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
-  expect(app.seeds.map((s) => s.id)).toEqual([mine.id, 'x'])
-  app.renameSeed(mine.id, 'mine')
+  expect(app.seeds.map((s) => s.id)).toEqual([mine, 'x'])
+  app.renameSeed(mine, 'mine')
   expect(JSON.parse(localStorage.getItem(STATE_KEY)!).seeds.map((s: { id: string }) => s.id)).toEqual([
-    mine.id,
+    mine,
     'x',
   ])
 })
@@ -66,6 +75,7 @@ test('a seed added in another tab appears here and is not overwritten', () => {
 test('without storage, adding a seed works in memory', () => {
   blockStorage()
   const app = createAppState()
+  onTestFinished(() => app.dispose())
   expect(app.persistent).toBe(false)
   expect(app.addSeed('7').ok).toBe(true)
   expect(app.seeds).toHaveLength(1)
@@ -73,6 +83,7 @@ test('without storage, adding a seed works in memory', () => {
 
 test('ui state is saved', () => {
   const app = createAppState()
+  onTestFinished(() => app.dispose())
   app.setUi({ group: 'armor', metal: 'bronze' })
   expect(JSON.parse(localStorage.getItem(STATE_KEY)!).ui).toEqual({ group: 'armor', metal: 'bronze' })
 })
@@ -80,6 +91,7 @@ test('ui state is saved', () => {
 test('when another tab writes a newer version, this tab stops saving', () => {
   // Regression: an old tab overwrote the newer document on its next save.
   const app = createAppState()
+  onTestFinished(() => app.dispose())
   app.addSeed('1')
   const newer = JSON.stringify({ version: 3, seeds: [] })
   localStorage.setItem(STATE_KEY, newer)
@@ -93,37 +105,38 @@ test('when another tab writes a newer version, this tab stops saving', () => {
 test('another tab adds seeds here but never changes this tab’s recipe or active seed', () => {
   // Regression (review I-5): a pick in tab A swapped tab B's card and wiped its progress.
   const app = createAppState()
-  const a = app.addSeed('1')
-  if (!a.ok) throw new Error()
+  onTestFinished(() => app.dispose())
+  const a = added(app.addSeed('1'))
   app.setUi({ selected: 'family:pickaxe', metal: 'copper' })
   const other = {
     version: 1,
-    seeds: [...app.seeds, { id: 'x', name: 'other', input: '2', createdAt: 'z' }],
+    seeds: [...app.seeds, { id: 'x', name: 'other', input: '2', createdAt: '2026-12-27T00:00:00.000Z' }],
     activeSeedId: 'x',
     ui: { selected: 'recipe:afc:anvil/tree_tap', metal: 'bronze' },
   }
   localStorage.setItem(STATE_KEY, JSON.stringify(other))
   window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
-  expect(app.seeds.map((s) => s.id)).toEqual([a.id, 'x'])
-  expect(app.activeSeed?.id).toBe(a.id)
+  expect(app.seeds.map((s) => s.id)).toEqual([a, 'x'])
+  expect(app.activeSeed?.id).toBe(a)
   expect(app.ui).toEqual({ selected: 'family:pickaxe', metal: 'copper' })
 })
 
 test('if another tab deletes this tab’s active seed, this tab moves to a remaining one', () => {
   const app = createAppState()
-  const a = app.addSeed('1')
-  const b = app.addSeed('2')
-  if (!a.ok || !b.ok) throw new Error()
+  onTestFinished(() => app.dispose())
+  const a = added(app.addSeed('1'))
+  const b = added(app.addSeed('2'))
   localStorage.setItem(
     STATE_KEY,
-    JSON.stringify({ version: 1, seeds: app.seeds.filter((s) => s.id !== a.id), activeSeedId: b.id }),
+    JSON.stringify({ version: 1, seeds: app.seeds.filter((s) => s.id !== a), activeSeedId: b }),
   )
   window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
-  expect(app.activeSeed?.id).toBe(b.id)
+  expect(app.activeSeed?.id).toBe(b)
 })
 
 test('favourites toggle newest first and persist unknown goal ids', () => {
   const app = createAppState()
+  onTestFinished(() => app.dispose())
   expect(app.favourites).toEqual([])
   expect(app.isFavourite('x')).toBe(false)
   app.toggleFavourite('x')
@@ -138,6 +151,7 @@ test('favourites toggle newest first and persist unknown goal ids', () => {
 
 test('another tab syncs favourites while keeping this tab ui', () => {
   const app = createAppState()
+  onTestFinished(() => app.dispose())
   app.setUi({ metal: 'copper' })
   localStorage.setItem(
     STATE_KEY,
@@ -156,8 +170,12 @@ test('another tab syncs favourites while keeping this tab ui', () => {
 test('a disposed state no longer follows other tabs', () => {
   // Regression: every createAppState left a global storage listener that kept changing old instances
   const app = createAppState()
+  onTestFinished(() => app.dispose())
   app.dispose()
-  const other = { ...emptyState(), seeds: [{ id: 'x', name: 'other tab', input: '2', createdAt: 'z' }] }
+  const other = {
+    ...emptyState(),
+    seeds: [{ id: 'x', name: 'other tab', input: '2', createdAt: '2026-12-27T00:00:00.000Z' }],
+  }
   localStorage.setItem(STATE_KEY, JSON.stringify(other))
   window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
   expect(app.seeds).toEqual([])
