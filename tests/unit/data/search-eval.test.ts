@@ -1,10 +1,11 @@
 /** Frozen audit judgments: no judged query may rank lower than its recorded rank. */
 import { readFileSync } from 'node:fs'
 import { DatasetSchema, type Dataset } from '../../../src/lib/data/schema'
+import { BUNDLED_PACK_VERSIONS } from '../../../src/lib/data/registry'
 import judgments from '../../fixtures/search-eval.json'
 import { rankAll, recordRanks, recordedRanks } from './search-eval-ranks'
 
-describe.each(['0.13.21', '0.13.19'])('%s', (version) => {
+describe.each([...BUNDLED_PACK_VERSIONS])('%s', (version) => {
   let d: Dataset
   beforeAll(() => {
     d = DatasetSchema.parse(JSON.parse(readFileSync(`public/data/${version}/dataset.json`, 'utf8')))

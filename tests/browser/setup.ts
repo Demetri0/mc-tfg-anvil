@@ -42,8 +42,6 @@ afterEach(async () => {
   const stray = [...unexpectedRequests()]
   await settleWakeLock()
   restoreStorage()
-  // a style test sets the theme on <html>; the next test starts from the page's default
-  delete document.documentElement.dataset.theme
   if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard)
   else delete (navigator as { clipboard?: unknown }).clipboard
   if (window.innerWidth !== DESKTOP[0] || window.innerHeight !== DESKTOP[1]) await page.viewport(...DESKTOP)

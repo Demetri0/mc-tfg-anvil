@@ -72,11 +72,6 @@ export default defineConfig({
         test: {
           name: 'browser',
           testTimeout: 5000,
-          // one limit for both browsers. More workers are faster but slow each test: at 8 (39 s) a Firefox test took
-          // 4.5 s against its 5 s cap, at 12 some broke it; at 4 (54 s) the slowest takes 1.8 s
-          maxWorkers: 4,
-          // a project with its own maxWorkers runs as its own group, after the unit tests
-          sequence: { groupOrder: 1 },
           setupFiles: ['tests/browser/setup.ts'],
           include: ['tests/browser/**/*.test.ts'],
           browser: {

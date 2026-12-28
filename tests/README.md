@@ -16,7 +16,7 @@ says which level a case belongs to and what the reply must show (the failing run
 | Browser: flow      | `tests/browser/flows/<scenario>.test.ts`                                                                    | Chromium + Firefox                                         | the App through `renderApp`: a user scenario across components (address and history, seed library, chain progress, menu)                                                                                                                              | ranking cases (unit), pixel geometry (layout), real data (unit or e2e) |
 | Browser: layout    | `tests/browser/layout/<area>.test.ts`                                                                       | Chromium + Firefox                                         | the 360 px and 44 px rules, overlap of rows, sticky offsets: only through the A7 layout matchers                                                                                                                                                      | behaviour checks                                                       |
 | e2e                | `e2e/<scenario>.spec.ts`                                                                                    | Playwright: phone 360×740, desktop Chrome, desktop Firefox | what only the built site shows: real `dataset.json` and base path, reload and `localStorage`, real Back/Forward, real keyboard shortcuts, a link in a fresh context, theme before paint, locale switch (it reloads), axe                              | anything a browser test can show; more than one test per scenario      |
-| Visual (D6)        | `e2e/visual.spec.ts`, project `visual`                                                                      | Playwright in the pinned Docker image                      | looks: colours, outlines, hover veils, corner marks, badges                                                                                                                                                                                           | behaviour                                                              |
+| Visual             | `e2e/visual.spec.ts`, project `visual`                                                                      | Playwright in the pinned Docker image                      | looks: colours, outlines, hover veils, corner marks, badges                                                                                                                                                                                           | behaviour                                                              |
 | Datagen            | `tools/datagen/tests/test_<module>.py`                                                                      | Python `unittest`                                          | the generator: names, icons, overrides                                                                                                                                                                                                                | the web app                                                            |
 
 Decide by asking, in order: is it pure? → unit. Does it need one browser API but no component? → browser module.
@@ -24,25 +24,12 @@ Is the subject one component's contract (what it renders, which callback it call
 several components or the address? → flow. Is it about pixels? → layout. Does it need a real reload, a fresh
 context, the production build, or real keystrokes the browser intercepts? → e2e.
 
-Per-test caps are enforced by the runner: a test over its timeout fails, and Vitest marks one over its slow
-threshold. Never raise a cap to make a test pass; make the test cheaper (the `writing-tests` skill, "A slow or
-flaky test"). Vitest 5 takes `slowTestThreshold` only globally, so `vite.config.ts` uses 500 ms when only the unit
-project runs (`npm run test:unit`) and 1500 ms otherwise. The browser project runs at most 4 workers, shared by both browsers: more are faster but slow each test (at 8 the
-suite took 39 s and a Firefox test 4.5 s against its 5 s cap, at 12 some broke it); at 4 the slowest takes 1.8 s.
-`npx vitest run --project browser --sequence.shuffle` passes, so no test depends on another's order.
-
-Suite times, measured 2026-12-28 on an Intel Core i7-13700HX (24 threads), three runs each, all green; runner time
-is what Vitest or Playwright prints, wall time includes npm and Paraglide. A CI runner takes about twice as long.
-
-| Suite   | Test timeout | Slow threshold | Runner time, three runs | Wall time, three runs | Target |
-| ------- | ------------ | -------------- | ----------------------- | --------------------- | ------ |
-| Unit    | 2000 ms      | 500 ms         | 3.65, 3.52, 3.55 s      | 7.5, 6.5, 6.9 s       | < 6 s  |
-| Browser | 5000 ms      | 1500 ms        | 53.5, 53.7, 55.2 s      | —                     | < 30 s |
-| E2e     | 10000 ms     | —              | 29.8, 28.4, 28.2 s      | 30.9, 30.1, 29.2 s    | < 20 s |
-
-The browser and e2e suites are over their targets. The plan's clone ran the browser project in 28 s, but at the
-default worker count, where tests broke their caps. Single Firefox tests take 1 to 1.8 s even alone; making them
-cheaper is the way back under the target, not more workers. A new test should not add to the overrun.
+Per-test caps are enforced by the runner: a unit test fails after 2 s, a browser test after 5 s, an e2e test after
+10 s. Vitest marks a test over its slow threshold; Vitest 5 takes `slowTestThreshold` only globally, so
+`vite.config.ts` uses 500 ms when only the unit project runs (`npm run test:unit`) and 1500 ms otherwise. Never raise
+a cap to make a test pass, and never fit the worker count to one machine's load: make the test cheaper (the
+`writing-tests` skill, "A slow or flaky test"). The suite targets (unit < 6 s, browser < 30 s, e2e < 20 s on a
+developer machine) are aims, not gates; times depend on the machine and on what else runs, so judge them from CI.
 
 ## A2. Layout and naming
 
@@ -77,8 +64,7 @@ Never: `querySelector`, `container`, `.element().children`, `closest`, `previous
 `data-*` attributes other than the allowlisted test ids (one exception: the work bar's `data-look`, A5),
 `nth()` to tell apart elements that have names. Positional choice (`first()`, `last()`, `nth()`) is allowed only
 when position is the behaviour ("the first result", "Enter picks the third option") and for hit chips: a plan
-repeats names (`Punch +2` twice), so a chip is `chips(scope).nth(i)` with `i` from the literal plan (Task 12's
-table).
+repeats names (`Punch +2` twice), so a chip is `chips(scope).nth(i)` with `i` from the literal plan in the test.
 
 Names that start with a text: `getByRole('option', { name: startingWith('Copper') })` (a `RegExp`; a locator's
 `name` takes only a string or a `RegExp`, never an asymmetric matcher). `nameStarting(text)` is the same test as an
@@ -116,19 +102,19 @@ ESLint rejects string literal `getByRole` option names (including templates with
   `outerHTML`, raw `localStorage` JSON.
 - Replacements:
 
-  | Instead of                                                                                    | Use                                                                                                                                                                                                       |
-  | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `toHaveClass('done')` on a chip                                                               | `toHaveAttribute('aria-pressed', 'true')` (D1); fallback `isMarked(chip)` (A7)                                                                                                                            |
-  | `getComputedStyle(...)` colour/outline/`::before`                                             | a `toHaveScreenshot` in `e2e/visual.spec.ts` (D6); fallback a test in `tests/browser/style/` (the only folder where `getComputedStyle` is allowed)                                                        |
-  | `compareDocumentPosition`, `previousElementSibling`, `closest`                                | `names()` order of a role query in the right scope                                                                                                                                                        |
-  | `JSON.parse(localStorage.getItem(STATE_KEY))` to prove "saved"                                | `reopenApp()` and assert what the reopened app shows                                                                                                                                                      |
-  | `appState.ui.metal === 'bronze'` after a click                                                | `await expect.element(currentPage('Bronze')).toBeVisible()` and `aria-current` on the metal button                                                                                                        |
-  | `expect(page.url()).toContain(...)`                                                           | `await expect(page).toHaveURL(...)` (browser flows: `await expect.poll(() => location.hash)`)                                                                                                             |
-  | `getBoundingClientRect` ≥ 44, `left >= 0`, `top >= bottom`                                    | `toBeTouchSized()`, `toLieInside()`, `toOverlap()`, `toStartBelow()` in `tests/browser/layout/`                                                                                                           |
-  | `scrollWidth <= innerWidth`                                                                   | `toHaveNoHorizontalOverflow()` in layout tests, `expectNoHorizontalOverflow(page)` in e2e                                                                                                                 |
-  | loop "click until done"                                                                       | the known plan: a tap on unfinished chip `i` marks every earlier chip and one more hit of chip `i`, so tap the chip after a repeated one to finish it, or tap a chip as many times as its count (Task 12) |
-  | an expected value built with the code under test (`solve`, `formatPlan`, `goal.family ? ...`) | a literal measured once and written in the test, the game fixture (`gameTarget`) or `gameVerdict`                                                                                                         |
-  | the work bar's look read from classes or styles                                               | `toHaveAttribute('data-look', 'simple')` on the meter (the bar names the look it draws; the picture itself is D6's)                                                                                       |
+  | Instead of                                                                                    | Use                                                                                                                                                                                             |
+  | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `toHaveClass('done')` on a chip                                                               | `toHaveAttribute('aria-pressed', 'true')` or `isMarked(chip)` (A7)                                                                                                                              |
+  | `getComputedStyle(...)` colour/outline/`::before`                                             | a `toHaveScreenshot` in `e2e/visual.spec.ts`                                                                                                                                                    |
+  | `compareDocumentPosition`, `previousElementSibling`, `closest`                                | `names()` order of a role query in the right scope                                                                                                                                              |
+  | `JSON.parse(localStorage.getItem(STATE_KEY))` to prove "saved"                                | `reopenApp()` and assert what the reopened app shows                                                                                                                                            |
+  | `appState.ui.metal === 'bronze'` after a click                                                | `await expect.element(currentPage('Bronze')).toBeVisible()` and `aria-current` on the metal button                                                                                              |
+  | `expect(page.url()).toContain(...)`                                                           | `await expect(page).toHaveURL(...)` (browser flows: `await expect.poll(() => location.hash)`)                                                                                                   |
+  | `getBoundingClientRect` ≥ 44, `left >= 0`, `top >= bottom`                                    | `toBeTouchSized()`, `toLieInside()`, `toOverlap()`, `toStartBelow()` in `tests/browser/layout/`                                                                                                 |
+  | `scrollWidth <= innerWidth`                                                                   | `toHaveNoHorizontalOverflow()` in layout tests, `expectNoHorizontalOverflow(page)` in e2e                                                                                                       |
+  | loop "click until done"                                                                       | the known plan: a tap on unfinished chip `i` marks every earlier chip and one more hit of chip `i`, so tap the chip after a repeated one to finish it, or tap a chip as many times as its count |
+  | an expected value built with the code under test (`solve`, `formatPlan`, `goal.family ? ...`) | a literal measured once and written in the test, the game fixture (`gameTarget`) or `gameVerdict`                                                                                               |
+  | the work bar's look read from classes or styles                                               | `toHaveAttribute('data-look', 'simple')` on the meter (the bar names the look it draws; the picture itself is a visual check)                                                                   |
 
 - Every assertion in a loop or `test.each` carries a message naming the case: `expect(x, \`step ${id}\`)`.
 
@@ -137,7 +123,7 @@ ESLint rejects string literal `getByRole` option names (including templates with
 - Fixtures are functions returning a fresh object: `minimalDataset()`, `chainDataset()`, `pickerDataset()`,
   `twoMetalsDataset()`, `mainMetalsDataset()` in `tests/fixtures/datasets.ts`.
 - A test that needs other data builds it: `dataset(minimalDataset()).metal(...).recipe(...).build()`
-  (`tests/fixtures/dataset-builder.ts`, Task 3). Never mutate a fixture copy with `find(...)!` and spread
+  (`tests/fixtures/dataset-builder.ts`). Never mutate a fixture copy with `find(...)!` and spread
   (`{ ...d.recipes[0]!, id }`): the spread carries another recipe's output, rules and icon.
 - `build()` validates with `DatasetSchema` and rejects two goals with one output item unless the later one says
   `sameOutputAs`.
@@ -166,10 +152,10 @@ Browser (`tests/browser/support/`):
 | `startingWith`                                 | `(text: string) => RegExp` (the name starts with `text` followed by a space or the end; for locator `name` options and `toHaveAccessibleName`)                                                                                                                                                                                                           | `queries.ts`                                                 |
 | `nameStarting`                                 | `(text: string) => AsymmetricMatcher` (`expect.stringMatching(startingWith(text))`; only for `toEqual` over `names()`)                                                                                                                                                                                                                                   | `queries.ts`                                                 |
 | `currentPage`                                  | `(name: string) => Locator` (`page.getByRole('heading', { level: 2, name, exact: true })`: the picker's `h2` names the open page, `RecipePicker.svelte:169`)                                                                                                                                                                                             | `queries.ts`                                                 |
-| `hitPlan`                                      | `(step: Locator) => Locator` (D2: `step.getByRole('group', { name: m.chain_hit_plan() })`; fallback `step`)                                                                                                                                                                                                                                              | `queries.ts`                                                 |
-| `chips`                                        | `(scope: Locator) => Locator` (D2: buttons of `hitPlan`; fallback `scope.getByTestId('chip')`)                                                                                                                                                                                                                                                           | `queries.ts`                                                 |
-| `isMarked`                                     | `(chip: Locator) => boolean` (D1: `aria-pressed === 'true'`; fallback the `done` class); only inside `expect.poll`                                                                                                                                                                                                                                       | `queries.ts`                                                 |
-| `chainCard`                                    | `() => Locator` (D4: `page.getByRole('article')`; fallback `page.getByTestId('chain')`)                                                                                                                                                                                                                                                                  | `queries.ts`                                                 |
+| `hitPlan`                                      | `(step: Locator) => Locator` (`step.getByRole('group', { name: m.chain_hit_plan() })`)                                                                                                                                                                                                                                                                   | `queries.ts`                                                 |
+| `chips`                                        | `(scope: Locator) => Locator` (buttons of the named hit plan within `scope`)                                                                                                                                                                                                                                                                             | `queries.ts`                                                 |
+| `isMarked`                                     | `(chip: Locator) => boolean` (`aria-pressed === 'true'`); only inside `expect.poll`                                                                                                                                                                                                                                                                      | `queries.ts`                                                 |
+| `chainCard`                                    | `() => Locator` (`page.getByRole('article')`)                                                                                                                                                                                                                                                                                                            | `queries.ts`                                                 |
 | `toBeTouchSized`                               | matcher on a Locator or Element: width and height ≥ 44                                                                                                                                                                                                                                                                                                   | `matchers.ts`                                                |
 | `toHaveNoHorizontalOverflow`                   | matcher on a Locator or Element (e.g. `pageRoot()`): `scrollWidth <= clientWidth`                                                                                                                                                                                                                                                                        | `matchers.ts`                                                |
 | `toLieInside`                                  | matcher `(container: Locator, margin?: { left?: number; right?: number; top?: number; bottom?: number })`: every matched element's rect lies inside the container's, at least `margin` px from its edges                                                                                                                                                 | `matchers.ts`                                                |
@@ -271,8 +257,8 @@ report the node as left behind; checked on the planning clone).
 
 A flaky test is a bug in the test: it is fixed in the same change that sees it, never retried (`retries: 0` in
 every config) or skipped. To find one, run the file with `--repeats=20` (Vitest) or `--repeat-each=20` (Playwright);
-every new e2e test is run that way once before its commit. Task 18 runs the browser suite once with
-`--sequence.shuffle` to find order dependence.
+every new e2e test is run that way once before its commit. Run the browser suite once with
+`--sequence.shuffle` after a change to setup to find order dependence.
 
 e2e: every test gets a fresh context; `asReturningUser` writes the stored document once per tab (a `sessionStorage`
 guard), so `page.reload()` keeps what the app saved.
@@ -288,15 +274,15 @@ guard), so `page.reload()` keeps what the app saved.
 - Accessibility: `e2e/a11y.spec.ts` runs axe (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) on the
   welcome screen, a metal page, a chain card, Favourites, the open menu, the open search and the phone metals drawer,
   in light theme with English and dark theme with Russian, in all three projects, excluding
-  `[data-testid="github-stars"]`. Until D5 is fixed, the four screens that show its violations skip exactly
+  `[data-testid="github-stars"]`. Until the known contrast and label mismatches are fixed, the four screens that show its violations skip exactly
   `color-contrast` and `label-content-name-mismatch`; every other rule runs everywhere.
 
-## A11. Visual checks (D6)
+## A11. Visual checks
 
 - `e2e/visual.spec.ts`, Playwright project `visual` (Chromium only, `snapshotPathTemplate:
 '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}'`), run only inside `mcr.microsoft.com/playwright:v1.65.2-noble`
   (fonts must match): `npm run visual` locally, job `visual` in CI.
-- Screens: listed in Task 17. Mask `[data-testid="github-stars"]`; seeds and data fixed; animations disabled
+- Screens: see `ROWS` in `e2e/visual.spec.ts`. Mask `[data-testid="github-stars"]`; seeds and data fixed; animations disabled
   (`animations: 'disabled'`).
 - Update baselines: `npm run visual:update`, review the PNG diff in the commit like code.
 - Baselines are committed under `e2e/__screenshots__/`.

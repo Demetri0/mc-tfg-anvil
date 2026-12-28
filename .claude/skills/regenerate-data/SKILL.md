@@ -68,7 +68,9 @@ their ingot, names without Russian (all four must be empty; a new family needs a
 must follow from what you changed. An unexpected line is a bug in the change, not noise.
 
 Then `python3 -m unittest discover -s tools/datagen/tests` and `npm run verify` (the Zod schema reads the new
-dataset). For icon changes look at the icons too: the `visual-check` skill screenshots the affected pages.
+dataset). Run `npm run visual`; if only the data changed the screenshots, inspect each changed PNG and update
+with `npm run visual:update`. Run `npm run search-eval:update` for a new version or an intended rank change reported by search-eval.
+For icon changes look at the icons too: the `visual-check` skill screenshots the affected pages.
 
 ## Report
 

@@ -15,7 +15,7 @@ test('#/welcome without seeds shows the seed form', async () => {
 
 test('shows the data version and the minecraft version', async () => {
   const screen = await renderApp()
-  await expect.element(await screen.getByText(m.welcome_versions({ pack: '0.13.19' }))).toBeInTheDocument()
+  await expect.element(screen.getByText(m.welcome_versions({ pack: '0.13.19' }))).toBeInTheDocument()
 })
 
 test('entering the first seed opens the calculator', async () => {

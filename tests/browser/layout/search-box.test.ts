@@ -36,17 +36,14 @@ test.each(Array.from({ length: 11 }, (_, i) => i))(
   },
 )
 
-test.each(['en', 'ru'] as const)(
-  'weld search subtitles name both localized inputs at 360 px (%s)',
-  async (locale) => {
-    await page.viewport(360, 740)
-    await renderWith(SearchBox, { dataset: chainDataset(), locale, onselect: vi.fn() }, { locale })
-    await page.getByRole('combobox', { name: m.search_label() }).fill('chestplate')
-    await expect.element(results().first()).toBeVisible()
-    await expect.poll(() => touchTargets(page.getByRole('listbox'))).toBeTouchSized()
-    await expect.element(pageRoot()).toHaveNoHorizontalOverflow()
-  },
-)
+test.each(['en', 'ru'] as const)('weld search results fit 360 px (%s)', async (locale) => {
+  await page.viewport(360, 740)
+  await renderWith(SearchBox, { dataset: chainDataset(), locale, onselect: vi.fn() }, { locale })
+  await page.getByRole('combobox', { name: m.search_label() }).fill('chestplate')
+  await expect.element(results().first()).toBeVisible()
+  await expect.poll(() => touchTargets(page.getByRole('listbox'))).toBeTouchSized()
+  await expect.element(pageRoot()).toHaveNoHorizontalOverflow()
+})
 
 test('the panel ends inside the visible viewport, above an on-screen keyboard', async () => {
   await page.viewport(360, 380)

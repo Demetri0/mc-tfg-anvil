@@ -4,7 +4,7 @@ import { m } from '../../../src/lib/paraglide/messages.js'
 import { renderWith } from '../support/render'
 
 const plan = ['upset', 'upset', 'upset', 'hit_light'] as const
-// Exact accessible copy is the contract under test (Task 6 brief).
+// Exact accessible copy is the contract under test.
 // eslint-disable-next-line no-restricted-syntax
 const upset = () => page.getByRole('button', { name: 'Upset +13 ×3' })
 // eslint-disable-next-line no-restricted-syntax

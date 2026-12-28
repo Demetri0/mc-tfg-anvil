@@ -13,19 +13,22 @@ The design is in `docs/superpowers/specs/2026-12-02-anvil-calculator-design.md`.
 
 ## Commands
 
-| Command                                                  | What it does                                                                         |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `npm run dev`                                            | Vite dev server                                                                      |
-| `npm run build` / `npm run preview`                      | production build into `dist/` / serve it                                             |
-| `npm run check`                                          | `svelte-check` + `tsc` (strict)                                                      |
-| `npm run lint`                                           | ESLint + Prettier check (`npm run format` fixes formatting)                          |
-| `npm run i18n:check`                                     | `messages/en.json` and `messages/ru.json` have the same keys, every key is used      |
-| `npm test`                                               | all Vitest tests: `unit` (Node) and `browser` (real Chromium and Firefox)            |
-| `npm run test:unit` / `npm run test:browser`             | one Vitest project only                                                              |
-| `npm run e2e`                                            | Playwright on phone (360×740), desktop Chrome and Firefox; run `npm run build` first |
-| `npx playwright install chromium firefox`                | one-time browser download for e2e and the browser test suite                         |
-| `npm run verify`                                         | everything except e2e; run it before every commit                                    |
-| `python3 -m unittest discover -s tools/datagen/tests -v` | data generator tests                                                                 |
+| Command                                                  | What it does                                                                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                            | Vite dev server                                                                                                           |
+| `npm run build` / `npm run preview`                      | production build into `dist/` / serve it                                                                                  |
+| `npm run check`                                          | `svelte-check` + `tsc` (strict)                                                                                           |
+| `npm run lint`                                           | ESLint + Prettier check (`npm run format` fixes formatting)                                                               |
+| `npm run i18n:check`                                     | `messages/en.json` and `messages/ru.json` have the same keys, every key is used                                           |
+| `npm test`                                               | all Vitest tests: `unit` (Node) and `browser` (real Chromium and Firefox)                                                 |
+| `npm run test:unit` / `npm run test:browser`             | one Vitest project only                                                                                                   |
+| `npm run e2e`                                            | Playwright on phone (360×740), desktop Chrome and Firefox; run `npm run build` first                                      |
+| `npx playwright install chromium firefox`                | one-time browser download for e2e and the browser test suite                                                              |
+| `npm run visual`                                         | Build and check screenshots via `bash scripts/visual.sh` (Docker, pinned Playwright image); run after CSS or data changes |
+| `npm run visual:update`                                  | Rewrite visual baselines in the same Docker image; inspect every changed PNG                                              |
+| `npm run search-eval:update`                             | Record ranks after an intended ranking change or a new bundled version                                                    |
+| `npm run verify`                                         | everything except e2e and visual; run it before every commit                                                              |
+| `python3 -m unittest discover -s tools/datagen/tests -v` | data generator tests                                                                                                      |
 
 ## Module map
 
@@ -108,7 +111,8 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   `python3 tools/datagen/generate.py --instance <prism instance>/minecraft --pack-version <version>`.
   The instance needs a fresh `/kubejs export` (in game) and must be of that pack version: keep the old version's
   instance while its data is bundled, and copy its export to `exports/<version>/` (git-ignored backup). Then add the version to the front of `BUNDLED_PACK_VERSIONS` in
-  `src/lib/data/registry.ts` and run `npm run verify`. A generator change is rebuilt and checked for every bundled
+  `src/lib/data/registry.ts` and run `npm run verify`. Run `npm run visual`; inspect every changed PNG before
+  `npm run visual:update`, and run `npm run search-eval:update` for a new version or an intended rank change. A generator change is rebuilt and checked for every bundled
   version (`.claude/skills/regenerate-data/SKILL.md`).
   When regenerating a version that is already bundled (a generator fix), pass `--generated-at` with the current
   `generatedAt` from its `dataset.json`, so the diff shows only what the fix changed. A full run takes a few minutes.
@@ -151,7 +155,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   names of the items they open. SearchBox renders 30 item rows initially and reveals more on scroll or keyboard
   navigation. An empty field lists Favourites, then the last eight opened items (`mc-tfg-anvil:recent`, outside
   `StoredState`). `tests/unit/data/search-quality.test.ts` checks real queries; `search-eval.test.ts` checks
-  that no frozen audit judgment ranks lower than its recorded rank on either bundled version
+  that no frozen audit judgment ranks lower than its recorded rank on every bundled version
   (`tests/fixtures/search-eval.ranks.<version>.json`; `npm run search-eval:update` after an intended change).
 - **Favourites can be grouped by metal** (a switch on the Favourites page, default on) under its own localStorage key `mc-tfg-anvil:fav-grouped`, outside `StoredState` (`src/lib/prefs.ts`).
 - **The metal menu has a Main / All switch** (default Main) under its own localStorage key `mc-tfg-anvil:metals-main`, outside `StoredState`. Main lists the pack's main progression metals, marked `main` in the dataset from `tools/datagen/overrides/progression.json`; the open metal stays listed. Search, links and favourites reach every metal. A metal's tier is the anvil most of its forging recipes need (welds do not count), and metals are ordered by tier, then main metals in progression order, then the rest by English name: fixed facts
@@ -180,4 +184,6 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 
 ## CI
 
-`.github/workflows/deploy.yml` runs `verify`, the generator tests and the Playwright flow on every push and pull request, then deploys `dist/` to GitHub Pages from `main`. Playwright runs three projects (phone, desktop Chrome, desktop Firefox); their report and failure traces are uploaded as the `e2e-report` artifact.
+`.github/workflows/deploy.yml` runs `verify`, the generator tests and the Playwright flow on every push and pull request, then deploys `dist/` to GitHub Pages from `main`. The `visual` job checks screenshots in the pinned
+`mcr.microsoft.com/playwright:v1.65.2-noble` Docker image and uploads failures as `visual-diff`. Deploy needs both
+`build` and `visual`; a red visual job leaves the site on the old version. Playwright runs three projects (phone, desktop Chrome, desktop Firefox); their report and failure traces are uploaded as the `e2e-report` artifact.

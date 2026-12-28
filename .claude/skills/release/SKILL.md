@@ -28,7 +28,7 @@ release: it gets a version, a CHANGELOG section and a tag. The footer shows the 
      one line per change a user would notice, covering every commit from step 1; and a compare link at the
      bottom: `[x.y.z]: https://github.com/Demetri0/mc-tfg-anvil/compare/v<previous>...vx.y.z`;
    - `npm run format`, then commit (a fix may carry the bump in its own commit; otherwise `chore(release): x.y.z`).
-4. **Checks, on the branch:** `npm run verify`, `npm run build && npm run e2e`, and
+4. **Checks, on the branch:** `npm run verify`, `npm run build && npm run e2e`, `npm run visual`, and
    `python3 -m unittest discover -s tools/datagen/tests` when `tools/` or `public/data/` changed. All green, or
    stop and report the failure with its output.
 5. **Merge, tag, push:**
