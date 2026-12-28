@@ -63,3 +63,17 @@ test('a Favourites address keeps the page and the goal metal', () => {
   expect(app.ui).toMatchObject({ group: 'fav', metal: 'wrought_iron' })
   expect(buildHash(linkOf(d, app.ui, '1'))).toBe('#/r/tfc:anvil/wrought_iron_plate?seed=1&at=fav')
 })
+
+test('an unknown recipe changes neither seed, page nor chain', () => {
+  // Regression: an unknown recipe kept the old selection under the link's new seed.
+  const app = fresh()
+  const d = chainDataset()
+  applyLink(app, d, parseHash('#/r/tfc:anvil/wrought_iron_plate?seed=1&n=3'))
+  const ui = JSON.parse(JSON.stringify(app.ui))
+  const chain = JSON.parse(JSON.stringify(app.chain))
+  expect(applyLink(app, d, parseHash('#/r/tfc:anvil/nope?seed=777&at=other'))).toBe('unavailable')
+  expect(app.seed?.input).toBe('1')
+  expect(app.ui).toEqual(ui)
+  expect(app.chain).toEqual(chain)
+  expect(app.unavailable).toBe('tfc:anvil/nope')
+})

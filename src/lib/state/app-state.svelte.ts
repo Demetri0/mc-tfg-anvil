@@ -26,6 +26,7 @@ const newId = (): string =>
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 
 export function createAppState() {
+  let unavailable = $state<string | null>(null)
   let chain = $state<ChainState>({ quantity: 1, via: [] })
   const loaded = loadState()
   let doc = $state<StoredState>(loaded.state)
@@ -104,6 +105,12 @@ export function createAppState() {
     /** Stop following other tabs; the App calls it when it is destroyed, so an old state never keeps changing. */
     dispose() {
       if (typeof window !== 'undefined') window.removeEventListener('storage', onStorage)
+    },
+    get unavailable(): string | null {
+      return unavailable
+    },
+    set unavailable(id: string | null) {
+      unavailable = id
     },
     get chain(): ChainState {
       return chain
@@ -192,6 +199,7 @@ export function createAppState() {
     },
     setActiveSeed,
     setUi(patch: Partial<UiState>) {
+      unavailable = null
       if (
         ('selected' in patch && patch.selected !== doc.ui?.selected) ||
         ('custom' in patch && patch.custom?.id !== doc.ui?.custom?.id)

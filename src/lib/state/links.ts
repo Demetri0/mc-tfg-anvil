@@ -16,9 +16,15 @@ export function applyLinkSeed(app: AppState, link: Link): void {
 
 /**
  * Show what the address names. Parts it leaves out keep their current value, so a bare address opens where the
- * user stopped. 'unknown' when it names a recipe the data does not have and it is not marked as custom.
+ * user stopped. 'unavailable' when it names a recipe the data does not have and it is not marked as custom.
  */
-export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | 'unknown' {
+export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | 'unavailable' {
+  const recipe = link.recipeId ? goalsOf(dataset).find((x) => x.id === link.recipeId) : undefined
+  if (link.recipeId && !recipe && !link.rules) {
+    app.unavailable = link.recipeId
+    return 'unavailable'
+  }
+  app.unavailable = null
   applyLinkSeed(app, link)
   const page: Partial<UiState> = link.fav
     ? { group: 'fav' }
@@ -28,13 +34,11 @@ export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | '
         ? { metal: link.metal, group: 'tool' }
         : {}
   if (link.recipeId) {
-    const r = goalsOf(dataset).find((x) => x.id === link.recipeId)
+    const r = recipe
     if (r) {
       app.setUi({ selected: selOf(r), ...browsePlace(r), ...page })
     } else if (link.rules) {
       app.setUi({ selected: 'custom', custom: { id: link.recipeId, rules: link.rules }, ...page })
-    } else {
-      return 'unknown'
     }
   } else if (link.fav || link.other || link.metal) {
     app.setUi({ ...page, selected: link.item ? `family:${link.item}` : undefined })

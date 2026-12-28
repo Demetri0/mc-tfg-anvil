@@ -261,18 +261,39 @@ test('pasting a new link into the address bar switches to it', async () => {
     .toBeVisible()
 })
 
-test('an unknown recipe in a link says so', async () => {
-  const app = await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/nope?seed=1' })
-  await expect.element(app.getByText(/tfc:anvil\/nope/)).toBeInTheDocument()
+test('an unknown recipe keeps its address until Back restores the previous recipe', async () => {
+  // Regression: an unknown link showed the previous recipe under a new seed and lost its own address.
+  await renderApp({ seeds: [{ input: '1' }], hash: `#/r/${ID}?seed=1&n=3` })
+  await expect.element(chainCard()).toBeVisible()
+  location.hash = '#/r/tfc:anvil/nope?seed=777'
+  await expect.element(page.getByText(m.link_unknown_recipe({ id: 'tfc:anvil/nope' }))).toBeVisible()
+  await expect.element(chainCard()).not.toBeInTheDocument()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/nope?seed=777')
+  history.back()
+  await expect.element(chainCard()).toBeVisible()
+  await expect
+    .element(page.getByText(m.link_unknown_recipe({ id: 'tfc:anvil/nope' })))
+    .not.toBeInTheDocument()
+  await expect.poll(hash).toBe(`#/r/${ID}?seed=1&n=3`)
+  await expect
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
+    .toHaveTextContent('3')
 })
 
-test('the unknown-recipe notice goes away once another recipe is picked', async () => {
-  // Regression: only a hashchange cleared it, and picking writes the address with pushState
-  const app = await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/nope?seed=1' })
-  await expect.element(app.getByText(/tfc:anvil\/nope/)).toBeInTheDocument()
+test('picking a recipe after an unknown link opens it and writes its address', async () => {
+  // Regression: only a hashchange cleared the notice, and picking writes the address with pushState.
+  await renderApp({ seeds: [{ input: '1' }], hash: '#/r/tfc:anvil/nope?seed=1' })
+  await expect.element(page.getByText(m.link_unknown_recipe({ id: 'tfc:anvil/nope' }))).toBeVisible()
   await page.getByRole('button', { name: startingWith('Pickaxe Head') }).click()
   await expect.element(chainCard()).toBeInTheDocument()
-  await expect.element(app.getByText(/tfc:anvil\/nope/)).not.toBeInTheDocument()
+  await expect
+    .element(page.getByText(m.link_unknown_recipe({ id: 'tfc:anvil/nope' })))
+    .not.toBeInTheDocument()
+  await expect.poll(hash).toBe(`#/r/${ID}?seed=1`)
+  history.back()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/nope?seed=1')
+  await expect.element(chainCard()).not.toBeInTheDocument()
+  await expect.element(page.getByText(m.link_unknown_recipe({ id: 'tfc:anvil/nope' }))).toBeVisible()
 })
 
 test('a custom recipe without rules is still shareable', async () => {

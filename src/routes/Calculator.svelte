@@ -118,7 +118,7 @@
       <MetalNav {dataset} {locale} />
     </aside>
     <div class="content">
-      {#if card && appState.seed}
+      {#if !appState.unavailable && card && appState.seed}
         {#key `${appState.seed.value}|${recipe?.id ?? custom?.id}|${custom?.rules.join(',')}`}
           <ChainCard
             {...card}
@@ -137,7 +137,7 @@
             }}
           />
         {/key}
-      {:else if missing}
+      {:else if !appState.unavailable && missing}
         <div class="alert" role="status" data-testid="not-in-metal">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
             <path
@@ -155,7 +155,7 @@
         <p class="note">{m.card_pick()}</p>
       {/if}
 
-      {#if narrow.current && card && !pickerOpen}
+      {#if !appState.unavailable && narrow.current && card && !pickerOpen}
         <button class="btn change" type="button" onclick={() => (pickerOpen = true)}>
           {m.picker_change()}
         </button>

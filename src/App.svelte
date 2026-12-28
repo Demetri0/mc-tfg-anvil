@@ -39,8 +39,6 @@
   const initial = parseHash(location.hash)
   applyLinkSeed(appState, initial)
   let pending = $state<Link | null>(initial)
-  /** a recipe id from a link that the data does not have */
-  let unknownRecipe = $state<string | null>(null)
   /** the next address write replaces the entry instead of adding one (not reactive on purpose) */
   let rewriteInPlace = true
 
@@ -48,12 +46,18 @@
 
   function apply(link: Link) {
     const d = datasetState.dataset!
-    unknownRecipe = applyLink(appState, d, link) === 'unknown' ? link.recipeId! : null
+    const result = applyLink(appState, d, link)
     previousGoal = linkOf(d, appState.ui, appState.seed?.input).recipeId
-    rewriteInPlace = true
+    rewriteInPlace = result === 'ok'
   }
 
+  let appliedDataset: typeof datasetState.dataset = null
   $effect(() => {
+    const d = datasetState.dataset
+    if (d && datasetState.status === 'ready' && appliedDataset !== d) {
+      if (appliedDataset) pending = parseHash(location.hash)
+      appliedDataset = d
+    }
     if (pending && datasetState.status === 'ready' && datasetState.dataset) {
       const link = pending
       pending = null
@@ -63,14 +67,13 @@
 
   $effect(() => {
     if (screen !== 'calculator' || pending || datasetState.status !== 'ready' || !datasetState.dataset) return
+    if (appState.unavailable) return
     const seed = appState.seed?.input
     if (!seed) return
     const goal = linkOf(datasetState.dataset, appState.ui, seed).recipeId
     if (goal !== previousGoal) {
       untrack(() => appState.setChain({ quantity: 1, via: [] }))
       previousGoal = goal
-      // picking writes the address without a hashchange: a notice about an earlier link no longer applies
-      unknownRecipe = null
     }
     const hash = buildHash(linkOf(datasetState.dataset, appState.ui, seed, appState.chain))
     if (location.hash !== hash) {
@@ -110,8 +113,8 @@
         <Welcome />
       {:else}
         <LoadState />
-        {#if unknownRecipe}
-          <p class="notice" role="status">{m.link_unknown_recipe({ id: unknownRecipe })}</p>
+        {#if appState.unavailable}
+          <p class="notice" role="status">{m.link_unknown_recipe({ id: appState.unavailable })}</p>
         {/if}
         {#if datasetState.status === 'ready' && !pending}
           <Calculator />
