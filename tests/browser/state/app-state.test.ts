@@ -247,3 +247,22 @@ test('a tab whose saves fail keeps the seeds it holds only in memory', () => {
   const third = added(app.addSeed('3'))
   expect(app.seeds.map((s) => s.id)).toEqual([first, second, third])
 })
+
+test('seed checks and value lookup share numeric and text identities without adding entries', () => {
+  const app = createAppState()
+  onTestFinished(() => app.dispose())
+  expect(app.checkSeed(' ')).toEqual({ kind: 'invalid' })
+  expect(app.checkSeed('123')).toEqual({ kind: 'new', value: 123n, fromText: false })
+  app.addSeed('123')
+  expect(app.checkSeed('+123')).toEqual({ kind: 'duplicate', of: app.seeds[0], value: 123n, fromText: false })
+  expect(app.seedByValue(123n)).toEqual(app.seeds[0])
+  expect(app.seedByValue(124n)).toBeNull()
+  app.addSeed('TFGM1')
+  expect(app.checkSeed('79731801')).toEqual({
+    kind: 'duplicate',
+    of: app.seeds[1],
+    value: 79731801n,
+    fromText: false,
+  })
+  expect(app.seeds).toHaveLength(2)
+})

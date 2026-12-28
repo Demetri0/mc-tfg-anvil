@@ -31,8 +31,6 @@ export type NavTarget = {
 } & ({ goal: Goal; selection?: never } | { goal?: never; selection: Selection | null | 'keep' })
 export interface Nav {
   isSelected(sel: string): boolean
-  /** The loaded goal index, also used to check a custom form's id until P8. */
-  goalById(id: string): Goal | null
   readonly page: Page
   readonly selection: Selection | null
   readonly addressGoal: Goal | null
@@ -78,9 +76,6 @@ export function createNav(app: AppState, data: LoadedData, recent: { addRecent(i
   const nav: Nav = {
     isSelected(sel) {
       return selection !== null && selKey(selection) === sel
-    },
-    goalById(id) {
-      return data.dataset ? (goalById(data.dataset).get(id) ?? null) : null
     },
     get page() {
       return page
@@ -155,7 +150,7 @@ export function createNav(app: AppState, data: LoadedData, recent: { addRecent(i
       })
     },
     openGoalById(id, opts) {
-      const goal = nav.goalById(id)
+      const goal = data.dataset ? goalById(data.dataset).get(id) : undefined
       if (!goal) return false
       nav.openGoal(goal, opts)
       return true

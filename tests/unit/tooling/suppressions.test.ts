@@ -82,3 +82,9 @@ test('an empty baseline leaves no suppressions file behind', () => {
   expect(existsSync(file)).toBe(frozen.length > 0)
   expect(Object.keys(KNOWN_EDGES).length === 0).toBe(frozen.every((e) => e.rule !== 'arch/layers'))
 })
+
+test('P9 forbids a suppressions file and a new frozen architecture baseline', () => {
+  expect(existsSync(file), 'Change the design: architecture suppressions must never return').toBe(false)
+  expect(FROZEN, 'Architecture findings must be fixed, never frozen again').toEqual({})
+  expect(KNOWN_EDGES, 'Forbidden imports and frozen value names must never return').toEqual({})
+})

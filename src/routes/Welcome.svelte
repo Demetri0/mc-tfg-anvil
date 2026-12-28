@@ -1,25 +1,13 @@
 <script lang="ts">
   import AnvilArt from '../lib/components/AnvilArt.svelte'
-  import { parseSeed } from '../lib/core/seed'
+  import SeedForm from '../lib/components/SeedForm.svelte'
   import { m } from '../lib/paraglide/messages.js'
   import { useStores } from '../lib/state/stores.svelte'
 
   const { appState, datasetState, router } = useStores()
 
-  let seed = $state('')
-  let name = $state('')
-  let tried = $state(false)
-  const parsed = $derived(parseSeed(seed))
-  const invalid = $derived(tried && !parsed)
   const hasSeeds = $derived(appState.seed !== null)
   const steps = [m.welcome_step_seed, m.welcome_step_item, m.welcome_step_hits]
-
-  function submit(e: SubmitEvent) {
-    e.preventDefault()
-    tried = true
-    if (!appState.addSeed(seed, name).ok) return
-    router.navigate('calculator')
-  }
 </script>
 
 <section class="welcome" data-testid="welcome-screen">
@@ -40,36 +28,7 @@
       {m.welcome_back()}
     </button>
   {:else}
-    <form class="seed-card" onsubmit={submit} novalidate>
-      <h2>{m.welcome_form_title()}</h2>
-      <label>
-        <span>{m.seed_label()}</span>
-        <input
-          class="seed"
-          bind:value={seed}
-          inputmode="text"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="1234567890"
-          aria-invalid={invalid}
-          aria-describedby="seed-hint"
-        />
-      </label>
-      <p class="hint" id="seed-hint">
-        {#if invalid}
-          <span class="err">{m.seed_invalid()}</span>
-        {:else if parsed?.fromText}
-          {m.seed_text_hint({ value: String(parsed.value) })}
-        {:else}
-          {m.welcome_seed_help()}
-        {/if}
-      </p>
-      <label>
-        <span>{m.seed_name_label()}</span>
-        <input bind:value={name} autocomplete="off" />
-      </label>
-      <button class="btn cta" type="submit">{m.welcome_start()}</button>
-    </form>
+    <SeedForm welcome onadded={() => router.navigate('calculator')} />
   {/if}
 
   <footer class="foot">
@@ -150,56 +109,6 @@
     background: var(--accent);
     color: var(--accent-fg);
     font: 600 13px/1 var(--mono);
-  }
-  .seed-card {
-    width: min(100%, 440px);
-    display: grid;
-    gap: 12px;
-    text-align: left;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 22px;
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--brand) 12%, transparent),
-      0 18px 50px -20px color-mix(in srgb, var(--brand) 45%, transparent);
-  }
-  .seed-card h2 {
-    text-align: center;
-    font-size: 13px;
-  }
-  label {
-    display: grid;
-    gap: 6px;
-  }
-  label span {
-    font-size: 12px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  input {
-    width: 100%;
-  }
-  .seed {
-    font-family: var(--mono);
-    font-size: 18px;
-    text-align: center;
-    padding: 10px;
-  }
-  .seed::placeholder {
-    color: var(--muted);
-    opacity: 0.45;
-  }
-  .hint {
-    margin: -4px 0 0;
-    min-height: 1.3em;
-    font-size: 13px;
-    color: var(--muted);
-    text-align: center;
-  }
-  .err {
-    color: var(--neg);
   }
   .cta {
     min-height: 52px;

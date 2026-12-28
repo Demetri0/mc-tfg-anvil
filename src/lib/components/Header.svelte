@@ -8,7 +8,7 @@
 
   const { appState, datasetState } = useStores()
 
-  let { onmenu, brand = true }: { onmenu: () => void; brand?: boolean } = $props()
+  let { onmenu, brand = true }: { onmenu: (opener: HTMLButtonElement) => void; brand?: boolean } = $props()
 </script>
 
 <header class="top">
@@ -42,7 +42,11 @@
     {#if appState.seed}
       {const cur = $derived(appState.seed)}
       {const label = $derived(currentSeedLabel(cur))}
-      <button class={['chip', { link: cur.fromLink && !cur.entry }]} type="button" onclick={onmenu}>
+      <button
+        class={['chip', { link: cur.fromLink && !cur.entry }]}
+        type="button"
+        onclick={(e) => onmenu(e.currentTarget)}
+      >
         <span class="dot" aria-hidden="true"></span>
         <span class="name">{label}</span>
         {#if cur.fromLink && !cur.entry}
@@ -59,7 +63,7 @@
         {/if}
       </button>
     {/if}
-    <button class="menu" type="button" data-menu-button onclick={onmenu} aria-label={m.nav_menu()}>
+    <button class="menu" type="button" onclick={(e) => onmenu(e.currentTarget)} aria-label={m.nav_menu()}>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
       </svg>

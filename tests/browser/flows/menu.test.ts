@@ -19,6 +19,16 @@ test('Escape closes the menu and focus returns to the menu button', async () => 
   await expect.element(page.getByRole('button', { name: m.nav_menu() })).toHaveFocus()
 })
 
+test('closing the menu opened from the seed chip returns focus to that chip', async () => {
+  const seedName = 'Base'
+  await renderApp({ seeds: [{ input: '1', name: seedName }] })
+  const opener = page.getByRole('banner').getByRole('button', { name: seedName, exact: true })
+  await opener.click()
+  await expect.element(menu()).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(opener).toHaveFocus()
+})
+
 test('a click on the backdrop closes the menu', async () => {
   await openMenu()
   await page.getByRole('presentation').click({ position: { x: 5, y: 5 } })

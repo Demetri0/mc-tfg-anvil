@@ -7,8 +7,7 @@ description: Use when adding or changing a feature, a component, app state, an a
 
 AGENTS.md has the module map and rules 1-11. This skill says why the layers are what they are, where a new piece
 goes, and which guard rejects a break. The target and the migration to it are in
-`docs/superpowers/specs/2026-12-29-target-architecture.md` (phases P1…P9); P1–P7 have shipped. A target marked "from P<n>" for P8–P9
-does not exist yet, so until that phase build the new part the closest way the guards allow, never by copying a known break.
+`docs/superpowers/specs/2026-12-29-target-architecture.md`; all migration phases P1–P9 are complete.
 
 The guards decide, this text explains. Every rule below names the lint rule (`eslint.arch.js`, run by
 `npm run lint`) or the test (`tests/unit/tooling/`, run by `npm test`) that fails a break; both run in
@@ -102,17 +101,17 @@ permit. Weakening a rule in `eslint.arch.js` fails there.
 
 ## Forbidden, and what to do instead
 
-| Forbidden                                                                                                                                                   | Rejected by                                    | Instead                                                         |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------- |
-| a `core` or `data` value import in a component or route                                                                                                     | `arch/layers`                                  | a `data/view/` function or a view field; `import type` is fine  |
-| a pref or `theme.ts` value in a component (`metalsMain`, `setTheme`)                                                                                        | `arch/layers`                                  | a `ViewState` setting through `useStores().view`                |
-| `location.hash =`, `history.pushState`, a markup `href="#/r/…"`                                                                                             | `arch/one-address-writer`                      | a `Nav` intent; App writes the address                          |
-| `document.title =`, `document['title'] =`, `documentElement.lang =`, `setAttribute('lang')`, `setAttribute('inert')`, `svelte:head <title>`, markup `inert` | `arch/app-only-dom`                            | App owns them; modal presence from P9 (`state/modal.svelte.ts`) |
-| `appState.ui.group === 'fav'`, `sel.startsWith('recipe:')`                                                                                                  | `arch/decode-in-select`, `arch/no-raw-ui`      | `nav.page`, `nav.selection`, decoders in `select.ts`            |
-| `datasetState.dataset` in a component, `dataset.metals.find(…)`                                                                                             | `arch/no-dataset-read`, `arch/no-dataset-scan` | a view field; pass `dataset` to a `data/view/` function         |
-| `{ en: m.custom_title() }`                                                                                                                                  | `arch/no-ui-as-game-name`                      | a `null` name the component renders with `stepName`             |
-| `title.split(/\s+/)` in `data/` or a component                                                                                                              | `arch/one-tokeniser`                           | `words()`/`normalize()` of `core/search.ts` (exported)          |
-| `// eslint-disable-next-line arch/…`, `/* eslint … */`, `/* eslint-disable */`                                                                              | `eslint-comments` rules                        | change the design                                               |
+| Forbidden                                                                                                                                                   | Rejected by                                    | Instead                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------- |
+| a `core` or `data` value import in a component or route                                                                                                     | `arch/layers`                                  | a `data/view/` function or a view field; `import type` is fine |
+| a pref or `theme.ts` value in a component (`metalsMain`, `setTheme`)                                                                                        | `arch/layers`                                  | a `ViewState` setting through `useStores().view`               |
+| `location.hash =`, `history.pushState`, a markup `href="#/r/…"`                                                                                             | `arch/one-address-writer`                      | a `Nav` intent; App writes the address                         |
+| `document.title =`, `document['title'] =`, `documentElement.lang =`, `setAttribute('lang')`, `setAttribute('inert')`, `svelte:head <title>`, markup `inert` | `arch/app-only-dom`                            | App owns them; `modal.open` from `state/modal.svelte.ts`       |
+| `appState.ui.group === 'fav'`, `sel.startsWith('recipe:')`                                                                                                  | `arch/decode-in-select`, `arch/no-raw-ui`      | `nav.page`, `nav.selection`, decoders in `select.ts`           |
+| `datasetState.dataset` in a component, `dataset.metals.find(…)`                                                                                             | `arch/no-dataset-read`, `arch/no-dataset-scan` | a view field; pass `dataset` to a `data/view/` function        |
+| `{ en: m.custom_title() }`                                                                                                                                  | `arch/no-ui-as-game-name`                      | a `null` name the component renders with `stepName`            |
+| `title.split(/\s+/)` in `data/` or a component                                                                                                              | `arch/one-tokeniser`                           | `words()`/`normalize()` of `core/search.ts` (exported)         |
+| `// eslint-disable-next-line arch/…`, `/* eslint … */`, `/* eslint-disable */`                                                                              | `eslint-comments` rules                        | change the design                                              |
 
 ## What the guards cannot see
 
@@ -132,31 +131,27 @@ URL, import-binding or expression tracking than the current cheap syntax selecto
 - **`Icon` reads the atlas** (`datasetState.atlas`): the atlas is
   how any cell index is drawn, one resource of the loaded source shared by every icon, not a fact of a step or
   an item. Threading it through every view would put a rendering resource into the domain views.
-- **`wake-lock.ts` is page-global** by design: one ChainCard holds it at a time (its header says so from P9).
+- **`wake-lock.ts` is page-global** by design: one ChainCard holds it at a time, as its header documents.
 - **`chain_plate_hint`** names GregTech machines in `messages/` by the owner's decision (AGENTS rule 2).
 - **`SideDrawer.svelte`'s `// eslint-disable-next-line svelte/no-dom-manipulating`**: the one allowed form of a
   disable comment, for a non-arch rule.
 
-## The ratchet
+## The architecture lock
 
-The breaks that existed when the guards came in (128 findings, spec 5.1) are frozen in `eslint-suppressions.json`
-and `tests/unit/tooling/arch-baseline.ts` (each with its M/F id and the phase that removes it), and the 42 forbidden
-imports in its `KNOWN_EDGES`. After P3: 74 findings and 32 edges; `arch-baseline.ts` is the live count.
-Each frozen edge now lists its permitted original imported value names; aliases do not admit a new name.
-The graph test (`architecture.test.ts` in `npm test`), not lint, enforces the frozen value names.
-A swap of frozen value names named by a phase spec section is allowed when the edge’s name list does not grow.
-They only shrink; P9 deletes both.
+The migration removed all 128 original findings. `eslint-suppressions.json` must stay absent, and `FROZEN` and
+`KNOWN_EDGES` in `tests/unit/tooling/arch-baseline.ts` must stay empty, including frozen imported value names.
+`tests/unit/tooling/suppressions.test.ts` locks all three; `architecture.test.ts` rejects every forbidden import.
 
-- Never add to `eslint-suppressions.json` or `KNOWN_EDGES`, never raise a frozen count, never re-baseline with
-  `--suppress-all`, never disable or weaken an `arch/*` rule. `tests/unit/tooling/suppressions.test.ts` and
-  `architecture.test.ts` fail if you do.
-- A phase that fixes a break runs `npx eslint src --prune-suppressions` and deletes the same entry (and its
-  `KNOWN_EDGES` lines) from `arch-baseline.ts` in the same commit. Lint fails while a fixed entry is still listed.
-- Do not swap a fixed violation for a new one of the same rule in the same file to keep a count.
+- Never add a suppression or baseline entry, re-baseline with `--suppress-all`, or disable or weaken an `arch/*`
+  rule. Fix the design that the guard rejects.
+- Components render `data/view/custom.ts` and `pack.ts` results; shared `SeedForm` uses `appState.checkSeed`.
+  Seed identities are resolved through `appState.seedByValue`, source defaults through `registry.savedSourceId`.
+- Each App owns a modal counter in `Stores.modal`. Drawers call `modal.enter()` on mount and leave on cleanup;
+  App alone makes `.behind` inert while `modal.open`. Search reads that state, never a DOM query. Header passes
+  the clicked button through App to MenuDrawer as its explicit `opener`.
 - If a guard blocks a change you need, change the design or ask the owner; the guard is not the problem.
 
 ## Before you reply
 
 Name, for the change: the layer of each new piece; each invariant it touches and the guard or test that covers it
-(the rule id or the test file above, or the test you added); and, if it touches a known break, its phase or M/F id
-from `arch-baseline.ts`, without copying the break.
+(the rule id or the test file above, or the test you added); and, the relevant M/F id from the migration spec when useful. Never restore a baseline entry.

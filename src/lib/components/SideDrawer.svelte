@@ -5,6 +5,9 @@
    */
   import { onMount, tick, type Snippet } from 'svelte'
   import { m } from '../paraglide/messages.js'
+  import { useStores } from '../state/stores.svelte'
+
+  const { modal } = useStores()
 
   let { title, onclose, children }: { title: string; onclose: () => void; children: Snippet } = $props()
 
@@ -37,17 +40,16 @@
   }
 
   onMount(() => {
+    const leave = modal.enter()
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    // move to <body> so nothing on the page can sit above it, and make the rest of the page inert
+    // Move outside App's inert page so nothing on the page can sit above it.
     document.body.append(root!)
-    const others = [...document.body.children].filter((el) => el !== root && !el.hasAttribute('inert'))
-    others.forEach((el) => el.setAttribute('inert', ''))
     focusables()[0]?.focus()
     return () => {
       // moved to <body> above, so Svelte would leave it there when the page under it goes away
       // eslint-disable-next-line svelte/no-dom-manipulating
       root?.remove()
-      others.forEach((el) => el.removeAttribute('inert'))
+      leave()
       void tick().then(() => opener?.isConnected && opener.focus())
     }
   })

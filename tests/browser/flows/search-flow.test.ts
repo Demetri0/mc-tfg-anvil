@@ -10,6 +10,29 @@ const field = () => page.getByRole('combobox', { name: m.search_label() })
 const metalButton = (name: string) =>
   page.getByRole('navigation', { name: m.nav_metals() }).getByRole('button', { name: startingWith(name) })
 
+test('Ctrl+K leaves focus inside the open menu', async () => {
+  const d = pickerDataset()
+  await renderApp({ dataset: d, seeds: [{ input: '1' }], stored: { favourites: [d.recipes[0]!.id] } })
+  await page.getByRole('button', { name: m.nav_menu() }).click()
+  const close = page.getByRole('dialog', { name: m.nav_menu() }).getByRole('button', { name: m.close() })
+  await expect.element(close).toHaveFocus()
+  await userEvent.keyboard('{Control>}k{/Control}')
+  await expect.element(close).toHaveFocus()
+  await expect.element(field()).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('Ctrl+K leaves focus inside the open metals drawer', async () => {
+  await page.viewport(360, 740)
+  const d = pickerDataset()
+  await renderApp({ dataset: d, hash: '#/m/copper?seed=1', stored: { favourites: [d.recipes[0]!.id] } })
+  await page.getByRole('button', { name: startingWith(d.metals[0]!.name.en) }).click()
+  const close = page.getByRole('dialog', { name: m.nav_metals() }).getByRole('button', { name: m.close() })
+  await expect.element(close).toHaveFocus()
+  await userEvent.keyboard('{Control>}k{/Control}')
+  await expect.element(close).toHaveFocus()
+  await expect.element(field()).toHaveAttribute('aria-expanded', 'false')
+})
+
 test('picking a bronze item from search opens the Bronze page', async () => {
   await renderApp({ dataset: pickerDataset(), hash: '#/m/copper?seed=1' })
   await field().fill('bronze pickaxe')

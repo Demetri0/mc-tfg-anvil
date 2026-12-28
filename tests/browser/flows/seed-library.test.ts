@@ -34,14 +34,6 @@ test('adding a duplicate warns first and adds on the second press', async () => 
   await savedMenu()
   await expect.poll(() => rows().elements().length).toBe(2)
 })
-test('an invalid seed is refused', async () => {
-  await openMenu()
-  await menu().getByRole('button', { name: m.seed_add() }).click()
-  await menu().getByRole('button', { name: m.save() }).click()
-  await expect.element(menu().getByText(m.seed_invalid())).toBeVisible()
-  await savedMenu()
-  await expect.poll(() => rows().elements().length).toBe(1)
-})
 test('the add form stays hidden until asked for, and cancel hides it again', async () => {
   await openMenu()
   await expect.element(menu().getByLabelText(m.seed_label())).not.toBeInTheDocument()

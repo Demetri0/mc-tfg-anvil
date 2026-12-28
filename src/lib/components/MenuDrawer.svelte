@@ -1,7 +1,7 @@
 <script lang="ts">
   /** The menu drawer: seed library, language, theme and the about link. Slides in from the right. */
   import { onMount, tick } from 'svelte'
-  import { parseSeed } from '../core/seed'
+  import SeedForm from './SeedForm.svelte'
   import { m } from '../paraglide/messages.js'
   import { seedLabel } from '../i18n/labels'
   import { useStores } from '../state/stores.svelte'
@@ -12,14 +12,10 @@
   import PackSwitch from './PackSwitch.svelte'
   import GithubStars from './GithubStars.svelte'
 
-  const { appState, view, router } = useStores()
+  const { appState, view, router, modal } = useStores()
 
-  let { onclose }: { onclose: () => void } = $props()
+  let { onclose, opener }: { onclose: () => void; opener: HTMLButtonElement } = $props()
 
-  let input = $state('')
-  let name = $state('')
-  let tried = $state(false)
-  let confirmDuplicate = $state(false)
   let editing = $state<string | null>(null)
   let editName = $state('')
   let deleting = $state<string | null>(null)
@@ -37,31 +33,6 @@
     { value: 'light', label: m.theme_light },
     { value: 'dark', label: m.theme_dark },
   ]
-
-  const parsed = $derived(parseSeed(input))
-  const duplicate = $derived(
-    parsed ? appState.seeds.some((s) => parseSeed(s.input)?.value === parsed.value) : false,
-  )
-
-  function add(e: SubmitEvent) {
-    e.preventDefault()
-    tried = true
-    if (!parsed) return
-    if (duplicate && !confirmDuplicate) {
-      confirmDuplicate = true
-      return
-    }
-    appState.addSeed(input, name)
-    closeAdd()
-  }
-
-  function closeAdd() {
-    adding = false
-    input = ''
-    name = ''
-    tried = false
-    confirmDuplicate = false
-  }
 
   function onkeydown(e: KeyboardEvent) {
     if (e.key === 'Escape') onclose()
@@ -90,15 +61,11 @@
   }
 
   onMount(() => {
-    // the element that opened the menu; a click on a touch screen may not focus it, so fall back to the menu button
-    const active = document.activeElement
-    const opener =
-      active instanceof HTMLElement && active !== document.body
-        ? active
-        : document.querySelector<HTMLElement>('[data-menu-button]')
+    const leave = modal.enter()
     sheet?.querySelector<HTMLElement>('.head button')?.focus()
     return () => {
-      void tick().then(() => opener?.isConnected && opener.focus())
+      leave()
+      void tick().then(() => opener.isConnected && opener.focus())
     }
   })
 </script>
@@ -272,35 +239,7 @@
       {m.seed_add()}
     </button>
   {:else}
-    <form class="add" onsubmit={add} novalidate>
-      <label>
-        <span>{m.seed_label()}</span>
-        <!-- svelte-ignore a11y_autofocus -->
-        <input
-          bind:value={input}
-          autofocus
-          oninput={() => (confirmDuplicate = false)}
-          autocomplete="off"
-          spellcheck="false"
-          aria-invalid={tried && !parsed}
-        />
-      </label>
-      <label>
-        <span>{m.seed_name_label()}</span>
-        <input bind:value={name} autocomplete="off" />
-      </label>
-      {#if tried && !parsed}
-        <p class="err">{m.seed_invalid()}</p>
-      {:else if confirmDuplicate}
-        <p class="warn">{m.seed_duplicate()}</p>
-      {:else if parsed?.fromText}
-        <p class="note">{m.seed_text_hint({ value: String(parsed.value) })}</p>
-      {/if}
-      <div class="actions">
-        <button class="btn primary" type="submit">{m.save()}</button>
-        <button class="btn" type="button" onclick={closeAdd}>{m.cancel()}</button>
-      </div>
-    </form>
+    <SeedForm onadded={() => (adding = false)} oncancel={() => (adding = false)} />
   {/if}
 
   <section class="settings">
@@ -517,35 +456,6 @@
     width: 100%;
     border-style: dashed;
     color: var(--accent);
-  }
-  .actions {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 6px;
-  }
-  .add {
-    display: grid;
-    gap: 8px;
-    border-top: 1px solid var(--line);
-    padding-top: 12px;
-  }
-  .add label {
-    display: grid;
-    gap: 4px;
-  }
-  .add label span {
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .add input {
-    width: 100%;
-    font-family: var(--mono);
-  }
-  .err,
-  .warn {
-    margin: 0;
-    font-size: 13px;
-    color: var(--neg);
   }
   .settings {
     display: grid;

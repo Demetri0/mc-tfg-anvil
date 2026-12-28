@@ -22,6 +22,10 @@ export interface CurrentSeed {
   fromLink: boolean
 }
 
+export type SeedCheck =
+  | { kind: 'invalid' }
+  | (({ kind: 'new' } | { kind: 'duplicate'; of: SeedEntry }) & { value: bigint; fromText: boolean })
+
 export type AddSeedResult = { ok: true; id: string; duplicateOf?: string } | { ok: false; reason: 'invalid' }
 
 const newId = (): string =>
@@ -73,6 +77,16 @@ export function createAppState() {
     window.addEventListener('pageshow', onPageShow)
   }
 
+  function seedByValue(value: bigint): SeedEntry | null {
+    return doc.seeds.find((s) => parseSeed(s.input)?.value === value) ?? null
+  }
+  function checkSeed(input: string): SeedCheck {
+    const parsed = parseSeed(input)
+    if (!parsed) return { kind: 'invalid' }
+    const of = seedByValue(parsed.value)
+    return of ? { kind: 'duplicate', of, ...parsed } : { kind: 'new', ...parsed }
+  }
+
   const activeSeed = $derived(doc.seeds.find((s) => s.id === doc.activeSeedId) ?? null)
   const activeSeedValue = $derived(activeSeed ? (parseSeed(activeSeed.input)?.value ?? null) : null)
 
@@ -83,7 +97,7 @@ export function createAppState() {
     if (linkSeed !== null) {
       const value = parseSeed(linkSeed)?.value
       if (value === undefined) return null
-      const entry = doc.seeds.find((s) => parseSeed(s.input)?.value === value) ?? null
+      const entry = seedByValue(value)
       return { input: linkSeed, value, entry, fromLink: true }
     }
     return activeSeed && activeSeedValue !== null
@@ -95,7 +109,7 @@ export function createAppState() {
     const parsed = parseSeed(input)
     if (!parsed) return { ok: false, reason: 'invalid' }
     sync()
-    const dup = doc.seeds.find((s) => parseSeed(s.input)?.value === parsed.value)
+    const dup = seedByValue(parsed.value)
     const entry: SeedEntry = {
       id: newId(),
       name: name.trim(),
@@ -157,7 +171,7 @@ export function createAppState() {
       const value = parseSeed(input)?.value
       if (value === undefined) return
       const same = (s: SeedEntry) => parseSeed(s.input)?.value === value
-      const entry = activeSeed && same(activeSeed) ? activeSeed : doc.seeds.find(same)
+      const entry = activeSeed && same(activeSeed) ? activeSeed : seedByValue(value)
       if (entry) setActiveSeed(entry.id)
       else linkSeed = input.trim()
     },
@@ -188,6 +202,8 @@ export function createAppState() {
     },
 
     addSeed,
+    checkSeed,
+    seedByValue,
     renameSeed(id: string, name: string) {
       sync()
       const s = doc.seeds.find((x) => x.id === id)

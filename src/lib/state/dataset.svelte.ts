@@ -1,12 +1,14 @@
 /** Loads the selected DataSource asynchronously and exposes loading / ready / error states. */
-import { listSources } from '../data/registry'
+import { listSources, savedSourceId } from '../data/registry'
 import type { Dataset } from '../data/schema'
 import { DataLoadError, type DataSource } from '../data/source'
-import type { AppState } from './app-state.svelte'
 
 export type DatasetStatus = 'loading' | 'ready' | 'error'
 
-export function createDatasetState(app: AppState) {
+export function createDatasetState(saved: {
+  readonly sourceId: string | undefined
+  setSourceId(id: string | undefined): void
+}) {
   let status = $state<DatasetStatus>('loading')
   let dataset = $state.raw<Dataset | null>(null)
   let error = $state.raw<DataLoadError | null>(null)
@@ -14,7 +16,7 @@ export function createDatasetState(app: AppState) {
   let sources = $state.raw<DataSource[]>([])
   let generation = 0
   // The shared saved default is read once; later reloads belong to this tab.
-  let activeSourceId = app.sourceId
+  let activeSourceId = saved.sourceId
   let switching = $state(false)
   let switchingVersion = $state<string | null>(null)
   let switchError = $state.raw<{ packVersion: string } | null>(null)
@@ -28,7 +30,7 @@ export function createDatasetState(app: AppState) {
       // nothing is on screen to keep: load the picked version, and remember it once it works
       activeSourceId = s.id
       await reload()
-      if (error === null && source?.id === s.id) app.setSourceId(s.id === sources[0]?.id ? undefined : s.id)
+      if (error === null && source?.id === s.id) saved.setSourceId(savedSourceId(sources, s.id))
       return
     }
     const gen = ++generation
@@ -42,7 +44,7 @@ export function createDatasetState(app: AppState) {
       source = s
       activeSourceId = s.id
       status = 'ready'
-      app.setSourceId(s.id === sources[0]?.id ? undefined : s.id)
+      saved.setSourceId(savedSourceId(sources, s.id))
     } catch {
       if (gen !== generation) return
       switchError = { packVersion: s.packVersion }

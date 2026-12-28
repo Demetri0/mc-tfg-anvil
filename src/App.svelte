@@ -16,15 +16,21 @@
   /** the app's state; a test may pass its own */
   let { stores = createStores() }: { stores?: Stores } = $props()
   // svelte-ignore state_referenced_locally
-  const { appState, datasetState, nav, router, view } = provideStores(stores)
+  const { appState, datasetState, nav, router, view, modal } = provideStores(stores)
   onDestroy(() => {
     appState.dispose()
     view.dispose()
   })
 
   let menuOpen = $state(false)
+  let menuOpener: HTMLButtonElement | undefined = $state()
 
-  /** The page behind the open menu is inert: no focus, no clicks, hidden from screen readers. */
+  function openMenu(opener: HTMLButtonElement) {
+    menuOpener = opener
+    menuOpen = true
+  }
+
+  /** The page behind either drawer is inert: no focus, no clicks, hidden from screen readers. */
   function inertWhen(on: boolean): Attachment<HTMLElement> {
     return (node) => {
       node.toggleAttribute('inert', on)
@@ -57,7 +63,7 @@
   }
 
   function apply(link: Link) {
-    const result = applyLink(appState, nav, link)
+    const result = applyLink(appState, nav, link, datasetState.dataset!)
     if (result.kind !== 'ok') {
       inPlace = false
       return
@@ -141,10 +147,10 @@
 </script>
 
 <div class="wrap" data-testid="app-root">
-  <!-- everything behind the open menu, the header included, is inert; display: contents keeps the layout -->
-  <div class="behind" {@attach inertWhen(menuOpen)}>
-    <Header onmenu={() => (menuOpen = true)} brand={screen !== 'welcome'} />
-    <div class="main" data-testid="main-content" {@attach inertWhen(menuOpen)}>
+  <!-- Both drawers leave this subtree; display: contents keeps the layout. -->
+  <div class="behind" {@attach inertWhen(modal.open)}>
+    <Header onmenu={openMenu} brand={screen !== 'welcome'} />
+    <div class="main" data-testid="main-content">
       {#if screen === 'welcome'}
         <Welcome />
       {:else}
@@ -158,8 +164,8 @@
       {/if}
     </div>
   </div>
-  {#if menuOpen}
-    <MenuDrawer onclose={() => (menuOpen = false)} />
+  {#if menuOpen && menuOpener}
+    <MenuDrawer opener={menuOpener} onclose={() => (menuOpen = false)} />
   {/if}
 </div>
 

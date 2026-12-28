@@ -8,3 +8,8 @@ export const BUNDLED_PACK_VERSIONS: readonly string[] = ['0.13.21', '0.13.19']
 export async function listSources(): Promise<DataSource[]> {
   return BUNDLED_PACK_VERSIONS.map((v) => createBundledSource(v))
 }
+
+/** The newest source follows future bundled releases without a stored override. */
+export function savedSourceId(sources: readonly DataSource[], id: string): string | undefined {
+  return id === sources[0]?.id ? undefined : id
+}

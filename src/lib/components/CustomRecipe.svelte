@@ -1,45 +1,39 @@
 <script lang="ts">
   /** A recipe that is not in the dataset: id + up to three rules, as shown in EMI and on the anvil. */
-  import { isRecipeId } from '../core/ids'
-  import { RULE_ORDERS, RULE_TYPES } from '../core/rules'
+  import { RULE_CHOICES, slotsOf, checkCustom } from '../data/view/custom'
+  import type { Dataset } from '../data/schema'
   import { ruleOrderLabel, ruleTypeLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
 
   let {
     initial,
     onsubmit,
-    known,
+    dataset,
     onopen,
   }: {
     initial?: { id: string; rules: string[] }
     onsubmit: (c: { id: string; rules: string[] }) => void
-    known?: (id: string) => boolean
+    dataset: Dataset
     onopen?: (id: string) => void
   } = $props()
 
-  const TYPES = RULE_TYPES
-  const ORDERS = RULE_ORDERS
+  const TYPES = RULE_CHOICES.types
+  const ORDERS = RULE_CHOICES.orders
 
-  const split = (r: string | undefined): [string, string] => {
-    const t = TYPES.find((x) => r?.startsWith(x + '_'))
-    return t && r ? [t, r.slice(t.length + 1)] : ['', 'last']
-  }
   // svelte-ignore state_referenced_locally
   let id = $state(initial?.id ?? '')
-  let slots = $state([0, 1, 2].map((i) => split(initial?.rules[i])))
+  // svelte-ignore state_referenced_locally
+  let slots = $state(slotsOf(initial?.rules ?? []))
   let invalid = $state(false)
   let knownId = $state<string | undefined>()
 
   function submit(e: SubmitEvent) {
     e.preventDefault()
     knownId = undefined
-    invalid = !isRecipeId(id.trim())
-    if (invalid) return
-    if (known?.(id.trim())) {
-      knownId = id.trim()
-      return
-    }
-    onsubmit({ id: id.trim(), rules: slots.filter(([t]) => t).map(([t, o]) => `${t}_${o}`) })
+    const checked = checkCustom(dataset, id, slots)
+    invalid = checked.kind === 'invalid'
+    if (checked.kind === 'known') knownId = checked.goalId
+    if (checked.kind === 'ok') onsubmit(checked.custom)
   }
 </script>
 
@@ -67,11 +61,11 @@
     {/if}
     {#each slots as slot, i (i)}
       <div class="row">
-        <select bind:value={slot[0]} aria-label={m.custom_rule_type({ n: i + 1 })}>
+        <select bind:value={slot.type} aria-label={m.custom_rule_type({ n: i + 1 })}>
           <option value="">{m.rule_none()}</option>
           {#each TYPES as t (t)}<option value={t}>{ruleTypeLabel[t]()}</option>{/each}
         </select>
-        <select bind:value={slot[1]} aria-label={m.custom_rule_order({ n: i + 1 })}>
+        <select bind:value={slot.order} aria-label={m.custom_rule_order({ n: i + 1 })}>
           {#each ORDERS as o (o)}<option value={o}>{ruleOrderLabel[o]()}</option>{/each}
         </select>
       </div>
