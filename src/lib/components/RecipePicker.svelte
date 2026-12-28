@@ -3,10 +3,10 @@
    * Browse recipes. A metal page lists all of that metal's recipes by the input's form (Ingot, Double Ingot...),
    * each split into quiet Tools / Armor / Parts / Other subgroups; "Other" lists the recipes without a metal by
    * input.
-   * Emits "family:<key>" or "recipe:<id>". Search lives in SearchBox, the metal list in MetalNav.
+   * Opens the picked goal through Nav. Search lives in SearchBox, the metal list in MetalNav.
    */
   import { favouriteEntries, groupEntries, makingGoals, type Entry } from '../data/entries'
-  import { browsePlace, selOf, selKey, browseMetals, groupMetals } from '../data/select'
+  import { browseMetals, groupMetals } from '../data/select'
   import { GROUPS, altName, isWeld, nameIn, withAlt } from '../data/view/names'
   import type { Dataset, Group, Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
@@ -133,10 +133,9 @@
     data-sel={e.sel}
     data-recipe={e.goal.id}
     data-favourite={!isFav && appState.isFavourite(e.goal.id) ? 'true' : undefined}
-    aria-pressed={(nav.selection && selKey(nav.selection)) === e.sel &&
-      (!e.goal.metal || e.goal.metal === metal)}
+    aria-pressed={nav.isSelected(e.sel) && (!e.goal.metal || e.goal.metal === metal)}
     onclick={() => {
-      if (isFav) appState.setUi({ selected: selOf(e.goal), ...browsePlace(e.goal), group: 'fav' })
+      nav.openGoal(e.goal, { at: isFav ? { kind: 'fav' } : undefined })
       onselect(e.sel)
     }}
   >

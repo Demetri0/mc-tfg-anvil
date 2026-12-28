@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { ChainView, Solved } from '../data/chain-view'
+  import type { ChainView } from '../data/chain-view'
+  import type { ForgingPlan } from '../data/view/card'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
   import PlanChips from './PlanChips.svelte'
@@ -11,7 +12,7 @@
     onmark,
   }: {
     view: ChainView
-    solved: Record<string, Solved>
+    solved: Record<string, ForgingPlan>
     onmark: (id: string, n: number) => void
     done: Record<string, number>
   } = $props()
@@ -30,9 +31,9 @@
           </b>{/if}
       </div>
       {#if step.kind === 'forge'}
-        {const plan = $derived(solved[step.id]?.plan)}
-        {#if plan}<PlanChips
-            {plan}
+        {const plan = $derived(solved[step.id])}
+        {#if plan?.hits}<PlanChips
+            groups={plan.groups}
             done={done[step.id] ?? 0}
             compact
             onmark={(n) => onmark(step.id, n)}

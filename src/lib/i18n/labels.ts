@@ -1,5 +1,5 @@
 /** UI labels for core enums (steps, rule types and orders) and for seeds, from Paraglide messages. */
-import type { StepView } from '../data/chain-view'
+import type { StepView, CardView } from '../data/chain-view'
 import type { Locale } from '../data/schema'
 import { nameIn } from '../data/view/names'
 import type { RuleOrder, RuleType } from '../core/rules'
@@ -52,3 +52,7 @@ export const currentSeedLabel = (s: CurrentSeed): string =>
 /** A custom step has a UI title rather than a localized game name. */
 export const stepName = (step: Pick<StepView, 'name'>, locale: Locale): string =>
   step.name === null ? m.custom_title() : nameIn(step.name, locale)
+
+/** The output name, or the shared custom title. */
+export const cardTitle = (card: Pick<CardView, 'title'>, locale: Locale): string =>
+  card.title === null ? m.custom_title() : nameIn(card.title, locale)

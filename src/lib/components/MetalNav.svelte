@@ -43,11 +43,11 @@
   }
 
   function chooseMetal(x: Metal) {
-    appState.setUi({ metal: x.key, group: 'tool' })
+    nav.openPage({ kind: 'metal', metal: x.key })
     onpick?.()
   }
   function chooseOther() {
-    appState.setUi({ group: 'other' })
+    nav.openPage({ kind: 'other' })
     onpick?.()
   }
 </script>
@@ -66,7 +66,7 @@
         type="button"
         aria-current={nav.page.kind === 'fav' ? 'true' : undefined}
         onclick={() => {
-          appState.setUi({ group: 'fav', selected: undefined })
+          nav.openPage({ kind: 'fav' })
           onpick?.()
         }}
       >

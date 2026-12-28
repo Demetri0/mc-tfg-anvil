@@ -62,7 +62,7 @@ test('every arch/layers suppression is a file → file edge of KNOWN_EDGES', () 
       .map((e) => [e.path, e.count]),
   )
   const edges: Record<string, number> = {}
-  for (const edge of KNOWN_EDGES) {
+  for (const edge of Object.keys(KNOWN_EDGES)) {
     const from = edge.split(' -> ')[0]!
     edges[from] = (edges[from] ?? 0) + 1
   }
@@ -80,5 +80,5 @@ test('the lint script applies the suppressions file and fails on unused ones', (
 // From P9 on the baseline is empty and stays so: no suppressions file and no known edges.
 test('an empty baseline leaves no suppressions file behind', () => {
   expect(existsSync(file)).toBe(frozen.length > 0)
-  expect(KNOWN_EDGES.length === 0).toBe(frozen.every((e) => e.rule !== 'arch/layers'))
+  expect(Object.keys(KNOWN_EDGES).length === 0).toBe(frozen.every((e) => e.rule !== 'arch/layers'))
 })

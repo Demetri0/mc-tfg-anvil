@@ -5,13 +5,9 @@
   import { currentLocale } from '../i18n/locale'
   import { anvilLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
-  import { useStores } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
   let { step }: { step: StepView } = $props()
-  const { datasetState } = useStores()
-  const anvil = $derived(
-    step.tier === undefined ? undefined : datasetState.dataset?.anvils?.[String(step.tier)],
-  )
+  const anvil = $derived(step.anvil)
 </script>
 
 <div class="weld" role="group" aria-label={m.chain_weld_step()}>

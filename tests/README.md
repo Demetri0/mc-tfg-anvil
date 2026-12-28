@@ -83,7 +83,7 @@ ESLint rejects string literal `getByRole` option names (including templates with
 
 - Act as the user: `locator.click()`, `fill()`, `selectOptions()`, `userEvent.keyboard()`, `userEvent.tab()`;
   in e2e `page.keyboard.press()`, `page.goBack()`.
-- Never act through the store (`appState.setUi`, `setChain`, `toggleFavourite`, `openSeed`) or `tick()` in a
+- Never act through the store (`appState.setUi`, `nav.commit`, `nav.open*`, `nav.setQuantity`, `toggleFavourite`, `openSeed`) or `tick()` in a
   component, flow or layout test. Arrange initial state with `Setup` (`seeds`, `stored`, `hash`, `locale`,
   `dataset`, `network`) or a pref's own API (`recentGoals.add(id)`); a change in the middle of a test is a user
   action, so a test that needs one is a flow.
@@ -131,7 +131,7 @@ ESLint rejects string literal `getByRole` option names (including templates with
 - A test that needs other data builds it: `dataset(minimalDataset()).metal(...).recipe(...).build()`
   (`tests/fixtures/dataset-builder.ts`). Never mutate a fixture copy with `find(...)!` and spread
   (`{ ...d.recipes[0]!, id }`): the spread carries another recipe's output, rules and icon.
-- `build()` validates with `DatasetSchema` and rejects two goals with one output item unless the later one says
+- `build()` validates with `DatasetSchema`, returns a deep-frozen dataset, and rejects two goals with one output item unless the later one says
   `sameOutputAs`.
 - Real data (`public/data/<version>/dataset.json`) only in unit tests about the data and in e2e. A browser test
   never fetches it.
@@ -139,7 +139,8 @@ ESLint rejects string literal `getByRole` option names (including templates with
   `target.test.ts` pins it to the fixture.
 - Seed inputs in data never equal a UI label ("Home" is a link in the menu): use names like "Base", "Mine".
 - One exception to "never mutate": `tests/unit/data/schema.test.ts` breaks a valid fixture on purpose, because the
-  schema's refusal is the subject. It mutates in a `test.each` case function, never under an `if`.
+  schema's refusal is the subject. Use `DatasetBuilder.json()` for schema-rejection tests only; it returns
+  mutable raw data instead of a validated, frozen dataset. It mutates in a `test.each` case function, never under an `if`.
 
 ## A7. Helpers, builders and matchers (exact names)
 
@@ -230,7 +231,8 @@ export interface FakeWakeLock {
 ```
 
 Data (`tests/fixtures/`): `dataset(base?: Dataset): DatasetBuilder` and `manyRecipes(b: DatasetBuilder, prefix:
-string, n: number): DatasetBuilder` in `dataset-builder.ts`; `gameTarget(seed: string, recipeId: string): number` in
+string, n: number): DatasetBuilder` in `dataset-builder.ts`; `DatasetBuilder.build()` validates and deep-freezes,
+`DatasetBuilder.json()` returns mutable raw data for schema-rejection tests only; `gameTarget(seed: string, recipeId: string): number` in
 `targets.ts` (browser: built on `?raw` imports; e2e and unit: `readFileSync`).
 
 e2e (`e2e/support/`): `test`, `expect` (`test.ts`, fixtures `appLocale`, `upstream`, the network guard),

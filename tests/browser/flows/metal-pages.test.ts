@@ -1,5 +1,5 @@
 import { dataset } from '../../fixtures/dataset-builder'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { pickerDataset, twoMetalsDataset, chainDataset, minimalDataset } from '../../fixtures/datasets'
 import { renderApp } from '../support/render'
@@ -190,6 +190,19 @@ test('favourites page picks a family in its own metal and opens that recipe card
   await page.getByRole('button', { name: recipe.output.name.en, exact: true }).click()
   await expect.element(currentPage(m.fav_title())).toBeVisible()
   await expect.element(chainCard()).toHaveAccessibleName(recipe.output.name.en)
+  await page.getByRole('button', { name: startingWith(m.chain_quantity()) }).click()
+  await page.getByRole('spinbutton', { name: m.chain_quantity() }).fill('4')
+  await userEvent.keyboard('{Enter}')
+  await nav()
+    .getByRole('button', { name: startingWith(d.metals.find((x) => x.key === recipe.metal)!.name.en) })
+    .click()
+  await expect.element(currentPage(d.metals.find((x) => x.key === recipe.metal)!.name.en)).toBeVisible()
+  await expect.element(chainCard()).toHaveAccessibleName(recipe.output.name.en)
+  history.back()
+  await expect.element(currentPage(m.fav_title())).toBeVisible()
+  await expect
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
+    .toHaveTextContent('4')
 })
 
 // Regression: the card took bronze while the picker showed copper.

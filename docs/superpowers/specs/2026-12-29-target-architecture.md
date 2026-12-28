@@ -120,9 +120,9 @@ export function selKey(s: Selection): string // 'family:<key>' | 'recipe:<id>' |
 export function homePage(g: Goal): PageRequest // a metal goal's metal page, else Other (was browsePlace)
 /** The only encoder: the patch that stores a page and a selection. A metal page is stored as group 'tool';
  * 'keep' leaves the field alone; a non-custom selection never clears the custom draft. When the selection comes
- * from `goal` and the goal has a metal, the patch stores `metal: goal.metal` whatever the page, Favourites
- * included (today's rule, RecipePicker.svelte:146 and links.ts:39: a favourite of another metal opens that metal's
- * item and stays on Favourites; coordinator call C3). */
+ * from `goal` and the goal has a metal, the patch stores `metal: goal.metal` on Favourites, Other, or when the
+ * page is kept. An explicit metal page keeps its own metal. A favourite of another metal still opens that
+ * metal's item and stays on Favourites (RecipePicker.svelte:146 and links.ts:39; coordinator call C3). */
 export function placePatch(
   page: PageRequest | 'keep',
   sel: Selection | null | 'keep',
@@ -387,19 +387,23 @@ export interface LoadedData {
   readonly dataset: Dataset | null
   readonly source: { readonly id: string } | null
 }
+// P3 read side; P5 adds recent: { addRecent(id: string): void } for intents.
 export function createNav(app: AppState, data: LoadedData, recent: { addRecent(id: string): void }): Nav
 export interface Nav {
+  isSelected(sel: string): boolean // compares through selKey in Nav, not a component
   readonly page: Page // pageOf(dataset, app.ui); { kind: 'metal', metal: undefined } until a dataset loads
   readonly selection: Selection | null
+  readonly addressGoal: Goal | null // the goal the address names (links.ts reads it); null for a custom card
+  goalById(id: string): Goal | null // the loaded goal index; leaves in P8 with the custom form's id check
   readonly card: CardState
   /** `${datasetState.source.id}|${appState.seed.value}|${goalKey(card) ?? ''}` (the seed in effect, a link's
    * seed included, as Calculator.svelte:103 today): a new key is a new card (ChainCard remounts) */
   readonly cardKey: string
-  readonly options: { quantity: number; via: readonly string[] } // the default unless the chain's key is goalKey(card)
+  readonly options: { quantity: number; via: readonly string[] } // the default unless the chain's key is the address goal's id (or the custom rules key)
   readonly view: CardView | null // P5: cardView(dataset, card, options) for a goal or custom card
   readonly customDraft: { id: string; rules: string[] } | undefined // app.ui.custom: the form's initial value
   readonly unavailable: string | null // a recipe link the data lacks (D4 (a)); cleared by every intent
-  /** The one writer: one setUi (one save), the chain set for the new goal key in the same call. */
+  /** The one writer: at most one setUi when the place changes; chain options change in the same call. */
   commit(target: NavTarget): void // nav.svelte.ts and links.ts only (arch/state-writers)
   openGoal(goal: Goal, opts?: { at?: PageRequest; quantity?: number; via?: readonly string[] }): void
   openGoalById(id: string, opts?: { at?: PageRequest; quantity?: number }): boolean
@@ -409,19 +413,24 @@ export interface Nav {
   chooseVia(producerId: string): void // chooseVia(d, goal, options, id)
   showUnavailable(recipeId: string): void // links.ts only (arch/state-writers)
 }
-export interface NavTarget {
+export type NavTarget = {
   page: PageRequest | 'home' | 'keep' // 'home': homePage(goal of the selection)
-  selection: Selection | null | 'keep'
   quantity?: number // default 1 for a new goal key, kept for the same key
   via?: readonly string[] // checked with allowedVia against the new goal; default [] for a new key
-}
+} & (
+  | { goal: Goal; selection?: never } // commit derives selectionOf(goal), including on Favourites
+  | { goal?: never; selection: Selection | null | 'keep' }
+)
 ```
 
-`commit` computes the patch with `placePatch`, the new card with `cardState` on the patched place, its `goalKey`, and
+`commit` computes the patch with `placePatch`, the new card with `cardState` on the patched place, the address goal's id
+(or `goalKey` for a custom selection), and
 sets `chain = { key, quantity, via }` in the same call. So "chain options belong to their goal" holds by
 construction: there is no reset effect and no second reset point (App's `previousGoal`/`setChain`,
-`App.svelte:45,50,73-77`, and `setUi`'s reset go). A goal that disappears and comes back (another metal page, then
-back) gets the default again, as today, because `commit` ran with the key `null` in between.
+`App.svelte:45,50,73-77`, and `setUi`'s reset go). A goal that leaves the address and comes back gets the default again because
+`commit` ran with a different key in between. Hiding only the card (for example on Other) keeps quantity and
+producer choices while the address still names the same goal. Quantity and via changes do not save the stored
+place; applying a bare address saves only when the place changed.
 
 `commit` also calls `recent.addRecent(goal.id)` when the resulting card is `{ kind: 'goal' }`, whatever the custom
 draft holds (today's `!appState.ui.custom` test at `Calculator.svelte:30` stops Recent for good after any custom
@@ -514,6 +523,8 @@ instead of a list of names, so a new pref is covered the day it is written (I4);
 - `Welcome.svelte`: the hero and `SeedForm` (P8); navigation through `useStores().router` (P6).
 
 ### 2.8 Components (`src/lib/components/`)
+
+P4 note: ChainCard also accepts a `dataset: Dataset` pass-through prop solely for `planChain`.
 
 Render a view and call intents. Import `data/view`, `state`, `i18n`, `paraglide`, platform and other components;
 `core` and `data` for types only.
@@ -652,11 +663,11 @@ with.
 
 | #    | Invariant                                                       | Primary guard                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | How the guard is tested                                                                                                                                                                                                                                                                  | Residual risk                                                                                                                                                              |
 | ---- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| G1   | The layer table (2.10)                                          | `arch/layers`: resolves relative specifiers by path; sees `import`, `export … from`, `import()`; an import is type-only when the declaration is `import type`/`export type` or every specifier is `type`; bare specifiers must be packages of `package.json`; a file under `src/` in no layer is reported                                                                                                                                                                                                                                                                                                                                                       | `arch-policy.test.ts` (a bad and a good snippet per T and V cell that matters, an alias `$lib/x`, an unclassified file); `architecture.test.ts` (G1b)                                                                                                                                    | an edge through a package that re-exports app code: none exists. A re-export across layers is reported too (`export … from`, `export { x }` and `export default x` of an import; `REEXPORT`: only `view` passes on `core` and `data`), in lint and in G1b; an `import()` whose specifier is not a constant string is rejected outright; a value passed on by assignment (`export const run = solve`) is not                                                                                                            |
-| G1b  | The same table, independent of ESLint                           | `architecture.test.ts` builds the graph itself: `ts.createSourceFile` for `.ts`/`.js` and for the `instance`/`module` scripts of `svelte/compiler` `parse`; for every `ImportDeclaration`, `ExportDeclaration` with a module specifier and `import()` call it records `fromFile → toFile` with kind `type` (`importClause.isTypeOnly`, `exportClause`/declaration `isTypeOnly`, or every specifier `isTypeOnly`) or `value`. Value edges are checked against `ALLOWED`, type edges against `ALLOWED ∪ TYPE_ONLY` (imported from `eslint.arch.js`, one table). The violations must equal `KNOWN_EDGES` exactly (42 file → file value edges at P0, empty from P9) | the test is the guard; one case feeds it a fixture pair (a component importing a core value, then the same as `import type`) to prove both kinds are told apart                                                                                                                          | none for imports; it reads no comments, so no inline config hides an edge                                                                                                  |
+| G1   | The layer table (2.10)                                          | `arch/layers`: resolves relative specifiers by path and rejects any leaving `src/`; sees `import`, `export … from`, `import()`; an import is type-only when the declaration is `import type`/`export type` or every specifier is `type`; bare specifiers must be packages of `package.json`; a file under `src/` in no layer is reported                                                                                                                                                                                                                                                                                                                                                       | `arch-policy.test.ts` (a bad and a good snippet per T and V cell that matters, an alias `$lib/x`, an unclassified file); `architecture.test.ts` (G1b)                                                                                                                                    | an edge through a package that re-exports app code: none exists. A re-export across layers is reported too (`export … from`, `export { x }` and `export default x` of an import; `REEXPORT`: only `view` passes on `core` and `data`), in lint and in G1b; an `import()` whose specifier is not a constant string is rejected outright; a value passed on by assignment (`export const run = solve`) is not                                                                                                            |
+| G1b  | The same table, independent of ESLint                           | `architecture.test.ts` builds the graph itself: `ts.createSourceFile` for `.ts`/`.js` and for the `instance`/`module` scripts of `svelte/compiler` `parse`; for every `ImportDeclaration`, `ExportDeclaration` with a module specifier and `import()` call it records `fromFile → toFile` with kind `type` (`importClause.isTypeOnly`, `exportClause`/declaration `isTypeOnly`, or every specifier `isTypeOnly`) or `value`. Value edges are checked against `ALLOWED`, type edges against `ALLOWED ∪ TYPE_ONLY` (imported from `eslint.arch.js`, one table). The violations must equal `KNOWN_EDGES` exactly (42 file → file value edges at P0, 32 after P3, empty from P9); each frozen edge also lists its permitted original imported value names, and an additional name fails even over the same edge | the test is the guard; one case feeds it a fixture pair (a component importing a core value, then the same as `import type`) to prove both kinds are told apart                                                                                                                          | none for imports; it reads no comments, so no inline config hides an edge                                                                                                  |
 | G2   | No host globals in core                                         | `tsconfig.core.json` (`lib: ["ES2023"]`, `types: []`) in `npm run check`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `architecture.test.ts`: `check` runs `tsc -p tsconfig.core.json`, whose `include` is `src/lib/core/**/*.ts`                                                                                                                                                                              | —                                                                                                                                                                          |
 | G3   | One address writer                                              | `arch/one-address-writer`: assignments to `location.{hash,href,search,pathname}` and `*.location.…`, to `location` and `window.location`; `*.pushState`/`replaceState`; `location.assign`/`replace`; a markup `href` literal starting `#/` other than `#/` (Header's home link) and `#/welcome` (the menu's About link), which are not calculator state. Off only for `App.svelte` and the router module                                                                                                                                                                                                                                                        | snippets for each form incl. `window.location.href =`, an aliased `h.pushState`, `<a href="#/r/x">`                                                                                                                                                                                      | a dynamic markup `href={…}` building a calculator address; `navigation.navigate()` (Navigation API). Named in the skill                                                    |
-| G3b  | App-only DOM                                                    | `arch/app-only-dom`: `document.title =`, `document.documentElement.lang =`, `setAttribute`/`toggleAttribute`/`removeAttribute('inert', …)` outside `App.svelte`; `arch/no-document-query`: `document.querySelector*` in components and routes                                                                                                                                                                                                                                                                                                                                                                                                                   | snippets                                                                                                                                                                                                                                                                                 | `element.inert = true` (property form); named                                                                                                                              |
+| G3b  | App-only DOM                                                    | `arch/app-only-dom`: `svelte:head <title>`, markup `inert`, `setAttribute('lang')`, `document['title'] =`, `window.document.title =`, `document.title =`, `document.documentElement.lang =`, `setAttribute`/`toggleAttribute`/`removeAttribute('inert', …)` outside `App.svelte`; `arch/no-document-query`: `document.querySelector*` in components and routes                                                                                                                                                                                                                                                                                                                                                                                                                   | snippets                                                                                                                                                                                                                                                                                 | `element.inert = true` (property form); named                                                                                                                              |
 | G4   | The stored place is decoded and encoded only in `select.ts`     | `arch/decode-in-select` everywhere but `select.ts`: `ui.group ===`, `startsWith('recipe:' \| 'family:')`, template literals that start `recipe:`/`family:`; `arch/no-raw-ui` (`.ui`, `['ui']`, `{ ui }`destructuring) in components, routes,`App.svelte`and`state/`except`nav.svelte.ts`, `links.ts`, `app-state.svelte.ts`, `storage.ts`; the `Page`/`Selection`/`CardState` types   | snippets for member, computed member, destructure, markup (measured: the rule sees Svelte markup, `MetalNav.svelte:66,79`), template literal; unit `select.test.ts` tables | a string concatenation `'recipe:' + id`; a component typed with `UiState` as a prop. Named |
 | G5   | One writer per state method                                     | `arch/state-writers`: each method may be called only from its files: `setUi` → `state/nav.svelte.ts`; `setChain` → nowhere (removed in P5; every caller until then is a frozen entry); `setSourceId` → `state/dataset.svelte.ts`; `commit` → `state/nav.svelte.ts`, `state/links.ts`; `showUnavailable` → `state/links.ts`; any assignment to `.unavailable` → nowhere                                                                                                                                                                                                                                                                                          | snippets per method and file                                                                                                                                                                                                                                                             | a method taken off the object first (`const { setUi } = appState`); named. The `WRITERS` map is one place to extend                                                        |
 | G6   | Chain options belong to their goal                              | structural: the chain is stored with its goal key and only `commit` writes it; `options` returns the default when the key differs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | unit `tests/unit/state/nav.test.ts`; flow `chain-card.test.ts`                                                                                                                                                                                                                           | —                                                                                                                                                                          |
@@ -670,8 +681,8 @@ with.
 | G13  | No escape hatches                                               | `@eslint-community/eslint-comments/no-use` with `allow: ['eslint-disable-next-line']` in `src/**` (rejects `/* eslint … */` inline config, `/* global */`, `/* eslint-env */`, `eslint-disable`/`enable` blocks); `no-restricted-disable` for `arch/*` (so no directive at all may name an arch rule); `reportUnusedDisableDirectives: 'error'`; G1b reads no comments                                                                                                                                                                                                                                                                                          | snippets: `/* eslint arch/layers: "off" */`, `/* eslint-disable */`, `// eslint-disable-next-line arch/layers` in `.ts` and in a `.svelte` script, and the one allowed form (`// eslint-disable-next-line svelte/no-dom-manipulating`, `SideDrawer.svelte:48`)                           | editing `eslint.arch.js` itself: a visible diff, and the snippets fail when a rule is weakened                                                                             |
 | G13b | No file escapes linting                                         | `architecture.test.ts`: for every file under `src/` except `paraglide/`, `await eslint.isPathIgnored(f)` is false and `calculateConfigForFile(f)` enables every `arch/*` rule its folder must have                                                                                                                                                                                                                                                                                                                                                                                                                                                              | the test                                                                                                                                                                                                                                                                                 | —                                                                                                                                                                          |
 | G14  | Known breaks only shrink, then none                             | `eslint-suppressions.json` (bulk suppressions: over its count a file reports all; an unused one fails lint) + `KNOWN_EDGES`; both frozen in one module `tests/unit/tooling/arch-baseline.ts` (counts per file × rule with M/F id and phase, and the edges)                                                                                                                                                                                                                                                                                                                                                                                                      | `suppressions.test.ts`: the file's counts are ≤ the frozen map and every frozen entry is present at most at its count; the `lint` script has neither `--suppressions-location` nor `--pass-on-unpruned-suppressions`; from P9 on, no suppressions file exists and `KNOWN_EDGES` is empty | swapping one syntax violation for another of the same rule in one file keeps the count until P9 (4.3 forbids it; imports are exact through G1b)                            |
-| G15  | `data/view/` is a deliberate surface                            | inline snapshot of each `data/view/*` module's export names (Node `import()`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | the snapshot                                                                                                                                                                                                                                                                             | a reviewer approving a diff that re-exports an internal                                                                                                                    |
-| G16  | Every source file has a layer and a known kind                  | `arch/layers` reports an unclassified file; `architecture.test.ts`: every code file under `src/` (`.ts`, `.js`, `.svelte`) matches `LAYERS`, every file is one of those or `.css`, and every layer has an `ALLOWED` row. `app.css` and the generated `paraglide/` sit outside the layer check: CSS imports no code, and paraglide is never linted, so it has no `ALLOWED` row                                                                                                                                                                                                                                                                                                                                                                                                                                                             | the test                                                                                                                                                                                                                                                                                 | —                                                                                                                                                                          |
+| G15  | `data/view/` is a deliberate surface                            | recursive inline snapshot of each `data/view/**` module's export names (Node `import()`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | the snapshot                                                                                                                                                                                                                                                                             | a reviewer approving a diff that re-exports an internal                                                                                                                    |
+| G16  | Every source file has a layer and a known kind                  | `arch/layers` reports an unclassified file; `architecture.test.ts`: every code file under `src/` (`.ts`, `.js`, `.svelte`) matches `LAYERS`, every file is one of those or `.css`, `.svelte.ts` is rejected and only plain `.ts`/`.js` are allowed under `core/` and `data/` (including `data/view/`), and every layer has an `ALLOWED` row. `app.css` and the generated `paraglide/` sit outside the layer check: CSS imports no code, and paraglide is never linted, so it has no `ALLOWED` row                                                                                                                                                                                                                                                                                                                                                                                                                                                             | the test                                                                                                                                                                                                                                                                                 | —                                                                                                                                                                          |
 | G17  | Stored document rules (rule 7, tabs)                            | unchanged: `tests/unit/state/storage.test.ts`, `tests/browser/state/app-state.test.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | they are tests                                                                                                                                                                                                                                                                           | no format change in this plan                                                                                                                                              |
 
 **Known evasions (residual, named).** Three spellings pass the measured guards: a computed member read
@@ -679,6 +690,11 @@ with.
 `window.document.title = …`. Phase 0 adds selectors for them where cheap (computed `['dataset']`,
 `window.document.title`); an aliased `location` is left to the skill and review, as data-flow is out of reach of
 a syntax rule.
+
+Release-1 hardening adds the I4 and M1 cheap syntax selectors: head titles, markup inert, `setAttribute('lang')`,
+computed document title writes, writer `.call`/`.apply`/`.bind`, anchored recipe/family regexes, `getElementById`,
+dataset destructuring, regex `matchAll`, and computed locale keys. Each has reject/accept policy cases.
+The remaining review spellings are listed in the skill's "What the guards cannot see" section.
 
 ### 4.2 The guard files
 
@@ -715,8 +731,10 @@ arch/no-document-query --suppress-rule arch/no-ui-as-game-name --suppress-rule a
 
 - `npm run verify` = `check` (svelte-check ×2, `tsc` node/e2e, **`tsc -p tsconfig.core.json`**) + `lint`
   (`eslint .`, which applies the suppressions file, then Prettier) + `i18n:check` + `test` (the tooling tests run in
-  the `unit` project). CI's `build` job runs `verify` on every push and pull request; deploy needs `build` and
-  `visual`, so a guard failure keeps the site on the old version.
+  the `unit` project). CI's `build` job runs `verify` on every push and pull request; deploy needs `build`,
+  `visual` and `coverage`, so a guard failure keeps the site on the old version. The active "Protect Main"
+  ruleset requires an up-to-date pull request with `build`, `visual`, `coverage`, `audit` and `dependency-review`,
+  with no bypass. Release tags `v*` cannot be moved or deleted.
 - The arch rules are syntactic and path-based: they need no type information. `.svelte` markup is linted through
   `eslint-plugin-svelte` (measured: selectors match template expressions and `SvelteAttribute`s).
 - G1b parses files itself and records value and type edges separately, so a weakened ESLint config, an ignored path
@@ -755,8 +773,10 @@ address. `eslint-suppressions.json` only shrinks (gone after P9); never disable 
 "How to" for a UI language mentions `LOCALES` driving LocaleSwitch. Neither document restates a rule's logic; they
 name the rule and say why.
 
-**What documents cannot do**: make an agent load the skill, make a reviewer read a snapshot diff, or stop a direct
-push to `main` (CI blocks the deploy, not the push). See 6, Q1.
+**What documents cannot do**: make an agent load the skill or make a reviewer read a snapshot diff. The active
+"Protect Main" ruleset stops direct pushes and requires an up-to-date pull request with `build`, `visual`,
+`coverage`, `audit` and `dependency-review`, with no bypass; `v*` release tags are protected against moving and
+deletion. CI also gates deployment on `build`, `visual` and `coverage`. See 6, Q1.
 
 ---
 
@@ -773,7 +793,7 @@ test that fails first (rule 5).
 | File                                                                                                        | Rule: count (phase)                                                                                                                                                                                                                                 |
 | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/App.svelte`                                                                                            | no-raw-ui 3 (P5), state-writers 1 (`setChain`, P5)                                                                                                                                                                                                  |
-| `routes/Calculator.svelte`                                                                                  | layers 5 (schema P1; share, chain-view, select P5; prefs P7), no-raw-ui 13 (P3), state-writers 3 (P5), one-address-writer 1 (P5), decode-in-select 1 (P3), no-ui-as-game-name 2 (P3), no-dataset-scan 1 (P5), app-only-dom 2 (`document.title`, P6) |
+| `routes/Calculator.svelte`                                                                                  | layers 5 (schema P1; share, chain-view, select P5; prefs P7), no-raw-ui 13 (P3), state-writers 3 (P5), one-address-writer 1 (P5), decode-in-select 1 (P3), no-ui-as-game-name 2 (P3), no-dataset-scan 1 (P4), app-only-dom 2 (`document.title`, P6) |
 | `routes/Welcome.svelte`                                                                                     | layers 1 (core/seed, P8)                                                                                                                                                                                                                            |
 | `components/ChainCard.svelte`                                                                               | layers 6 (schema P1; chain-view, select, target, rules, solver P4), no-dataset-read 5 (P4)                                                                                                                                                          |
 | `components/ForgeStep.svelte`                                                                               | layers 2 (schema P1; solver P4)                                                                                                                                                                                                                     |
@@ -797,8 +817,10 @@ test that fails first (rule 5).
 
 Totals: layers 42, no-raw-ui 26, state-writers 16, decode-in-select 13, no-dataset-read 12, one-tokeniser 6,
 no-dataset-scan 4, app-only-dom 4, no-document-query 2, no-ui-as-game-name 2, one-address-writer 1 = **128**.
-`KNOWN_EDGES` = the 42 `arch/layers` findings as file → file value edges. Per phase: P1 16, P3 38, P4 26, P5 25,
+`KNOWN_EDGES` = the 42 `arch/layers` findings as file → file value edges. Per phase: P1 16, P3 38, P4 27, P5 24,
 P6 2, P7 12, P8 5, P9 4.
+
+Calculator’s metal scan moves from P5 to P4 because `cardView` replaces the card assembly that contains it.
 
 ### 5.2 Phase 0: guards with the frozen baseline
 
@@ -868,7 +890,8 @@ from './goals'`) until their last component importer goes (P4, P5, P7), so no co
   missing, an unknown metal); `parseSelection`/`selKey` round trip; `placePatch` (metal page writes `'tool'`, a
   non-custom selection keeps the draft); `cardState` table: a family item and a recipe without a family, on a metal
   page that makes it, one that does not, Other (D3 (a)), Favourites; `placePatch` with a goal: "a favourite of
-  another metal opens that metal's item and stays on Favourites" (C3); `goalOfAddress`. Unit `nav.test.ts` (read
+  another metal opens that metal's item and stays on Favourites" (C3), while an explicit metal page
+  keeps the page's metal rather than the goal's metal; `goalOfAddress`. Unit `nav.test.ts` (read
   side) with a fake `LoadedData`. Existing `links.test.ts` keeps passing unchanged (it is the address contract).
   Flow `metal-pages.test.ts` stays the end-to-end check.
 - **Gate:** verify, visual.
@@ -886,7 +909,7 @@ from './goals'`) until their last component importer goes (P4, P5, P7), so no co
   card; ForgeStep (`workAfter[done]`), PlanChips (`groups`), StepDetails (`legend`, `text`, `anvil`), RuleList
   (`rules` with `met`), WeldStep (`anvil`), AnvilRuler and rulers (`WORK_LIMIT`); step icons in `groups`/`legend`
   (`planChain(d, …)`); `DatasetState.atlas` and `packVersion`, read by Icon and Header.
-- **Suppressions removed:** 26.
+- **Suppressions removed:** 27.
 - **Tests:** unit `chain-view.test.ts`: `variants` prices (the current rule: quantity, no via), `variantsByInput`,
   `custom`, `anvil`, materials unchanged; unit `tests/unit/data/view/card.test.ts`: `planChain` targets and plans
   against `tests/fixtures/targets/` and `game-rules.ts` (the game's verdict), `workAfter` equals `simulate` for every
@@ -908,10 +931,11 @@ from './goals'`) until their last component importer goes (P4, P5, P7), so no co
   `applyLink(app, nav, link): Applied`, `linkOf(nav, seed)`; App's `previousGoal` and its `setChain` go; Calculator's
   `choose`/`openRecipe` become `nav.openGoal`/`openGoalById`/`openCustom` plus the phone fold; SearchBox, RecipePicker
   and MetalNav call `nav.openGoal`/`openPage` (one save per pick); `nav.setQuantity` uses `clampQuantity`.
-- **Suppressions removed:** 25. Also gone: `selOf`, `browsePlace` (2.2.1), (`select.ts`'s re-export of `goals.ts` names stays until Phase 7, where MetalNav and RecipePicker stop importing
+- **Suppressions removed:** 24. Also gone: `selOf`, `browsePlace` (2.2.1), (`select.ts`'s re-export of `goals.ts` names stays until Phase 7, where MetalNav and RecipePicker stop importing
   them; see 5.4).
 - **Tests:** unit `nav.test.ts` (write side): each wrapper's stored place, `options` and `linkOf`; a metal switch
-  within a family gives the default options; a goal that leaves the card and comes back gets the default; a
+  within a family gives the default options; a goal that leaves the address and comes back gets the default;
+  hiding the card while the address goal stays keeps quantity and via; a
   custom recipe whose rules change gets the default (behaviour change B2, fails first); `openGoalById` keeps
   Favourites when asked and carries the quantity; `setQuantity` clamps; `via` checked against the new goal.
   Unit `links.test.ts`: existing cases with the new signature, plus `Applied` for an unknown id (nothing changes).
@@ -961,7 +985,7 @@ router.test.ts`: `navigate('welcome')` pushes one entry, leaving it from the app
   (Main keeps the open metal, counts, `current`). Flow `view-settings.test.ts`: Main/All in the drawer updates the
   sidebar (regression B5, fails first), the Favourites grouping, a theme pick redraws the star button. Browser module
   `tests/browser/state/view.test.ts`: `recent` follows a `storage` event for its key, `addRecent` moves an id to the
-  front and caps at eight, `theme` writes the key and `data-theme`. Unit `nav.test.ts`: `commit` to a goal card calls
+  front and caps at eight, `theme` writes the key and `data-theme`. Unit `nav.test.ts` (P6 added the two cases against the deferred no-op sink; P7 replaces that no-op with `ViewState.addRecent` and deletes `deferredRecentWriter`): "openGoal calls the recent writer"; `commit` to a goal card calls
   `addRecent`, a custom card does not, and a goal card after a custom one still does (B9, regression, fails first
   against today's `!ui.custom` rule); flow `search-flow.test.ts`: after a custom recipe was opened, opening an item
   puts it in Recent (B9); a reload with a bare address adds the restored goal (kept behaviour). Tooling: `index.html` reads `THEME_KEY`. Existing component tests of RecipePicker,
@@ -975,6 +999,7 @@ router.test.ts`: `navigate('welcome')` pushes one entry, leaving it from the app
 - **Moves:** M4 (CustomRecipe, PackSwitch, Welcome, MenuDrawer), F12 (seed form, seed by value), M10.
 - **New/changed:** `data/view/custom.ts`, `data/view/pack.ts`, `SeedForm.svelte`, `AppState.checkSeed`,
   `AppState.seedByValue`, `registry.ts` `savedSourceId`, `createDatasetState(saved)`.
+  `Nav.goalById` leaves Nav for `data/view/custom.ts` when CustomRecipe's known-id check moves here.
 - **Suppressions removed:** 5.
 - **Tests:** unit `custom.test.ts` (`slotsOf` through `parseRule`, `checkCustom` invalid/known/ok, D1 (b)), unit
   `pack.test.ts` (`packNote`), unit `registry.test.ts` (`savedSourceId`); browser module `app-state.test.ts`
@@ -1055,7 +1080,7 @@ state would keep them across a trip to the welcome screen, a behaviour change); 
 
 **Questions only the owner can decide:**
 
-**Owner answers (2026-12-29):** Q1 — branch protection with required checks is on for `main`. Q2 — four
+**Owner answers (2026-12-29):** Q1 — "Protect Main" is active for `main`, requires an up-to-date pull request with `build`, `visual`, `coverage`, `audit` and `dependency-review`, and allows no bypass; release tags `v*` cannot be moved or deleted. Q2 — four
 releases as recommended: P0–P3, P4–P6, P7, P8–P9. Q3 — the coordinator's call: unify the seed form fully (the
 welcome screen gains the duplicate confirmation, B7).
 
@@ -1070,6 +1095,9 @@ welcome screen gains the duplicate confirmation, B7).
 ---
 
 ## Appendix A: `eslint.arch.js` (authoritative, measured)
+
+This appendix preserves the original measured P0 candidate. The repository `eslint.arch.js` is authoritative
+for the shipped guards, including the release-1 hardening described in section 4.1 and tested by the policy cases.
 
 Phase 0 adds two selectors to this text, as 4.1 says: `window.document.title` in `arch/app-only-dom` and a
 computed `['dataset']` read in `arch/no-dataset-read`. Neither changes the baseline. The file in the repository is
@@ -1109,8 +1137,8 @@ export const LAYERS = [
   ['main', 'src/main.ts'],
   ['prefs', 'src/lib/prefs.ts'],
   ['prefs', 'src/lib/theme.ts'],
-  // browser glue, one by one so a new root file has to be classified (the router moves to state/ in P6)
-  ...['github', 'platform', 'offscreen', 'wake-lock', 'version', 'router.svelte'].map((f) => [
+  // browser glue, one by one so a new root file has to be classified (the router moved to state/ in P6)
+  ...['github', 'platform', 'offscreen', 'wake-lock', 'version'].map((f) => [
     'platform',
     `src/lib/${f}.ts`,
   ]),
@@ -1216,7 +1244,7 @@ const SKILL = '(.claude/skills/app-architecture/SKILL.md)'
 /** Methods that change shared state, and the only files that may call them. */
 export const WRITERS = {
   setUi: ['src/lib/state/nav.svelte.ts'],
-  setChain: [], // goes in P5; until then every caller is a frozen entry
+  setChain: [], // removed in P5; listed so it cannot return
   setSourceId: ['src/lib/state/dataset.svelte.ts'],
   commit: ['src/lib/state/nav.svelte.ts', 'src/lib/state/links.ts'],
   showUnavailable: ['src/lib/state/links.ts'],
@@ -1254,7 +1282,12 @@ const arch = {
       "SvelteAttribute[key.name='href'] > SvelteLiteral[value=/^#\\/(?!$|welcome$)/]",
     ]),
     'app-only-dom': selectorRule(`Only App.svelte sets the tab title, the page language and inert ${SKILL}`, [
+      "SvelteElement[name.name='svelte:head'] SvelteElement[name.name='title']",
+      "SvelteAttribute[key.name='inert']",
+      "AssignmentExpression > MemberExpression.left[property.value='title'][object.name='document']",
+      "CallExpression[callee.property.name='setAttribute'][callee.object.property.name='documentElement'] > Literal.arguments:first-child[value='lang']",
       "AssignmentExpression > MemberExpression.left[property.name='title'][object.name='document']",
+      "AssignmentExpression > MemberExpression.left[property.name='title'][object.property.name='document']",
       "AssignmentExpression > MemberExpression.left[property.name='lang'][object.property.name='documentElement']",
       "CallExpression[callee.property.name=/^(setAttribute|toggleAttribute|removeAttribute)$/] > Literal.arguments:first-child[value='inert']",
     ]),
@@ -1318,7 +1351,7 @@ export default [
     },
   },
   {
-    files: ['src/App.svelte', 'src/lib/router.svelte.ts', 'src/lib/state/router.svelte.ts'],
+    files: ['src/App.svelte', 'src/lib/state/router.svelte.ts'],
     rules: { 'arch/one-address-writer': 'off' },
   },
   { files: ['src/App.svelte'], rules: { 'arch/app-only-dom': 'off' } },
@@ -1344,7 +1377,7 @@ export default [
 - C1 → fixed: G1b records file → file edges with a type/value kind; `KNOWN_EDGES` is the 42 value edges, exact.
 - C2 → fixed: `eslint-comments/no-use` allows only `eslint-disable-next-line`; `no-restricted-disable` bans it for
   `arch/*` (G13; probe cases pass).
-- C3 → fixed: `placePatch(page, sel, goal?)` stores the goal's metal on every page, Favourites included; unit and
+- C3 → fixed: `placePatch(page, sel, goal?)` stores the goal's metal on Favourites, Other or a kept page; an explicit metal page keeps its own metal; unit and
   flow cases in P3/P5.
 - I1 → fixed: 4.1 is Appendix A verbatim, re-measured (109 → 128).
 - I2 → fixed: `.js`/`.svelte.ts` scopes, per-method writer files, unclassified files reported, G13b

@@ -1,19 +1,17 @@
 <script lang="ts">
-  import { ruleMetByTail, type Rule } from '../core/rules'
-  import type { StepId } from '../core/steps'
+  import type { ForgingPlan } from '../data/view/card'
   import { ruleOrderLabel, ruleTypeLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
 
-  let { rules, tail }: { rules: Rule[]; tail: (StepId | undefined)[] | null } = $props()
+  let { rules }: { rules: ForgingPlan['rules'] } = $props()
 </script>
 
 <div class="rules">
   <h2>{m.card_rules()}</h2>
   {#each rules as r, i (i)}
-    {const ok = $derived(tail !== null && ruleMetByTail(r, tail))}
-    <div class={['rule', { ok }]}>
+    <div class={['rule', { ok: r.met }]}>
       <span>{ruleTypeLabel[r.type]()}</span>
-      <span class="ord">{ruleOrderLabel[r.order]()}{ok ? ' ✓' : ''}</span>
+      <span class="ord">{ruleOrderLabel[r.order]()}{r.met ? ' ✓' : ''}</span>
     </div>
   {:else}
     <p class="note">{m.card_no_rules()}</p>

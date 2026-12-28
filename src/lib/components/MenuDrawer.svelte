@@ -3,7 +3,6 @@
   import { onMount, tick } from 'svelte'
   import { parseSeed } from '../core/seed'
   import { m } from '../paraglide/messages.js'
-  import { navigate } from '../router.svelte'
   import { seedLabel } from '../i18n/labels'
   import { useStores } from '../state/stores.svelte'
   import { getTheme, setTheme, type Theme } from '../theme'
@@ -13,7 +12,7 @@
   import PackSwitch from './PackSwitch.svelte'
   import GithubStars from './GithubStars.svelte'
 
-  const { appState, view } = useStores()
+  const { appState, view, router } = useStores()
 
   let { onclose }: { onclose: () => void } = $props()
 
@@ -373,7 +372,7 @@
       onclick={(e) => {
         e.preventDefault()
         onclose()
-        navigate('welcome')
+        router.navigate('welcome')
       }}
     >
       {m.nav_about()}

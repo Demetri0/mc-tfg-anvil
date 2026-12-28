@@ -1,5 +1,15 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  rmSync,
+} from 'node:fs'
 import path from 'node:path'
+import { tmpdir } from 'node:os'
 import { ESLint } from 'eslint'
 import { parse } from 'svelte/compiler'
 import ts from 'typescript'
@@ -34,6 +44,7 @@ interface Edge {
   kind: Kind
   /** `export … from`, or `export { x }` of an imported x */
   reexport: boolean
+  names: string[]
 }
 
 const CANDIDATES = ['', '.ts', '.js', '.svelte', '.svelte.ts', '/index.ts']
@@ -82,15 +93,31 @@ function importedValues(n: ts.ImportDeclaration): string[] {
 function scriptEdges(from: string, code: string): Edge[] {
   const edges: Edge[] = []
   const imported = new Map<string, string>()
-  const add = (spec: string, kind: Kind, reexport = false) => {
-    if (spec.startsWith('.')) edges.push({ from, to: resolveSpec(from, spec), kind, reexport })
+  const add = (spec: string, kind: Kind, reexport = false, names: string[] = ['*']) => {
+    if (spec.startsWith('.')) edges.push({ from, to: resolveSpec(from, spec), kind, reexport, names })
   }
   const visit = (n: ts.Node) => {
     if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier)) {
-      add(n.moduleSpecifier.text, typeOnlyImport(n) ? 'type' : 'value')
+      const clause = n.importClause
+      const named = clause?.namedBindings
+      const names = [
+        ...(clause?.name && !clause.isTypeOnly ? ['default'] : []),
+        ...(named && ts.isNamespaceImport(named) ? ['*'] : []),
+        ...(named && ts.isNamedImports(named) && !clause?.isTypeOnly
+          ? named.elements.filter((e) => !e.isTypeOnly).map((e) => (e.propertyName ?? e.name).text)
+          : []),
+      ]
+      add(n.moduleSpecifier.text, typeOnlyImport(n) ? 'type' : 'value', false, names)
       for (const name of importedValues(n)) imported.set(name, n.moduleSpecifier.text)
     } else if (ts.isExportDeclaration(n) && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier))
-      add(n.moduleSpecifier.text, typeOnlyExport(n) ? 'type' : 'value', true)
+      add(
+        n.moduleSpecifier.text,
+        typeOnlyExport(n) ? 'type' : 'value',
+        true,
+        n.exportClause && ts.isNamedExports(n.exportClause)
+          ? n.exportClause.elements.filter((e) => !e.isTypeOnly).map((e) => (e.propertyName ?? e.name).text)
+          : ['*'],
+      )
     else if (ts.isExportAssignment(n) && !n.isExportEquals && ts.isIdentifier(n.expression)) {
       const spec = imported.get(n.expression.text)
       if (spec) add(spec, 'value', true)
@@ -155,7 +182,13 @@ function edgesOf(file: string, code: string): Edge[] {
     ),
     ...markupImports(ast.fragment)
       .filter((spec) => spec.startsWith('.'))
-      .map((spec) => ({ from: file, to: resolveSpec(file, spec), kind: 'value' as const, reexport: false })),
+      .map((spec) => ({
+        from: file,
+        to: resolveSpec(file, spec),
+        kind: 'value' as const,
+        reexport: false,
+        names: ['*'],
+      })),
   ]
 }
 
@@ -166,6 +199,7 @@ const allowedTo = (from: string, to: string, kind: Kind) => {
 }
 /** why the layer table forbids an edge, or undefined */
 function breach(e: Edge): string | undefined {
+  if (!e.to.startsWith('src/')) return ' (outside src)'
   const from = layerOf(path.join(ROOT, e.from))
   const to = layerOf(path.join(ROOT, e.to))
   if (from === undefined || to === undefined) return undefined
@@ -183,11 +217,63 @@ function violations(edges: readonly Edge[]): string[] {
     .sort()
 }
 
+/** A frozen edge permits only its original imported value names, never a new binding. */
+function frozenNameViolations(edges: readonly Edge[]): string[] {
+  return edges
+    .flatMap((e) => {
+      if (e.kind !== 'value') return []
+      const allowed = KNOWN_EDGES[`${e.from} -> ${e.to}`]
+      return allowed === undefined
+        ? []
+        : e.names.filter((name) => !allowed.includes(name)).map((name) => `${e.from} -> ${e.to}: ${name}`)
+    })
+    .sort()
+}
+
 const GRAPH = CODE.flatMap((f) => edgesOf(f, read(f)))
 
 describe('the import graph (G1b)', () => {
   test('its forbidden edges are exactly the frozen KNOWN_EDGES', () => {
-    expect(violations(GRAPH)).toEqual([...KNOWN_EDGES].sort())
+    expect(violations(GRAPH)).toEqual(Object.keys(KNOWN_EDGES).sort())
+    expect(frozenNameViolations(GRAPH)).toEqual([])
+  })
+
+  // Regression: a frozen edge admitted new value names, including an aliased decoder.
+  test('records original value names separately from type and local names', () => {
+    const edges = edgesOf(
+      'src/lib/components/RecipePicker.svelte',
+      `<script lang="ts">import { browseMetals, selKey as key, type Page } from '../data/select'</script>`,
+    )
+    expect(edges).toMatchObject([{ names: ['browseMetals', 'selKey'] }])
+  })
+
+  // Regression: adding a value to an existing suppressed edge must fail without a count change.
+  test('rejects a new original value name on a frozen edge, including an alias', () => {
+    const file = 'src/lib/components/RecipePicker.svelte'
+    const snippet = (names: string) =>
+      edgesOf(file, `<script lang="ts">import { ${names} } from '../data/select'</script>`)
+    expect(frozenNameViolations(snippet('browseMetals'))).toEqual([])
+    expect(frozenNameViolations(snippet('browseMetals, selKey as key'))).toEqual([
+      `${file} -> src/lib/data/select.ts: selKey`,
+    ])
+    expect(frozenNameViolations(snippet('browseMetals, type Page'))).toEqual([])
+  })
+
+  // Regression: a relative import outside src bypassed both sides of the layer table.
+  test('rejects relative imports outside src, including types and dynamic imports', () => {
+    const file = 'src/lib/components/Icon.svelte'
+    for (const code of [
+      "import { x } from '../../../tools/x'",
+      "import type { X } from '../../../tools/x'",
+      "void import('../../../tools/x')",
+    ]) {
+      expect(violations(edgesOf(file, `<script lang="ts">${code}</script>`)), code).toEqual([
+        `${file} -> tools/x (outside src)`,
+      ])
+    }
+    expect(
+      violations(edgesOf(file, `<script>import { m } from '../paraglide/messages.js'</script>`)),
+    ).toEqual([])
   })
 
   test('tells a value import from a type import', () => {
@@ -258,10 +344,38 @@ test('the Layer type of eslint.arch.d.ts names exactly the layers of LAYERS', ()
   expect([...new Set(LAYERS.map(([layer]) => layer))].sort()).toEqual([...LAYER_NAMES].sort())
 })
 
+const unknownKinds = (files: readonly string[]) =>
+  files.filter((f) =>
+    /^src\/lib\/(core|data)\//.test(f)
+      ? /\.svelte\.ts$/.test(f) || !/\.(ts|js)$/.test(f)
+      : !/\.(ts|js|svelte|css)$/.test(f),
+  )
+
+// Regression: components, stylesheets and rune modules hidden in the data layers bypassed component guards.
+test('core, data and nested view modules contain only TypeScript or JavaScript', () => {
+  const bad = [
+    'src/lib/core/x.svelte',
+    'src/lib/data/x.css',
+    'src/lib/data/view/nested/x.svelte',
+    'src/lib/core/x.svelte.ts',
+    'src/lib/data/x.svelte.ts',
+  ]
+  expect(unknownKinds(bad)).toEqual(bad)
+  expect(
+    unknownKinds([
+      'src/lib/core/x.ts',
+      'src/lib/data/x.js',
+      'src/lib/data/view/nested/x.ts',
+      'src/App.svelte',
+      'src/app.css',
+    ]),
+  ).toEqual([])
+})
+
 // G16: a new folder or root file must be given a layer in eslint.arch.js
 test('every source file has a layer and a known kind (G16)', () => {
   expect(CODE.filter((f) => !layerOf(path.join(ROOT, f)))).toEqual([])
-  expect(SOURCES.filter((f) => !/\.(ts|js|svelte|css)$/.test(f))).toEqual([])
+  expect(unknownKinds(SOURCES)).toEqual([])
 })
 
 // paraglide is generated and never linted, so it imports nothing the table has to allow
@@ -307,7 +421,7 @@ const RAW_UI_ALLOWED = [
   'src/lib/state/app-state.svelte.ts',
   'src/lib/state/storage.ts',
 ]
-const ADDRESS_WRITERS = ['src/App.svelte', 'src/lib/router.svelte.ts', 'src/lib/state/router.svelte.ts']
+const ADDRESS_WRITERS = ['src/App.svelte', 'src/lib/state/router.svelte.ts']
 /** the arch rules a file must have on, by its folder (spec 4.1) */
 const mustHave = (f: string): string[] => [
   'arch/layers',
@@ -367,21 +481,45 @@ describe('linting reaches every source file (G13b)', () => {
 
 // G15: what components may call is a deliberate list; a new export of data/view is a reviewed snapshot change.
 const VIEW = path.join(ROOT, 'src/lib/data/view')
-const VIEW_MODULES = existsSync(VIEW)
-  ? readdirSync(VIEW)
-      .filter((f) => /\.(ts|js)$/.test(f))
-      .sort()
-  : []
+const viewModules = (dir: string) =>
+  existsSync(dir)
+    ? walk(dir)
+        .map((f) => path.relative(dir, f).split(path.sep).join('/'))
+        .filter((f) => /\.(ts|js)$/.test(f))
+        .sort()
+    : []
+const VIEW_MODULES = viewModules(VIEW)
+
+// Regression: the surface snapshot ignored modules in subdirectories of data/view.
+test('the view surface includes nested modules with stable relative paths', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'anvil-view-'))
+  try {
+    mkdirSync(path.join(dir, 'nested'))
+    writeFileSync(path.join(dir, 'names.ts'), 'export const name = 1')
+    writeFileSync(path.join(dir, 'nested', 'picker.js'), 'export const picker = 1')
+    expect(viewModules(dir)).toEqual(['names.ts', 'nested/picker.js'])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('the data/view modules export a fixed surface (G15)', async () => {
   const modules = await Promise.all(VIEW_MODULES.map((f) => import(path.join(VIEW, f)) as Promise<object>))
   const surface = Object.fromEntries(VIEW_MODULES.map((f, i) => [f, Object.keys(modules[i]!).sort()]))
   expect(surface).toMatchInlineSnapshot(`
     {
+      "card.ts": [
+        "MAX_QUANTITY",
+        "WORK_LIMIT",
+        "capQuantity",
+        "planChain",
+      ],
       "names.ts": [
         "GROUPS",
         "LOCALES",
         "altName",
         "isWeld",
+        "metalNote",
         "nameIn",
         "withAlt",
       ],

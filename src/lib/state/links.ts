@@ -1,14 +1,11 @@
 /**
  * The address and the app state, both ways: `applyLink` puts a parsed address into the state, `linkOf` gives the
- * address of what the state shows. Pure apart from the AppState calls; App.svelte keeps the two in sync.
+ * address of what the state shows. AppState and Nav apply changes; App.svelte keeps the two in sync.
  */
-import { goalById } from '../data/goals'
-import { allowedVia } from '../data/chain-view'
-import { selKey, selectionOf, browsePlace, pageOf, parseSelection, goalOfAddress } from '../data/select'
-import type { Dataset } from '../data/schema'
+import type { PageRequest } from '../data/select'
 import type { Link, LinkParts } from '../share'
-import type { AppState, ChainState } from './app-state.svelte'
-import type { UiState } from './storage'
+import type { AppState } from './app-state.svelte'
+import type { Nav, NavTarget } from './nav.svelte'
 
 /** Use the address's seed (see AppState.openSeed); an address without one keeps the current seed. */
 export function applyLinkSeed(app: AppState, link: Link): void {
@@ -19,50 +16,46 @@ export function applyLinkSeed(app: AppState, link: Link): void {
  * Show what the address names. Parts it leaves out keep their current value, so a bare address opens where the
  * user stopped. 'unavailable' when it names a recipe the data does not have and it is not marked as custom.
  */
-export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | 'unavailable' {
-  const recipe = link.recipeId ? goalById(dataset).get(link.recipeId) : undefined
+export type Applied = { kind: 'ok' } | { kind: 'unavailable'; recipeId: string }
+
+export function applyLink(app: AppState, nav: Nav, link: Link): Applied {
+  const recipe = link.recipeId ? nav.goalById(link.recipeId) : null
   if (link.recipeId && !recipe && !link.rules) {
-    app.unavailable = link.recipeId
-    return 'unavailable'
+    nav.showUnavailable(link.recipeId)
+    return { kind: 'unavailable', recipeId: link.recipeId }
   }
-  app.unavailable = null
   applyLinkSeed(app, link)
-  const page: Partial<UiState> = link.fav
-    ? { group: 'fav' }
+  const page: PageRequest | undefined = link.fav
+    ? { kind: 'fav' }
     : link.other
-      ? { group: 'other' }
+      ? { kind: 'other' }
       : link.metal
-        ? { metal: link.metal, group: 'tool' }
-        : {}
-  if (link.recipeId) {
-    const r = recipe
-    if (r) {
-      app.setUi({ selected: selKey(selectionOf(r)), ...browsePlace(r), ...page })
-    } else if (link.rules) {
-      app.setUi({ selected: 'custom', custom: { id: link.recipeId, rules: link.rules }, ...page })
-    }
-  } else if (link.fav || link.other || link.metal) {
-    app.setUi({ ...page, selected: link.item ? selKey({ kind: 'family', key: link.item }) : undefined })
-  }
-  const goal = goalOfAddress(dataset, pageOf(dataset, app.ui), parseSelection(app.ui))
+        ? { kind: 'metal', metal: link.metal }
+        : undefined
   const options = { quantity: link.quantity ?? 1, via: link.via ?? [] }
-  app.setChain({ quantity: options.quantity, via: goal ? allowedVia(dataset, goal, options) : [] })
-  return 'ok'
+  const target: NavTarget = recipe
+    ? { goal: recipe, page: page ?? 'home', ...options }
+    : {
+        page: page ?? 'keep',
+        selection:
+          link.recipeId && link.rules
+            ? { kind: 'custom', id: link.recipeId, rules: link.rules }
+            : page
+              ? link.item
+                ? { kind: 'family', key: link.item }
+                : null
+              : 'keep',
+        ...options,
+      }
+  nav.commit(target)
+  return { kind: 'ok' }
 }
 
 /** The address of what the state shows: the seed, the card's recipe or else the page, and where it is browsed. */
-export function linkOf(
-  dataset: Dataset,
-  ui: UiState,
-  seed: string | undefined,
-  chain?: ChainState,
-): LinkParts {
-  const out: LinkParts = {
-    ...(seed ? { seed } : {}),
-    ...(chain ? { quantity: chain.quantity, via: chain.via } : {}),
-  }
-  const page = pageOf(dataset, ui)
-  const selection = parseSelection(ui)
+export function linkOf(nav: Nav, seed: string | undefined): LinkParts {
+  const out: LinkParts = { ...(seed ? { seed } : {}), ...nav.options, via: [...nav.options.via] }
+  const page = nav.page
+  const selection = nav.selection
   const other = page.kind === 'other'
   const metal = page.metal
   const fav = page.kind === 'fav'
@@ -71,7 +64,7 @@ export function linkOf(
   if (selection?.kind === 'custom') {
     return { ...out, recipeId: selection.id, rules: [...selection.rules], ...here }
   }
-  const recipe = goalOfAddress(dataset, page, selection)
+  const recipe = nav.addressGoal
   if (recipe) {
     // say where it is browsed only when that is not the recipe's own page
     const ownPage = !fav && (other ? !recipe.metal : recipe.metal === metal)

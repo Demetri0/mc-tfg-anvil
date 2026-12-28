@@ -173,3 +173,41 @@ test("marking a step changes only that step's marks", async () => {
     })
     .toBe(true)
 })
+
+test('changing hit order clears every marked chip', async () => {
+  await renderApp({ dataset: chainDataset(), hash: SHIELD })
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  await page.getByRole('button', { name: m.nav_menu() }).click()
+  await page.getByRole('radio', { name: m.order_pairs(), exact: true }).click()
+  await page.getByRole('button', { name: m.close() }).click()
+  await expect
+    .poll(() => {
+      const marks = chips(chainCard()).elements()
+      return marks.length > 0 && marks.every((c) => c.getAttribute('aria-pressed') === 'false')
+    })
+    .toBe(true)
+})
+
+// Regression: pressing the selected producer discarded the current hit marks.
+test('pressing the chosen producer keeps the marks', async () => {
+  const d = chainBuilder(chainDataset())
+    .item('test:goal', { en: 'Goal', metal: 'wrought_iron' })
+    .recipe('test:goal', { input: 'tfc:metal/bolt/wrought_iron', output: 'test:goal', metal: 'wrought_iron' })
+    .build()
+  await renderApp({ dataset: d, hash: '#/r/test:goal?seed=12345' })
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  await page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: true }).click()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+})
+
+// Regression: changing only the browsed page in the address discarded the hit marks.
+test('an address change with the same plan keeps the marks', async () => {
+  await renderApp({ dataset: chainDataset(), hash: SHIELD })
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  location.hash = `${SHIELD}&at=fav`
+  await expect.element(page.getByRole('heading', { name: m.fav_title(), exact: true })).toBeVisible()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+})

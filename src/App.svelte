@@ -4,7 +4,7 @@
   import Header from './lib/components/Header.svelte'
   import LoadState from './lib/components/LoadState.svelte'
   import MenuDrawer from './lib/components/MenuDrawer.svelte'
-  import { route } from './lib/router.svelte'
+  import { cardTitle } from './lib/i18n/labels'
   import { currentLocale } from './lib/i18n/locale'
   import { m } from './lib/paraglide/messages.js'
   import { buildHash, parseHash, type Link } from './lib/share'
@@ -16,7 +16,7 @@
   /** the app's state; a test may pass its own */
   let { stores = createStores() }: { stores?: Stores } = $props()
   // svelte-ignore state_referenced_locally
-  const { appState, datasetState } = provideStores(stores)
+  const { appState, datasetState, nav, router } = provideStores(stores)
   onDestroy(() => appState.dispose())
 
   let menuOpen = $state(false)
@@ -27,7 +27,7 @@
       node.toggleAttribute('inert', on)
     }
   }
-  const screen = $derived(!appState.seed || route.name === 'welcome' ? 'welcome' : 'calculator')
+  const screen = $derived(!appState.seed || router.name === 'welcome' ? 'welcome' : 'calculator')
 
   /*
    * The address is the screen's state (docs/superpowers/specs/2026-12-05-address-is-the-state-design.md).
@@ -39,16 +39,31 @@
   const initial = parseHash(location.hash)
   applyLinkSeed(appState, initial)
   let pending = $state<Link | null>(initial)
-  /** the next address write replaces the entry instead of adding one (not reactive on purpose) */
-  let rewriteInPlace = true
+  /** A deferred initial write must replace the seedless or welcome entry. */
+  let inPlace = $state(true)
 
-  let previousGoal: string | undefined
+  function canWrite() {
+    return (
+      screen === 'calculator' &&
+      !pending &&
+      datasetState.status === 'ready' &&
+      !!datasetState.dataset &&
+      !nav.unavailable &&
+      !!appState.seed?.input
+    )
+  }
 
   function apply(link: Link) {
-    const d = datasetState.dataset!
-    const result = applyLink(appState, d, link)
-    previousGoal = linkOf(d, appState.ui, appState.seed?.input).recipeId
-    rewriteInPlace = result === 'ok'
+    const result = applyLink(appState, nav, link)
+    if (result.kind !== 'ok') {
+      inPlace = false
+      return
+    }
+    if (canWrite()) {
+      const hash = buildHash(linkOf(nav, appState.seed!.input))
+      history.replaceState(history.state, '', hash)
+      inPlace = false
+    } else inPlace = true
   }
 
   let appliedDataset: typeof datasetState.dataset = null
@@ -65,39 +80,57 @@
     }
   })
 
-  $effect(() => {
-    if (screen !== 'calculator' || pending || datasetState.status !== 'ready' || !datasetState.dataset) return
-    if (appState.unavailable) return
-    const seed = appState.seed?.input
-    if (!seed) return
-    const goal = linkOf(datasetState.dataset, appState.ui, seed).recipeId
-    if (goal !== previousGoal) {
-      untrack(() => appState.setChain({ quantity: 1, via: [] }))
-      previousGoal = goal
+  function readAddress() {
+    const link = parseHash(location.hash)
+    if (link.route === 'welcome') return
+    if (datasetState.status === 'ready' && datasetState.dataset && !pending) apply(link)
+    else {
+      applyLinkSeed(appState, link)
+      pending = link
     }
-    const hash = buildHash(linkOf(datasetState.dataset, appState.ui, seed, appState.chain))
+  }
+
+  // Router navigation without a hashchange (leaving an initial welcome) also applies the address.
+  // The real event records its route before this effect, so it is applied only once.
+  let handledRoute = router.name
+  $effect(() => {
+    const name = router.name
+    if (name === handledRoute) return
+    handledRoute = name
+    if (name === 'calculator') untrack(readAddress)
+  })
+
+  $effect(() => {
+    if (!canWrite()) return
+    const hash = buildHash(linkOf(nav, appState.seed!.input))
     if (location.hash !== hash) {
-      if (rewriteInPlace) history.replaceState(history.state, '', hash)
+      if (inPlace) history.replaceState(history.state, '', hash)
       else history.pushState(null, '', hash)
     }
-    rewriteInPlace = false
+    inPlace = false
   })
 
   // The page language and title follow the UI language (screen readers, hyphenation, tab title).
   document.documentElement.lang = currentLocale()
-  document.title = m.app_title()
+  $effect(() => {
+    const shown =
+      screen === 'calculator' &&
+      datasetState.status === 'ready' &&
+      !pending &&
+      !nav.unavailable &&
+      appState.seed
+    const view = shown ? nav.view : null
+    document.title = view
+      ? m.title_with_goal({ goal: cardTitle(view, currentLocale()), app: m.app_title() })
+      : m.app_title()
+  })
 
   onMount(() => {
     void datasetState.reload()
     const onHash = () => {
-      const link = parseHash(location.hash)
-      if (link.route === 'welcome') return
-      if (datasetState.status === 'ready' && datasetState.dataset && !pending) apply(link)
-      else {
-        applyLinkSeed(appState, link)
-        pending = link
-        rewriteInPlace = true
-      }
+      router.sync()
+      handledRoute = router.name
+      readAddress()
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
@@ -113,8 +146,8 @@
         <Welcome />
       {:else}
         <LoadState />
-        {#if appState.unavailable}
-          <p class="notice" role="status">{m.link_unknown_recipe({ id: appState.unavailable })}</p>
+        {#if nav.unavailable}
+          <p class="notice" role="status">{m.link_unknown_recipe({ id: nav.unavailable })}</p>
         {/if}
         {#if datasetState.status === 'ready' && !pending}
           <Calculator />

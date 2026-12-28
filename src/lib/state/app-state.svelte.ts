@@ -22,11 +22,6 @@ export interface CurrentSeed {
   fromLink: boolean
 }
 
-export interface ChainState {
-  quantity: number
-  via: string[]
-}
-
 export type AddSeedResult = { ok: true; id: string; duplicateOf?: string } | { ok: false; reason: 'invalid' }
 
 const newId = (): string =>
@@ -35,8 +30,6 @@ const newId = (): string =>
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 
 export function createAppState() {
-  let unavailable = $state<string | null>(null)
-  let chain = $state<ChainState>({ quantity: 1, via: [] })
   const loaded = loadState()
   let doc = $state<StoredState>(loaded.state)
   let persistent = $state(loaded.persistent)
@@ -131,22 +124,6 @@ export function createAppState() {
       window.removeEventListener('storage', onStorage)
       window.removeEventListener('pageshow', onPageShow)
     },
-    get unavailable(): string | null {
-      return unavailable
-    },
-    set unavailable(id: string | null) {
-      unavailable = id
-    },
-    get chain(): ChainState {
-      return chain
-    },
-    setChain(patch: Partial<ChainState>) {
-      const quantity = patch.quantity ?? chain.quantity
-      chain = {
-        quantity: Number.isInteger(quantity) && quantity >= 1 && quantity <= 999 ? quantity : 1,
-        via: [...(patch.via ?? chain.via)],
-      }
-    },
     get favourites(): readonly string[] {
       return doc.favourites
     },
@@ -229,13 +206,6 @@ export function createAppState() {
     setActiveSeed,
     setUi(patch: Partial<UiState>) {
       sync()
-      unavailable = null
-      if (
-        ('selected' in patch && patch.selected !== doc.ui?.selected) ||
-        ('custom' in patch && patch.custom?.id !== doc.ui?.custom?.id)
-      ) {
-        chain = { quantity: 1, via: [] }
-      }
       doc.ui = { ...doc.ui, ...patch }
       save()
     },

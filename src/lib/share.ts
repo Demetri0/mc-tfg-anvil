@@ -13,6 +13,7 @@
  *
  * The hash keeps GitHub Pages happy (no server routes). Pure: no DOM, no state.
  */
+import { clampQuantity } from './core/chain'
 import { isRecipeId } from './core/ids'
 import { parseRule } from './core/rules'
 
@@ -79,7 +80,11 @@ export function parseHash(hash: string): Link {
     out.recipeId = id
   }
   const n = params.get('n')
-  if (n && /^\d+$/.test(n) && Number(n) >= 1 && Number(n) <= 999) out.quantity = Number(n)
+  if (n && /^\d+$/.test(n)) {
+    const value = Number(n)
+    const quantity = clampQuantity(value)
+    if (quantity === value) out.quantity = quantity
+  }
   const via = params.get('via')?.split(',').filter(isRecipeId)
   if (via?.length) out.via = via
   const seed = params.get('seed')?.trim()

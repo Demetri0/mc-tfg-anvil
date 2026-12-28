@@ -1,15 +1,12 @@
 <script lang="ts">
-  import { buildHash } from '../lib/share'
   import { APP_VERSION, CHANGELOG_URL } from '../lib/version'
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ChainCard from '../lib/components/ChainCard.svelte'
-  import { chainView, chooseVia, customView } from '../lib/data/chain-view'
+  import { capQuantity } from '../lib/data/view/card'
   import MetalNav from '../lib/components/MetalNav.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
   import { nameIn } from '../lib/data/view/names'
-  import { goalsOf, siblingsOf } from '../lib/data/select'
-  import { stepName } from '../lib/i18n/labels'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { useStores } from '../lib/state/stores.svelte'
@@ -23,27 +20,25 @@
   let pickerOpen = $state(false)
   const dataset = $derived(datasetState.dataset!)
 
+  // Recent's prefs edge and production writer stay here until P7.
   const recipe = $derived(nav.card.kind === 'goal' ? nav.card.goal : null)
-  // the opened item is the newest recent one, for search's empty field
   $effect(() => {
     if (recipe && !nav.customDraft) recentGoals.add(recipe.id)
   })
-  /** Select a recipe; on a phone, fold the picker away and bring the card into view. */
-  function choose(sel: string, custom?: { id: string; rules: string[] }) {
-    appState.setUi(custom ? { selected: sel, custom } : { selected: sel })
+  /** On a phone, fold the picker away and bring the selected card into view. */
+  function choose() {
     pickerOpen = false
     if (narrow.current) window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  /** Siblings make the same item: navigate once with the current output quantity. */
-  function openRecipe(r: NonNullable<typeof recipe>, quantity = appState.chain.quantity) {
-    location.hash = buildHash({
-      recipeId: r.id,
-      seed: appState.seed!.input,
-      quantity: Math.max(1, Math.min(999, quantity)),
-      fav: nav.page.kind === 'fav',
-    })
-    pickerOpen = false
-    if (narrow.current) window.scrollTo({ top: 0, behavior: 'smooth' })
+  /** Siblings and materials open once with their requested output quantity. */
+  function openRecipe(id: string, quantity = nav.options.quantity) {
+    if (
+      nav.openGoalById(id, {
+        quantity: capQuantity(quantity),
+        at: nav.page.kind === 'fav' ? { kind: 'fav' } : undefined,
+      })
+    )
+      choose()
   }
   /** The note when the chosen item has no card here: which metal makes it, or that this one does not. */
   const missing = $derived.by(() => {
@@ -54,36 +49,7 @@
       ? m.card_made_from({ item, metal: nameIn(away.metal.name, locale) })
       : m.card_not_in_metal({ item, metal: nameIn(away.metal.name, locale) })
   })
-  const custom = $derived(nav.card.kind === 'custom' ? nav.card : undefined)
-
-  const card = $derived.by(() => {
-    if (custom)
-      return {
-        goalName: null,
-        view: customView(custom.id, [...custom.rules], appState.chain.quantity),
-        siblings: [],
-      }
-    if (!recipe) return null
-    return {
-      // the item the chain makes, as in Favourites and the tab title (not the family's metal-less name)
-      goalName: recipe.output.name,
-      goalIcon: recipe.output.icon,
-      metalName: dataset.metals.find((m) => m.key === recipe.metal)?.name,
-      tier: recipe.tier,
-      view: chainView(dataset, recipe, appState.chain),
-      siblings: siblingsOf(dataset, recipe).map((g) => ({ id: g.id, name: g.output.name })),
-    }
-  })
-  $effect(() => {
-    const goal = card && appState.seed ? stepName({ name: card.goalName }, currentLocale()) : undefined
-    document.title = goal ? m.title_with_goal({ goal, app: m.app_title() }) : m.app_title()
-    return () => {
-      document.title = m.app_title()
-    }
-  })
-  function via(id: string) {
-    if (recipe) appState.setChain({ via: chooseVia(dataset, recipe, appState.chain, id) })
-  }
+  const card = $derived(nav.view)
 </script>
 
 <div class="calc" data-testid="calculator-screen">
@@ -94,27 +60,21 @@
       <MetalNav {dataset} {locale} />
     </aside>
     <div class="content">
-      {#if !appState.unavailable && card && appState.seed}
+      {#if !nav.unavailable && card && appState.seed}
         <!-- the marks reset with the plan: another pack version may plan the same recipe differently -->
-        {#key `${datasetState.source?.id}|${appState.seed.value}|${recipe?.id ?? custom?.id}|${custom?.rules.join(',')}`}
+        {#key nav.cardKey}
           <ChainCard
-            {...card}
+            {dataset}
+            {card}
             seed={appState.seed.value}
-            quantity={appState.chain.quantity}
-            progressKey={`${appState.chain.quantity}|${appState.chain.via.join(',')}`}
-            onquantity={(quantity) => appState.setChain({ quantity })}
-            onvia={via}
-            onmaterial={(id, count) => {
-              const g = goalsOf(dataset).find((g) => g.id === id)
-              if (g) openRecipe(g, count)
-            }}
-            onsibling={(id) => {
-              const g = goalsOf(dataset).find((g) => g.id === id)
-              if (g) openRecipe(g)
-            }}
+            quantity={nav.options.quantity}
+            via={nav.options.via}
+            onquantity={(quantity) => nav.setQuantity(quantity)}
+            onvia={(id) => nav.chooseVia(id)}
+            onopen={openRecipe}
           />
         {/key}
-      {:else if !appState.unavailable && missing}
+      {:else if !nav.unavailable && missing}
         <div class="alert" role="status" data-testid="not-in-metal">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
             <path
@@ -132,7 +92,7 @@
         <p class="note">{m.card_pick()}</p>
       {/if}
 
-      {#if !appState.unavailable && narrow.current && card && !pickerOpen}
+      {#if !nav.unavailable && narrow.current && card && !pickerOpen}
         <button class="btn change" type="button" onclick={() => (pickerOpen = true)}>
           {m.picker_change()}
         </button>
@@ -142,12 +102,12 @@
         {#key `${nav.customDraft?.id}|${nav.customDraft?.rules.join(',')}`}
           <CustomRecipe
             initial={nav.customDraft}
-            onsubmit={(c) => choose('custom', c)}
-            known={(id) => goalsOf(dataset).some((g) => g.id === id)}
-            onopen={(id) => {
-              const g = goalsOf(dataset).find((g) => g.id === id)
-              if (g) openRecipe(g)
+            onsubmit={(c) => {
+              nav.openCustom(c)
+              choose()
             }}
+            known={(id) => nav.goalById(id) !== null}
+            onopen={(id) => openRecipe(id)}
           />
         {/key}
       {/if}

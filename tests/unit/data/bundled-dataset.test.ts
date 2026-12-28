@@ -1,5 +1,5 @@
 import { chainView } from '../../../src/lib/data/chain-view'
-import { goalsOf, graphOf, producerOfGoal } from '../../../src/lib/data/select'
+import { goalsOf, graphOf, producerOfGoal } from '../../../src/lib/data/goals'
 import { chainTo } from '../../../src/lib/core/chain'
 import { readFileSync, readdirSync } from 'node:fs'
 import { parseRule } from '../../../src/lib/core/rules'

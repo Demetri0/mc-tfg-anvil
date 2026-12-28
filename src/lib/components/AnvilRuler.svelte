@@ -4,7 +4,7 @@
    * follows the marked hits, so the player can match it against the game. The menu picks the look (view.rulerLook);
    * every look draws its arrows with data-testid "ruler-target" and "ruler-current".
    */
-  import { WORK_LIMIT } from '../core/steps'
+  import { WORK_LIMIT } from '../data/view/card'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
   import RulerSimple from './ruler/RulerSimple.svelte'

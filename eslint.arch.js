@@ -27,11 +27,8 @@ export const LAYERS = [
   ['main', 'src/main.ts'],
   ['prefs', 'src/lib/prefs.ts'],
   ['prefs', 'src/lib/theme.ts'],
-  // browser glue, one by one so a new root file has to be classified (the router moves to state/ in P6)
-  ...['github', 'platform', 'offscreen', 'wake-lock', 'version', 'router.svelte'].map((f) => [
-    'platform',
-    `src/lib/${f}.ts`,
-  ]),
+  // browser glue, one by one so a new root file has to be classified
+  ...['github', 'platform', 'offscreen', 'wake-lock', 'version'].map((f) => ['platform', `src/lib/${f}.ts`]),
 ]
 /** Layers a layer may import values (and types) from. */
 export const ALLOWED = {
@@ -93,6 +90,7 @@ const layers = {
       unclassified: '{{file}} is in no layer: add it to LAYERS in eslint.arch.js',
       reexport:
         "{{from}} may not re-export values of {{to}} ('{{spec}}'): only data/view passes other layers on (its snapshot is in architecture.test.ts)",
+      outside: "'{{spec}}' resolves outside src/: keep application code in its layers",
       glob: 'import.meta.glob hides imports from the layer table: import each module by name',
       dynamic: 'import() needs a constant specifier, or the layer table cannot check it',
     },
@@ -115,7 +113,10 @@ const layers = {
         if (BARE[pkg]?.includes(from)) context.report({ node, messageId: 'bare', data: { from, spec } })
         return
       }
-      const to = layerOf(path.resolve(path.dirname(context.filename), spec))
+      const target = path.resolve(path.dirname(context.filename), spec)
+      if (!relOf(target).startsWith('src/'))
+        return context.report({ node, messageId: 'outside', data: { spec } })
+      const to = layerOf(target)
       if (!to) return
       if (!ALLOWED[from].includes(to) && !(typeOnly && TYPE_ONLY[from]?.includes(to)))
         return context.report({
@@ -182,7 +183,7 @@ const SKILL = '(.claude/skills/app-architecture/SKILL.md)'
 /** Methods that change shared state, and the only files that may call them. */
 export const WRITERS = {
   setUi: ['src/lib/state/nav.svelte.ts'],
-  setChain: [], // goes in P5; until then every caller is a frozen entry
+  setChain: [], // removed in P5; listed so it cannot return
   setSourceId: ['src/lib/state/dataset.svelte.ts'],
   commit: ['src/lib/state/nav.svelte.ts', 'src/lib/state/links.ts'],
   showUnavailable: ['src/lib/state/links.ts'],
@@ -195,7 +196,12 @@ const stateWriters = {
       `${name} may only be called from ${WRITERS[name].join(', ') || 'nowhere (being removed)'} ${SKILL}`
     return {
       'CallExpression > MemberExpression.callee'(node) {
-        const name = node.property.name ?? node.property.value
+        const member =
+          /^(call|apply|bind)$/.test(node.property.name ?? node.property.value) &&
+          node.object.type === 'MemberExpression'
+            ? node.object
+            : node
+        const name = member.property.name ?? member.property.value
         if (Object.hasOwn(WRITERS, name) && !WRITERS[name].includes(rel))
           context.report({ node, message: msg(name) })
       },
@@ -220,6 +226,10 @@ const arch = {
       "SvelteAttribute[key.name='href'] > SvelteLiteral[value=/^#\\/(?!$|welcome$)/]",
     ]),
     'app-only-dom': selectorRule(`Only App.svelte sets the tab title, the page language and inert ${SKILL}`, [
+      "SvelteElement[name.name='svelte:head'] SvelteElement[name.name='title']",
+      "SvelteAttribute[key.name='inert']",
+      "AssignmentExpression > MemberExpression.left[property.value='title'][object.name='document']",
+      "CallExpression[callee.property.name='setAttribute'][callee.object.property.name='documentElement'] > Literal.arguments:first-child[value='lang']",
       "AssignmentExpression > MemberExpression.left[property.name='title'][object.name='document']",
       "AssignmentExpression > MemberExpression.left[property.name='title'][object.property.name='document']",
       "AssignmentExpression > MemberExpression.left[property.name='lang'][object.property.name='documentElement']",
@@ -228,7 +238,7 @@ const arch = {
     'no-document-query': selectorRule(
       `Components read app state from the stores, not the DOM or storage ${SKILL}`,
       [
-        "CallExpression[callee.object.name='document'][callee.property.name=/^(querySelector|querySelectorAll|getElementsByClassName)$/]",
+        "CallExpression[callee.object.name='document'][callee.property.name=/^(querySelector|querySelectorAll|getElementsByClassName|getElementById)$/]",
         'Identifier[name=/^(localStorage|sessionStorage)$/]',
       ],
     ),
@@ -237,6 +247,7 @@ const arch = {
       [
         "BinaryExpression[operator=/^[!=]==?$/] > MemberExpression[property.name='group'][object.property.name='ui']",
         "CallExpression[callee.property.name='startsWith'] > Literal.arguments[value=/^(recipe|family):$/]",
+        'Literal[regex][regex.pattern=/^\\^(recipe|family):/]',
         'TemplateLiteral > TemplateElement.quasis:first-child[value.raw=/^(recipe|family):$/]',
       ],
     ),
@@ -254,15 +265,18 @@ const arch = {
     ),
     'no-dataset-scan': selectorRule(
       `Pass the dataset to a data/view function; do not read it here ${SKILL}`,
-      ["MemberExpression[object.name='dataset']"],
+      [
+        "MemberExpression[object.name='dataset']",
+        "VariableDeclarator[init.name='dataset'] > ObjectPattern.id",
+      ],
     ),
     'one-tokeniser': selectorRule(`Split and normalise words with core/search.ts words() ${SKILL}`, [
       "CallExpression[callee.property.name='split'] > Literal.arguments[regex]",
       "CallExpression[callee.property.name='split'] > Literal.arguments[value=/^\\s+$/]",
-      "CallExpression[callee.property.name='match'] > Literal.arguments[regex]",
+      'CallExpression[callee.property.name=/^(match|matchAll)$/] > Literal.arguments[regex]',
     ]),
     'no-ui-as-game-name': selectorRule(`UI text is not a LocalizedName (AGENTS.md rule 2) ${SKILL}`, [
-      "Property[key.name=/^(en|ru)$/] > CallExpression.value[callee.object.name='m']",
+      "Property:matches([key.name=/^(en|ru)$/], [key.value=/^(en|ru)$/]) > CallExpression.value[callee.object.name='m']",
     ]),
   },
 }
@@ -292,7 +306,7 @@ export default [
     },
   },
   {
-    files: ['src/App.svelte', 'src/lib/router.svelte.ts', 'src/lib/state/router.svelte.ts'],
+    files: ['src/App.svelte', 'src/lib/state/router.svelte.ts'],
     rules: { 'arch/one-address-writer': 'off' },
   },
   { files: ['src/App.svelte'], rules: { 'arch/app-only-dom': 'off' } },

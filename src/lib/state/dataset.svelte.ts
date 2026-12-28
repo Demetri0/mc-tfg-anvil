@@ -80,7 +80,18 @@ export function createDatasetState(app: AppState) {
     }
   }
 
+  const atlas = $derived.by(() => {
+    const icons = dataset?.icons
+    const url = icons && source?.assetUrl?.(icons.atlas)
+    return icons && url ? { url, cols: icons.cols, rows: icons.rows } : null
+  })
   return {
+    get atlas() {
+      return atlas
+    },
+    get packVersion() {
+      return dataset?.packVersion
+    },
     get status() {
       return status
     },

@@ -118,3 +118,14 @@ export function chainTo(g: Graph, goal: Producer, opts: ChainOptions = {}): Chai
     forgings: steps.reduce((sum, step) => sum + (step.producer.kind === 'forge' ? step.times : 0), 0),
   }
 }
+
+/** Output quantity shared by the address, state and card controls. */
+export const MAX_QUANTITY = 999
+/** Saturates a requested quantity into 1…MAX_QUANTITY (a 1500-count material asks for 999, not 1). */
+export function capQuantity(n: number): number {
+  return Math.max(1, Math.min(MAX_QUANTITY, n))
+}
+/** An out-of-range quantity (a link's, say) falls back to 1; use capQuantity to saturate instead. */
+export function clampQuantity(n: number): number {
+  return Number.isInteger(n) && n >= 1 && n <= MAX_QUANTITY ? n : 1
+}

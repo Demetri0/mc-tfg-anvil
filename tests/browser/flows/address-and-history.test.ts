@@ -1,4 +1,5 @@
 /** The address is the screen's state: every change is a history entry, and Back / Forward walk through them. */
+import { dataset as buildDataset } from '../../fixtures/dataset-builder'
 import { computeTarget } from '../../../src/lib/core/target'
 import { page } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
@@ -108,8 +109,9 @@ test('Back undoes a seed switch', async () => {
 })
 
 test('each change is one history entry', async () => {
-  await start()
+  const app = await start()
   await expect.poll(hash).toBe('#/m/copper?seed=1')
+  const save = vi.spyOn(app.stores.appState, 'setUi')
   const push = vi.spyOn(history, 'pushState')
   await pick(/Pickaxe Head/)
   await expect.poll(() => push.mock.calls.length).toBe(1)
@@ -117,6 +119,7 @@ test('each change is one history entry', async () => {
   await openIngot()
   await recipeShown('tfc:anvil/copper_ingot')
   await expect.poll(() => push.mock.calls.length).toBe(2)
+  await expect.poll(() => save.mock.calls.length).toBe(2)
 })
 
 test('filling in a bare address adds no history entry', async () => {
@@ -374,4 +377,129 @@ test('sibling navigation stays on Favourites', async () => {
   await page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: false }).click()
   await expect.poll(() => location.hash).toBe('#/r/tfc:anvil/wrought_iron_bolt_from_ingot?seed=12345&at=fav')
   await expect.element(currentPage(m.fav_title())).toBeVisible()
+})
+
+// Regression: Back rewrote an explicit Bronze page to the standalone goal's Copper page.
+test('Back restores the tree tap alert on Bronze', async () => {
+  const dataset = structuredClone(twoMetalsWithIngotDataset())
+  dataset.recipes = dataset.recipes.map((g) =>
+    g.id === 'afc:anvil/tree_tap' ? { ...g, metal: 'copper' } : g,
+  )
+  const goal = dataset.recipes.find((g) => g.id === 'afc:anvil/tree_tap')!
+  const copper = dataset.metals.find((m) => m.key === 'copper')!
+  await start({ dataset, hash: '#/r/afc:anvil/tree_tap?seed=1' })
+  await expect.element(chainCard()).toBeVisible()
+  await nav()
+    .getByRole('button', { name: /^Bronze/ })
+    .click()
+  await expect.poll(hash).toBe('#/r/afc:anvil/tree_tap?seed=1&at=bronze')
+  await nav()
+    .getByRole('button', { name: /^Copper/ })
+    .click()
+  await expect.element(chainCard()).toBeVisible()
+  history.back()
+  await expect
+    .element(page.getByText(m.card_made_from({ item: goal.output.name.en, metal: copper.name.en })))
+    .toBeVisible()
+  await expect.poll(hash).toBe('#/r/afc:anvil/tree_tap?seed=1&at=bronze')
+})
+
+// Regression: a shared Copper family link ignored its explicit Bronze page.
+test('a shared family link opens the member on its addressed metal page', async () => {
+  await start({ hash: '#/r/tfc:anvil/copper_pickaxe_head?seed=1&at=bronze' })
+  await expect
+    .element(
+      page.getByRole('article', {
+        name: twoMetalsWithIngotDataset().recipes.find((g) => g.id === 'tfc:anvil/bronze_pickaxe_head')!
+          .output.name.en,
+        exact: true,
+      }),
+    )
+    .toBeVisible()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/bronze_pickaxe_head?seed=1')
+})
+
+// Regression: visiting Other removed n=3 and returning to Copper reset the quantity.
+test('a shovel head keeps quantity three through Other', async () => {
+  const dataset = buildDataset(twoMetalsWithIngotDataset())
+    .family('shovel_head', { en: 'Shovel Head', group: 'tool' })
+    .item('test:shovel', { en: 'Copper Shovel Head' })
+    .recipe('tfc:anvil/copper_shovel_head', {
+      input: 'minecraft:copper_ingot',
+      output: 'test:shovel',
+      family: 'shovel_head',
+      metal: 'copper',
+    })
+    .build()
+  await start({ dataset, hash: '#/r/tfc:anvil/copper_shovel_head?seed=1&n=3' })
+  await expect.element(chainCard()).toBeVisible()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_shovel_head?seed=1&n=3')
+  await nav()
+    .getByRole('button', { name: startingWith(m.group_other()) })
+    .click()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_shovel_head?seed=1&at=other&n=3')
+  await nav()
+    .getByRole('button', { name: /^Copper/ })
+    .click()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_shovel_head?seed=1&n=3')
+  await expect
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
+    .toHaveTextContent('3')
+})
+
+test('a pick after Back returns to the same entry on Back', async () => {
+  await start()
+  await pick(/Pickaxe Head/)
+  await recipeShown('tfc:anvil/copper_pickaxe_head')
+  await openIngot()
+  await recipeShown('tfc:anvil/copper_ingot')
+  history.back()
+  await recipeShown('tfc:anvil/copper_pickaxe_head')
+  await openIngot()
+  await recipeShown('tfc:anvil/copper_ingot')
+  history.back()
+  await recipeShown('tfc:anvil/copper_pickaxe_head')
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_pickaxe_head?seed=1')
+})
+
+test('Back from a canonical bare address leaves its entry', async () => {
+  history.replaceState({ floor: true }, '', '#/welcome')
+  history.pushState(null, '', '#/')
+  await start({ hash: '#/' })
+  await expect.poll(hash).toBe('#/m/copper?seed=1')
+  history.back()
+  await expect.poll(() => history.state).toEqual({ floor: true })
+  await expect.poll(hash).toBe('#/welcome')
+})
+
+test.each(['#/welcome', '#/'])('a first visit preserves %s without a seed', async (address) => {
+  await renderApp({ hash: address })
+  await expect.element(page.getByRole('button', { name: m.welcome_start() })).toBeVisible()
+  await expect.poll(hash).toBe(address)
+})
+
+test('each hash navigation applies its place once', async () => {
+  const app = await start({ hash: '#/m/copper?seed=1' })
+  await expect.element(nav()).toBeVisible()
+  const save = vi.spyOn(app.stores.appState, 'setUi')
+  location.hash = '#/m/bronze?seed=1'
+  await expect.element(nav().getByRole('button', { name: /^Bronze/ })).toHaveAttribute('aria-current', 'true')
+  await expect.poll(() => save.mock.calls.length).toBe(1)
+  history.back()
+  await expect.element(nav().getByRole('button', { name: /^Copper/ })).toHaveAttribute('aria-current', 'true')
+  await expect.poll(() => save.mock.calls.length).toBe(2)
+  history.forward()
+  await expect.element(nav().getByRole('button', { name: /^Bronze/ })).toHaveAttribute('aria-current', 'true')
+  await expect.poll(() => save.mock.calls.length).toBe(3)
+})
+
+// Regression: leaving welcome applied the writer's canonical page instead of the seedless bare address.
+test('starting after data loads keeps the bare address place unsaved', async () => {
+  const app = await renderApp({ hash: '#/welcome', dataset: twoMetalsWithIngotDataset() })
+  await expect.poll(() => app.stores.datasetState.status).toBe('ready')
+  const save = vi.spyOn(app.stores.appState, 'setUi')
+  await page.getByLabelText(m.seed_label()).fill('1')
+  await page.getByRole('button', { name: m.welcome_start() }).click()
+  await expect.poll(hash).toBe('#/m/copper?seed=1')
+  await expect.poll(() => save.mock.calls.length).toBe(0)
 })

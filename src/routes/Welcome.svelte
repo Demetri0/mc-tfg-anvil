@@ -2,10 +2,9 @@
   import AnvilArt from '../lib/components/AnvilArt.svelte'
   import { parseSeed } from '../lib/core/seed'
   import { m } from '../lib/paraglide/messages.js'
-  import { navigate } from '../lib/router.svelte'
   import { useStores } from '../lib/state/stores.svelte'
 
-  const { appState, datasetState } = useStores()
+  const { appState, datasetState, router } = useStores()
 
   let seed = $state('')
   let name = $state('')
@@ -19,7 +18,7 @@
     e.preventDefault()
     tried = true
     if (!appState.addSeed(seed, name).ok) return
-    navigate('calculator')
+    router.navigate('calculator')
   }
 </script>
 
@@ -37,7 +36,9 @@
   </div>
 
   {#if hasSeeds}
-    <button class="btn cta" type="button" onclick={() => navigate('calculator')}>{m.welcome_back()}</button>
+    <button class="btn cta" type="button" onclick={() => router.navigate('calculator')}>
+      {m.welcome_back()}
+    </button>
   {:else}
     <form class="seed-card" onsubmit={submit} novalidate>
       <h2>{m.welcome_form_title()}</h2>

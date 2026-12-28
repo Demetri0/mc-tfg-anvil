@@ -1,11 +1,9 @@
+import { graphOf, producerOfGoal } from '../../../src/lib/data/goals'
 import type { Dataset } from '../../../src/lib/data/schema'
 import { dataset } from '../../fixtures/dataset-builder'
 import {
   favouriteGoals,
   mainMetals,
-  selOf,
-  graphOf,
-  producerOfGoal,
   siblingsOf,
   pageOf,
   parseSelection,
@@ -128,8 +126,8 @@ test('favourites preserve id order, skip unknown ids and select families or stan
     d.recipes[1],
     d.recipes[0],
   ])
-  expect(selOf(d.recipes[0]!)).toBe('family:pickaxe_head')
-  expect(selOf(d.recipes[1]!)).toBe('recipe:afc:anvil/tree_tap')
+  expect(selKey(selectionOf(d.recipes[0]!))).toBe('family:pickaxe_head')
+  expect(selKey(selectionOf(d.recipes[1]!))).toBe('recipe:afc:anvil/tree_tap')
 })
 
 test('main metals are the browsable ones marked main, in dataset order', () => {
@@ -276,4 +274,14 @@ test('goalOfAddress preserves a goal while its card is hidden and ignores custom
   expect(card).toEqual(custom)
   expect(goalKey(card)).toBe('custom:test:custom|hit_last,draw_any')
   expect(cardState(d, page, null)).toEqual({ kind: 'none' })
+})
+
+// Regression: an explicit metal page was replaced by the selected goal's metal.
+test('placePatch on a metal page keeps the page metal', () => {
+  const goal = minimalDataset().recipes[0]!
+  expect(placePatch({ kind: 'metal', metal: 'bronze' }, selectionOf(goal), goal)).toEqual({
+    group: 'tool',
+    metal: 'bronze',
+    selected: 'family:pickaxe_head',
+  })
 })

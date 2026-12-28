@@ -25,11 +25,11 @@
       <span class="title">{m.app_title()}</span>
       <!-- on a narrow screen the pack name shortens, its version stays whole -->
       <span class="tag">
-        <span class="pack-name">{m.app_tagline()}</span>{#if datasetState.dataset}<span
+        <span class="pack-name">{m.app_tagline()}</span>{#if datasetState.packVersion}<span
             class="pack"
             data-testid="pack-version"
           >
-            {datasetState.dataset.packVersion}
+            {datasetState.packVersion}
           </span>{/if}
       </span>
     </a>

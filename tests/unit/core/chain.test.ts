@@ -1,4 +1,11 @@
-import { buildGraph, chainTo, type Producer } from '../../../src/lib/core/chain'
+import {
+  buildGraph,
+  chainTo,
+  capQuantity,
+  clampQuantity,
+  MAX_QUANTITY,
+  type Producer,
+} from '../../../src/lib/core/chain'
 
 const forge = (id: string, input: string, output = id, count = 1): Producer => ({
   kind: 'forge',
@@ -171,4 +178,18 @@ test('ordinary goals stop at metal ingots even when a producer exists', () => {
   const chain = chainTo(buildGraph([ingot, rod], items), rod)
   expect(chain.steps.map((s) => s.producer.id)).toEqual(['rod'])
   expect(chain.materials).toEqual([{ item: 'ingot', count: 1 }])
+})
+
+test('quantity accepts only integers within the shared bounds', () => {
+  expect(MAX_QUANTITY).toBe(999)
+  for (const n of [1, 2, 999]) expect(clampQuantity(n)).toBe(n)
+  for (const n of [0, -1, 1000, 1.5, NaN, Infinity]) expect(clampQuantity(n)).toBe(1)
+})
+
+test('capQuantity saturates into 1…MAX_QUANTITY where clampQuantity falls back to 1', () => {
+  for (const n of [1, 2, 999]) expect(capQuantity(n)).toBe(n)
+  expect(capQuantity(1500)).toBe(999)
+  expect(clampQuantity(1500)).toBe(1)
+  expect(capQuantity(0)).toBe(1)
+  expect(capQuantity(-5)).toBe(1)
 })
