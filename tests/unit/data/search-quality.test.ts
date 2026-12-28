@@ -174,6 +174,13 @@ describe('one word too many', () => {
     expect(relaxedSearch(index.ru, 'кирка для Шахтёры', 'copper')?.without).toBe('для Шахтёры')
   })
 
+  // Regression: a single letter or digit typed after a comma was hidden from the note, which then read "without «»".
+  test('a single letter or digit after punctuation is a typed word, shown when dropped', () => {
+    const spaced = relaxedSearch(index.ru, 'пластина медь 1 qqq', 'copper')
+    expect(relaxedSearch(index.ru, 'пластина,медь,1,qqq', 'copper')?.without).toBe(spaced?.without)
+    expect(relaxedSearch(index.ru, 'медный топор,ф', 'copper')?.without).toBe('ф')
+  })
+
   test('a letter split off by an apostrophe is not shown as a dropped word', () => {
     const r = relaxedSearch(index.en, "copper axe Zzqx's", undefined)
     expect(r?.without).toBe('Zzqx')

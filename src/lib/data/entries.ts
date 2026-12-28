@@ -337,6 +337,13 @@ export function favouriteResults(entries: readonly SearchEntry[], ids: readonly 
  * When every word together finds nothing: the results without the one word whose removal finds the best match
  * ("медный топор большой" → the copper axe, without "большой"). Null for a single word or when nothing helps.
  */
+/** The dropped words as typed; an apostrophe's split-off letter is left out unless nothing else would show. */
+function shownDropped(typed: ReturnType<typeof tokens>, dropped: readonly string[]): string {
+  const all = typed.filter((t) => dropped.includes(t.word))
+  const words = all.filter((t) => !t.fragment)
+  return (words.length ? words : all).map((t) => t.raw).join(' ')
+}
+
 export function relaxedSearch(
   entries: readonly SearchEntry[],
   query: string,
@@ -364,10 +371,7 @@ export function relaxedSearch(
     if (results.length)
       return {
         results,
-        without: typed
-          .filter((t) => dropped.includes(t.word) && !t.fragment)
-          .map((t) => t.raw)
-          .join(' '),
+        without: shownDropped(typed, dropped),
       }
   }
   return null

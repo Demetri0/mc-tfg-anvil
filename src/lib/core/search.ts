@@ -23,7 +23,8 @@ export function tokens(x: string): { word: string; raw: string; fragment: boolea
   return [...x.matchAll(/[a-zа-яё0-9]+/giu)].map((m) => ({
     word: normalize(m[0]),
     raw: m[0],
-    fragment: m[0].length === 1 && m.index > 0 && !/\s/.test(x[m.index - 1]!),
+    // the "s" of "Prospector's": one letter right after an apostrophe, not a word the user typed
+    fragment: m[0].length === 1 && /['’ʼ]/.test(x[m.index - 1] ?? ''),
   }))
 }
 
