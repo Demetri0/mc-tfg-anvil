@@ -1,7 +1,7 @@
 import { page } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { pickerDataset } from '../../fixtures/datasets'
-import { currentPage, names, nameStarting, startingWith, touchTargets } from './queries'
+import { containing, currentPage, names, nameStarting, startingWith, touchTargets } from './queries'
 import { renderApp } from './render'
 
 const made: Element[] = []
@@ -35,6 +35,12 @@ test('startingWith matches a whole first word, not a prefix of it', () => {
   expect(startingWith('Copper').test('Copper')).toBe(true)
   expect(startingWith('Copp').test('Copper')).toBe(false)
   expect(startingWith('a.b').test('axb c')).toBe(false)
+})
+
+test('containing finds the text anywhere in a name and takes it literally', () => {
+  expect(containing('Pickaxe Head').test('Weld step Copper Pickaxe Head')).toBe(true)
+  expect(containing('a.b').test('xa.by')).toBe(true)
+  expect(containing('a.b').test('axb')).toBe(false)
 })
 
 test('currentPage finds the heading that names the open page', async () => {

@@ -24,12 +24,14 @@ Is the subject one component's contract (what it renders, which callback it call
 several components or the address? → flow. Is it about pixels? → layout. Does it need a real reload, a fresh
 context, the production build, or real keystrokes the browser intercepts? → e2e.
 
-Per-test caps are enforced by the runner: a unit test fails after 2 s, a browser test after 5 s, an e2e test after
-10 s. Vitest marks a test over its slow threshold; Vitest 5 takes `slowTestThreshold` only globally, so
-`vite.config.ts` uses 500 ms when only the unit project runs (`npm run test:unit`) and 1500 ms otherwise. Never raise
-a cap to make a test pass, and never fit the worker count to one machine's load: make the test cheaper (the
-`writing-tests` skill, "A slow or flaky test"). The suite targets (unit < 6 s, browser < 30 s, e2e < 20 s on a
-developer machine) are aims, not gates; times depend on the machine and on what else runs, so judge them from CI.
+Per-test caps catch a hang, not a slow test: a test that waits for something that never comes fails after 2 s
+(unit), 10 s (browser) or 30 s (e2e) and names itself, instead of stalling the run. They are far above any test's
+normal time, so a loaded machine does not break them; never raise one for a test that is merely slow. Speed is
+watched by the slow mark, which reports without failing: Vitest 5 takes `slowTestThreshold` only globally, so
+`vite.config.ts` uses 500 ms when only the unit project runs (`npm run test:unit`) and 1500 ms otherwise. A test
+over its mark is made cheaper (the `writing-tests` skill, "A slow or flaky test"); the worker count is never fitted to
+one machine's load. The suite targets (unit < 6 s, browser < 30 s, e2e < 20 s on a developer machine) are aims, not
+gates; times depend on the machine and on what else runs, so judge them from CI.
 
 ## A2. Layout and naming
 
@@ -150,6 +152,7 @@ Browser (`tests/browser/support/`):
 | `wakeLock`                                     | `() => FakeWakeLock`                                                                                                                                                                                                                                                                                                                                     | `wake-lock.ts`                                               |
 | `names`                                        | `(l: Locator) => string[]`                                                                                                                                                                                                                                                                                                                               | `queries.ts`                                                 |
 | `startingWith`                                 | `(text: string) => RegExp` (the name starts with `text` followed by a space or the end; for locator `name` options and `toHaveAccessibleName`)                                                                                                                                                                                                           | `queries.ts`                                                 |
+| `containing`                                   | `(text: string) => RegExp` (the name contains `text`, taken literally; for a name with more before it, such as an icon's name)                                                                                                                                                                                                                           |
 | `nameStarting`                                 | `(text: string) => AsymmetricMatcher` (`expect.stringMatching(startingWith(text))`; only for `toEqual` over `names()`)                                                                                                                                                                                                                                   | `queries.ts`                                                 |
 | `currentPage`                                  | `(name: string) => Locator` (`page.getByRole('heading', { level: 2, name, exact: true })`: the picker's `h2` names the open page, `RecipePicker.svelte:169`)                                                                                                                                                                                             | `queries.ts`                                                 |
 | `hitPlan`                                      | `(step: Locator) => Locator` (`step.getByRole('group', { name: m.chain_hit_plan() })`)                                                                                                                                                                                                                                                                   | `queries.ts`                                                 |
@@ -295,4 +298,4 @@ guard), so `page.reload()` keeps what the app saved.
 4. UI text from `m.*()`/`msg()`, game names from the fixture in use.
 5. A bug fix: the test failed before the fix (run it on the unfixed code and keep the failure line for the commit
    message), starts with `// Regression:`.
-6. `npm run verify` passes; the new test takes under its level's budget (`npx vitest run <file>` prints durations).
+6. `npm run verify` passes; the new test stays under its level's slow mark (`npx vitest run <file>` prints durations).

@@ -70,9 +70,9 @@ tools/datagen/       Python generator of public/data from a TFG instance
 exports/<ver>/       git-ignored local backup of each bundled version's `/kubejs export` (+ instance.cfg, options.txt)
 tools/java-oracle/   Java program that produced the target fixtures from the game's own code
 tests/README.md      how to write tests here: levels, queries, waiting, data, helpers (read it before adding a test)
-tests/unit/          Vitest in Node: pure logic (core, data, share links, state/links, migrate); no DOM; 2 s timeout
+tests/unit/          Vitest in Node: pure logic (core, data, share links, state/links, migrate); no DOM; 2 s cap
 tests/browser/       Vitest Browser Mode in Chromium and Firefox: lib/, state/, i18n/ (browser APIs), components/
-                     (one component), flows/ (the App), layout/ (360 px, 44 px); 5 s timeout; support/ (render, network, fakes,
+                     (one component), flows/ (the App), layout/ (360 px, 44 px); 10 s cap; support/ (render, network, fakes,
                      queries, matchers, actions)
 tests/fixtures/      dataset-builder.ts and datasets.ts, targets/ = ground truth from the game, game-rules.ts =
                      the game's verdict on a plan, search-eval judgments and rank snapshots
@@ -184,6 +184,6 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 
 ## CI
 
-`.github/workflows/deploy.yml` runs `verify`, the generator tests and the Playwright flow on every push and pull request, then deploys `dist/` to GitHub Pages from `main`. The `visual` job checks screenshots in the pinned
+`.github/workflows/deploy.yml` runs `verify`, the generator tests and the Playwright flow on every push to `main`, every pull request and a manual run (`gh workflow run deploy.yml --ref <branch>`, which never deploys), then deploys `dist/` to GitHub Pages from `main`. The `visual` job checks screenshots in the pinned
 `mcr.microsoft.com/playwright:v1.65.2-noble` Docker image and uploads failures as `visual-diff`. Deploy needs both
 `build` and `visual`; a red visual job leaves the site on the old version. Playwright runs three projects (phone, desktop Chrome, desktop Firefox); their report and failure traces are uploaded as the `e2e-report` artifact.

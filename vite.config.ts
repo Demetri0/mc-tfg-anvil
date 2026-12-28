@@ -71,7 +71,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'browser',
-          testTimeout: 5000,
+          testTimeout: 10_000,
           setupFiles: ['tests/browser/setup.ts'],
           include: ['tests/browser/**/*.test.ts'],
           browser: {

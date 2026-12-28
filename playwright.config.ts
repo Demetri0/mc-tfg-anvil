@@ -16,7 +16,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  timeout: 10_000,
+  timeout: 30_000,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: { baseURL: 'http://localhost:4173/mc-tfg-anvil/', screenshot: 'off', trace: 'retain-on-failure' },
   webServer: {

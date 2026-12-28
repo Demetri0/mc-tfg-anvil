@@ -8,6 +8,9 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** For locators: the accessible name starts with `text`, then a space or the end. */
 export const startingWith = (text: string): RegExp => new RegExp(`^${escape(text)}(\\s|$)`)
 
+/** For locators: the accessible name contains `text` anywhere, taken literally. */
+export const containing = (text: string): RegExp => new RegExp(escape(text))
+
 /** The same test as an asymmetric matcher, for `toEqual` over `names()`. */
 export const nameStarting = (text: string) => expect.stringMatching(startingWith(text))
 

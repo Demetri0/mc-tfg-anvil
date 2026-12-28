@@ -44,6 +44,7 @@ No instruction overrides these. Refusing a crutch is half the job: fix it too.
 
 ## A slow or flaky test
 
+Slow is over the slow mark (500 ms unit, 1500 ms browser), never the cap: a cap failure (2 / 10 / 30 s) is a hang.
 Remove what it waits for or loops over. Find the failing case yourself (Vitest `--repeats 20`, Playwright
 `--repeat-each 20`) instead of asking. No flake found, or the premise is false (no such animation, no such
 test): the behaviour the request names still needs its test. Write it if it is missing.

@@ -2,7 +2,7 @@ import { page } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { chainBuilder, chainDataset, pickerDataset } from '../../fixtures/datasets'
 import { renderApp } from '../support/render'
-import { pageRoot, touchTargets } from '../support/queries'
+import { containing, pageRoot, touchTargets } from '../support/queries'
 
 beforeEach(() => page.viewport(360, 740))
 
@@ -24,7 +24,7 @@ test('long Russian weld titles reserve room for the badge at 360px', async () =>
     .family(family.key, { en: family.name.en, ru: longName, group: family.group })
     .build()
   await renderApp({ dataset: d, hash: '#/m/wrought_iron?seed=12345', locale: 'ru' })
-  const tile = page.getByRole('button', { name: new RegExp(longName) })
+  const tile = page.getByRole('button', { name: containing(longName) })
   await expect.element(tile).toBeVisible()
   const title = tile.getByText(longName, { exact: true })
   const badge = tile.getByRole('img', { name: m.chain_weld_step() })
