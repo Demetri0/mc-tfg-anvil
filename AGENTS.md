@@ -43,10 +43,9 @@ src/lib/data/        DataSource interface, async source registry (registry.ts: B
                      entries.ts: picker, search and favourite entries, makingGoals;
                      chain-view.ts turns the core chain into named steps, materials and variant choices (and via rules);
                      goals.ts (from P2): the goal indexes (goalById, familyByKey, metalByKey), WeakMaps of the frozen dataset
-src/lib/data/view/   (from P1) the only data functions components may call: names.ts, card.ts (P4), picker.ts,
-                     search.ts, metals.ts (P7), custom.ts, pack.ts (P8); its export list is snapshot-tested
-src/lib/data/view/   what components may call from the dataset (names.ts: nameIn, altName, withAlt, isWeld, GROUPS,
-                     LOCALES); a fixed, snapshot-tested list
+src/lib/data/view/   the only data functions components may call; a fixed, snapshot-tested list. Now names.ts (nameIn,
+                     altName, withAlt, isWeld, GROUPS, LOCALES); later card.ts (P4), picker.ts, search.ts, metals.ts
+                     (P7), custom.ts, pack.ts (P8)
 src/lib/state/       versioned localStorage document, view settings (view.svelte.ts: the work bar's look, the hit order), seed library, UI state (Svelte 5 runes); stores.svelte.ts: App
                      creates the state and hands it down by context (useStores()), so each App or test has its own;
                      links.ts maps the address to the state and back; nav.svelte.ts (from P3/P5) the open page,
@@ -126,7 +125,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 
 ## How to
 
-- **Add a UI language:** add the locale to `project.inlang/settings.json`, create `messages/<locale>.json` with every key, extend `LOCALES` in `src/lib/data/schema.ts`, and add its label to the `labels` record in `src/lib/components/LocaleSwitch.svelte` (the options come from `LOCALES`; a locale without a label is a type error). Game names in that language need more: `LocalizedNameSchema` (`schema.ts`) and the search index (`src/lib/data/entries.ts`) name `en` and `ru` explicitly, and the generator writes only `('en', 'ru')` (`generate.py`, `extract.py`) with Russian form nouns from `overrides/names.ru.json`.
+- **Add a UI language:** add the locale to `project.inlang/settings.json`, create `messages/<locale>.json` with every key, extend `LOCALES` in `src/lib/data/schema.ts`, and add its label to the `labels` record in `src/lib/components/LocaleSwitch.svelte` (the options come from `LOCALES`; a locale without a label is a type error). Game names in that language need more: `LocalizedNameSchema` (`schema.ts`) names `en` and `ru` explicitly (the search index in `src/lib/data/entries.ts` follows `LOCALES`), and the generator writes only `('en', 'ru')` (`generate.py`, `extract.py`) with Russian form nouns from `overrides/names.ru.json`.
 - **Regenerate data for a pack version:**
   `python3 tools/datagen/generate.py --instance <prism instance>/minecraft --pack-version <version>`.
   The instance needs a fresh `/kubejs export` (in game) and must be of that pack version: keep the old version's

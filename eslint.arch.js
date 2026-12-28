@@ -126,7 +126,6 @@ const layers = {
       if (reexport && !typeOnly && to !== from && !REEXPORT[from]?.includes(to))
         context.report({ node, messageId: 'reexport', data: { from, to, spec } })
     }
-    /** `export { x }` of an imported binding re-exports that import */
     /** `export { x }` or `export default x` of an imported binding re-exports that import */
     const exportOfImport = (node, name) => {
       let scope = context.sourceCode.getScope(node)

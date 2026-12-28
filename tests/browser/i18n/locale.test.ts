@@ -21,7 +21,7 @@ test('any other browser language gets english', () => {
 
 test('a locale the app does not have falls back to english', () => {
   const real = getLocale
-  // the runtime answers a locale outside LOCALES, as an older build's stored choice could
+  // Paraglide itself rejects an unknown stored value, so the runtime is overwritten to answer a locale outside LOCALES
   overwriteGetLocale(() => 'de' as never)
   try {
     expect(currentLocale()).toBe('en')

@@ -14,6 +14,22 @@ export const words = (x: string): string[] =>
     .split(/[^a-zа-я0-9]+/)
     .filter(Boolean)
 
+/**
+ * The words of a text with what was typed: `word` is the normalised word (as `words` gives it), `raw` the letters
+ * as written (case and ё kept). `fragment` marks a one-letter piece glued to the word before it by punctuation
+ * (the s of "Prospector's"), which a person did not type as a word.
+ */
+export function tokens(x: string): { word: string; raw: string; fragment: boolean }[] {
+  return [...x.matchAll(/[a-zа-яё0-9]+/giu)].map((m) => ({
+    word: normalize(m[0]),
+    raw: m[0],
+    fragment: m[0].length === 1 && m.index > 0 && !/\s/.test(x[m.index - 1]!),
+  }))
+}
+
+/** How many words a title has for ties between equal rows: whitespace-separated, so "Prospector's Pick Head" is 3. */
+export const titleLength = (title: string): number => title.trim().split(/\s+/).length
+
 /** Edit distance where swapping two neighbouring letters is one edit (optimal string alignment); > max = max + 1. */
 function lev(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1

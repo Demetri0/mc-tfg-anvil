@@ -5,6 +5,8 @@ import {
   matchDoc,
   normalize,
   otherLayout,
+  titleLength,
+  tokens,
   words,
   type SearchDoc,
 } from '../core/search'
@@ -16,6 +18,7 @@ import {
   nameIn,
   withAlt,
   type Dataset,
+  type LocalizedName,
   type Group,
   type Locale,
   type Goal,
@@ -121,6 +124,9 @@ export interface SearchEntry {
  * "Купроникель" (the metal is "Мельхиор"), "Cast Iron Rod" → "Cast Iron", "Серый чугун (Стержень)" → "Серый чугун".
  */
 const aliasCache = new WeakMap<Dataset, Map<string, string[]>>()
+/** A name in every UI locale, in LOCALES order; '' where the locale has none. */
+const allNames = (n: LocalizedName): string[] => LOCALES.map((l) => n[l] ?? '')
+
 export function metalAliases(d: Dataset): Map<string, string[]> {
   const c = aliasCache.get(d)
   if (c) return c
@@ -130,7 +136,7 @@ export function metalAliases(d: Dataset): Map<string, string[]> {
 }
 function metalAliasesRaw(d: Dataset): Map<string, string[]> {
   const seen = new Map<string, Map<string, number>>()
-  const own = new Map(d.metals.map((x) => [x.key, [x.name.en, x.name.ru ?? ''].map(normalize)]))
+  const own = new Map(d.metals.map((x) => [x.key, allNames(x.name).map(normalize)]))
   for (const it of Object.values(d.items)) {
     if (!it.metal || !it.kind || !own.has(it.metal)) continue
     for (const loc of LOCALES) {
@@ -142,11 +148,11 @@ function metalAliasesRaw(d: Dataset): Map<string, string[]> {
       const rest = n
         .replace(/\s*\([^)]*\)\s*/g, (m) => (kw.join(' ') === words(m).join(' ') ? ' ' : m))
         .trim()
-      const kept = words(rest).filter((w) => !kw.includes(w))
+      const kept = tokens(rest).filter((t) => !kw.includes(t.word))
       // an alias is a proper name: it opens with a capital, and the name has no bracket left over
-      const first = kept.length ? rest[normalize(rest).indexOf(kept[0]!)] : undefined
+      const first = kept[0]?.raw[0]
       if (!first || /[()]/.test(rest) || first !== first.toUpperCase()) continue
-      const alias = kept.join(' ')
+      const alias = kept.map((t) => t.word).join(' ')
       if (own.get(it.metal)!.includes(alias)) continue
       const m = seen.get(it.metal) ?? new Map<string, number>()
       seen.set(it.metal, m.set(alias, (m.get(alias) ?? 0) + 1))
@@ -171,12 +177,12 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
   const metalNames = (rs: Goal[]) =>
     rs.map((r) => {
       const mt = metalOf(r)
-      return mt ? [mt.name.en, mt.name.ru ?? '', ...(aliases.get(mt.key) ?? [])] : []
+      return mt ? [...allNames(mt.name), ...(aliases.get(mt.key) ?? [])] : []
     })
   /** aligned with the options: each recipe's in-game output names and its input names */
-  const itemNames = (rs: Goal[]) => rs.map((r) => [r.output.name.en, r.output.name.ru ?? ''])
+  const itemNames = (rs: Goal[]) => rs.map((r) => allNames(r.output.name))
   const inputNames = (rs: Goal[]) =>
-    rs.map((r) => (isWeld(r) ? r.inputs : [r.input]).flatMap((i) => [i.name.en, i.name.ru ?? '']))
+    rs.map((r) => (isWeld(r) ? r.inputs : [r.input]).flatMap((i) => allNames(i.name)))
 
   const out: SearchEntry[] = []
   // groups in their usual order, so equal matches keep the order the picker shows
@@ -193,7 +199,7 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
       options: rs.map(option),
       doc: {
         // its synonyms count as its names: "лампа" finds the lamp as its own name would
-        names: [f.name.en, f.name.ru ?? '', ...(f.synonyms ?? [])],
+        names: [...allNames(f.name), ...(f.synonyms ?? [])],
         metals: metalNames(rs),
         items: itemNames(rs),
         inputs: inputNames(rs),
@@ -284,7 +290,7 @@ function rankResults(
         here: browsed(option),
         strong: m.strong,
         tier: option.goal.tier,
-        len: words(entry.title).length,
+        len: titleLength(entry.title),
         i,
       }
     })
@@ -337,7 +343,8 @@ export function relaxedSearch(
   browsedMetal: string | undefined,
   favourites: readonly string[] = [],
 ): { results: SearchResult[]; without: string } | null {
-  const ws = words(query)
+  const typed = tokens(query)
+  const ws = typed.map((t) => t.word)
   if (ws.length < 2) return null
   // drop words one by one until something is found: "кирка для шахты" → "кирка" (without "шахты", then "для")
   const strongHits = new Map(ws.map((w) => [w, entries.filter((e) => matchDoc(w, e.doc).strong).length]))
@@ -354,7 +361,14 @@ export function relaxedSearch(
     rest = rest.filter((x) => x !== w)
     dropped.push(w)
     const results = searchResults(entries, rest.join(' '), browsedMetal, favourites)
-    if (results.length) return { results, without: ws.filter((x) => dropped.includes(x)).join(' ') }
+    if (results.length)
+      return {
+        results,
+        without: typed
+          .filter((t) => dropped.includes(t.word) && !t.fragment)
+          .map((t) => t.raw)
+          .join(' '),
+      }
   }
   return null
 }
@@ -364,11 +378,11 @@ export function metalMatches(d: Dataset, query: string): Metal[] {
   const aliases = metalAliases(d)
   const named = (q: string) =>
     d.metals.filter((x) =>
-      [x.name.en, x.name.ru, ...(aliases.get(x.key) ?? [])].some((n) => !!n && isNameOf(q, n)),
+      [...allNames(x.name), ...(aliases.get(x.key) ?? [])].some((n) => !!n && isNameOf(q, n)),
     )
   const prefix = (q: string) => {
     const found = d.metals.filter((x) =>
-      [x.name.en, x.name.ru, ...(aliases.get(x.key) ?? [])].some((n) => !!n && isPrefixOfName(q, n)),
+      [...allNames(x.name), ...(aliases.get(x.key) ?? [])].some((n) => !!n && isPrefixOfName(q, n)),
     )
     return found.length === 1 ? found : []
   }
@@ -376,7 +390,7 @@ export function metalMatches(d: Dataset, query: string): Metal[] {
   const suffix = (q: string) => {
     const length = words(q).length
     const found = d.metals.filter((x) =>
-      [x.name.en, x.name.ru, ...(aliases.get(x.key) ?? [])].some(
+      [...allNames(x.name), ...(aliases.get(x.key) ?? [])].some(
         (n) => !!n && isNameOf(q, words(n).slice(-length).join(' ')),
       ),
     )
