@@ -15,6 +15,8 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
   brings a tab back from its page cache.
 - Each tab keeps its own pack version: choosing one in another tab no longer changes it here.
 - A pack version that fails to load leaves the current one on screen with a message, and the choice is not saved.
+- When the saved pack version cannot load at start, another one can be picked in the menu.
+- Switching the pack version clears the marked hits, since the other version may plan the forging differently.
 - A link to a recipe this pack version does not have keeps its address and says so, instead of showing the
   previous recipe under the link's seed.
 - Typing the id of a recipe from the list into the custom recipe form offers to open that recipe instead.
