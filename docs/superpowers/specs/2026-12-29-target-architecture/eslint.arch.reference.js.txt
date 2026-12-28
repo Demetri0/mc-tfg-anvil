@@ -1,0 +1,222 @@
+// eslint.arch.js: the layer table and the architecture rules (docs/superpowers/specs/2026-12-29-target-architecture.md).
+import fs from 'node:fs'
+import path from 'node:path'
+import comments from '@eslint-community/eslint-plugin-eslint-comments'
+
+const ROOT = import.meta.dirname
+const PKG = JSON.parse(fs.readFileSync(process.env.ARCH_PKG ?? path.join(ROOT, 'package.json'), 'utf8'))
+/** Bare specifiers must name a package of package.json (no path aliases such as $lib/…). */
+export const PACKAGES = new Set([...Object.keys(PKG.dependencies ?? {}), ...Object.keys(PKG.devDependencies ?? {})])
+const EXT = /\.(svelte\.ts|svelte\.js|ts|js|svelte)$/
+
+/** Every file under src/ belongs to exactly one layer; the first match wins. */
+export const LAYERS = [
+  ['paraglide', 'src/lib/paraglide/'],
+  ['core', 'src/lib/core/'],
+  ['view', 'src/lib/data/view/'],
+  ['data', 'src/lib/data/'],
+  ['state', 'src/lib/state/'],
+  ['i18n', 'src/lib/i18n/'],
+  ['share', 'src/lib/share.ts'],
+  ['components', 'src/lib/components/'],
+  ['routes', 'src/routes/'],
+  ['app', 'src/App.svelte'],
+  ['main', 'src/main.ts'],
+  ['prefs', 'src/lib/prefs.ts'],
+  ['prefs', 'src/lib/theme.ts'],
+  // browser glue, one by one so a new root file has to be classified (the router moves to state/ in P6)
+  ...['github', 'platform', 'offscreen', 'wake-lock', 'version', 'router.svelte'].map((f) => ['platform', `src/lib/${f}.ts`]),
+]
+/** Layers a layer may import values (and types) from. */
+export const ALLOWED = {
+  core: ['core'],
+  data: ['core', 'data'],
+  view: ['core', 'data', 'view'],
+  share: ['core', 'share'],
+  state: ['core', 'data', 'share', 'state', 'platform', 'prefs'],
+  i18n: ['core', 'view', 'paraglide', 'i18n'],
+  platform: ['core', 'platform'],
+  prefs: ['core', 'prefs'],
+  components: ['view', 'state', 'i18n', 'paraglide', 'components', 'platform'],
+  routes: ['view', 'state', 'i18n', 'paraglide', 'components', 'platform'],
+  app: ['view', 'state', 'share', 'i18n', 'paraglide', 'components', 'routes', 'platform'],
+  main: ['app', 'platform', 'prefs'],
+}
+/** Layers a layer may import types only from. */
+export const TYPE_ONLY = {
+  components: ['core', 'data', 'prefs'],
+  routes: ['core', 'data', 'prefs'],
+  app: ['core', 'data', 'prefs'],
+  i18n: ['data', 'state'],
+  platform: ['state'],
+}
+/** Packages a layer may not import (any subpath). */
+const BARE = {
+  svelte: ['core', 'data', 'view', 'share', 'prefs'],
+  zod: ['core', 'view', 'share', 'state', 'i18n', 'platform', 'prefs', 'components', 'routes', 'app', 'main'],
+}
+
+export const relOf = (abs) => path.relative(ROOT, abs).split(path.sep).join('/')
+export const layerOf = (abs) => {
+  const rel = relOf(abs).replace(EXT, '')
+  return LAYERS.find(([, p]) => (p.endsWith('/') ? rel.startsWith(p) : rel === p.replace(EXT, '')))?.[0]
+}
+export const pkgOf = (spec) => (spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0])
+/** An import is type-only when the declaration says so or every specifier does. */
+export const isTypeOnly = (n) =>
+  n.importKind === 'type' || n.exportKind === 'type' ||
+  (n.specifiers?.length > 0 && n.specifiers.every((s) => s.importKind === 'type' || s.exportKind === 'type'))
+
+const layers = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      layer: "{{from}} may not import {{kind}} from {{to}} ('{{spec}}'): the table is in eslint.arch.js, the why in .claude/skills/app-architecture/SKILL.md",
+      bare: "{{from}} may not import '{{spec}}' (AGENTS.md rule 4)",
+      alias: "'{{spec}}' is neither relative nor a package of package.json: no path aliases",
+      unclassified: "{{file}} is in no layer: add it to LAYERS in eslint.arch.js",
+    },
+  },
+  create(context) {
+    const from = layerOf(context.filename)
+    if (!from) {
+      if (relOf(context.filename).startsWith('src/'))
+        return { Program: (node) => context.report({ node, messageId: 'unclassified', data: { file: relOf(context.filename) } }) }
+      return {}
+    }
+    const check = (node, spec, typeOnly) => {
+      if (typeof spec !== 'string') return
+      if (!spec.startsWith('.')) {
+        const pkg = pkgOf(spec)
+        if (!PACKAGES.has(pkg)) return context.report({ node, messageId: 'alias', data: { spec } })
+        if (BARE[pkg]?.includes(from)) context.report({ node, messageId: 'bare', data: { from, spec } })
+        return
+      }
+      const to = layerOf(path.resolve(path.dirname(context.filename), spec))
+      if (!to || ALLOWED[from].includes(to)) return
+      if (typeOnly && TYPE_ONLY[from]?.includes(to)) return
+      context.report({ node, messageId: 'layer', data: { from, to, spec, kind: typeOnly ? 'types' : 'values' } })
+    }
+    return {
+      ImportDeclaration: (n) => check(n, n.source.value, isTypeOnly(n)),
+      ExportNamedDeclaration: (n) => n.source && check(n, n.source.value, isTypeOnly(n)),
+      ExportAllDeclaration: (n) => check(n, n.source.value, n.exportKind === 'type'),
+      ImportExpression: (n) => n.source.type === 'Literal' && check(n, n.source.value, false),
+    }
+  },
+}
+
+/** One rule per invariant, each its own id (no-restricted-syntax options replace, never merge, across objects). */
+const selectorRule = (message, selectors) => ({
+  meta: { type: 'problem', schema: [] },
+  create: (context) => Object.fromEntries(selectors.map((s) => [s, (node) => context.report({ node, message })])),
+})
+const SKILL = '(.claude/skills/app-architecture/SKILL.md)'
+
+/** Methods that change shared state, and the only files that may call them. */
+export const WRITERS = {
+  setUi: ['src/lib/state/nav.svelte.ts'],
+  setChain: [], // goes in P5; until then every caller is a frozen entry
+  setSourceId: ['src/lib/state/dataset.svelte.ts'],
+  commit: ['src/lib/state/nav.svelte.ts', 'src/lib/state/links.ts'],
+  showUnavailable: ['src/lib/state/links.ts'],
+}
+const stateWriters = {
+  meta: { type: 'problem', schema: [] },
+  create(context) {
+    const rel = relOf(context.filename)
+    const msg = (name) => `${name} may only be called from ${WRITERS[name].join(', ') || 'nowhere (being removed)'} ${SKILL}`
+    return {
+      'CallExpression > MemberExpression.callee'(node) {
+        const name = node.property.name ?? node.property.value
+        if (Object.hasOwn(WRITERS, name) && !WRITERS[name].includes(rel)) context.report({ node, message: msg(name) })
+      },
+      "AssignmentExpression > MemberExpression.left[property.name='unavailable']"(node) {
+        context.report({ node, message: `unavailable is set through nav.showUnavailable ${SKILL}` })
+      },
+    }
+  },
+}
+
+const arch = {
+  rules: {
+    layers,
+    'state-writers': stateWriters,
+    'one-address-writer': selectorRule(`Only App.svelte writes the address: open it through Nav ${SKILL}`, [
+      "AssignmentExpression > MemberExpression.left[property.name=/^(hash|href|search|pathname)$/]:matches([object.name='location'], [object.property.name='location'])",
+      "AssignmentExpression > Identifier.left[name='location']",
+      "AssignmentExpression > MemberExpression.left[property.name='location']",
+      'CallExpression[callee.property.name=/^(pushState|replaceState)$/]',
+      "CallExpression[callee.property.name=/^(assign|replace)$/]:matches([callee.object.name='location'], [callee.object.property.name='location'])",
+      // markup links into the calculator; "#/" (home) and "#/welcome" are not calculator state
+      "SvelteAttribute[key.name='href'] > SvelteLiteral[value=/^#\\/(?!$|welcome$)/]",
+    ]),
+    'app-only-dom': selectorRule(`Only App.svelte sets the tab title, the page language and inert ${SKILL}`, [
+      "AssignmentExpression > MemberExpression.left[property.name='title'][object.name='document']",
+      "AssignmentExpression > MemberExpression.left[property.name='lang'][object.property.name='documentElement']",
+      "CallExpression[callee.property.name=/^(setAttribute|toggleAttribute|removeAttribute)$/] > Literal.arguments:first-child[value='inert']",
+    ]),
+    'no-document-query': selectorRule(`Components read app state from the stores, not the DOM or storage ${SKILL}`, [
+      "CallExpression[callee.object.name='document'][callee.property.name=/^(querySelector|querySelectorAll|getElementsByClassName)$/]",
+      "Identifier[name=/^(localStorage|sessionStorage)$/]",
+    ]),
+    'decode-in-select': selectorRule(`Decode and encode the page and the selection in data/select.ts ${SKILL}`, [
+      "BinaryExpression[operator=/^[!=]==?$/] > MemberExpression[property.name='group'][object.property.name='ui']",
+      "CallExpression[callee.property.name='startsWith'] > Literal.arguments[value=/^(recipe|family):$/]",
+      "TemplateLiteral > TemplateElement.quasis:first-child[value.raw=/^(recipe|family):$/]",
+    ]),
+    'no-raw-ui': selectorRule(`Read the page and the selection from Nav, never the stored ui ${SKILL}`, [
+      "MemberExpression[property.name='ui']",
+      "MemberExpression[computed=true][property.value='ui']",
+      "ObjectPattern > Property[key.name='ui']",
+    ]),
+    'no-dataset-read': selectorRule(`Components render views; the dataset reaches them only as an argument ${SKILL}`, [
+      "MemberExpression[property.name='dataset']:not([object.property.name='documentElement'])",
+    ]),
+    'no-dataset-scan': selectorRule(`Pass the dataset to a data/view function; do not read it here ${SKILL}`, [
+      "MemberExpression[object.name='dataset']",
+    ]),
+    'one-tokeniser': selectorRule(`Split and normalise words with core/search.ts words() ${SKILL}`, [
+      "CallExpression[callee.property.name='split'] > Literal.arguments[regex]",
+      "CallExpression[callee.property.name='split'] > Literal.arguments[value=/^\\s+$/]",
+      "CallExpression[callee.property.name='match'] > Literal.arguments[regex]",
+    ]),
+    'no-ui-as-game-name': selectorRule(`UI text is not a LocalizedName (AGENTS.md rule 2) ${SKILL}`, [
+      "Property[key.name=/^(en|ru)$/] > CallExpression.value[callee.object.name='m']",
+    ]),
+  },
+}
+
+const SRC = 'src/**/*.{js,ts,svelte}'
+const UI = ['src/lib/components/**/*.{js,ts,svelte}', 'src/routes/**/*.{js,ts,svelte}']
+export default [
+  {
+    files: [SRC],
+    ignores: ['src/lib/paraglide/**'],
+    plugins: { arch, '@eslint-community/eslint-comments': comments },
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
+    rules: {
+      'arch/layers': 'error',
+      'arch/state-writers': 'error',
+      'arch/one-address-writer': 'error',
+      'arch/app-only-dom': 'error',
+      'arch/decode-in-select': 'error',
+      'arch/no-ui-as-game-name': 'error',
+      // no inline config (/* eslint … */, /* global */, /* eslint-env */); only eslint-disable-next-line, and never for arch/*
+      '@eslint-community/eslint-comments/no-use': ['error', { allow: ['eslint-disable-next-line'] }],
+      '@eslint-community/eslint-comments/no-restricted-disable': ['error', 'arch/*'],
+    },
+  },
+  { files: ['src/App.svelte', 'src/lib/router.svelte.ts', 'src/lib/state/router.svelte.ts'], rules: { 'arch/one-address-writer': 'off' } },
+  { files: ['src/App.svelte'], rules: { 'arch/app-only-dom': 'off' } },
+  { files: ['src/lib/data/select.ts'], rules: { 'arch/decode-in-select': 'off' } },
+  {
+    files: [...UI, 'src/App.svelte', 'src/lib/state/**/*.{js,ts}'],
+    ignores: ['src/lib/state/nav.svelte.ts', 'src/lib/state/links.ts', 'src/lib/state/app-state.svelte.ts', 'src/lib/state/storage.ts'],
+    rules: { 'arch/no-raw-ui': 'error' },
+  },
+  { files: UI, rules: { 'arch/no-dataset-scan': 'error', 'arch/no-document-query': 'error' } },
+  { files: ['src/lib/components/**/*.{js,ts,svelte}'], rules: { 'arch/no-dataset-read': 'error' } },
+  { files: ['src/lib/data/**/*.{js,ts}', ...UI], rules: { 'arch/one-tokeniser': 'error' } },
+]

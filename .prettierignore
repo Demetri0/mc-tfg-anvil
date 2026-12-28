@@ -1,6 +1,7 @@
 legacy/
 public/data/
 dist/
+coverage/
 src/lib/paraglide/
 docs/
 tests/fixtures/targets/
@@ -10,3 +11,4 @@ package-lock.json
 tools/datagen/materials.json
 tests/fixtures/search-eval.ranks.*.json
 .claude/worktrees/
+eslint-suppressions.json

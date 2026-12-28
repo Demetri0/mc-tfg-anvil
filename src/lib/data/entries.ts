@@ -1,17 +1,30 @@
 /** Goal list entries for the picker (one group + metal) and for search (every item once, in all its metals). Pure. */
-import { isPrefixOfName, isNameOf, matchDoc, otherLayout, type SearchDoc } from '../core/search'
-import { favouriteGoals, selOf, goalsOf, groupMetals } from './select'
+import {
+  isPrefixOfName,
+  isNameOf,
+  matchDoc,
+  normalize,
+  otherLayout,
+  titleLength,
+  tokens,
+  words,
+  type SearchDoc,
+} from '../core/search'
+import { selKey, selectionOf, groupMetals } from './select'
+import { favouriteGoals, goalsOf } from './goals'
 import {
   GROUPS,
+  LOCALES,
   altName,
   nameIn,
   withAlt,
   type Dataset,
+  type LocalizedName,
   type Group,
   type Locale,
   type Goal,
   type Metal,
-  isWeld,
+  goalInputs,
 } from './schema'
 
 export interface Entry {
@@ -29,7 +42,7 @@ const otherEntries = (d: Dataset, locale: Locale, metal: string | undefined): En
   goalsOf(d)
     .filter((r) => r.group === 'other' && r.metal === metal)
     .map((r) => ({
-      sel: `recipe:${r.id}`,
+      sel: selKey(selectionOf(r)),
       goal: r,
       title: nameIn(r.output.name, locale),
       alt: altName(r.output.name, locale),
@@ -49,7 +62,7 @@ export function makingGoals(d: Dataset, metal: string | undefined): Goal[] {
   })
   for (let i = 0; i < chosen.length; i++) {
     const g = chosen[i]!
-    for (const input of isWeld(g) ? g.inputs : [g.input])
+    for (const input of goalInputs(g))
       for (const p of own) if (p.output.item === input.item && !chosen.includes(p)) chosen.push(p)
   }
   return chosen.reverse()
@@ -68,7 +81,7 @@ export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: str
       (useMetal ? undefined : goalsOf(d).find((x) => x.family === f.key))
     if (!r) continue
     out.push({
-      sel: `family:${f.key}`,
+      sel: selKey({ kind: 'family', key: f.key }),
       goal: r,
       title: nameIn(f.name, locale),
       alt: altName(f.name, locale),
@@ -79,7 +92,7 @@ export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: str
     (r) => !r.family && r.group === g && (!useMetal || r.metal === metalKey),
   )) {
     out.push({
-      sel: `recipe:${r.id}`,
+      sel: selKey(selectionOf(r)),
       goal: r,
       title: nameIn(r.output.name, locale),
       alt: altName(r.output.name, locale),
@@ -112,6 +125,9 @@ export interface SearchEntry {
  * "Купроникель" (the metal is "Мельхиор"), "Cast Iron Rod" → "Cast Iron", "Серый чугун (Стержень)" → "Серый чугун".
  */
 const aliasCache = new WeakMap<Dataset, Map<string, string[]>>()
+/** A name in every UI locale, in LOCALES order; '' where the locale has none. */
+const allNames = (n: LocalizedName): string[] => LOCALES.map((l) => n[l] ?? '')
+
 export function metalAliases(d: Dataset): Map<string, string[]> {
   const c = aliasCache.get(d)
   if (c) return c
@@ -121,31 +137,24 @@ export function metalAliases(d: Dataset): Map<string, string[]> {
 }
 function metalAliasesRaw(d: Dataset): Map<string, string[]> {
   const seen = new Map<string, Map<string, number>>()
-  const lower = (x: string) => x.toLowerCase().replace(/ё/g, 'е')
-  const ws = (x: string) =>
-    lower(x)
-      .split(/[^a-zа-я0-9]+/)
-      .filter(Boolean)
-  const own = new Map(d.metals.map((x) => [x.key, [x.name.en, x.name.ru ?? ''].map(lower)]))
+  const own = new Map(d.metals.map((x) => [x.key, allNames(x.name).map(normalize)]))
   for (const it of Object.values(d.items)) {
     if (!it.metal || !it.kind || !own.has(it.metal)) continue
-    for (const loc of ['en', 'ru'] as const) {
+    for (const loc of LOCALES) {
       const n = it.name[loc]
       const k = it.kind[loc]
       if (!n || !k) continue
-      const kw = ws(k)
+      const kw = words(k)
       // the name without its kind, in brackets or as words: "Купроникель (Слиток)", "Cast Iron Rod"
-      const rest = n.replace(/\s*\([^)]*\)\s*/g, (m) => (kw.join(' ') === ws(m).join(' ') ? ' ' : m)).trim()
-      const words = rest.split(/\s+/).filter((w) => !kw.includes(lower(w)))
-      const alias = words.join(' ')
-      if (
-        !alias ||
-        /[()]/.test(alias) ||
-        ws(alias).some((w) => kw.includes(w)) ||
-        alias[0] !== alias[0]!.toUpperCase()
-      )
-        continue
-      if (own.get(it.metal)!.includes(lower(alias))) continue
+      const rest = n
+        .replace(/\s*\([^)]*\)\s*/g, (m) => (kw.join(' ') === words(m).join(' ') ? ' ' : m))
+        .trim()
+      const kept = tokens(rest).filter((t) => !kw.includes(t.word))
+      // an alias is a proper name: it opens with a capital, and the name has no bracket left over
+      const first = kept[0]?.raw[0]
+      if (!first || /[()]/.test(rest) || first !== first.toUpperCase()) continue
+      const alias = kept.map((t) => t.word).join(' ')
+      if (own.get(it.metal)!.includes(alias)) continue
       const m = seen.get(it.metal) ?? new Map<string, number>()
       seen.set(it.metal, m.set(alias, (m.get(alias) ?? 0) + 1))
     }
@@ -169,12 +178,11 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
   const metalNames = (rs: Goal[]) =>
     rs.map((r) => {
       const mt = metalOf(r)
-      return mt ? [mt.name.en, mt.name.ru ?? '', ...(aliases.get(mt.key) ?? [])] : []
+      return mt ? [...allNames(mt.name), ...(aliases.get(mt.key) ?? [])] : []
     })
   /** aligned with the options: each recipe's in-game output names and its input names */
-  const itemNames = (rs: Goal[]) => rs.map((r) => [r.output.name.en, r.output.name.ru ?? ''])
-  const inputNames = (rs: Goal[]) =>
-    rs.map((r) => (isWeld(r) ? r.inputs : [r.input]).flatMap((i) => [i.name.en, i.name.ru ?? '']))
+  const itemNames = (rs: Goal[]) => rs.map((r) => allNames(r.output.name))
+  const inputNames = (rs: Goal[]) => rs.map((r) => goalInputs(r).flatMap((i) => allNames(i.name)))
 
   const out: SearchEntry[] = []
   // groups in their usual order, so equal matches keep the order the picker shows
@@ -185,13 +193,13 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
       .sort(byCost)
     if (!rs.length) continue
     out.push({
-      sel: `family:${f.key}`,
+      sel: selKey({ kind: 'family', key: f.key }),
       title: nameIn(f.name, locale),
       alt: altName(f.name, locale),
       options: rs.map(option),
       doc: {
         // its synonyms count as its names: "лампа" finds the lamp as its own name would
-        names: [f.name.en, f.name.ru ?? '', ...(f.synonyms ?? [])],
+        names: [...allNames(f.name), ...(f.synonyms ?? [])],
         metals: metalNames(rs),
         items: itemNames(rs),
         inputs: inputNames(rs),
@@ -201,7 +209,7 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
   }
   for (const r of goalsOf(d).filter((x) => !x.family)) {
     out.push({
-      sel: `recipe:${r.id}`,
+      sel: selKey(selectionOf(r)),
       title: nameIn(r.output.name, locale),
       alt: altName(r.output.name, locale),
       options: [option(r)],
@@ -282,7 +290,7 @@ function rankResults(
         here: browsed(option),
         strong: m.strong,
         tier: option.goal.tier,
-        len: entry.title.split(/\s+/).length,
+        len: titleLength(entry.title),
         i,
       }
     })
@@ -306,7 +314,7 @@ function rankResults(
 /** One entry per known favourite, named by its output including its metal. */
 export function favouriteEntries(d: Dataset, locale: Locale, ids: readonly string[]): Entry[] {
   return favouriteGoals(d, ids).map((goal) => ({
-    sel: selOf(goal),
+    sel: selKey(selectionOf(goal)),
     goal,
     title: nameIn(goal.output.name, locale),
     alt: altName(goal.output.name, locale),
@@ -329,13 +337,21 @@ export function favouriteResults(entries: readonly SearchEntry[], ids: readonly 
  * When every word together finds nothing: the results without the one word whose removal finds the best match
  * ("медный топор большой" → the copper axe, without "большой"). Null for a single word or when nothing helps.
  */
+/** The dropped words as typed; an apostrophe's split-off letter is left out unless nothing else would show. */
+function shownDropped(typed: ReturnType<typeof tokens>, dropped: readonly string[]): string {
+  const all = typed.filter((t) => dropped.includes(t.word))
+  const words = all.filter((t) => !t.fragment)
+  return (words.length ? words : all).map((t) => t.raw).join(' ')
+}
+
 export function relaxedSearch(
   entries: readonly SearchEntry[],
   query: string,
   browsedMetal: string | undefined,
   favourites: readonly string[] = [],
 ): { results: SearchResult[]; without: string } | null {
-  const ws = query.trim().split(/\s+/)
+  const typed = tokens(query)
+  const ws = typed.map((t) => t.word)
   if (ws.length < 2) return null
   // drop words one by one until something is found: "кирка для шахты" → "кирка" (without "шахты", then "для")
   const strongHits = new Map(ws.map((w) => [w, entries.filter((e) => matchDoc(w, e.doc).strong).length]))
@@ -352,7 +368,11 @@ export function relaxedSearch(
     rest = rest.filter((x) => x !== w)
     dropped.push(w)
     const results = searchResults(entries, rest.join(' '), browsedMetal, favourites)
-    if (results.length) return { results, without: ws.filter((x) => dropped.includes(x)).join(' ') }
+    if (results.length)
+      return {
+        results,
+        without: shownDropped(typed, dropped),
+      }
   }
   return null
 }
@@ -362,20 +382,20 @@ export function metalMatches(d: Dataset, query: string): Metal[] {
   const aliases = metalAliases(d)
   const named = (q: string) =>
     d.metals.filter((x) =>
-      [x.name.en, x.name.ru, ...(aliases.get(x.key) ?? [])].some((n) => !!n && isNameOf(q, n)),
+      [...allNames(x.name), ...(aliases.get(x.key) ?? [])].some((n) => !!n && isNameOf(q, n)),
     )
   const prefix = (q: string) => {
     const found = d.metals.filter((x) =>
-      [x.name.en, x.name.ru, ...(aliases.get(x.key) ?? [])].some((n) => !!n && isPrefixOfName(q, n)),
+      [...allNames(x.name), ...(aliases.get(x.key) ?? [])].some((n) => !!n && isPrefixOfName(q, n)),
     )
     return found.length === 1 ? found : []
   }
   // A shared suffix can name a metal by itself when only that metal uses it (for example cast iron).
   const suffix = (q: string) => {
-    const length = q.trim().split(/\s+/).length
+    const length = words(q).length
     const found = d.metals.filter((x) =>
-      [x.name.en, x.name.ru, ...(aliases.get(x.key) ?? [])].some(
-        (n) => !!n && isNameOf(q, n.split(/\s+/).slice(-length).join(' ')),
+      [...allNames(x.name), ...(aliases.get(x.key) ?? [])].some(
+        (n) => !!n && isNameOf(q, words(n).slice(-length).join(' ')),
       ),
     )
     return found.length === 1 ? found : []
@@ -386,12 +406,10 @@ export function metalMatches(d: Dataset, query: string): Metal[] {
   if (short.length) return short
   const typed = prefix(query)
   if (typed.length) return typed
-  const other = found.length ? null : otherLayout(query)
-  return other
-    ? named(other).length
-      ? named(other)
-      : suffix(other).length
-        ? suffix(other)
-        : prefix(other)
-    : found
+  const other = otherLayout(query)
+  if (!other) return found
+  const asNamed = named(other)
+  if (asNamed.length) return asNamed
+  const asSuffix = suffix(other)
+  return asSuffix.length ? asSuffix : prefix(other)
 }

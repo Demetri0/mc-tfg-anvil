@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { metalMatches, relaxedSearch, searchEntries, searchResults } from '../../../src/lib/data/entries'
 import { BUNDLED_PACK_VERSIONS } from '../../../src/lib/data/registry'
+import { titleLength } from '../../../src/lib/core/search'
 import { DatasetSchema, type Locale } from '../../../src/lib/data/schema'
 
 const d = DatasetSchema.parse(
@@ -158,6 +159,42 @@ describe('one word too many', () => {
     expect(`${r?.results[0]?.entry.sel} @ ${r?.results[0]?.option.goal.metal}`).toBe(
       'family:tfc_anvil_m_axe_head @ copper',
     )
+  })
+
+  test('a punctuated query relaxes like a spaced one', () => {
+    const spaced = relaxedSearch(index.ru, 'кирка для шахты', 'copper')
+    const punctuated = relaxedSearch(index.ru, 'кирка,для,шахты', 'copper')
+    expect(punctuated?.without).toBe(spaced?.without)
+    expect(punctuated?.results.map((r) => r.entry.sel)).toEqual(spaced?.results.map((r) => r.entry.sel))
+    expect(punctuated?.results[0]?.entry.sel).toBe('family:tfc_anvil_m_pickaxe_head')
+  })
+
+  test('the dropped words are shown as typed: case and ё kept', () => {
+    expect(relaxedSearch(index.en, 'copper axe Huge', undefined)?.without).toBe('Huge')
+    expect(relaxedSearch(index.ru, 'кирка для Шахтёры', 'copper')?.without).toBe('для Шахтёры')
+  })
+
+  // Regression: a single letter or digit typed after a comma was hidden from the note, which then read "without «»".
+  test('a single letter or digit after punctuation is a typed word, shown when dropped', () => {
+    const spaced = relaxedSearch(index.ru, 'пластина медь 1 qqq', 'copper')
+    expect(relaxedSearch(index.ru, 'пластина,медь,1,qqq', 'copper')?.without).toBe(spaced?.without)
+    expect(relaxedSearch(index.ru, 'медный топор,ф', 'copper')?.without).toBe('ф')
+  })
+
+  test('a letter split off by an apostrophe is not shown as a dropped word', () => {
+    const r = relaxedSearch(index.en, "copper axe Zzqx's", undefined)
+    expect(r?.without).toBe('Zzqx')
+  })
+
+  test('equal rows tie on the whitespace word count of the title', () => {
+    expect(titleLength("Prospector's Pick Head")).toBe(3)
+    expect(titleLength('Мокрая бумага-сырец')).toBe(2)
+    const ties = search('copper', 'en').filter((r) => r.includes('@ copper'))
+    const pick = ties.indexOf('family:tfc_anvil_m_propick_head @ copper')
+    const scraping = ties.findIndex((r) => r.startsWith('family:tfc_anvil_m_scraping_knife_blade'))
+    expect(pick).toBeGreaterThan(-1)
+    expect(scraping).toBeGreaterThan(-1)
+    expect(pick).toBeLessThan(scraping)
   })
 
   test('a one-word query is never relaxed to nothing', () => {

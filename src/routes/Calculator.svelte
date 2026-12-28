@@ -7,27 +7,26 @@
   import MetalNav from '../lib/components/MetalNav.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
-  import { nameIn } from '../lib/data/schema'
-  import { elsewhere, goalsOf, resolveSelection, siblingsOf } from '../lib/data/select'
+  import { nameIn } from '../lib/data/view/names'
+  import { goalsOf, siblingsOf } from '../lib/data/select'
+  import { stepName } from '../lib/i18n/labels'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { useStores } from '../lib/state/stores.svelte'
   import { MediaQuery } from 'svelte/reactivity'
   import { recentGoals } from '../lib/prefs'
 
-  const { appState, datasetState } = useStores()
+  const { appState, datasetState, nav } = useStores()
 
   const locale = currentLocale()
   const narrow = new MediaQuery('max-width: 720px')
   let pickerOpen = $state(false)
   const dataset = $derived(datasetState.dataset!)
 
-  const recipe = $derived(
-    resolveSelection(dataset, appState.ui.selected, appState.ui.metal, appState.ui.group),
-  )
+  const recipe = $derived(nav.card.kind === 'goal' ? nav.card.goal : null)
   // the opened item is the newest recent one, for search's empty field
   $effect(() => {
-    if (recipe && !appState.ui.custom) recentGoals.add(recipe.id)
+    if (recipe && !nav.customDraft) recentGoals.add(recipe.id)
   })
   /** Select a recipe; on a phone, fold the picker away and bring the card into view. */
   function choose(sel: string, custom?: { id: string; rules: string[] }) {
@@ -41,27 +40,27 @@
       recipeId: r.id,
       seed: appState.seed!.input,
       quantity: Math.max(1, Math.min(999, quantity)),
-      fav: appState.ui.group === 'fav',
+      fav: nav.page.kind === 'fav',
     })
     pickerOpen = false
     if (narrow.current) window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   /** The note when the chosen item has no card here: which metal makes it, or that this one does not. */
   const missing = $derived.by(() => {
-    const away = elsewhere(dataset, appState.ui.selected, appState.ui.metal, appState.ui.group)
-    if (!away) return null
+    const away = nav.card
+    if (away.kind !== 'made-from' && away.kind !== 'not-in') return null
     const item = nameIn(away.item, locale)
-    return 'madeFrom' in away
-      ? m.card_made_from({ item, metal: nameIn(away.madeFrom.name, locale) })
-      : m.card_not_in_metal({ item, metal: nameIn(away.notIn.name, locale) })
+    return away.kind === 'made-from'
+      ? m.card_made_from({ item, metal: nameIn(away.metal.name, locale) })
+      : m.card_not_in_metal({ item, metal: nameIn(away.metal.name, locale) })
   })
-  const custom = $derived(appState.ui.selected === 'custom' ? appState.ui.custom : undefined)
+  const custom = $derived(nav.card.kind === 'custom' ? nav.card : undefined)
 
   const card = $derived.by(() => {
     if (custom)
       return {
-        goalName: { en: m.custom_title() },
-        view: customView(custom.id, custom.rules, { en: m.custom_title() }, appState.chain.quantity),
+        goalName: null,
+        view: customView(custom.id, [...custom.rules], appState.chain.quantity),
         siblings: [],
       }
     if (!recipe) return null
@@ -76,10 +75,7 @@
     }
   })
   $effect(() => {
-    const goal =
-      card && appState.seed
-        ? nameIn(custom ? card.goalName : recipe!.output.name, currentLocale())
-        : undefined
+    const goal = card && appState.seed ? stepName({ name: card.goalName }, currentLocale()) : undefined
     document.title = goal ? m.title_with_goal({ goal, app: m.app_title() }) : m.app_title()
     return () => {
       document.title = m.app_title()
@@ -143,9 +139,9 @@
       {:else}
         <RecipePicker {dataset} {locale} onselect={choose} />
         <!-- the form reads its initial value once: a new custom link starts a fresh form -->
-        {#key `${appState.ui.custom?.id}|${appState.ui.custom?.rules.join(',')}`}
+        {#key `${nav.customDraft?.id}|${nav.customDraft?.rules.join(',')}`}
           <CustomRecipe
-            initial={appState.ui.custom}
+            initial={nav.customDraft}
             onsubmit={(c) => choose('custom', c)}
             known={(id) => goalsOf(dataset).some((g) => g.id === id)}
             onopen={(id) => {

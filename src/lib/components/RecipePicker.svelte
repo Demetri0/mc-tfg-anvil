@@ -6,17 +6,9 @@
    * Emits "family:<key>" or "recipe:<id>". Search lives in SearchBox, the metal list in MetalNav.
    */
   import { favouriteEntries, groupEntries, makingGoals, type Entry } from '../data/entries'
-  import { browsePlace, selOf, browseMetal, browseMetals, groupMetals } from '../data/select'
-  import {
-    GROUPS,
-    altName,
-    isWeld,
-    nameIn,
-    withAlt,
-    type Dataset,
-    type Group,
-    type Locale,
-  } from '../data/schema'
+  import { browsePlace, selOf, selKey, browseMetals, groupMetals } from '../data/select'
+  import { GROUPS, altName, isWeld, nameIn, withAlt } from '../data/view/names'
+  import type { Dataset, Group, Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
   import { favGrouped } from '../prefs'
@@ -24,7 +16,7 @@
   import MetalNav from './MetalNav.svelte'
   import SideDrawer from './SideDrawer.svelte'
 
-  const { appState } = useStores()
+  const { appState, nav } = useStores()
 
   /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
   const SP = ' '
@@ -39,7 +31,7 @@
     other: m.group_other,
   }
   let grouped = $state(favGrouped.get())
-  const isFav = $derived(appState.ui.group === 'fav')
+  const isFav = $derived(nav.page.kind === 'fav')
   const favourites = $derived(
     favouriteEntries(dataset, locale, appState.favourites).filter(
       (e) => isFav || e.goal.metal === (isOther ? undefined : metal),
@@ -61,8 +53,8 @@
       },
     ].filter((g) => g.items.length),
   )
-  const isOther = $derived(appState.ui.group === 'other')
-  const metal = $derived(browseMetal(dataset, appState.ui.metal))
+  const isOther = $derived(nav.page.kind === 'other')
+  const metal = $derived(nav.page.metal)
   const metalObj = $derived(dataset.metals.find((x) => x.key === metal))
   let navOpen = $state(false)
   /** "Copper", or "Other" */
@@ -141,7 +133,8 @@
     data-sel={e.sel}
     data-recipe={e.goal.id}
     data-favourite={!isFav && appState.isFavourite(e.goal.id) ? 'true' : undefined}
-    aria-pressed={appState.ui.selected === e.sel && (!e.goal.metal || e.goal.metal === metal)}
+    aria-pressed={(nav.selection && selKey(nav.selection)) === e.sel &&
+      (!e.goal.metal || e.goal.metal === metal)}
     onclick={() => {
       if (isFav) appState.setUi({ selected: selOf(e.goal), ...browsePlace(e.goal), group: 'fav' })
       onselect(e.sel)

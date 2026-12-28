@@ -1,4 +1,5 @@
-import { DatasetSchema, type Dataset, type Group } from '../../src/lib/data/schema'
+import { validateDataset } from '../../src/lib/data/source'
+import type { Dataset, Group } from '../../src/lib/data/schema'
 
 export interface NameOpts {
   en: string
@@ -11,6 +12,7 @@ export interface RecipeOpts {
   count?: number
   inputCount?: number
   inputTag?: string
+  inputKind?: NameOpts
   rules?: string[]
   tier?: number
   family?: string
@@ -24,6 +26,7 @@ export interface RecipeOpts {
 }
 export interface WeldOpts {
   inputs: [string, string]
+  inputKinds?: [NameOpts | undefined, NameOpts | undefined]
   output: string
   tier?: number
   family?: string
@@ -56,12 +59,18 @@ export class DatasetBuilder {
   }
   metal(key: string, opts: NameOpts & { tier: number; main?: true; icon?: number }): this {
     const { en, ru, ...rest } = opts
-    this.data.metals.push({ key, name: name({ en, ru }), ...rest })
+    const entry = { key, name: name({ en, ru }), ...rest }
+    const index = this.data.metals.findIndex((m) => m.key === key)
+    if (index < 0) this.data.metals.push(entry)
+    else this.data.metals[index] = entry
     return this
   }
   family(key: string, opts: NameOpts & { group: Group; synonyms?: string[] }): this {
     const { en, ru, ...rest } = opts
-    this.data.families.push({ key, name: name({ en, ru }), ...rest })
+    const entry = { key, name: name({ en, ru }), ...rest }
+    const index = this.data.families.findIndex((f) => f.key === key)
+    if (index < 0) this.data.families.push(entry)
+    else this.data.families[index] = entry
     return this
   }
   item(id: string, opts: NameOpts & { metal?: string; form?: string; kind?: NameOpts; icon?: number }): this {
@@ -92,6 +101,7 @@ export class DatasetBuilder {
       input: {
         ...input,
         ...(opts.inputName ? { name: opts.inputName } : {}),
+        ...(opts.inputKind ? { kind: opts.inputKind } : {}),
         ...(opts.inputIcon === undefined ? {} : { icon: opts.inputIcon }),
         ...(opts.inputCount === undefined ? {} : { count: opts.inputCount }),
         ...(opts.inputTag === undefined ? {} : { tag: opts.inputTag }),
@@ -112,7 +122,10 @@ export class DatasetBuilder {
   weld(id: string, opts: WeldOpts): this {
     this.data.welds.push({
       id,
-      inputs: [this.itemRef(opts.inputs[0]), this.itemRef(opts.inputs[1])],
+      inputs: [
+        { ...this.itemRef(opts.inputs[0]), ...(opts.inputKinds?.[0] ? { kind: opts.inputKinds[0] } : {}) },
+        { ...this.itemRef(opts.inputs[1]), ...(opts.inputKinds?.[1] ? { kind: opts.inputKinds[1] } : {}) },
+      ],
       output: { ...this.itemRef(opts.output), count: 1 },
       tier: opts.tier ?? 1,
       ...(opts.family ? { family: opts.family } : {}),
@@ -121,6 +134,15 @@ export class DatasetBuilder {
     })
     if (opts.sameOutputAs) this.siblings.set(id, opts.sameOutputAs)
     return this
+  }
+  withoutGoals(...ids: string[]): this {
+    this.data.recipes = this.data.recipes.filter((g) => !ids.includes(g.id))
+    this.data.welds = this.data.welds.filter((g) => !ids.includes(g.id))
+    return this
+  }
+  /** Unvalidated, mutable JSON for schema rejection tests only. */
+  json(): Dataset {
+    return structuredClone(this.data)
   }
   build(): Dataset {
     const outputs = new Map<string, string>()
@@ -132,7 +154,7 @@ export class DatasetBuilder {
         throw new Error(`${goal.id} makes ${goal.output.item} like ${earlier}`)
       if (!earlier) outputs.set(goal.output.item, goal.id)
     }
-    return DatasetSchema.parse(this.data)
+    return validateDataset(this.data)
   }
 }
 export function dataset(base?: Dataset): DatasetBuilder {

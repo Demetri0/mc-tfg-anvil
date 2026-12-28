@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
   import type { StepView } from '../data/chain-view'
-  import { nameIn } from '../data/schema'
+  import { nameIn } from '../data/view/names'
   import { currentLocale } from '../i18n/locale'
   import { parseRule } from '../core/rules'
   import { formatPlan } from '../core/solver'

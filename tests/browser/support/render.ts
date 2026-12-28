@@ -75,7 +75,10 @@ export async function renderWith<P extends Record<string, unknown>>(
   props: P,
   opts: Setup = {},
 ): Promise<ComponentScreen> {
-  const { stores, network } = prepare(opts)
+  // Components with a dataset prop and Nav must read the same loaded fixture, as they do in App.
+  const componentDataset = props.dataset as Dataset | undefined
+  const { stores, network } = prepare({ ...opts, dataset: opts.dataset ?? componentDataset })
+  if (componentDataset) await stores.datasetState.reload()
   const screen = await render(C, {
     props,
     context: new Map<unknown, unknown>([[STORES_KEY, stores]]),

@@ -5,6 +5,15 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.10.3] - 2026-12-28
+
+### Fixed
+
+- Search words joined by commas, dashes, slashes or dots ("кирка,для,шахты") find the same items as words joined by
+  spaces, including when a word has to be dropped to find anything.
+- The "without …" note under search names the dropped words as you typed them (case and ё kept), and never reads
+  empty.
+
 ## [0.10.2] - 2026-12-28
 
 ### Fixed
@@ -228,6 +237,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.10.3]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.2...v0.10.3
 [0.10.2]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.9.0...v0.10.0

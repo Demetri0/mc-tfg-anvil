@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { stepName } from '../i18n/labels'
   import type { StepView } from '../data/chain-view'
-  import { nameIn } from '../data/schema'
   import { currentLocale } from '../i18n/locale'
   import { simulate } from '../core/solver'
   import { type StepId } from '../core/steps'
@@ -29,7 +29,7 @@
 </script>
 
 <div class="head">
-  <Icon index={step.icon} size={28} /><b class="name">{nameIn(step.name, currentLocale())}</b>
+  <Icon index={step.icon} size={28} /><b class="name">{stepName(step, currentLocale())}</b>
   {#if step.times > 1}<b class="times">×{step.times}</b>{/if}
   <button
     type="button"

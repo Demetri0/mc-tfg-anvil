@@ -4,7 +4,7 @@
   import { parseSeed } from '../core/seed'
   import { m } from '../paraglide/messages.js'
   import { navigate } from '../router.svelte'
-  import { seedLabel } from '../state/seed-label'
+  import { seedLabel } from '../i18n/labels'
   import { useStores } from '../state/stores.svelte'
   import { getTheme, setTheme, type Theme } from '../theme'
   import type { HitOrder } from '../core/solver'

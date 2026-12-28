@@ -1,0 +1,34 @@
+import { ESLint } from 'eslint'
+const eslint = new ESLint({ overrideConfigFile: 'eslint.config.final.js' })
+const C = 'src/lib/components/Icon.svelte'
+const sv = (code, markup = '') => `<script lang="ts">\n${code}\n</script>\n${markup}`
+const cases = [
+  [C, sv(`/* eslint arch/layers: "off" */\nimport { solve } from '../core/solver'\nsolve`), ['@eslint-community/eslint-comments/no-use']],
+  [C, sv(`// eslint-disable-next-line arch/layers\nimport { solve } from '../core/solver'\nsolve`), ['@eslint-community/eslint-comments/no-restricted-disable']],
+  [C, sv(`import type { Rule } from '../core/rules'\nlet r: Rule | undefined = undefined\nr`), []],
+  [C, sv(`import { metalsMain } from '../prefs'\nmetalsMain`), ['arch/layers']],
+  [C, sv(`import type { RulerLook } from '../prefs'\nlet r: RulerLook | undefined\nr`), []],
+  [C, sv(`import { x } from '$lib/core/solver'\nx`), ['arch/layers']],
+  [C, sv(`import { useStores } from '../state/stores.svelte'\nconst { datasetState: ds } = useStores()\nds.dataset`), ['arch/no-dataset-read']],
+  [C, sv(`let { dataset } = $props()\ndataset.metals`), ['arch/no-dataset-scan']],
+  [C, sv(``, `<a href="#/r/tfc:anvil/x">x</a>`), ['arch/one-address-writer']],
+  [C, sv(``, `<a href="#/welcome">x</a>`), []],
+  [C, sv(`window.location.href = '#/r/x'`), ['arch/one-address-writer']],
+  [C, sv(`document.title = 'x'`), ['arch/app-only-dom']],
+  [C, sv(`const s = 'recipe:' ; const id = 'x'; const t = \`recipe:\${id}\`; s; t`), ['arch/decode-in-select']],
+  [C, sv(`localStorage.getItem('x')`), ['arch/no-document-query']],
+  ['src/lib/state/links.ts', `export const f = (a: { setUi(x: object): void }) => a.setUi({})`, ['arch/state-writers']],
+  ['src/lib/state/nav.svelte.ts', `export const f = (a: { setUi(x: object): void }) => a.setUi({})`, []],
+  ['src/lib/components/helper.svelte.ts', `import { metalsMain } from '../prefs'\nexport const x = metalsMain`, ['arch/layers']],
+  ['src/lib/components/x.js', `import { solve } from '../core/solver'\nexport const x = solve`, ['arch/layers']],
+  ['src/lib/newthing.ts', `export const x = 1`, ['arch/layers']],
+]
+let ok = true
+for (const [filePath, code, want] of cases) {
+  const [r] = await eslint.lintText(code, { filePath })
+  const got = [...new Set(r.messages.map((m) => m.ruleId).filter((x) => x && (x.startsWith('arch/') || x.includes('eslint-comments'))))]
+  const pass = want.every((w) => got.includes(w)) && (want.length || !got.length)
+  if (!pass) { ok = false; console.log('FAIL', filePath, JSON.stringify(code).slice(0, 80), 'want', want, 'got', got, r.messages.filter(m=>!m.ruleId).map(m=>m.message)) }
+  else console.log('PASS', filePath, JSON.stringify(code).slice(0, 60), got)
+}
+console.log(ok ? 'all as expected' : 'SOME FAILED')

@@ -14,6 +14,12 @@ function onlyUnit(): boolean {
   return args.some((a, i) => a === '--project=unit' || (a === '--project' && args[i + 1] === 'unit'))
 }
 
+/**
+ * `npm run coverage` sets COVERAGE=1. Instrumentation slows every test about twofold, so in that run every cap is
+ * multiplied by the same factor; the caps stay hang guards, and the normal run keeps 2 / 10 s.
+ */
+const capScale = process.env.COVERAGE ? 3 : 1
+
 export default defineConfig({
   base: '/mc-tfg-anvil/',
   // the release shown in the footer; bumped with each deploy (see CHANGELOG.md)
@@ -54,7 +60,17 @@ export default defineConfig({
     globals: true,
     // Vitest 5 takes the slow threshold only globally: 500 ms when only the unit project runs, else the browser
     // project's 1500 ms (500 would mark most browser tests, so a run that includes them could not use the mark)
-    slowTestThreshold: onlyUnit() ? 500 : 1500,
+    slowTestThreshold: (onlyUnit() ? 500 : 1500) * capScale,
+    // v8 coverage of the unit run and the Chromium browser run (`npm run coverage`); v8 cannot measure Firefox
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      exclude: ['src/lib/paraglide/**'],
+      reporter: ['text-summary', 'html', 'json-summary'],
+      reportsDirectory: 'coverage',
+      // a little under the measured 97.2 / 90.7 / 98.1 / 97.9, so a change cannot drop coverage unnoticed
+      thresholds: { statements: 95, branches: 88, functions: 95, lines: 95 },
+    },
     projects: [
       {
         // pure logic: solver, data, links. Runs in Node, no DOM.
@@ -63,7 +79,7 @@ export default defineConfig({
           name: 'unit',
           environment: 'node',
           include: ['tests/unit/**/*.test.ts'],
-          testTimeout: 2000,
+          testTimeout: 2000 * capScale,
         },
       },
       {
@@ -71,7 +87,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'browser',
-          testTimeout: 10_000,
+          testTimeout: 10_000 * capScale,
           setupFiles: ['tests/browser/setup.ts'],
           include: ['tests/browser/**/*.test.ts'],
           browser: {

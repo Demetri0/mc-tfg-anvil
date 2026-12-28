@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { stepName } from '../i18n/labels'
   import type { StepView } from '../data/chain-view'
-  import { nameIn } from '../data/schema'
+  import { nameIn } from '../data/view/names'
   import { currentLocale } from '../i18n/locale'
   import { anvilLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
@@ -14,7 +15,7 @@
 </script>
 
 <div class="weld" role="group" aria-label={m.chain_weld_step()}>
-  <Icon index={step.icon} size={24} /><b class="name">{nameIn(step.name, currentLocale())}</b>
+  <Icon index={step.icon} size={24} /><b class="name">{stepName(step, currentLocale())}</b>
   {#if step.times > 1}<b class="times">×{step.times}</b>{/if}
   <span
     class="inputs"

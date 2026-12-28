@@ -1,3 +1,4 @@
+import { dataset } from '../../fixtures/dataset-builder'
 import { nameIn, withAlt } from '../../../src/lib/data/schema'
 import RecipePicker from '../../../src/lib/components/RecipePicker.svelte'
 import { page } from 'vitest/browser'
@@ -6,7 +7,7 @@ import { blockStorage } from '../support/block-storage'
 import { favGrouped } from '../../../src/lib/prefs'
 import { renderWith, type Setup } from '../support/render'
 import { names, nameStarting, startingWith } from '../support/queries'
-import { chainDataset, minimalDataset, pickerDataset } from '../../fixtures/datasets'
+import { chainDataset, chainBuilder, minimalDataset, pickerDataset } from '../../fixtures/datasets'
 
 async function renderPicker(opts: Setup & { metal?: string; group?: string } = {}) {
   const onselect = vi.fn()
@@ -35,16 +36,12 @@ const favourites = () => page.getByRole('group', { name: m.fav_title(), exact: t
 const toggle = () => page.getByRole('button', { name: m.fav_group_by_metal() })
 
 function standaloneDataset() {
-  const d = pickerDataset()
-  const tap = d.recipes.find((r) => r.id === treeTap)!
-  tap.metal = 'copper'
-  d.recipes.push({
-    ...tap,
-    id: 'tfc:anvil/paper',
-    metal: undefined,
-    output: { ...tap.output, name: { en: 'Paper' } },
-  })
-  return d
+  return dataset(pickerDataset())
+    .withoutGoals(treeTap)
+    .recipe(treeTap, { input: 'minecraft:copper_ingot', output: 'afc:tree_tap', metal: 'copper' })
+    .item('test:paper', { en: 'Paper' })
+    .recipe('tfc:anvil/paper', { input: 'minecraft:copper_ingot', output: 'test:paper' })
+    .build()
 }
 
 test.each(['copper', 'bronze'])(
@@ -89,11 +86,19 @@ test('the other group lists standalone recipes by output name', async () => {
 })
 
 test('the grid is grouped by input material, each group with its own heading', async () => {
-  const d = pickerDataset()
   const family = { key: 'mace_head', name: { en: 'Mace Head' }, group: 'tool' as const }
   const input = { item: '#forge:double_ingots/copper', name: { en: 'Copper Double Ingot' } }
-  d.families.push(family)
-  d.recipes.push({ ...d.recipes[0]!, id: 'tfc:anvil/copper_mace_head', family: family.key, input })
+  const d = dataset(pickerDataset())
+    .family(family.key, { en: family.name.en, group: family.group })
+    .item(input.item, { en: input.name.en })
+    .item('test:copper_mace_head', { en: 'Copper Mace Head' })
+    .recipe('tfc:anvil/copper_mace_head', {
+      input: input.item,
+      output: 'test:copper_mace_head',
+      family: family.key,
+      metal: 'copper',
+    })
+    .build()
   const { screen } = await renderPicker({ dataset: d })
   const ingot = d.recipes[0]!.input.name.en
   await expect.poll(() => names(inputGroups())).toEqual([from(ingot), from(input.name.en)])
@@ -110,19 +115,37 @@ test('the grid is grouped by input material, each group with its own heading', a
 
 // Regression: a tag and an item with the same input name made two groups.
 test('inputs with the same name form one group even when one is a tag and one an item', async () => {
-  const d = pickerDataset()
-  d.recipes.find((r) => r.family === 'sword_blade')!.input = {
-    item: 'minecraft:copper_ingot',
-    name: { ...d.recipes[0]!.input.name },
-  }
+  const base = pickerDataset()
+  const d = dataset(base)
+    .withoutGoals(copperSword)
+    .recipe(copperSword, {
+      input: 'minecraft:copper_ingot',
+      inputName: base.recipes[0]!.input.name,
+      output: 'tfc:metal/sword_blade/copper',
+      family: 'sword_blade',
+      metal: 'copper',
+    })
+    .build()
   await renderPicker({ dataset: d })
   await expect.poll(() => names(inputGroups())).toEqual([from(d.recipes[0]!.input.name.en)])
 })
 
 test('with a known form the group heading is short: the form with the material icon', async () => {
-  const d = pickerDataset()
+  const base = pickerDataset()
   const kind = { en: 'Ingot', ru: 'слиток' }
-  for (const r of d.recipes) r.input = { ...r.input, kind, icon: 1 }
+  const b = dataset(base).withoutGoals(...base.recipes.map((r) => r.id))
+  for (const r of base.recipes)
+    b.recipe(r.id, {
+      input: r.input.item,
+      inputName: r.input.name,
+      inputKind: kind,
+      inputIcon: 1,
+      output: r.output.item,
+      family: r.family,
+      metal: r.metal,
+      group: r.group,
+    })
+  const d = b.build()
   const { screen } = await renderPicker({ dataset: d, locale: 'ru' })
   const label = 'слиток (Ingot)'
   await expect
@@ -135,22 +158,31 @@ test('with a known form the group heading is short: the form with the material i
 })
 
 test('a metal page groups recipes by input first, then into faint Tools / Armor / Parts subgroups', async () => {
-  const d = pickerDataset()
   const helmet = { key: 'helmet', name: { en: 'Helmet' }, group: 'armor' as const }
   const chestplate = { key: 'chestplate', name: { en: 'Chestplate' }, group: 'armor' as const }
-  d.families.push(helmet, chestplate)
   const plate = { item: '#forge:plates/bronze', name: { en: 'Bronze Plate' } }
-  d.recipes.push(
-    { ...d.recipes[0]!, id: 'tfc:anvil/bronze_helmet', family: helmet.key, metal: 'bronze', group: 'armor' },
-    {
-      ...d.recipes[0]!,
-      id: 'tfc:anvil/bronze_chestplate',
+  const d = dataset(pickerDataset())
+    .family(helmet.key, { en: helmet.name.en, group: helmet.group })
+    .family(chestplate.key, { en: chestplate.name.en, group: chestplate.group })
+    .item('test:bronze_helmet', { en: 'Bronze Helmet' })
+    .item('test:bronze_chestplate', { en: 'Bronze Chestplate' })
+    .item(plate.item, { en: plate.name.en })
+    .recipe('tfc:anvil/bronze_helmet', {
+      input: 'tfc:metal/ingot/copper',
+      inputName: { en: 'Copper Ingot', ru: 'Медный слиток' },
+      output: 'test:bronze_helmet',
+      family: helmet.key,
+      metal: 'bronze',
+      group: 'armor',
+    })
+    .recipe('tfc:anvil/bronze_chestplate', {
+      input: plate.item,
+      output: 'test:bronze_chestplate',
       family: chestplate.key,
       metal: 'bronze',
       group: 'armor',
-      input: plate,
-    },
-  )
+    })
+    .build()
   const { screen } = await renderPicker({ dataset: d, metal: 'bronze', group: 'tool' })
   await expect.poll(() => names(screen.getByRole('region'))).toEqual([])
   await expect
@@ -199,10 +231,19 @@ describe('standalone recipes made from a metal', () => {
 })
 
 test('a weld uses its first input with a kind for the metal-page heading; welds without kinds share an unheaded bucket', async () => {
-  const d = chainDataset()
-  const chestplate = d.welds.find((w) => w.family === 'chestplate')!
+  const base = chainDataset()
+  const chestplate = base.welds.find((w) => w.family === 'chestplate')!
   const kind = { en: 'Double Plate' }
-  chestplate.inputs[1].kind = kind
+  const d = chainBuilder(base)
+    .withoutGoals(chestplate.id)
+    .weld(chestplate.id, {
+      inputs: [chestplate.inputs[0].item, chestplate.inputs[1].item],
+      inputKinds: [undefined, kind],
+      output: chestplate.output.item,
+      family: 'chestplate',
+      metal: 'wrought_iron',
+    })
+    .build()
   const { screen } = await renderPicker({ dataset: d })
   const group = screen.getByRole('group', { name: from(kind.en), exact: true })
   await expect
@@ -440,11 +481,18 @@ test.each(['copper', 'bronze', 'other'])(
 )
 
 test('Making the metal names each step by what it makes, even a recipe of a family', async () => {
-  const d = chainDataset()
   const family = { key: 'ingot', name: { en: 'Ingot from Bloom' }, group: 'part' as const }
-  d.families.push(family)
+  const d = chainBuilder(chainDataset())
+    .family(family.key, { en: family.name.en, group: family.group })
+    .withoutGoals('tfc:anvil/wrought_iron_from_bloom')
+    .recipe('tfc:anvil/wrought_iron_from_bloom', {
+      input: 'tfc:refined_iron_bloom',
+      output: 'gtceu:wrought_iron_ingot',
+      family: family.key,
+      metal: 'wrought_iron',
+    })
+    .build()
   const recipe = d.recipes.find((r) => r.id === 'tfc:anvil/wrought_iron_from_bloom')!
-  Object.assign(recipe, { family: family.key, group: family.group })
   const { screen } = await renderPicker({ dataset: d })
   await expect
     .element(

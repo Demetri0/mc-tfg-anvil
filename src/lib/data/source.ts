@@ -4,6 +4,7 @@ import { DatasetSchema, type Dataset } from './schema'
 export interface DataSource {
   /** "bundled:tfg-<packVersion>", later "user:<uuid>" */
   id: string
+  /** Nothing reads `kind` or `label` yet: they are kept for user sources (spec §6.3). */
   kind: 'bundled' | 'user'
   label: string
   /** TFG-Modern version the data was taken from */
@@ -27,9 +28,18 @@ export class DataLoadError extends Error {
   }
 }
 
+/** Freeze every nested record and array before dataset-derived caches can see it. */
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === 'object') {
+    for (const child of Object.values(value)) deepFreeze(child)
+    Object.freeze(value)
+  }
+  return value
+}
+
 /** Validate untrusted JSON (bundled file today, a user upload later) against the dataset schema. */
 export function validateDataset(json: unknown): Dataset {
   const r = DatasetSchema.safeParse(json)
   if (!r.success) throw new DataLoadError('schema', r.error.issues.map((i) => i.message).join('; '))
-  return r.data
+  return deepFreeze(r.data)
 }
