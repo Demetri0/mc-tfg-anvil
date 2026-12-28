@@ -4,7 +4,6 @@ import { dataset } from '../../fixtures/dataset-builder'
 import {
   favouriteGoals,
   mainMetals,
-  selOf,
   siblingsOf,
   pageOf,
   parseSelection,
@@ -127,8 +126,8 @@ test('favourites preserve id order, skip unknown ids and select families or stan
     d.recipes[1],
     d.recipes[0],
   ])
-  expect(selOf(d.recipes[0]!)).toBe('family:pickaxe_head')
-  expect(selOf(d.recipes[1]!)).toBe('recipe:afc:anvil/tree_tap')
+  expect(selKey(selectionOf(d.recipes[0]!))).toBe('family:pickaxe_head')
+  expect(selKey(selectionOf(d.recipes[1]!))).toBe('recipe:afc:anvil/tree_tap')
 })
 
 test('main metals are the browsable ones marked main, in dataset order', () => {

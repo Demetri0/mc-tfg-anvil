@@ -1,6 +1,7 @@
+import { applyLink, linkOf } from '../../../src/lib/state/links'
 import { createAppState } from '../../../src/lib/state/app-state.svelte'
 import { createNav, type LoadedData } from '../../../src/lib/state/nav.svelte'
-import { minimalDataset } from '../../fixtures/datasets'
+import { chainBuilder, chainDataset, twoMetalsDataset, minimalDataset } from '../../fixtures/datasets'
 
 const fresh = () => {
   const app = createAppState()
@@ -55,4 +56,147 @@ test('nav compares encoded selections as the place and custom recipe change', ()
   expect(nav.isSelected('family:pickaxe_head')).toBe(false)
   app.setUi({ selected: 'custom', custom: { id: 'test:custom', rules: ['hit_last'] } })
   expect(nav.isSelected('custom')).toBe(true)
+})
+
+// Regression: changing a custom recipe's rules under the same id kept the previous output quantity.
+test('a custom recipe starts with default options when its rules change', () => {
+  const app = fresh()
+  const nav = createNav(app, { dataset: minimalDataset(), source: { id: 'test' } })
+  nav.openCustom({ id: 'test:custom', rules: ['hit_last'] })
+  nav.setQuantity(7)
+  const before = nav.cardKey
+  nav.openCustom({ id: 'test:custom', rules: ['draw_last'] })
+  expect(nav.cardKey).not.toBe(before)
+  expect(nav.options).toEqual({ quantity: 1, via: [] })
+})
+
+test('opening a goal stores its home page in one save', () => {
+  const app = fresh()
+  const d = twoMetalsDataset()
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } })
+  const save = vi.spyOn(app, 'setUi')
+  const goal = d.recipes.find((g) => g.id === 'tfc:anvil/bronze_helmet')!
+  nav.openGoal(goal, { quantity: 4 })
+  expect(app.ui).toMatchObject({ selected: 'family:helmet', metal: 'bronze', group: 'tool' })
+  expect(nav.options).toEqual({ quantity: 4, via: [] })
+  expect(linkOf(nav, '1')).toMatchObject({ recipeId: goal.id, seed: '1', quantity: 4, via: [] })
+  expect(save).toHaveBeenCalledTimes(1)
+  expect(nav.view?.title).toEqual(goal.output.name)
+})
+
+test('opening a favourite stores its own metal while keeping Favourites', () => {
+  const app = fresh()
+  const d = twoMetalsDataset()
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } })
+  nav.openGoal(d.recipes[0]!)
+  nav.openPage({ kind: 'fav' })
+  expect(nav.selection).toBeNull()
+  expect(nav.openGoalById('tfc:anvil/bronze_helmet', { at: { kind: 'fav' }, quantity: 8 })).toBe(true)
+  expect(app.ui).toMatchObject({ selected: 'family:helmet', metal: 'bronze', group: 'fav' })
+  expect(nav.page).toEqual({ kind: 'fav', metal: 'bronze' })
+  expect(nav.options).toEqual({ quantity: 8, via: [] })
+  expect(linkOf(nav, undefined)).toMatchObject({
+    recipeId: 'tfc:anvil/bronze_helmet',
+    fav: true,
+    quantity: 8,
+  })
+  const before = app.ui
+  expect(nav.openGoalById('test:missing')).toBe(false)
+  expect(app.ui).toEqual(before)
+})
+
+test('a metal switch within a family starts the new goal with default options', () => {
+  const app = fresh()
+  const d = twoMetalsDataset()
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } })
+  nav.openGoal(d.recipes[0]!, { quantity: 9 })
+  nav.openPage({ kind: 'metal', metal: 'bronze' })
+  expect(nav.card.kind === 'goal' && nav.card.goal.id).toBe('tfc:anvil/bronze_pickaxe_head')
+  expect(nav.options).toEqual({ quantity: 1, via: [] })
+  expect(linkOf(nav, undefined)).toMatchObject({ recipeId: 'tfc:anvil/bronze_pickaxe_head', quantity: 1 })
+})
+
+test('a goal that leaves the card starts with default options when it comes back', () => {
+  const app = fresh()
+  const d = twoMetalsDataset()
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } })
+  nav.openGoalById('tfc:anvil/bronze_helmet', { quantity: 6 })
+  nav.openPage({ kind: 'metal', metal: 'copper' })
+  expect(nav.card.kind).toBe('not-in')
+  nav.openPage({ kind: 'metal', metal: 'bronze' })
+  expect(nav.options).toEqual({ quantity: 1, via: [] })
+})
+
+test.each([
+  [0, 1],
+  [1000, 1],
+  [3.9, 1],
+])('quantity %s is clamped to %s', (input, expected) => {
+  const app = fresh()
+  const nav = createNav(app, { dataset: minimalDataset(), source: { id: 'test' } })
+  nav.openCustom({ id: 'test:custom', rules: [] })
+  nav.setQuantity(input)
+  expect(nav.options.quantity, `quantity ${input}`).toBe(expected)
+  expect(linkOf(nav, undefined).quantity, `link quantity ${input}`).toBe(expected)
+})
+
+test('producer choices are checked against the newly opened goal', () => {
+  const app = fresh()
+  const d = chainDataset()
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } })
+  const bolt = d.recipes.find((g) => g.id === 'tfc:anvil/wrought_iron_bolt_from_rod')!
+  nav.openGoal(bolt, {
+    quantity: 20,
+    via: ['tfc:anvil/wrought_iron_rod', 'test:missing', 'tfc:anvil/wrought_iron_plate'],
+  })
+  expect(nav.options).toEqual({ quantity: 20, via: ['tfc:anvil/wrought_iron_rod'] })
+  nav.openGoal(d.recipes[0]!, { via: ['tfc:anvil/wrought_iron_rod'] })
+  expect(nav.options).toEqual({ quantity: 1, via: [] })
+})
+
+test('every applied bare address commits once and records the restored goal', () => {
+  const app = fresh()
+  const d = minimalDataset()
+  const recent = { addRecent: vi.fn() }
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } }, recent)
+  app.setUi({ selected: 'family:pickaxe_head', metal: 'copper' })
+  const commit = vi.spyOn(nav, 'commit')
+  const save = vi.spyOn(app, 'setUi')
+  expect(applyLink(app, nav, { route: 'calculator' })).toEqual({ kind: 'ok' })
+  expect(commit).toHaveBeenCalledTimes(1)
+  expect(save).toHaveBeenCalledTimes(1)
+  expect(recent.addRecent).toHaveBeenCalledWith(d.recipes[0]!.id)
+})
+
+test('choosing an intermediate producer updates the address options for the same goal', () => {
+  const app = fresh()
+  const d = chainBuilder(chainDataset())
+    .item('test:goal', { en: 'Goal', metal: 'wrought_iron' })
+    .recipe('test:goal', { input: 'tfc:metal/bolt/wrought_iron', output: 'test:goal', metal: 'wrought_iron' })
+    .build()
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } })
+  nav.openGoalById('test:goal', { quantity: 20 })
+  const key = nav.cardKey
+  nav.chooseVia('tfc:anvil/wrought_iron_bolt_from_rod')
+  expect(nav.options).toEqual({ quantity: 20, via: ['tfc:anvil/wrought_iron_bolt_from_rod'] })
+  expect(linkOf(nav, undefined).via).toEqual(['tfc:anvil/wrought_iron_bolt_from_rod'])
+  expect(nav.cardKey).toBe(key)
+  nav.chooseVia('tfc:anvil/wrought_iron_bolt_from_ingot')
+  expect(nav.options).toEqual({ quantity: 20, via: [] })
+})
+
+test('a custom recipe keeps its options when reopened with the same rules', () => {
+  const app = fresh()
+  const nav = createNav(app, { dataset: minimalDataset(), source: { id: 'test' } })
+  nav.openCustom({ id: 'test:custom', rules: ['hit_last'] })
+  nav.setQuantity(7)
+  nav.openCustom({ id: 'test:custom', rules: ['hit_last'] })
+  expect(nav.options).toEqual({ quantity: 7, via: [] })
+  expect(app.ui).toMatchObject({ selected: 'custom', custom: { id: 'test:custom', rules: ['hit_last'] } })
+  expect(linkOf(nav, '5')).toMatchObject({
+    recipeId: 'test:custom',
+    rules: ['hit_last'],
+    seed: '5',
+    quantity: 7,
+  })
 })

@@ -22,7 +22,12 @@ export const STORES_KEY = Symbol('stores')
 export function createStores(): Stores {
   const appState = createAppState()
   const datasetState = createDatasetState(appState)
-  return { appState, datasetState, view: createViewState(), nav: createNav(appState, datasetState) }
+  return {
+    appState,
+    datasetState,
+    view: createViewState(),
+    nav: createNav(appState, datasetState),
+  }
 }
 
 /** Make the state available to the calling component's children. Call during component init. */

@@ -108,8 +108,9 @@ test('Back undoes a seed switch', async () => {
 })
 
 test('each change is one history entry', async () => {
-  await start()
+  const app = await start()
   await expect.poll(hash).toBe('#/m/copper?seed=1')
+  const save = vi.spyOn(app.stores.appState, 'setUi')
   const push = vi.spyOn(history, 'pushState')
   await pick(/Pickaxe Head/)
   await expect.poll(() => push.mock.calls.length).toBe(1)
@@ -117,6 +118,7 @@ test('each change is one history entry', async () => {
   await openIngot()
   await recipeShown('tfc:anvil/copper_ingot')
   await expect.poll(() => push.mock.calls.length).toBe(2)
+  await expect.poll(() => save.mock.calls.length).toBe(2)
 })
 
 test('filling in a bare address adds no history entry', async () => {

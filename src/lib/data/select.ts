@@ -124,16 +124,9 @@ export const browseMetals = (d: Dataset): Metal[] =>
 /** The pack's main progression metals among the browsable ones, in the same order. */
 export const mainMetals = (d: Dataset): Metal[] => browseMetals(d).filter((x) => x.main === true)
 
-/** Where a recipe is browsed: its metal's page, or the Other page ("other" group without a metal). */
-export const browsePlace = (r: Goal): { metal?: string; group: Group } =>
-  r.metal ? { metal: r.metal, group: r.group === 'other' ? 'tool' : r.group } : { group: r.group }
-
 /** The metal being browsed: the stored one when it has recipes, otherwise the first. */
 export const browseMetal = (d: Dataset, stored: string | undefined): string | undefined => {
   const metals = browseMetals(d)
   const chosen = stored ? metalByKey(d).get(stored) : undefined
   return chosen && metals.includes(chosen) ? chosen.key : metals[0]?.key
 }
-
-/** The picker selection for a goal: its family when it has one, else the recipe itself. */
-export const selOf = (r: Goal): string => selKey(selectionOf(r))

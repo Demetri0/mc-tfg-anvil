@@ -13,7 +13,6 @@
     searchResults,
     type SearchResult,
   } from '../data/entries'
-  import { browsePlace } from '../data/select'
   import { altName, isWeld, nameIn, withAlt } from '../data/view/names'
   import type { Dataset, Locale, Metal } from '../data/schema'
   import { m } from '../paraglide/messages.js'
@@ -137,14 +136,14 @@
   }
 
   function pick({ entry, option }: SearchResult) {
-    appState.setUi(browsePlace(option.goal))
+    nav.openGoal(option.goal)
     onselect(entry.sel)
     close()
   }
 
   /** a metal row opens that metal's page, as the metal menu does */
   function pickMetal(x: Metal) {
-    appState.setUi({ metal: x.key, group: 'tool' })
+    nav.openPage({ kind: 'metal', metal: x.key })
     close()
   }
 

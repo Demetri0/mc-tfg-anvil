@@ -242,9 +242,9 @@ describe('the import graph (G1b)', () => {
   test('records original value names separately from type and local names', () => {
     const edges = edgesOf(
       'src/lib/components/RecipePicker.svelte',
-      `<script lang="ts">import { browsePlace, selKey as key, type Page } from '../data/select'</script>`,
+      `<script lang="ts">import { browseMetals, selKey as key, type Page } from '../data/select'</script>`,
     )
-    expect(edges).toMatchObject([{ names: ['browsePlace', 'selKey'] }])
+    expect(edges).toMatchObject([{ names: ['browseMetals', 'selKey'] }])
   })
 
   // Regression: adding a value to an existing suppressed edge must fail without a count change.
@@ -252,11 +252,11 @@ describe('the import graph (G1b)', () => {
     const file = 'src/lib/components/RecipePicker.svelte'
     const snippet = (names: string) =>
       edgesOf(file, `<script lang="ts">import { ${names} } from '../data/select'</script>`)
-    expect(frozenNameViolations(snippet('browsePlace'))).toEqual([])
-    expect(frozenNameViolations(snippet('browsePlace, selKey as key'))).toEqual([
+    expect(frozenNameViolations(snippet('browseMetals'))).toEqual([])
+    expect(frozenNameViolations(snippet('browseMetals, selKey as key'))).toEqual([
       `${file} -> src/lib/data/select.ts: selKey`,
     ])
-    expect(frozenNameViolations(snippet('browsePlace, type Page'))).toEqual([])
+    expect(frozenNameViolations(snippet('browseMetals, type Page'))).toEqual([])
   })
 
   // Regression: a relative import outside src bypassed both sides of the layer table.

@@ -16,7 +16,7 @@
   /** the app's state; a test may pass its own */
   let { stores = createStores() }: { stores?: Stores } = $props()
   // svelte-ignore state_referenced_locally
-  const { appState, datasetState } = provideStores(stores)
+  const { appState, datasetState, nav } = provideStores(stores)
   onDestroy(() => appState.dispose())
 
   let menuOpen = $state(false)
@@ -42,13 +42,9 @@
   /** the next address write replaces the entry instead of adding one (not reactive on purpose) */
   let rewriteInPlace = true
 
-  let previousGoal: string | undefined
-
   function apply(link: Link) {
-    const d = datasetState.dataset!
-    const result = applyLink(appState, d, link)
-    previousGoal = linkOf(d, appState.ui, appState.seed?.input).recipeId
-    rewriteInPlace = result === 'ok'
+    const result = applyLink(appState, nav, link)
+    rewriteInPlace = result.kind === 'ok'
   }
 
   let appliedDataset: typeof datasetState.dataset = null
@@ -67,15 +63,10 @@
 
   $effect(() => {
     if (screen !== 'calculator' || pending || datasetState.status !== 'ready' || !datasetState.dataset) return
-    if (appState.unavailable) return
+    if (nav.unavailable) return
     const seed = appState.seed?.input
     if (!seed) return
-    const goal = linkOf(datasetState.dataset, appState.ui, seed).recipeId
-    if (goal !== previousGoal) {
-      untrack(() => appState.setChain({ quantity: 1, via: [] }))
-      previousGoal = goal
-    }
-    const hash = buildHash(linkOf(datasetState.dataset, appState.ui, seed, appState.chain))
+    const hash = buildHash(linkOf(nav, seed))
     if (location.hash !== hash) {
       if (rewriteInPlace) history.replaceState(history.state, '', hash)
       else history.pushState(null, '', hash)
@@ -113,8 +104,8 @@
         <Welcome />
       {:else}
         <LoadState />
-        {#if appState.unavailable}
-          <p class="notice" role="status">{m.link_unknown_recipe({ id: appState.unavailable })}</p>
+        {#if nav.unavailable}
+          <p class="notice" role="status">{m.link_unknown_recipe({ id: nav.unavailable })}</p>
         {/if}
         {#if datasetState.status === 'ready' && !pending}
           <Calculator />

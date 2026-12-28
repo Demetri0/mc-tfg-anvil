@@ -1,12 +1,4 @@
 {
-  "src/App.svelte": {
-    "arch/no-raw-ui": {
-      "count": 3
-    },
-    "arch/state-writers": {
-      "count": 1
-    }
-  },
   "src/lib/components/CustomRecipe.svelte": {
     "arch/layers": {
       "count": 2
@@ -23,9 +15,6 @@
   "src/lib/components/MetalNav.svelte": {
     "arch/layers": {
       "count": 2
-    },
-    "arch/state-writers": {
-      "count": 3
     }
   },
   "src/lib/components/PackSwitch.svelte": {
@@ -39,23 +28,17 @@
     },
     "arch/no-dataset-scan": {
       "count": 2
-    },
-    "arch/state-writers": {
-      "count": 1
     }
   },
   "src/lib/components/SearchBox.svelte": {
     "arch/layers": {
-      "count": 3
+      "count": 2
     },
     "arch/no-dataset-scan": {
       "count": 1
     },
     "arch/no-document-query": {
       "count": 1
-    },
-    "arch/state-writers": {
-      "count": 2
     }
   },
   "src/lib/components/SideDrawer.svelte": {
@@ -63,23 +46,12 @@
       "count": 2
     }
   },
-  "src/lib/state/links.ts": {
-    "arch/state-writers": {
-      "count": 6
-    }
-  },
   "src/routes/Calculator.svelte": {
     "arch/app-only-dom": {
       "count": 2
     },
     "arch/layers": {
-      "count": 4
-    },
-    "arch/one-address-writer": {
       "count": 1
-    },
-    "arch/state-writers": {
-      "count": 3
     }
   },
   "src/routes/Welcome.svelte": {

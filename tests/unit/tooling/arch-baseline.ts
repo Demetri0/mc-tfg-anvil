@@ -21,17 +21,11 @@ export interface FrozenBreak {
 
 /** file → arch rule → the frozen findings (eslint-suppressions.json must stay within these counts) */
 export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak>>>> = {
-  'src/App.svelte': {
-    'arch/no-raw-ui': { ids: 'M15 F7', phases: { P5: 3 } },
-    'arch/state-writers': { ids: 'M15 F7 (setChain)', phases: { P5: 1 } },
-  },
   'src/routes/Calculator.svelte': {
     'arch/layers': {
-      ids: 'M14 F7 share, M5 chain-view, M16 select (P5); M3 prefs (P7)',
-      phases: { P5: 3, P7: 1 },
+      ids: 'M3 prefs (P7)',
+      phases: { P7: 1 },
     },
-    'arch/state-writers': { ids: 'M14 M15 F7', phases: { P5: 3 } },
-    'arch/one-address-writer': { ids: 'M14 F7', phases: { P5: 1 } },
     'arch/app-only-dom': { ids: 'M5 (document.title)', phases: { P6: 2 } },
   },
   'src/routes/Welcome.svelte': {
@@ -39,19 +33,16 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
   },
   'src/lib/components/MetalNav.svelte': {
     'arch/layers': { ids: 'M6 M21 F11 select, prefs (P7)', phases: { P7: 2 } },
-    'arch/state-writers': { ids: 'M17 F7', phases: { P5: 3 } },
   },
   'src/lib/components/RecipePicker.svelte': {
     'arch/layers': { ids: 'M1 M21 F11 entries, select, prefs (P7)', phases: { P7: 3 } },
-    'arch/state-writers': { ids: 'M17 F7', phases: { P5: 1 } },
     'arch/no-dataset-scan': { ids: 'M1 M23 F12', phases: { P7: 2 } },
   },
   'src/lib/components/SearchBox.svelte': {
     'arch/layers': {
-      ids: 'M2 select (P5); M2 M3 entries, prefs (P7)',
-      phases: { P5: 1, P7: 2 },
+      ids: 'M2 M3 entries, prefs (P7)',
+      phases: { P7: 2 },
     },
-    'arch/state-writers': { ids: 'M2 M17 F7', phases: { P5: 2 } },
     'arch/no-dataset-scan': { ids: 'M2 M23 F12', phases: { P7: 1 } },
     'arch/no-document-query': { ids: 'M9', phases: { P9: 1 } },
   },
@@ -67,9 +58,6 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
   },
   'src/lib/components/SideDrawer.svelte': {
     'arch/app-only-dom': { ids: 'M9 (inert)', phases: { P9: 2 } },
-  },
-  'src/lib/state/links.ts': {
-    'arch/state-writers': { ids: 'M11 M17 F7 (setUi ×3, setChain, .unavailable = ×2)', phases: { P5: 6 } },
   },
 }
 
@@ -98,12 +86,7 @@ export const KNOWN_EDGES: Readonly<Record<string, readonly string[]>> = {
     'groupEntries',
     'makingGoals',
   ],
-  'src/lib/components/RecipePicker.svelte -> src/lib/data/select.ts': [
-    'browseMetals',
-    'browsePlace',
-    'groupMetals',
-    'selOf',
-  ],
+  'src/lib/components/RecipePicker.svelte -> src/lib/data/select.ts': ['browseMetals', 'groupMetals'],
   'src/lib/components/RecipePicker.svelte -> src/lib/prefs.ts': ['favGrouped'],
   'src/lib/components/SearchBox.svelte -> src/lib/data/entries.ts': [
     'favouriteResults',
@@ -112,11 +95,7 @@ export const KNOWN_EDGES: Readonly<Record<string, readonly string[]>> = {
     'searchEntries',
     'searchResults',
   ],
-  'src/lib/components/SearchBox.svelte -> src/lib/data/select.ts': ['browsePlace'],
   'src/lib/components/SearchBox.svelte -> src/lib/prefs.ts': ['recentGoals'],
-  'src/routes/Calculator.svelte -> src/lib/data/chain-view.ts': ['cardView', 'chooseVia'],
-  'src/routes/Calculator.svelte -> src/lib/data/select.ts': ['goalsOf'],
   'src/routes/Calculator.svelte -> src/lib/prefs.ts': ['recentGoals'],
-  'src/routes/Calculator.svelte -> src/lib/share.ts': ['buildHash'],
   'src/routes/Welcome.svelte -> src/lib/core/seed.ts': ['parseSeed'],
 }

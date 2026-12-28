@@ -34,11 +34,11 @@
     onvia: (id: string) => void
     onopen: (id: string, quantity: number) => void
   } = $props()
-  const { appState, view: settings } = useStores()
+  const { appState, nav, view: settings } = useStores()
   const view = $derived(card.chain)
   const favourite = $derived(appState.isFavourite(card.goalId))
   // Writable derived marks reset synchronously with every plan input, without an effect.
-  const planKey = $derived(`${seed}|${card.goalId}|${quantity}|${via.join(',')}|${settings.hitOrder}`)
+  const planKey = $derived(`${nav.cardKey}|${quantity}|${via.join(',')}|${settings.hitOrder}`)
   let done = $derived.by(() => {
     void planKey
     return {} as Record<string, number>
