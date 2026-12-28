@@ -1,0 +1,23 @@
+# Weekly update pull requests. Minor and patch updates come grouped per ecosystem; a major version comes alone,
+# because it may change the screenshots or the build. A Playwright update needs the visual image tag moved with it
+# (scripts/visual.sh, .github/workflows/deploy.yml); tests/unit/tooling/visual-version.test.ts fails until it is.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: pip
+    directory: /tools/datagen
+    schedule:
+      interval: weekly

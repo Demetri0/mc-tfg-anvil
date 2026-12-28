@@ -187,3 +187,9 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 `.github/workflows/deploy.yml` runs `verify`, the generator tests and the Playwright flow on every push to `main`, every pull request and a manual run (`gh workflow run deploy.yml --ref <branch>`, which never deploys), then deploys `dist/` to GitHub Pages from `main`. The `visual` job checks screenshots in the pinned
 `mcr.microsoft.com/playwright:v1.65.2-noble` Docker image and uploads failures as `visual-diff`. Deploy needs both
 `build` and `visual`; a red visual job leaves the site on the old version. Playwright runs three projects (phone, desktop Chrome, desktop Firefox); their report and failure traces are uploaded as the `e2e-report` artifact.
+
+`.github/workflows/security.yml` runs `npm audit --audit-level=high`, CodeQL (JavaScript/TypeScript, Python, the
+workflows) and, on pull requests, the dependency review; it is separate from deploy, so a new advisory in a dev tool
+does not freeze the site. `.github/dependabot.yml` opens weekly update pull requests for npm (minor and patch
+grouped, each major alone), GitHub Actions and the generator's Python packages (`tools/datagen/requirements.txt`).
+A Playwright update also moves the visual image tag (`tests/unit/tooling/visual-version.test.ts` fails until it does).
