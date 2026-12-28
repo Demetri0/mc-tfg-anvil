@@ -1,16 +1,7 @@
 /** Pure selection rules shared by the picker and the calculator, so both always agree on the metal. */
-import { isWeld, type Dataset, type Group, type LocalizedName, type Metal, type Goal } from './schema'
-import { buildGraph, type Graph, type Producer } from '../core/chain'
-
-const goalLists = new WeakMap<Dataset, { recipes: number; welds: number; list: readonly Goal[] }>()
-/** Recipes and welds as one list, shared per dataset (rebuilt if a test adds goals after a first call). */
-export function goalsOf(d: Dataset): readonly Goal[] {
-  const hit = goalLists.get(d)
-  if (hit && hit.recipes === d.recipes.length && hit.welds === d.welds.length) return hit.list
-  const list = [...d.recipes, ...d.welds]
-  goalLists.set(d, { recipes: d.recipes.length, welds: d.welds.length, list })
-  return list
-}
+import type { Dataset, Group, LocalizedName, Metal, Goal } from './schema'
+import { goalsOf, goalById, familyByKey, metalByKey } from './goals'
+export { goalsOf, graphOf, producerOfGoal, siblingsOf, favouriteGoals } from './goals'
 
 /** Metals used by the families of a group, in dataset order. */
 export function groupMetals(d: Dataset, group: Group): Metal[] {
@@ -36,13 +27,13 @@ export function resolveSelection(
 ): Goal | null {
   const sel = selected ?? ''
   if (sel.startsWith('recipe:')) {
-    const r = goalsOf(d).find((x) => x.id === sel.slice(7)) ?? null
+    const r = goalById(d).get(sel.slice(7)) ?? null
     if (!r || group === undefined || group === 'fav') return r
     if (group === 'other') return r.metal ? null : r
     return r.metal && r.metal === browseMetal(d, storedMetal) ? r : null
   }
   if (!sel.startsWith('family:')) return null
-  const family = d.families.find((f) => f.key === sel.slice(7))
+  const family = familyByKey(d).get(sel.slice(7))
   if (!family) return null
   const members = goalsOf(d).filter((r) => r.family === family.key)
   if (group === 'other' && members.some((r) => r.metal)) return null
@@ -65,7 +56,7 @@ export function elsewhere(
 ): Elsewhere | null {
   const sel = selected ?? ''
   if (resolveSelection(d, sel, storedMetal, group)) return null
-  const metal = (key: string | undefined) => d.metals.find((x) => x.key === key)
+  const metal = (key: string | undefined) => (key ? metalByKey(d).get(key) : undefined)
   const browsed = group === 'other' ? undefined : metal(browseMetal(d, storedMetal))
   if (sel.startsWith('recipe:') || (sel.startsWith('family:') && group === 'other')) {
     // a recipe without a family, or a metal's item on the Other page: say where it is made
@@ -76,7 +67,7 @@ export function elsewhere(
     return browsed ? { notIn: browsed, item: goal.output.name } : null
   }
   if (!sel.startsWith('family:')) return null
-  const family = d.families.find((f) => f.key === sel.slice(7))
+  const family = familyByKey(d).get(sel.slice(7))
   return family && browsed ? { notIn: browsed, item: family.name } : null
 }
 
@@ -94,45 +85,9 @@ export const browsePlace = (r: Goal): { metal?: string; group: Group } =>
 /** The metal being browsed: the stored one when it has recipes, otherwise the first. */
 export const browseMetal = (d: Dataset, stored: string | undefined): string | undefined => {
   const metals = browseMetals(d)
-  return metals.find((x) => x.key === stored)?.key ?? metals[0]?.key
+  const chosen = stored ? metalByKey(d).get(stored) : undefined
+  return chosen && metals.includes(chosen) ? chosen.key : metals[0]?.key
 }
 
 /** The picker selection for a goal: its family when it has one, else the recipe itself. */
 export const selOf = (r: Goal): string => (r.family ? `family:${r.family}` : `recipe:${r.id}`)
-
-/** Adapt dataset goals without inferring metal from item metadata. */
-export const producerOfGoal = (g: Goal): Producer => ({
-  kind: isWeld(g) ? 'weld' : 'forge',
-  id: g.id,
-  inputs: isWeld(g)
-    ? g.inputs.map((i) => i.item)
-    : [g.input].flatMap((i) => Array.from({ length: i.count ?? 1 }, () => i.item)),
-  output: g.output.item,
-  count: g.output.count,
-  metal: g.metal,
-})
-
-const graphs = new WeakMap<Dataset, Graph>()
-/** Dataset objects are immutable once loaded; share their adapted graph. */
-export function graphOf(d: Dataset): Graph {
-  let graph = graphs.get(d)
-  if (!graph) {
-    graph = buildGraph(goalsOf(d).map(producerOfGoal), d.items)
-    graphs.set(d, graph)
-  }
-  return graph
-}
-
-export const siblingsOf = (d: Dataset, g: Goal): Goal[] =>
-  goalsOf(d).filter(
-    (other) => other.id !== g.id && other.output.item === g.output.item && other.metal === g.metal,
-  )
-
-/** Known favourite goals in the supplied order; unknown ids are ignored. */
-export function favouriteGoals(d: Dataset, ids: readonly string[]): Goal[] {
-  const goals = new Map(goalsOf(d).map((goal) => [goal.id, goal]))
-  return ids.flatMap((id) => {
-    const goal = goals.get(id)
-    return goal ? [goal] : []
-  })
-}

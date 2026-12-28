@@ -1,8 +1,8 @@
 /** Dataset names and icons for the pure crafting chain. */
 import { chainTo, type ChainOptions } from '../core/chain'
 import type { StepId } from '../core/steps'
-import { isWeld, type Dataset, type Goal, type LocalizedName } from './schema'
-import { goalsOf, graphOf, producerOfGoal } from './select'
+import { goalInputs, isWeld, type Dataset, type Goal, type LocalizedName } from './schema'
+import { goalById, graphOf, producerOfGoal } from './goals'
 
 export interface StepView {
   kind: 'forge' | 'weld'
@@ -36,8 +36,7 @@ export interface ChainView {
 }
 
 /** What a goal is made from, by form where the input has one ("Double Ingot", "Plate + Plate") */
-export const inputLabels = (g: Goal): LocalizedName[] =>
-  (isWeld(g) ? g.inputs : [g.input]).map((i) => i.kind ?? i.name)
+export const inputLabels = (g: Goal): LocalizedName[] => goalInputs(g).map((i) => i.kind ?? i.name)
 
 /** A forging that turns a double ingot into a plate (a sheet item). */
 export const plateFromDoubleIngot = (d: Dataset, g: Goal): boolean =>
@@ -64,7 +63,7 @@ export function customView(id: string, rules: string[], name: LocalizedName, qua
 export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView {
   const graph = graphOf(d)
   const chain = chainTo(graph, producerOfGoal(goal), opts)
-  const goals = new Map(goalsOf(d).map((g) => [g.id, g]))
+  const goals = goalById(d)
   const steps = chain.steps.map((step): StepView => {
     const g = goals.get(step.producer.id)!
     const item = d.items[g.output.item]
@@ -78,7 +77,7 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
       times: step.times,
       made: step.made,
       spare: step.spare,
-      inputs: (isWeld(g) ? g.inputs : [g.input]).map((i) => ({
+      inputs: goalInputs(g).map((i) => ({
         name: i.name,
         count: 'count' in i ? (i.count ?? 1) : 1,
         icon: i.icon ?? d.items[i.item]?.icon,
@@ -127,10 +126,10 @@ export function allowedVia(d: Dataset, goal: Goal, opts: ChainOptions): string[]
 /** `via` after choosing producer `id` for its step: it replaces the choice for the same item, and is left out
  * when it is what the chain picks by default anyway. */
 export function chooseVia(d: Dataset, goal: Goal, opts: ChainOptions, id: string): string[] {
-  const chosen = goalsOf(d).find((g) => g.id === id)
+  const chosen = goalById(d).get(id)
   const via = opts.via ?? []
   if (!chosen) return [...via]
-  const keep = via.filter((v) => goalsOf(d).find((g) => g.id === v)?.output.item !== chosen.output.item)
+  const keep = via.filter((v) => goalById(d).get(v)?.output.item !== chosen.output.item)
   const step = chainTo(graphOf(d), producerOfGoal(goal), { ...opts, via: keep }).steps.find(
     (s) => s.producer.output === chosen.output.item,
   )

@@ -1,3 +1,4 @@
+import { dataset } from '../../fixtures/dataset-builder'
 import {
   favouriteGoals,
   mainMetals,
@@ -11,17 +12,17 @@ import {
 import { chainBuilder, chainDataset, minimalDataset } from '../../fixtures/datasets'
 
 function twoMetals() {
-  const d = minimalDataset()
-  d.metals.push({ key: 'bronze', name: { en: 'Bronze' }, tier: 2 })
-  d.families.push({ key: 'helmet', name: { en: 'Helmet' }, group: 'armor' })
-  d.recipes.push({
-    ...d.recipes[0]!,
-    id: 'tfc:anvil/bronze_helmet',
-    family: 'helmet',
-    metal: 'bronze',
-    group: 'armor',
-  })
-  return d
+  return dataset(minimalDataset())
+    .metal('bronze', { en: 'Bronze', tier: 2 })
+    .family('helmet', { en: 'Helmet', group: 'armor' })
+    .item('test:bronze_helmet', { en: 'Bronze Helmet' })
+    .recipe('tfc:anvil/bronze_helmet', {
+      input: 'tfc:metal/ingot/copper',
+      output: 'test:bronze_helmet',
+      family: 'helmet',
+      metal: 'bronze',
+    })
+    .build()
 }
 
 test('a family resolves to its recipe in the browsed metal', () => {
@@ -51,8 +52,14 @@ test('resolveSelection returns the chestplate weld for recipe:tfc:welding/wrough
 
 test('a recipe without a family shows only on its own page and in Favourites', () => {
   // Regression: a standalone recipe (the red steel bucket, the paper) stayed open on every metal page
-  const d = twoMetals()
-  d.recipes.push({ ...d.recipes[1]!, id: 'tfc:anvil/copper_tap', metal: 'copper' })
+  const d = dataset(twoMetals())
+    .item('test:copper_tap', { en: 'Copper Tap' })
+    .recipe('tfc:anvil/copper_tap', {
+      input: 'minecraft:copper_ingot',
+      output: 'test:copper_tap',
+      metal: 'copper',
+    })
+    .build()
   expect(resolveSelection(d, 'recipe:tfc:anvil/copper_tap', 'copper', 'tool')?.id).toBe(
     'tfc:anvil/copper_tap',
   )
@@ -83,9 +90,16 @@ test('graphOf is memoised per dataset object and adapts weld inputs', () => {
 })
 
 test('siblings exclude another metal even when its canonical output is shared', () => {
-  const d = chainDataset()
+  const d = chainBuilder(chainDataset())
+    .metal('copper', { en: 'Copper', tier: 1 })
+    .recipe('test:copper_bolt', {
+      input: 'gtceu:wrought_iron_ingot',
+      output: 'tfc:metal/bolt/wrought_iron',
+      metal: 'copper',
+      sameOutputAs: 'tfc:anvil/wrought_iron_bolt_from_ingot',
+    })
+    .build()
   const bolt = d.recipes.find((r) => r.id.endsWith('bolt_from_ingot'))!
-  d.recipes.push({ ...bolt, id: 'test:copper_bolt', metal: 'copper' })
   expect(siblingsOf(d, bolt).map((g) => g.id)).toEqual(['tfc:anvil/wrought_iron_bolt_from_rod'])
 })
 
@@ -100,9 +114,11 @@ test('favourites preserve id order, skip unknown ids and select families or stan
 })
 
 test('main metals are the browsable ones marked main, in dataset order', () => {
-  const d = twoMetals()
-  d.metals = d.metals.map((x) => ({ ...x, main: true as const }))
-  d.metals.push({ key: 'tin', name: { en: 'Tin' }, tier: 1, main: true }) // no recipes: not browsable
+  const d = dataset(twoMetals())
+    .metal('copper', { en: 'Copper', tier: 1, main: true })
+    .metal('bronze', { en: 'Bronze', tier: 2, main: true })
+    .metal('tin', { en: 'Tin', tier: 1, main: true }) // no recipes: not browsable
+    .build()
   expect(mainMetals(d).map((x) => x.key)).toEqual(['copper', 'bronze'])
   expect(mainMetals(twoMetals())).toEqual([])
 })

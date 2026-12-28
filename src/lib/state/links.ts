@@ -2,8 +2,9 @@
  * The address and the app state, both ways: `applyLink` puts a parsed address into the state, `linkOf` gives the
  * address of what the state shows. Pure apart from the AppState calls; App.svelte keeps the two in sync.
  */
+import { goalById } from '../data/goals'
 import { allowedVia } from '../data/chain-view'
-import { selOf, browseMetal, browsePlace, goalsOf, resolveSelection } from '../data/select'
+import { selOf, browseMetal, browsePlace, resolveSelection } from '../data/select'
 import type { Dataset } from '../data/schema'
 import type { Link, LinkParts } from '../share'
 import type { AppState, ChainState } from './app-state.svelte'
@@ -19,7 +20,7 @@ export function applyLinkSeed(app: AppState, link: Link): void {
  * user stopped. 'unavailable' when it names a recipe the data does not have and it is not marked as custom.
  */
 export function applyLink(app: AppState, dataset: Dataset, link: Link): 'ok' | 'unavailable' {
-  const recipe = link.recipeId ? goalsOf(dataset).find((x) => x.id === link.recipeId) : undefined
+  const recipe = link.recipeId ? goalById(dataset).get(link.recipeId) : undefined
   if (link.recipeId && !recipe && !link.rules) {
     app.unavailable = link.recipeId
     return 'unavailable'

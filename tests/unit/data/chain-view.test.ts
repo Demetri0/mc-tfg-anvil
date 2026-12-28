@@ -2,8 +2,14 @@ import { chainView } from '../../../src/lib/data/chain-view'
 import { chainBuilder, chainDataset } from '../../fixtures/datasets'
 
 test('three shields need four steps and six plates', () => {
-  const d = chainDataset()
-  d.items['tfc:metal/sheet/wrought_iron']!.kind = { en: 'Plate' }
+  const d = chainBuilder(chainDataset())
+    .item('tfc:metal/sheet/wrought_iron', {
+      en: 'Wrought Iron sheet',
+      metal: 'wrought_iron',
+      form: 'sheet',
+      kind: { en: 'Plate' },
+    })
+    .build()
   const view = chainView(
     d,
     d.recipes.find((r) => r.id.endsWith('_shield'))!,
@@ -23,9 +29,16 @@ test('three shields need four steps and six plates', () => {
 })
 
 test("options of the bolt-from-rod chain's rod step carry costs", () => {
-  const d = chainDataset()
+  const d = chainBuilder(chainDataset())
+    .recipe('test:alternate_rod', {
+      input: 'gtceu:wrought_iron_ingot',
+      output: 'gtceu:wrought_iron_rod',
+      count: 1,
+      metal: 'wrought_iron',
+      sameOutputAs: 'tfc:anvil/wrought_iron_rod',
+    })
+    .build()
   const rod = d.recipes.find((r) => r.id.endsWith('_rod'))!
-  d.recipes.push({ ...rod, id: 'test:alternate_rod', output: { ...rod.output, count: 1 } })
   const view = chainView(
     d,
     d.recipes.find((r) => r.id.endsWith('bolt_from_rod'))!,
@@ -57,15 +70,24 @@ test('weld goals have no rules, keep both inputs and use the output name without
 })
 
 test('materials carry item ids and the first producer goal in graph order', () => {
-  const d = chainDataset()
+  const ingot = 'gtceu:wrought_iron_ingot'
+  const d = chainBuilder(chainDataset())
+    .withoutGoals('tfc:anvil/wrought_iron_from_bloom')
+    .recipe('test:first', {
+      input: 'tfc:raw_iron_bloom',
+      output: ingot,
+      outputName: { en: 'Ingot' },
+      metal: 'wrought_iron',
+    })
+    .recipe('test:second', {
+      input: 'tfc:raw_iron_bloom',
+      output: ingot,
+      outputName: { en: 'Ingot' },
+      metal: 'wrought_iron',
+      sameOutputAs: 'test:first',
+    })
+    .build()
   const goal = d.welds.find((g) => g.id.endsWith('double_ingot'))!
-  const ingot = goal.inputs[0]!.item
-  d.recipes = d.recipes.filter((g) => g.output.item !== ingot)
-  const template = d.recipes[0]!
-  d.recipes.push(
-    { ...template, id: 'test:first', output: { item: ingot, name: { en: 'Ingot' }, count: 1 } },
-    { ...template, id: 'test:second', output: { item: ingot, name: { en: 'Ingot' }, count: 1 } },
-  )
   expect(chainView(d, goal, { quantity: 3 }).materials[0]).toMatchObject({
     item: ingot,
     count: 6,
@@ -74,8 +96,7 @@ test('materials carry item ids and the first producer goal in graph order', () =
 })
 
 test('materials without a producer retain their item id without a navigation goal', () => {
-  const d = chainDataset()
-  d.recipes = d.recipes.filter((g) => g.output.item !== 'gtceu:wrought_iron_ingot')
+  const d = chainBuilder(chainDataset()).withoutGoals('tfc:anvil/wrought_iron_from_bloom').build()
   const goal = d.welds.find((g) => g.id.endsWith('double_ingot'))!
   expect(chainView(d, goal, {}).materials[0]).toMatchObject({
     item: goal.inputs[0]!.item,
@@ -92,15 +113,17 @@ test('a plate forged from a double ingot carries the cheaper-machines hint, othe
 })
 
 test('a step names its form only for the chain metal; other materials keep their full name', () => {
-  const d = chainDataset()
+  // The refined bloom has no chain metal, like high carbon steel in another material's chain.
+  const d = chainBuilder(chainDataset())
+    .item('tfc:refined_iron_bloom', { en: 'Refined Iron Bloom', form: 'ingot', kind: { en: 'Ingot' } })
+    .item('gtceu:wrought_iron_ingot', {
+      en: 'Wrought Iron Ingot',
+      metal: 'wrought_iron',
+      form: 'ingot',
+      kind: { en: 'Ingot' },
+    })
+    .build()
   const bloom = d.recipes.find((r) => r.id === 'tfc:anvil/wrought_iron_from_bloom')!
-  // the refined bloom has no form; make it an ingot of another material, like high carbon steel
-  d.items['tfc:refined_iron_bloom'] = {
-    name: { en: 'Refined Iron Bloom' },
-    form: 'ingot',
-    kind: { en: 'Ingot' },
-  }
-  d.items['gtceu:wrought_iron_ingot']!.kind = { en: 'Ingot' }
   const steps = chainView(d, bloom, {}).steps
   expect(steps.map((s) => s.name.en)).toEqual(['Refined Iron Bloom', 'Ingot'])
 })

@@ -263,9 +263,8 @@ export function twoMetalsWithIngotDataset() {
     .build()
 }
 export function mainMetalsDataset() {
-  const base = twoMetalsDataset()
-  base.metals = base.metals.map((m) => (m.key === 'bronze' ? m : { ...m, main: true }))
-  return dataset(base)
+  return dataset(twoMetalsDataset())
+    .metal('copper', { en: 'Copper', ru: 'медь', tier: 1, icon: 1, main: true })
     .metal('tin', { en: 'Tin', tier: 2, main: true })
     .item('tfc:metal/pickaxe_head/tin', { en: 'Tin Pickaxe Head' })
     .recipe('tfc:anvil/tin_pickaxe_head', {

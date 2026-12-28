@@ -1,3 +1,4 @@
+import { dataset } from '../../fixtures/dataset-builder'
 import { page } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { pickerDataset, twoMetalsDataset, chainDataset, minimalDataset } from '../../fixtures/datasets'
@@ -124,16 +125,16 @@ test('a metal without the open item says so, keeps the choice, and shows it agai
 
 // Regression: standalone recipes stayed open on every metal page.
 test('a recipe without a family stays on its own page: another metal or Other says where it is made', async () => {
-  const d = twoMetalsDataset()
   const bucket = { en: 'Bucket' }
-  d.items['x:bucket'] = { name: bucket }
-  d.recipes.push({
-    ...d.recipes[1]!,
-    id: 'tfc:anvil/bronze_bucket',
-    metal: 'bronze',
-    group: 'tool',
-    output: { item: 'x:bucket', name: bucket, count: 1 },
-  })
+  const d = dataset(twoMetalsDataset())
+    .item('x:bucket', { en: bucket.en })
+    .recipe('tfc:anvil/bronze_bucket', {
+      input: 'minecraft:copper_ingot',
+      output: 'x:bucket',
+      metal: 'bronze',
+      group: 'tool',
+    })
+    .build()
   await renderApp({ dataset: d, hash: '#/m/bronze?seed=1' })
   await page.getByRole('button', { name: bucket.en, exact: true }).click()
   await expect.element(chainCard()).toHaveAccessibleName(bucket.en)
@@ -193,9 +194,28 @@ test('favourites page picks a family in its own metal and opens that recipe card
 
 // Regression: the card took bronze while the picker showed copper.
 test('a family uses the metal the picker shows, even when another metal comes first in the data', async () => {
-  const d = minimalDataset()
-  d.metals.push({ key: 'bronze', name: { en: 'Bronze' }, tier: 2 })
-  d.recipes.unshift({ ...d.recipes[0]!, id: 'tfc:anvil/bronze_pickaxe_head', metal: 'bronze', tier: 2 })
+  const base = minimalDataset()
+  const pick = base.recipes[0]!
+  const d = dataset(base)
+    .withoutGoals(pick.id)
+    .metal('bronze', { en: 'Bronze', tier: 2 })
+    .item('test:bronze_pickaxe_head', { en: 'Bronze Pickaxe Head' })
+    .recipe('tfc:anvil/bronze_pickaxe_head', {
+      input: pick.input.item,
+      output: 'test:bronze_pickaxe_head',
+      family: 'pickaxe_head',
+      metal: 'bronze',
+      tier: 2,
+    })
+    .recipe(pick.id, {
+      input: pick.input.item,
+      output: pick.output.item,
+      outputIcon: pick.output.icon,
+      rules: pick.rules,
+      family: 'pickaxe_head',
+      metal: 'copper',
+    })
+    .build()
   const seed = '-7347267541319917241'
   await renderApp({ dataset: d, hash: `#/m/copper?seed=${seed}` })
   await page.getByRole('button', { name: d.families[0]!.name.en, exact: true }).click()

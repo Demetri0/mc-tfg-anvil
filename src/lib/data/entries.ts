@@ -10,7 +10,8 @@ import {
   words,
   type SearchDoc,
 } from '../core/search'
-import { favouriteGoals, selOf, goalsOf, groupMetals } from './select'
+import { selOf, groupMetals } from './select'
+import { favouriteGoals, goalsOf } from './goals'
 import {
   GROUPS,
   LOCALES,
@@ -23,7 +24,7 @@ import {
   type Locale,
   type Goal,
   type Metal,
-  isWeld,
+  goalInputs,
 } from './schema'
 
 export interface Entry {
@@ -61,7 +62,7 @@ export function makingGoals(d: Dataset, metal: string | undefined): Goal[] {
   })
   for (let i = 0; i < chosen.length; i++) {
     const g = chosen[i]!
-    for (const input of isWeld(g) ? g.inputs : [g.input])
+    for (const input of goalInputs(g))
       for (const p of own) if (p.output.item === input.item && !chosen.includes(p)) chosen.push(p)
   }
   return chosen.reverse()
@@ -181,8 +182,7 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
     })
   /** aligned with the options: each recipe's in-game output names and its input names */
   const itemNames = (rs: Goal[]) => rs.map((r) => allNames(r.output.name))
-  const inputNames = (rs: Goal[]) =>
-    rs.map((r) => (isWeld(r) ? r.inputs : [r.input]).flatMap((i) => allNames(i.name)))
+  const inputNames = (rs: Goal[]) => rs.map((r) => goalInputs(r).flatMap((i) => allNames(i.name)))
 
   const out: SearchEntry[] = []
   // groups in their usual order, so equal matches keep the order the picker shows

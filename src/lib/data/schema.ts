@@ -187,6 +187,9 @@ export type Item = Dataset['items'][string]
 export type Goal = Recipe | Weld
 
 export const isWeld = (goal: Goal): goal is Weld => 'inputs' in goal
+export type GoalInput = Recipe['input'] | Weld['inputs'][number]
+/** The named inputs, without expanding a forging's input count. */
+export const goalInputs = (goal: Goal): readonly GoalInput[] => (isWeld(goal) ? goal.inputs : [goal.input])
 export type Family = Dataset['families'][number]
 export type Metal = Dataset['metals'][number]
 export type Group = (typeof GROUPS)[number]
