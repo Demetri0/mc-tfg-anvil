@@ -21,3 +21,22 @@ test('a pack pick cannot cancel the initial dataset load', async () => {
   await expect.poll(() => data.status).toBe('ready')
   await expect.poll(() => data.source?.id).toBe('bundled:tfg-0.13.21')
 })
+
+test('the atlas and pack version follow the loaded source', async () => {
+  routeNetwork({
+    dataset: (packVersion) => new Response(JSON.stringify({ ...minimalDataset(), packVersion })),
+  })
+  const app = createAppState()
+  onTestFinished(() => app.dispose())
+  const data = createDatasetState(app)
+  expect(data.atlas).toBeNull()
+  expect(data.packVersion).toBeUndefined()
+  await data.reload()
+  await expect.poll(() => data.packVersion).toBe('0.13.21')
+  await expect
+    .poll(() => data.atlas)
+    .toMatchObject({ cols: 4, rows: 2, url: expect.stringContaining('0.13.21/icons.png') })
+  await data.selectSource('bundled:tfg-0.13.19')
+  await expect.poll(() => data.packVersion).toBe('0.13.19')
+  await expect.poll(() => data.atlas?.url).toContain('0.13.19/icons.png')
+})

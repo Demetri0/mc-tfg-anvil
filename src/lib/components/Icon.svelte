@@ -7,8 +7,8 @@
   let { index, size = 32 }: { index: number | undefined; size?: number } = $props()
 
   const style = $derived.by(() => {
-    const icons = datasetState.dataset?.icons
-    const url = icons && datasetState.source?.assetUrl?.(icons.atlas)
+    const icons = datasetState.atlas
+    const url = icons?.url
     if (index === undefined || !icons || !url) return null
     return [
       `background-image:url(${url})`,

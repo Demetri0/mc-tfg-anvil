@@ -2,8 +2,7 @@
   import { stepName } from '../i18n/labels'
   import type { StepView } from '../data/chain-view'
   import { currentLocale } from '../i18n/locale'
-  import { simulate } from '../core/solver'
-  import { type StepId } from '../core/steps'
+  import type { ForgingPlan } from '../data/view/card'
   import { m } from '../paraglide/messages.js'
   import AnvilRuler from './AnvilRuler.svelte'
   import Icon from './Icon.svelte'
@@ -11,20 +10,19 @@
   import StepDetails from './StepDetails.svelte'
   let {
     step,
-    target,
     plan,
     done,
     onmark,
   }: {
     step: StepView
-    target: number
     /** the shortest hit plan for the target, solved by the card; null when no order meets the rules */
-    plan: StepId[] | null
+    plan: ForgingPlan
     done: number
     onmark: (n: number) => void
   } = $props()
-  const current = $derived(plan ? simulate(plan, done) : 0)
-  const complete = $derived(!!plan && done === plan.length)
+  const target = $derived(plan.target)
+  const current = $derived(plan.workAfter[done] ?? 0)
+  const complete = $derived(!!plan.hits && done === plan.hits.length)
   let details = $state(false)
 </script>
 
@@ -47,7 +45,7 @@
   </button>
 </div>
 <AnvilRuler {current} {target} {complete} />
-{#if plan}<PlanChips {plan} {done} {onmark} />{:else}<p class="err">{m.no_plan()}</p>{/if}
+{#if plan.hits}<PlanChips groups={plan.groups} {done} {onmark} />{:else}<p class="err">{m.no_plan()}</p>{/if}
 {#if details}<StepDetails {step} {plan} />{/if}
 {#if step.plateHint}<p class="hint" data-testid="plate-hint">{m.chain_plate_hint()}</p>{/if}
 

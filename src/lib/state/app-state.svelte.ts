@@ -1,3 +1,4 @@
+import { clampQuantity } from '../core/chain'
 /** Seed library and UI state as Svelte 5 runes over the persistent document of storage.ts. */
 import { parseSeed } from '../core/seed'
 import {
@@ -143,7 +144,7 @@ export function createAppState() {
     setChain(patch: Partial<ChainState>) {
       const quantity = patch.quantity ?? chain.quantity
       chain = {
-        quantity: Number.isInteger(quantity) && quantity >= 1 && quantity <= 999 ? quantity : 1,
+        quantity: clampQuantity(quantity),
         via: [...(patch.via ?? chain.via)],
       }
     },

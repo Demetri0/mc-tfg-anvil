@@ -1,4 +1,4 @@
-import { customView, chainView } from '../../../src/lib/data/chain-view'
+import { cardView, chainView } from '../../../src/lib/data/chain-view'
 import { chainBuilder, chainDataset } from '../../fixtures/datasets'
 
 test('three shields need four steps and six plates', () => {
@@ -177,7 +177,13 @@ test('a counted input inside a weld chain is counted once per weld', () => {
 })
 
 test('a custom chain carries no game name and keeps the requested quantity', () => {
-  const view = customView('test:custom', ['hit_last'], 3)
+  const card = cardView(
+    chainDataset(),
+    { kind: 'custom', id: 'test:custom', rules: ['hit_last'] },
+    { quantity: 3, via: [] },
+  )
+  expect(card).toMatchObject({ custom: true, title: null, variants: [], variantsByInput: false })
+  const view = card.chain
   expect(view.steps[0]).toMatchObject({
     name: null,
     id: 'test:custom',
@@ -186,4 +192,47 @@ test('a custom chain carries no game name and keeps the requested quantity', () 
     made: 3,
   })
   expect(view).toMatchObject({ materials: [], forgings: 3, welds: 0, flux: 0 })
+})
+
+test('card variants are priced at the output quantity without intermediate choices', () => {
+  const d = chainDataset()
+  const goal = d.recipes.find((r) => r.id === 'tfc:anvil/wrought_iron_bolt_from_ingot')!
+  const card = cardView(d, { kind: 'goal', goal }, { quantity: 9, via: ['test:alternate_rod'] })
+  expect(card.custom).toBe(false)
+  expect(card.title).toEqual(goal.output.name)
+  expect(card.variantsByInput).toBe(true)
+  expect(card.variants.length).toBeGreaterThan(1)
+  for (const v of card.variants) {
+    const g = d.recipes.find((r) => r.id === v.id)!
+    expect(v.forgings).toBe(chainView(d, g, { quantity: 9 }).forgings)
+    expect(v.perRun).toBe(g.output.count)
+    expect(v.current).toBe(g.id === goal.id)
+    expect(v.inputs).toEqual([g.input.kind ?? g.input.name])
+  }
+  expect(card.chain.materials).toEqual(
+    chainView(d, goal, { quantity: 9, via: ['test:alternate_rod'] }).materials,
+  )
+})
+
+test('each step carries its required anvil and cards without siblings have no variants', () => {
+  const d = chainBuilder(chainDataset()).anvil('2', { en: 'Anvil', item: 'test:anvil', icon: 4 }).build()
+  const goal = d.recipes.find((r) => r.id.endsWith('_shield'))!
+  const card = cardView(d, { kind: 'goal', goal }, { quantity: 1, via: [] })
+  expect(card.variants).toEqual([])
+  for (const step of card.chain.steps) expect(step.anvil).toEqual(d.anvils?.[String(step.tier)])
+  expect(card.chain.steps.some((s) => s.anvil?.icon === 4)).toBe(true)
+})
+
+test('variants with different output names use output labels', () => {
+  const d = chainBuilder(chainDataset())
+    .recipe('test:other_bolt', {
+      input: 'gtceu:wrought_iron_ingot',
+      output: 'tfc:metal/bolt/wrought_iron',
+      outputName: { en: 'Other bolt' },
+      metal: 'wrought_iron',
+      sameOutputAs: 'tfc:anvil/wrought_iron_bolt_from_ingot',
+    })
+    .build()
+  const goal = d.recipes.find((r) => r.id === 'test:other_bolt')!
+  expect(cardView(d, { kind: 'goal', goal }, { quantity: 1, via: [] }).variantsByInput).toBe(false)
 })

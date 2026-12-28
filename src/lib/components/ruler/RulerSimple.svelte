@@ -1,6 +1,6 @@
 <script lang="ts">
   /** A plain ruler: the game's layout in clean lines and triangle arrows. */
-  import { WORK_LIMIT } from '../../core/steps'
+  import { WORK_LIMIT } from '../../data/view/card'
 
   let { current, target }: { current: number; target: number } = $props()
 

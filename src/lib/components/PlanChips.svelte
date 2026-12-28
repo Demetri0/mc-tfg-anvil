@@ -1,35 +1,23 @@
 <script lang="ts">
   /** The hit plan as chips; repeats collapse to ×N. Tapping marks the next hit; tapping a finished chip undoes it. */
-  import { stepValue, type StepId } from '../core/steps'
+  import type { ForgingPlan } from '../data/view/card'
   import { stepLabel } from '../i18n/labels'
-  import { useStores } from '../state/stores.svelte'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
 
-  const { datasetState } = useStores()
-
   let {
-    plan,
+    groups,
     done,
     onmark,
     compact = false,
   }: {
-    plan: StepId[]
+    groups: ForgingPlan['groups']
     done: number
     onmark: (done: number) => void
     /** one scrollable row of smaller chips (the sticky compact card) */
     compact?: boolean
   } = $props()
 
-  const groups = $derived.by(() => {
-    const out: { step: StepId; start: number; n: number }[] = []
-    plan.forEach((step, i) => {
-      const g = out[out.length - 1]
-      if (g && g.step === step) g.n++
-      else out.push({ step, start: i, n: 1 })
-    })
-    return out
-  })
   const sg = (v: number) => (v > 0 ? '+' : '−') + Math.abs(v)
 
   function tap(start: number, n: number) {
@@ -42,16 +30,16 @@
   {#each groups as g, k (g.start)}
     {#if k}<span class="sep" aria-hidden="true">›</span>{/if}
     <button
-      class={['chip', { neg: stepValue(g.step) < 0, done: done >= g.start + g.n }]}
+      class={['chip', { neg: g.value < 0, done: done >= g.start + g.n }]}
       type="button"
       data-testid="chip"
       aria-pressed={done >= g.start + g.n ? 'true' : done > g.start ? 'mixed' : 'false'}
-      title="{stepLabel[g.step]()} {sg(stepValue(g.step))}{g.n > 1 ? ` ×${g.n}` : ''}"
-      aria-label="{stepLabel[g.step]()} {sg(stepValue(g.step))}{g.n > 1 ? ` ×${g.n}` : ''}"
+      title="{stepLabel[g.step]()} {sg(g.value)}{g.n > 1 ? ` ×${g.n}` : ''}"
+      aria-label="{stepLabel[g.step]()} {sg(g.value)}{g.n > 1 ? ` ×${g.n}` : ''}"
       onclick={() => tap(g.start, g.n)}
     >
-      <Icon index={datasetState.dataset?.steps[g.step]?.icon} size={compact ? 20 : 26} />
-      <span class="v">{sg(stepValue(g.step))}</span>
+      <Icon index={g.icon} size={compact ? 20 : 26} />
+      <span class="v">{sg(g.value)}</span>
       {#if g.n > 1}<span class="x">×{g.n}</span>{/if}
       {#if g.n > 1}
         <span class="dots">

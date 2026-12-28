@@ -346,12 +346,20 @@ test('the Layer type of eslint.arch.d.ts names exactly the layers of LAYERS', ()
 
 const unknownKinds = (files: readonly string[]) =>
   files.filter((f) =>
-    /^src\/lib\/(core|data)\//.test(f) ? !/\.(ts|js)$/.test(f) : !/\.(ts|js|svelte|css)$/.test(f),
+    /^src\/lib\/(core|data)\//.test(f)
+      ? /\.svelte\.ts$/.test(f) || !/\.(ts|js)$/.test(f)
+      : !/\.(ts|js|svelte|css)$/.test(f),
   )
 
-// Regression: a component (or stylesheet) hidden in the data layers bypassed component guards.
+// Regression: components, stylesheets and rune modules hidden in the data layers bypassed component guards.
 test('core, data and nested view modules contain only TypeScript or JavaScript', () => {
-  const bad = ['src/lib/core/x.svelte', 'src/lib/data/x.css', 'src/lib/data/view/nested/x.svelte']
+  const bad = [
+    'src/lib/core/x.svelte',
+    'src/lib/data/x.css',
+    'src/lib/data/view/nested/x.svelte',
+    'src/lib/core/x.svelte.ts',
+    'src/lib/data/x.svelte.ts',
+  ]
   expect(unknownKinds(bad)).toEqual(bad)
   expect(
     unknownKinds([
@@ -500,11 +508,17 @@ test('the data/view modules export a fixed surface (G15)', async () => {
   const surface = Object.fromEntries(VIEW_MODULES.map((f, i) => [f, Object.keys(modules[i]!).sort()]))
   expect(surface).toMatchInlineSnapshot(`
     {
+      "card.ts": [
+        "MAX_QUANTITY",
+        "WORK_LIMIT",
+        "planChain",
+      ],
       "names.ts": [
         "GROUPS",
         "LOCALES",
         "altName",
         "isWeld",
+        "metalNote",
         "nameIn",
         "withAlt",
       ],

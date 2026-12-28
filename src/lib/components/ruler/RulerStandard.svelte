@@ -1,6 +1,6 @@
 <script lang="ts">
   /** The standard look: the game's ruler drawn as vectors in the site's greys, each value a column one unit wide. */
-  import { WORK_LIMIT } from '../../core/steps'
+  import { WORK_LIMIT } from '../../data/view/card'
 
   let { current, target }: { current: number; target: number } = $props()
 

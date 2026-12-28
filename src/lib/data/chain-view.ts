@@ -1,8 +1,8 @@
 /** Dataset names and icons for the pure crafting chain. */
 import { chainTo, type ChainOptions } from '../core/chain'
-import type { StepId } from '../core/steps'
 import { goalInputs, isWeld, type Dataset, type Goal, type LocalizedName } from './schema'
-import { goalById, graphOf, producerOfGoal } from './goals'
+import { goalById, graphOf, producerOfGoal, metalByKey, siblingsOf } from './goals'
+import { goalKey, type CardState } from './select'
 
 export interface StepView {
   kind: 'forge' | 'weld'
@@ -18,18 +18,14 @@ export interface StepView {
   options: { id: string; via: LocalizedName[]; forgings: number; perRun: number }[]
   /** the anvil tier the step needs; none for a custom recipe */
   tier?: number
+  anvil?: { name: LocalizedName; icon?: number }
   isGoal: boolean
   /** a plate forged from a double ingot: machines make it from fewer ingots */
   plateHint: boolean
 }
-/** A forging's target for the seed and its shortest hit plan (null: no order meets the rules) */
-export interface Solved {
-  target: number
-  plan: StepId[] | null
-}
 export interface ChainView {
   steps: StepView[]
-  materials: { item: string; producerGoalId?: string; name: LocalizedName; icon?: number; count: number }[]
+  materials: Material[]
   welds: number
   forgings: number
   flux: number
@@ -43,7 +39,7 @@ export const plateFromDoubleIngot = (d: Dataset, g: Goal): boolean =>
   !isWeld(g) && d.items[g.input.item]?.form === 'double_ingot' && d.items[g.output.item]?.form === 'sheet'
 
 /** A recipe that is not in the data (id and rules typed in): one forging, no materials. */
-export function customView(id: string, rules: string[], quantity: number): ChainView {
+function customView(id: string, rules: string[], quantity: number): ChainView {
   const step: StepView = {
     kind: 'forge',
     id,
@@ -94,6 +90,7 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
         }
       }),
       tier: g.tier,
+      anvil: g.tier === undefined ? undefined : d.anvils?.[String(g.tier)],
       isGoal: g.id === goal.id,
       plateHint: plateFromDoubleIngot(d, g),
     }
@@ -134,4 +131,77 @@ export function chooseVia(d: Dataset, goal: Goal, opts: ChainOptions, id: string
     (s) => s.producer.output === chosen.output.item,
   )
   return step?.producer.id === id ? keep : [...keep, id]
+}
+
+export interface Material {
+  item: string
+  producerGoalId?: string
+  name: LocalizedName
+  icon?: number
+  count: number
+}
+export interface GoalVariant {
+  id: string
+  name: LocalizedName
+  inputs: LocalizedName[]
+  forgings: number
+  perRun: number
+  current: boolean
+}
+export interface CardView {
+  key: string
+  custom: boolean
+  goalId: string
+  title: LocalizedName | null
+  icon?: number
+  metal?: LocalizedName
+  tier?: number
+  chain: ChainView
+  variants: GoalVariant[]
+  variantsByInput: boolean
+}
+
+/** The complete card, including sibling prices at the requested quantity without via choices. */
+export function cardView(
+  d: Dataset,
+  card: Extract<CardState, { kind: 'goal' | 'custom' }>,
+  opts: { quantity: number; via: readonly string[] },
+): CardView {
+  if (card.kind === 'custom')
+    return {
+      key: goalKey(card)!,
+      custom: true,
+      goalId: card.id,
+      title: null,
+      chain: customView(card.id, [...card.rules], opts.quantity),
+      variants: [],
+      variantsByInput: false,
+    }
+  const goal = card.goal
+  const siblings = siblingsOf(d, goal)
+  const siblingIds = new Set(siblings.map((g) => g.id))
+  const variants = siblings.length
+    ? [...goalById(d).values()]
+        .filter((g) => g.id === goal.id || siblingIds.has(g.id))
+        .map((g): GoalVariant => ({
+          id: g.id,
+          name: g.output.name,
+          inputs: inputLabels(g),
+          forgings: chainView(d, g, { quantity: opts.quantity }).forgings,
+          perRun: g.output.count,
+          current: g.id === goal.id,
+        }))
+    : []
+  return {
+    key: goalKey(card)!,
+    custom: false,
+    goalId: goal.id,
+    title: goal.output.name,
+    icon: goal.output.icon,
+    metal: goal.metal ? metalByKey(d).get(goal.metal)?.name : undefined,
+    tier: goal.tier,
+    chain: chainView(d, goal, { quantity: opts.quantity, via: [...opts.via] }),
+    variants,
+    variantsByInput: variants.length > 0 && new Set(variants.map((v) => v.name.en)).size === 1,
+  }
 }

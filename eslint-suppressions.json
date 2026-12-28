@@ -7,37 +7,9 @@
       "count": 1
     }
   },
-  "src/lib/components/AnvilRuler.svelte": {
-    "arch/layers": {
-      "count": 1
-    }
-  },
-  "src/lib/components/ChainCard.svelte": {
-    "arch/layers": {
-      "count": 5
-    },
-    "arch/no-dataset-read": {
-      "count": 5
-    }
-  },
   "src/lib/components/CustomRecipe.svelte": {
     "arch/layers": {
       "count": 2
-    }
-  },
-  "src/lib/components/ForgeStep.svelte": {
-    "arch/layers": {
-      "count": 1
-    }
-  },
-  "src/lib/components/Header.svelte": {
-    "arch/no-dataset-read": {
-      "count": 2
-    }
-  },
-  "src/lib/components/Icon.svelte": {
-    "arch/no-dataset-read": {
-      "count": 1
     }
   },
   "src/lib/components/MenuDrawer.svelte": {
@@ -61,14 +33,6 @@
       "count": 1
     }
   },
-  "src/lib/components/PlanChips.svelte": {
-    "arch/layers": {
-      "count": 1
-    },
-    "arch/no-dataset-read": {
-      "count": 1
-    }
-  },
   "src/lib/components/RecipePicker.svelte": {
     "arch/layers": {
       "count": 3
@@ -77,11 +41,6 @@
       "count": 2
     },
     "arch/state-writers": {
-      "count": 1
-    }
-  },
-  "src/lib/components/RuleList.svelte": {
-    "arch/layers": {
       "count": 1
     }
   },
@@ -104,29 +63,6 @@
       "count": 2
     }
   },
-  "src/lib/components/StepDetails.svelte": {
-    "arch/layers": {
-      "count": 3
-    },
-    "arch/no-dataset-read": {
-      "count": 2
-    }
-  },
-  "src/lib/components/WeldStep.svelte": {
-    "arch/no-dataset-read": {
-      "count": 1
-    }
-  },
-  "src/lib/components/ruler/RulerSimple.svelte": {
-    "arch/layers": {
-      "count": 1
-    }
-  },
-  "src/lib/components/ruler/RulerStandard.svelte": {
-    "arch/layers": {
-      "count": 1
-    }
-  },
   "src/lib/state/links.ts": {
     "arch/state-writers": {
       "count": 6
@@ -138,9 +74,6 @@
     },
     "arch/layers": {
       "count": 4
-    },
-    "arch/no-dataset-scan": {
-      "count": 1
     },
     "arch/one-address-writer": {
       "count": 1

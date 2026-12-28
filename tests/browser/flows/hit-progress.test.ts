@@ -173,3 +173,18 @@ test("marking a step changes only that step's marks", async () => {
     })
     .toBe(true)
 })
+
+test('changing hit order clears every marked chip', async () => {
+  await renderApp({ dataset: chainDataset(), hash: SHIELD })
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  await page.getByRole('button', { name: m.nav_menu() }).click()
+  await page.getByRole('radio', { name: m.order_pairs(), exact: true }).click()
+  await page.getByRole('button', { name: m.close() }).click()
+  await expect
+    .poll(() => {
+      const marks = chips(chainCard()).elements()
+      return marks.length > 0 && marks.every((c) => c.getAttribute('aria-pressed') === 'false')
+    })
+    .toBe(true)
+})

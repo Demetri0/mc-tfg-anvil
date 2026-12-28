@@ -3,27 +3,20 @@
   import type { StepView } from '../data/chain-view'
   import { nameIn } from '../data/view/names'
   import { currentLocale } from '../i18n/locale'
-  import { parseRule } from '../core/rules'
-  import { formatPlan } from '../core/solver'
-  import { stepValue, type StepId } from '../core/steps'
+  import type { ForgingPlan } from '../data/view/card'
   import { anvilLabel, stepLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
-  import { useStores } from '../state/stores.svelte'
   import RuleList from './RuleList.svelte'
   import Icon from './Icon.svelte'
-  let { step, plan }: { step: StepView; plan: StepId[] | null } = $props()
-  const { datasetState } = useStores()
-  const anvil = $derived(
-    step.tier === undefined ? undefined : datasetState.dataset?.anvils?.[String(step.tier)],
-  )
-  const rules = $derived(step.rules.map(parseRule).filter((r) => r !== null))
+  let { step, plan }: { step: StepView; plan: ForgingPlan } = $props()
+  const anvil = $derived(step.anvil)
   let copied = $state(false)
   let resetCopy: ReturnType<typeof setTimeout> | undefined
   onDestroy(() => clearTimeout(resetCopy))
   async function copy() {
-    if (!plan) return
+    if (!plan.hits) return
     try {
-      await navigator.clipboard.writeText(formatPlan(plan))
+      await navigator.clipboard.writeText(plan.text)
       copied = true
       clearTimeout(resetCopy)
       resetCopy = setTimeout(() => (copied = false), 1200)
@@ -34,14 +27,14 @@
 </script>
 
 <div class="details">
-  {#if plan}<ul class="legend">
-      {#each [...new Set(plan)] as hit (hit)}<li>
-          <Icon index={datasetState.dataset?.steps[hit]?.icon} size={24} />
-          <b>{stepValue(hit) > 0 ? '+' : '−'}{Math.abs(stepValue(hit))}</b>
-          {stepLabel[hit]()}
+  {#if plan.hits}<ul class="legend">
+      {#each plan.legend as hit (hit.step)}<li>
+          <Icon index={hit.icon} size={24} />
+          <b>{hit.value > 0 ? '+' : '−'}{Math.abs(hit.value)}</b>
+          {stepLabel[hit.step]()}
         </li>{/each}
     </ul>{/if}
-  <RuleList {rules} tail={plan?.slice(-3).reverse() ?? null} />
+  <RuleList rules={plan.rules} />
   {#each step.inputs as input, i (i)}<div data-testid="card-input">
       {m.card_from()}
       <Icon index={input.icon} size={24} />
@@ -56,7 +49,12 @@
       <Icon index={anvil?.icon} size={24} />{m.card_tier_plus({ tier: step.tier })}
     </div>{/if}
   <code>{step.id}</code>
-  {#if plan}<button class="btn" type="button" aria-label={copied ? m.copied() : m.copy_hits()} onclick={copy}>
+  {#if plan.hits}<button
+      class="btn"
+      type="button"
+      aria-label={copied ? m.copied() : m.copy_hits()}
+      onclick={copy}
+    >
       {copied ? m.copied() : m.copy_short()}
     </button>{/if}
 </div>

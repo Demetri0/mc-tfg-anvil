@@ -1,17 +1,14 @@
 <script lang="ts">
-  import { stepName } from '../i18n/labels'
+  import { stepName, cardTitle } from '../i18n/labels'
   import type { Attachment } from 'svelte/attachments'
   import { onDestroy } from 'svelte'
-  import { chainView, inputLabels, type ChainView, type Solved } from '../data/chain-view'
-  import { nameIn } from '../data/view/names'
-  import type { LocalizedName } from '../data/schema'
-  import { goalsOf } from '../data/select'
+  import type { CardView } from '../data/chain-view'
+  import { planChain, MAX_QUANTITY } from '../data/view/card'
+  import { nameIn, metalNote } from '../data/view/names'
+  import type { LocalizedName, Dataset } from '../data/schema'
   import { currentLocale } from '../i18n/locale'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
-  import { computeTarget } from '../core/target'
-  import { parseRule } from '../core/rules'
-  import { solve } from '../core/solver'
   import { holdWakeLock } from '../wake-lock'
   import { watchScrolledAbove } from '../offscreen'
   import Icon from './Icon.svelte'
@@ -19,47 +16,37 @@
   import WeldStep from './WeldStep.svelte'
   import ChainCompact from './ChainCompact.svelte'
   let {
-    view,
-    goalName,
-    goalIcon,
-    metalName,
-    tier,
+    dataset,
+    card,
     seed,
     quantity,
-    progressKey,
+    via,
     onquantity,
     onvia,
-    siblings,
-    onsibling,
-    onmaterial,
+    onopen,
   }: {
-    view: ChainView
-    goalName: LocalizedName | null
-    goalIcon?: number
-    metalName?: LocalizedName
-    tier?: number
+    dataset: Dataset
+    card: CardView
     seed: bigint
     quantity: number
-    progressKey: string
+    via: readonly string[]
     onquantity: (n: number) => void
     onvia: (id: string) => void
-    siblings: { id: string; name: LocalizedName }[]
-    onsibling: (id: string) => void
-    onmaterial: (id: string, count: number) => void
+    onopen: (id: string, quantity: number) => void
   } = $props()
-  const { datasetState, appState, view: settings } = useStores()
-  const goalId = $derived(view.steps.find((step) => step.isGoal)?.id)
-  const canFavourite = $derived(
-    datasetState.dataset && goalsOf(datasetState.dataset).some((goal) => goal.id === goalId),
-  )
-  const favourite = $derived(goalId !== undefined && appState.isFavourite(goalId))
-  let done = $state<Record<string, number>>({})
-  // marks count hits of a plan: a new plan (another order of hits included) starts over
-  $effect(() => {
-    void progressKey
+  const { appState, view: settings } = useStores()
+  const view = $derived(card.chain)
+  const favourite = $derived(appState.isFavourite(card.goalId))
+  // Writable derived marks reset synchronously with every plan input, without an effect.
+  let done = $derived.by(() => {
+    void quantity
+    void via
     void settings.hitOrder
-    done = {}
+    return {} as Record<string, number>
   })
+  function mark(id: string, n: number) {
+    done = { ...done, [id]: n }
+  }
   let editing = $state(false)
   const titleId = $props.id()
 
@@ -68,31 +55,10 @@
   let compact = $state(false)
   let box = $state({ left: 0, width: 0 })
   /** each forging's target and hit plan, solved once here for the steps and the compact view */
-  const solved = $derived(
-    Object.fromEntries(
-      view.steps
-        .filter((s) => s.kind === 'forge')
-        .map((s) => {
-          const target = computeTarget(seed, s.id)
-          return [
-            s.id,
-            {
-              target,
-              plan: solve(
-                target,
-                s.rules.map(parseRule).filter((r) => r !== null),
-                0,
-                [],
-                settings.hitOrder,
-              ),
-            },
-          ]
-        }),
-    ) as Record<string, Solved>,
-  )
+  const solved = $derived(planChain(dataset, view, seed, settings.hitOrder))
   const active = $derived(
     Object.entries(solved).some(
-      ([id, { plan }]) => plan && (done[id] ?? 0) > 0 && (done[id] ?? 0) < plan.length,
+      ([id, { hits }]) => hits && (done[id] ?? 0) > 0 && (done[id] ?? 0) < hits.length,
     ),
   )
   $effect(() => holdWakeLock(active))
@@ -115,48 +81,22 @@
     }
   }
   function change(n: number) {
-    if (Number.isFinite(n)) onquantity(Math.max(1, Math.min(999, Math.trunc(n))))
+    if (Number.isFinite(n)) onquantity(Math.max(1, Math.min(MAX_QUANTITY, Math.trunc(n))))
     editing = false
   }
   const joined = (labels: LocalizedName[]) => labels.map((l) => nameIn(l, currentLocale())).join(' + ')
-  const goalOptions = $derived(
-    datasetState.dataset
-      ? goalsOf(datasetState.dataset).filter(
-          (g) => g.id === view.steps.find((s) => s.isGoal)?.id || siblings.some((s) => s.id === g.id),
-        )
-      : [],
-  )
-  /** siblings that all make the same item (bars from an ingot or a double ingot) are told apart by their input */
-  const sameOutput = $derived(
-    new Set(goalOptions.map((g) => nameIn(g.output.name, currentLocale()))).size === 1,
-  )
-  function goalVariant(id: string) {
-    const d = datasetState.dataset
-    const g = d && goalsOf(d).find((g) => g.id === id)
-    if (!g || !d) return ''
-    return m.chain_variant({
-      input: joined(inputLabels(g)),
-      forgings: chainView(d, g, { quantity }).forgings,
-      perRun: g.output.count,
-    })
-  }
-  /** the metal under the title, unless the title already names it ("Steel Ingot" needs no "Steel ·") */
-  const shownMetal = $derived.by(() => {
-    if (!metalName) return undefined
-    const metal = nameIn(metalName, currentLocale())
-    return stepName({ name: goalName }, currentLocale()).toLowerCase().includes(metal.toLowerCase())
-      ? undefined
-      : metal
-  })
+  const shownMetal = $derived(card.title ? metalNote(card.title, card.metal, currentLocale()) : undefined)
 </script>
 
 <article aria-labelledby={titleId} class="card" data-testid="chain" bind:this={article}>
   <header>
-    <Icon index={goalIcon} size={40} />
+    <Icon index={card.icon} size={40} />
     <div class="name">
-      <b id={titleId} data-testid="card-title">{stepName({ name: goalName }, currentLocale())}</b>
+      <b id={titleId} data-testid="card-title">{cardTitle(card, currentLocale())}</b>
       <div class="meta">
-        {shownMetal ?? ''}{#if tier !== undefined}{shownMetal ? ' · ' : ''}{m.tier_short({ tier })}{/if}
+        {shownMetal ?? ''}{#if card.tier !== undefined}{shownMetal ? ' · ' : ''}{m.tier_short({
+            tier: card.tier,
+          })}{/if}
       </div>
     </div>
     <div class="quantity">
@@ -172,7 +112,7 @@
           aria-label={m.chain_quantity()}
           type="number"
           min="1"
-          max="999"
+          max={MAX_QUANTITY}
           value={quantity}
           onchange={(e) => change(e.currentTarget.valueAsNumber)}
           onkeydown={(e) => {
@@ -187,18 +127,18 @@
         </button>{/if}<button
         type="button"
         aria-label={m.chain_quantity_more()}
-        disabled={quantity >= 999}
+        disabled={quantity >= MAX_QUANTITY}
         onclick={() => change(quantity + 1)}
       >
         +
       </button>
     </div>
-    {#if canFavourite}<button
+    {#if !card.custom}<button
         type="button"
         class="favourite"
         aria-label={favourite ? m.fav_remove() : m.fav_add()}
         aria-pressed={favourite}
-        onclick={() => goalId && appState.toggleFavourite(goalId)}
+        onclick={() => appState.toggleFavourite(card.goalId)}
       >
         {favourite ? '★' : '☆'}
       </button>{/if}
@@ -214,7 +154,7 @@
             type="button"
             class="material"
             aria-label={m.chain_open_material({ name: nameIn(material.name, currentLocale()) })}
-            onclick={() => onmaterial(material.producerGoalId!, material.count)}
+            onclick={() => onopen(material.producerGoalId!, material.count)}
           >
             {@render label()}
           </button>
@@ -237,26 +177,27 @@
       >
         {#if step.kind === 'forge'}<ForgeStep
             {step}
-            target={solved[step.id]!.target}
-            plan={solved[step.id]!.plan}
+            plan={solved[step.id]!}
             done={done[step.id] ?? 0}
-            onmark={(n) => (done[step.id] = n)}
+            onmark={(n) => mark(step.id, n)}
           />{:else}<WeldStep {step} />{/if}
-        {#if step.isGoal && siblings.length}<div
+        {#if step.isGoal && card.variants.length}<div
             class="variants"
             role="group"
             aria-label={m.chain_variants()}
           >
-            {#each goalOptions as option (option.id)}<button
+            {#each card.variants as option (option.id)}<button
                 type="button"
                 class={{ selected: option.id === step.id }}
                 aria-pressed={option.id === step.id}
-                onclick={() => onsibling(option.id)}
+                onclick={() => onopen(option.id, quantity)}
               >
-                {sameOutput
-                  ? joined(inputLabels(option))
-                  : nameIn(option.output.name, currentLocale())}<small>
-                  {goalVariant(option.id)}
+                {card.variantsByInput ? joined(option.inputs) : nameIn(option.name, currentLocale())}<small>
+                  {m.chain_variant({
+                    input: joined(option.inputs),
+                    forgings: option.forgings,
+                    perRun: option.perRun,
+                  })}
                 </small>
               </button>{/each}
           </div>
@@ -284,7 +225,7 @@
 </article>
 {#if compact && Object.keys(solved).length}
   <div class="compact" data-testid="card-compact" style:left="{box.left}px" style:width="{box.width}px">
-    <ChainCompact {view} {solved} {done} onmark={(id, n) => (done[id] = n)} />
+    <ChainCompact {view} {solved} {done} onmark={mark} />
   </div>
 {/if}
 

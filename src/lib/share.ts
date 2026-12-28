@@ -1,3 +1,4 @@
+import { clampQuantity, MAX_QUANTITY } from './core/chain'
 /**
  * The address describes the calculator screen (see docs/superpowers/specs/2026-12-05-address-is-the-state-design.md):
  *
@@ -79,7 +80,8 @@ export function parseHash(hash: string): Link {
     out.recipeId = id
   }
   const n = params.get('n')
-  if (n && /^\d+$/.test(n) && Number(n) >= 1 && Number(n) <= 999) out.quantity = Number(n)
+  if (n && /^\d+$/.test(n) && Number(n) >= 1 && Number(n) <= MAX_QUANTITY)
+    out.quantity = clampQuantity(Number(n))
   const via = params.get('via')?.split(',').filter(isRecipeId)
   if (via?.length) out.via = via
   const seed = params.get('seed')?.trim()

@@ -3,12 +3,12 @@
   import { APP_VERSION, CHANGELOG_URL } from '../lib/version'
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ChainCard from '../lib/components/ChainCard.svelte'
-  import { chainView, chooseVia, customView } from '../lib/data/chain-view'
+  import { cardView, chooseVia } from '../lib/data/chain-view'
   import MetalNav from '../lib/components/MetalNav.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
   import { nameIn } from '../lib/data/view/names'
-  import { goalsOf, siblingsOf } from '../lib/data/select'
+  import { goalsOf } from '../lib/data/select'
   import { stepName } from '../lib/i18n/labels'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
@@ -56,26 +56,13 @@
   })
   const custom = $derived(nav.card.kind === 'custom' ? nav.card : undefined)
 
-  const card = $derived.by(() => {
-    if (custom)
-      return {
-        goalName: null,
-        view: customView(custom.id, [...custom.rules], appState.chain.quantity),
-        siblings: [],
-      }
-    if (!recipe) return null
-    return {
-      // the item the chain makes, as in Favourites and the tab title (not the family's metal-less name)
-      goalName: recipe.output.name,
-      goalIcon: recipe.output.icon,
-      metalName: dataset.metals.find((m) => m.key === recipe.metal)?.name,
-      tier: recipe.tier,
-      view: chainView(dataset, recipe, appState.chain),
-      siblings: siblingsOf(dataset, recipe).map((g) => ({ id: g.id, name: g.output.name })),
-    }
-  })
+  const card = $derived(
+    nav.card.kind === 'goal' || nav.card.kind === 'custom'
+      ? cardView(dataset, nav.card, appState.chain)
+      : null,
+  )
   $effect(() => {
-    const goal = card && appState.seed ? stepName({ name: card.goalName }, currentLocale()) : undefined
+    const goal = card && appState.seed ? stepName({ name: card.title }, currentLocale()) : undefined
     document.title = goal ? m.title_with_goal({ goal, app: m.app_title() }) : m.app_title()
     return () => {
       document.title = m.app_title()
@@ -98,19 +85,16 @@
         <!-- the marks reset with the plan: another pack version may plan the same recipe differently -->
         {#key `${datasetState.source?.id}|${appState.seed.value}|${recipe?.id ?? custom?.id}|${custom?.rules.join(',')}`}
           <ChainCard
-            {...card}
+            {dataset}
+            {card}
             seed={appState.seed.value}
             quantity={appState.chain.quantity}
-            progressKey={`${appState.chain.quantity}|${appState.chain.via.join(',')}`}
+            via={appState.chain.via}
             onquantity={(quantity) => appState.setChain({ quantity })}
             onvia={via}
-            onmaterial={(id, count) => {
+            onopen={(id, count) => {
               const g = goalsOf(dataset).find((g) => g.id === id)
               if (g) openRecipe(g, count)
-            }}
-            onsibling={(id) => {
-              const g = goalsOf(dataset).find((g) => g.id === id)
-              if (g) openRecipe(g)
             }}
           />
         {/key}

@@ -45,7 +45,7 @@ allowed only in `data`; a bare import must name a package of `package.json` (no 
 (`export … from`, or `export { x }` of an import) passes on only its own layer's values; `data/view` alone may
 re-export `core` and `data` (`REEXPORT` in `eslint.arch.js`), because it is the components' facade and its export
 list is snapshot-tested. `import.meta.glob` and an `import()` of a non-constant specifier are rejected: they hide
-imports from the table. Relative imports leaving `src/` fail lint and the graph test. G16 permits only `.ts`/`.js`
+imports from the table. Relative imports leaving `src/` fail lint and the graph test. G16 rejects `.svelte.ts` and permits only plain `.ts`/`.js`
 under `core/` and `data/` (including `data/view/`); G15 walks the view surface recursively.
 
 ## Where new things go
@@ -81,7 +81,7 @@ Read the place through `nav.page`, `nav.selection`, `nav.card` and `nav.customDr
 | The layer table above                                                                     | `arch/layers`; `architecture.test.ts` (the import graph read without ESLint, value and type edges apart)                                                                                                                                                                                                                                                                                        |
 | Core uses no host globals (`document`, `window`, `fetch`, `localStorage`)                 | `tsconfig.core.json` in `npm run check`; `architecture.test.ts` pins its config and its one-class shim; `@typescript-eslint/triple-slash-reference` rejects `/// <reference lib/types/path>` in `src/`                                                                                                                                                                                          |
 | Only `App.svelte` writes the calculator's address (the router only the welcome entry)     | `arch/one-address-writer` (hash/href writes, `pushState`/`replaceState`, `location.assign`, markup `href="#/r/…"`)                                                                                                                                                                                                                                                                              |
-| Only `App.svelte` sets the tab title, the page language and `inert`                       | `arch/app-only-dom`                                                                                                                                                                                                                                                                                                                                                                             |
+| Only `App.svelte` sets the tab title, the page language and `inert`                       | `arch/app-only-dom` (`svelte:head <title>`, markup `inert`, `setAttribute('lang')`, `document['title']`, as well as the property writes)                                                                                                                                                                                                                                                        |
 | Components read app state from the stores, not the DOM or storage                         | `arch/no-document-query` (`document.querySelector*`, `document.getElementById`, `localStorage`, `sessionStorage`)                                                                                                                                                                                                                                                                               |
 | The stored page and selection are decoded and encoded only in `data/select.ts`            | `arch/decode-in-select` (`ui.group ===`, `startsWith('recipe:'/'family:')`, template literals starting so, anchored regexes)                                                                                                                                                                                                                                                                    |
 | Components, routes, App and `state/` read the place from `Nav`, never the stored `ui`     | `arch/no-raw-ui` (except `nav.svelte.ts`, `links.ts`, `app-state.svelte.ts`, `storage.ts`)                                                                                                                                                                                                                                                                                                      |
@@ -101,21 +101,21 @@ permit. Weakening a rule in `eslint.arch.js` fails there.
 
 ## Forbidden, and what to do instead
 
-| Forbidden                                                                      | Rejected by                                    | Instead                                                         |
-| ------------------------------------------------------------------------------ | ---------------------------------------------- | --------------------------------------------------------------- |
-| a `core` or `data` value import in a component or route                        | `arch/layers`                                  | a `data/view/` function or a view field; `import type` is fine  |
-| a pref or `theme.ts` value in a component (`metalsMain`, `setTheme`)           | `arch/layers`                                  | a `ViewState` setting through `useStores().view`                |
-| `location.hash =`, `history.pushState`, a markup `href="#/r/…"`                | `arch/one-address-writer`                      | a `Nav` intent (from P5); App writes the address                |
-| `document.title =`, `documentElement.lang =`, `setAttribute('inert')`          | `arch/app-only-dom`                            | App owns them; modal presence from P9 (`state/modal.svelte.ts`) |
-| `appState.ui.group === 'fav'`, `sel.startsWith('recipe:')`                     | `arch/decode-in-select`, `arch/no-raw-ui`      | `nav.page`, `nav.selection`, decoders in `select.ts`            |
-| `datasetState.dataset` in a component, `dataset.metals.find(…)`                | `arch/no-dataset-read`, `arch/no-dataset-scan` | a view field; pass `dataset` to a `data/view/` function         |
-| `{ en: m.custom_title() }`                                                     | `arch/no-ui-as-game-name`                      | a `null` name the component renders with `stepName`             |
-| `title.split(/\s+/)` in `data/` or a component                                 | `arch/one-tokeniser`                           | `words()`/`normalize()` of `core/search.ts` (exported)          |
-| `// eslint-disable-next-line arch/…`, `/* eslint … */`, `/* eslint-disable */` | `eslint-comments` rules                        | change the design                                               |
+| Forbidden                                                                                                                                                   | Rejected by                                    | Instead                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------- |
+| a `core` or `data` value import in a component or route                                                                                                     | `arch/layers`                                  | a `data/view/` function or a view field; `import type` is fine  |
+| a pref or `theme.ts` value in a component (`metalsMain`, `setTheme`)                                                                                        | `arch/layers`                                  | a `ViewState` setting through `useStores().view`                |
+| `location.hash =`, `history.pushState`, a markup `href="#/r/…"`                                                                                             | `arch/one-address-writer`                      | a `Nav` intent (from P5); App writes the address                |
+| `document.title =`, `document['title'] =`, `documentElement.lang =`, `setAttribute('lang')`, `setAttribute('inert')`, `svelte:head <title>`, markup `inert` | `arch/app-only-dom`                            | App owns them; modal presence from P9 (`state/modal.svelte.ts`) |
+| `appState.ui.group === 'fav'`, `sel.startsWith('recipe:')`                                                                                                  | `arch/decode-in-select`, `arch/no-raw-ui`      | `nav.page`, `nav.selection`, decoders in `select.ts`            |
+| `datasetState.dataset` in a component, `dataset.metals.find(…)`                                                                                             | `arch/no-dataset-read`, `arch/no-dataset-scan` | a view field; pass `dataset` to a `data/view/` function         |
+| `{ en: m.custom_title() }`                                                                                                                                  | `arch/no-ui-as-game-name`                      | a `null` name the component renders with `stepName`             |
+| `title.split(/\s+/)` in `data/` or a component                                                                                                              | `arch/one-tokeniser`                           | `words()`/`normalize()` of `core/search.ts` (exported)          |
+| `// eslint-disable-next-line arch/…`, `/* eslint … */`, `/* eslint-disable */`                                                                              | `eslint-comments` rules                        | change the design                                               |
 
 ## What the guards cannot see
 
-Review must catch: a method taken off its object first (`const { setUi } = appState`),
+Review must catch: regex spellings `/recipe:/` and `/^(?:recipe)/` (and their family equivalents), a method taken off its object first (`const { setUi } = appState`),
 an aliased location (`const h = location; h.hash = …`), `element.inert = true`, a value passed on by assignment
 (`export const run = solve` in a state file), `(globalThis as …).document` in core, a dynamic markup `href={…}` building a calculator address,
 `navigation.navigate()`, `'recipe:' + id` by concatenation, a renamed dataset prop (`const d = dataset; d.metals`),
@@ -142,6 +142,8 @@ The breaks that existed when the guards came in (128 findings, spec 5.1) are fro
 and `tests/unit/tooling/arch-baseline.ts` (each with its M/F id and the phase that removes it), and the 42 forbidden
 imports in its `KNOWN_EDGES`. After P3: 74 findings and 32 edges; `arch-baseline.ts` is the live count.
 Each frozen edge now lists its permitted original imported value names; aliases do not admit a new name.
+The graph test (`architecture.test.ts` in `npm test`), not lint, enforces the frozen value names.
+A swap of frozen value names named by a phase spec section is allowed when the edge’s name list does not grow.
 They only shrink; P9 deletes both.
 
 - Never add to `eslint-suppressions.json` or `KNOWN_EDGES`, never raise a frozen count, never re-baseline with
