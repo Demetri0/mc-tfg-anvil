@@ -236,8 +236,10 @@ describe('the work along the way', () => {
     }
   })
 
-  test('replanning after any number of hits: the rest adds up and is no longer than the plan left', () => {
-    for (const g of GOLDEN)
+  // one case per reference recipe: each replans a few dozen times, so none comes near the cap
+  test.each(GOLDEN)(
+    'replanning after any number of hits ($id): the rest adds up and is no longer than the plan left',
+    (g) => {
       for (const order of HIT_ORDERS) {
         const plan = planSteps(g[order])
         for (let k = 0; k <= plan.length; k++) {
@@ -250,10 +252,12 @@ describe('the work along the way', () => {
           ).toBeNull()
         }
       }
-  })
+    },
+  )
 
-  test('replanning after one wrong press: from wherever it landed, the rest still ends on the target', () => {
-    for (const g of GOLDEN) {
+  test.each(GOLDEN)(
+    'replanning after one wrong press ($id): from wherever it landed, the rest still ends on the target',
+    (g) => {
       const plan = planSteps(g.runs)
       // a wrong press first, in the middle, and among the last three
       for (const k of [1, Math.floor(plan.length / 2), plan.length - 2])
@@ -267,6 +271,6 @@ describe('the work along the way', () => {
             `${g.id}: ${k} hits, then ${wrong}`,
           ).toBeNull()
         }
-    }
-  })
+    },
+  )
 })

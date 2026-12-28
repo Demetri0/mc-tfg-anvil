@@ -9,8 +9,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 
 ### Changed
 
-- Hit plans are worked out about five times faster, so replanning after each marked hit is quicker on phones. The
-  plans themselves are the same.
+- Nothing a user would notice: the checks that run before each release are steadier.
 
 ## [0.10.3] - 2026-12-28
 
