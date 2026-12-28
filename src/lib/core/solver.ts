@@ -19,13 +19,13 @@ export const HIT_ORDERS = ['runs', 'pairs'] as const
 export type HitOrder = (typeof HIT_ORDERS)[number]
 
 const MAX_DEPTH = 64
-type Cost = [hits: number, fatal: number, long: number, switches: number]
 const id = (i: number): StepId | undefined => (i < 0 ? undefined : STEPS[i]!.id)
-function better(x: Cost, y: Cost | undefined): boolean {
-  if (!y) return true
-  for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i]! < y[i]!
-  return false
-}
+// Work × (last + 1) × (second last + 1) × capped run; zero step means no history.
+const STATE_COUNT = (WORK_LIMIT + 1) * 9 * 9 * 4
+const key = (w: number, a: number, b: number, r: number) => ((w * 9 + a + 1) * 9 + b + 1) * 4 + r
+// At most 64 hits: each lower priority total fits in base 65 without carrying.
+const COST_BASE = MAX_DEPTH + 1
+const FATAL_WEIGHT = COST_BASE * COST_BASE
 /** FATAL[fresh][w]: buttons that break the piece at once from work w; on a fresh piece the game refuses a minus */
 const FATAL = [false, true].map((fresh) =>
   Array.from(
@@ -34,6 +34,35 @@ const FATAL = [false, true].map((fresh) =>
       STEPS.filter((x) => !(fresh && x.value < 0) && (w + x.value < 0 || w + x.value > WORK_LIMIT)).length,
   ),
 )
+
+// The graph is fixed; encode each legal edge once rather than decode it on every visit.
+const edges = new Int32Array(STATE_COUNT * STEPS.length).fill(-1)
+const works = new Uint8Array(STATE_COUNT)
+const lasts = new Int8Array(STATE_COUNT)
+const seconds = new Int8Array(STATE_COUNT)
+for (let w = 0; w <= WORK_LIMIT; w++) {
+  for (let a = -1; a < STEPS.length; a++) {
+    for (let b = -1; b < STEPS.length; b++) {
+      for (let r = 0; r < 4; r++) {
+        const k = key(w, a, b, r)
+        works[k] = w
+        lasts[k] = a
+        seconds[k] = b
+        for (let s = 0; s < STEPS.length; s++) {
+          const nw = w + STEPS[s]!.value
+          if (nw >= 0 && nw <= WORK_LIMIT)
+            edges[k * STEPS.length + s] = key(nw, s, a, s === a ? Math.min(r + 1, 3) : 1)
+        }
+      }
+    }
+  }
+}
+
+// Calls are synchronous: reuse scratch storage, resetting only the visitation marks.
+const depths = new Uint8Array(STATE_COUNT)
+const costs = new Float64Array(STATE_COUNT)
+const previous = new Int32Array(STATE_COUNT)
+const tails = new Uint8Array(9 * 9 * 9)
 
 export function solve(
   goal: number,
@@ -49,58 +78,67 @@ export function solve(
   // the run of equal hits the plan continues: 0…3, where 3 = three or more
   let run0 = 0
   while (run0 < 3 && made[made.length - 1 - run0] === last(1) && run0 < made.length) run0++
-  // a = index of the last step, b = second last (-1 = none), r = run length
-  type State = [w: number, a: number, b: number, r: number]
-  const key = ([w, a, b, r]: State) => ((w * 9 + a + 1) * 9 + b + 1) * 4 + r
-  const dist = new Map<number, Cost>()
-  const prev = new Map<number, [number, number]>()
-  const first: State = [start, last(1), last(2), run0]
-  dist.set(key(first), [0, 0, 0, 0])
-  let frontier: State[] = [first]
-  let best: { d: Cost; from: number; s: number } | null = null
+  depths.fill(0)
+  tails.fill(0)
+  const first = key(start, last(1), last(2), run0)
+  depths[first] = 1 // stored depth + 1, with zero meaning unseen
+  costs[first] = 0
+  previous[first] = -1
+  let frontier = [first]
+  let bestCost = Infinity
+  let bestFrom = -1
+  let bestStep = -1
+  const pairs = order === 'pairs'
+  // Lazily check each possible three-hit tail once, only when it reaches the goal.
 
-  for (let depth = 0; depth < MAX_DEPTH && frontier.length && !best; depth++) {
-    const next = new Map<number, State>()
-    for (const st of frontier) {
-      const [w, a, b, r] = st
-      const d = dist.get(key(st))!
+  for (let depth = 0; depth < MAX_DEPTH && frontier.length && bestStep < 0; depth++) {
+    const next: number[] = []
+    for (const from of frontier) {
+      const b = seconds[from]!
+      const a = lasts[from]!
+      const w = works[from]!
+      const cost = costs[from]!
       const fatal = FATAL[w === 0 && a < 0 ? 1 : 0]![w]!
       for (let s = 0; s < STEPS.length; s++) {
-        const nw = w + STEPS[s]!.value
-        if (nw < 0 || nw > WORK_LIMIT) continue
-        const nr = s === a ? Math.min(r + 1, 3) : 1
-        const nd: Cost = [
-          d[0] + 1,
-          d[1] + fatal,
-          d[2] + (order === 'pairs' && nr === 3 ? 1 : 0),
-          d[3] + (s === a ? 0 : 1),
-        ]
+        const k = edges[from * STEPS.length + s]!
+        if (k < 0) continue
+        const nw = works[k]!
+        const nr = k % 4
+        const nd = cost + fatal * FATAL_WEIGHT + (pairs && nr === 3 ? COST_BASE : 0) + (s === a ? 0 : 1)
         if (nw === goal) {
-          const tail = [s, a, b].map(id)
-          if (rules.every((rule) => ruleMetByTail(rule, tail))) {
-            if (!best || better(nd, best.d)) best = { d: nd, from: key(st), s }
+          const tailKey = (s * 9 + a + 1) * 9 + b + 1
+          if (!tails[tailKey]) {
+            const tail = [id(s), id(a), id(b)]
+            tails[tailKey] = rules.every((rule) => ruleMetByTail(rule, tail)) ? 2 : 1
+          }
+          if (tails[tailKey] === 2) {
+            if (nd < bestCost) {
+              bestCost = nd
+              bestFrom = from
+              bestStep = s
+            }
             continue
           }
         }
-        const ns: State = [nw, s, a, nr]
-        const k = key(ns)
-        if (better(nd, dist.get(k))) {
-          dist.set(k, nd)
-          prev.set(k, [key(st), s])
-          next.set(k, ns)
+        const seen = depths[k]!
+        if (!seen || (seen === depth + 2 && nd < costs[k]!)) {
+          // Keep the first insertion order even when a cheaper route replaces a predecessor.
+          if (!seen) next.push(k)
+          depths[k] = depth + 2
+          costs[k] = nd
+          previous[k] = from
         }
       }
     }
-    frontier = [...next.values()]
+    frontier = next
   }
-  if (!best) return null
-  const seq = [best.s]
-  let k = best.from
-  for (let p = prev.get(k); p; p = prev.get(k)) {
-    seq.unshift(p[1])
-    k = p[0]
+  if (bestStep < 0) return null
+  const seq = [id(bestStep)!]
+  for (let k = bestFrom; previous[k] !== -1; k = previous[k]!) {
+    const last = (Math.floor(k / 36) % 9) - 1
+    seq.push(id(last)!)
   }
-  return seq.map((i) => id(i)!)
+  return seq.reverse()
 }
 
 /** Work value after the first `count` hits of a plan, starting from 0. */
