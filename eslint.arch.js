@@ -173,6 +173,7 @@ const arch = {
     ]),
     'app-only-dom': selectorRule(`Only App.svelte sets the tab title, the page language and inert ${SKILL}`, [
       "AssignmentExpression > MemberExpression.left[property.name='title'][object.name='document']",
+      "AssignmentExpression > MemberExpression.left[property.name='title'][object.property.name='document']",
       "AssignmentExpression > MemberExpression.left[property.name='lang'][object.property.name='documentElement']",
       "CallExpression[callee.property.name=/^(setAttribute|toggleAttribute|removeAttribute)$/] > Literal.arguments:first-child[value='inert']",
     ]),
@@ -198,7 +199,10 @@ const arch = {
     ]),
     'no-dataset-read': selectorRule(
       `Components render views; the dataset reaches them only as an argument ${SKILL}`,
-      ["MemberExpression[property.name='dataset']:not([object.property.name='documentElement'])"],
+      [
+        "MemberExpression[property.name='dataset']:not([object.property.name='documentElement'])",
+        "MemberExpression[computed=true][property.value='dataset']",
+      ],
     ),
     'no-dataset-scan': selectorRule(
       `Pass the dataset to a data/view function; do not read it here ${SKILL}`,

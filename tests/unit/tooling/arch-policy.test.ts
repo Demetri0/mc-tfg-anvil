@@ -151,6 +151,7 @@ test.each([
 
   // G3b App-only DOM, components read state from the stores
   ['a tab title write', C, sv(`document.title = 'x'`), ['arch/app-only-dom']],
+  ['a tab title write through window', C, sv(`window.document.title = 'x'`), ['arch/app-only-dom']],
   [
     'a page language write',
     'src/lib/i18n/probe.ts',
@@ -236,6 +237,12 @@ test.each([
 
   // G8b components do not read the dataset
   ['the store dataset', C, sv(`${STORES}useStores().datasetState.dataset`), ['arch/no-dataset-read']],
+  [
+    'the store dataset read by a computed key',
+    C,
+    sv(`${STORES}useStores().datasetState['dataset']`),
+    ['arch/no-dataset-read'],
+  ],
   [
     'an aliased store dataset',
     C,

@@ -1071,6 +1071,10 @@ welcome screen gains the duplicate confirmation, B7).
 
 ## Appendix A: `eslint.arch.js` (authoritative, measured)
 
+Phase 0 adds two selectors to this text, as 4.1 says: `window.document.title` in `arch/app-only-dom` and a
+computed `['dataset']` read in `arch/no-dataset-read`. Neither changes the baseline. The file in the repository is
+the authority from Phase 0 on.
+
 Copied verbatim from the measured candidate; P0 commits it as `eslint.arch.js` and reads `PACKAGES` from the
 repository's `package.json` (the `ARCH_PKG` variable exists only for the scratch measurement). 4.1 describes it;
 where the two differ, this text wins and 4.1 is fixed.

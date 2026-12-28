@@ -12,6 +12,8 @@ export default ts.config(
       'dist/',
       'legacy/',
       'node_modules/',
+      // the local /kubejs export backups (~400,000 files): walking them alone took lint from 8 s to 26-40 s
+      'exports/',
       'src/lib/paraglide/',
       'test-results/',
       'coverage/',
