@@ -49,14 +49,8 @@
     }
   },
   "src/lib/components/MetalNav.svelte": {
-    "arch/decode-in-select": {
-      "count": 3
-    },
     "arch/layers": {
       "count": 2
-    },
-    "arch/no-raw-ui": {
-      "count": 4
     },
     "arch/state-writers": {
       "count": 3
@@ -76,17 +70,11 @@
     }
   },
   "src/lib/components/RecipePicker.svelte": {
-    "arch/decode-in-select": {
-      "count": 2
-    },
     "arch/layers": {
       "count": 3
     },
     "arch/no-dataset-scan": {
       "count": 2
-    },
-    "arch/no-raw-ui": {
-      "count": 4
     },
     "arch/state-writers": {
       "count": 1
@@ -106,9 +94,6 @@
     },
     "arch/no-document-query": {
       "count": 1
-    },
-    "arch/no-raw-ui": {
-      "count": 2
     },
     "arch/state-writers": {
       "count": 2
@@ -142,15 +127,7 @@
       "count": 1
     }
   },
-  "src/lib/data/entries.ts": {
-    "arch/decode-in-select": {
-      "count": 5
-    }
-  },
   "src/lib/state/links.ts": {
-    "arch/decode-in-select": {
-      "count": 2
-    },
     "arch/state-writers": {
       "count": 6
     }
@@ -159,20 +136,11 @@
     "arch/app-only-dom": {
       "count": 2
     },
-    "arch/decode-in-select": {
-      "count": 1
-    },
     "arch/layers": {
       "count": 4
     },
     "arch/no-dataset-scan": {
       "count": 1
-    },
-    "arch/no-raw-ui": {
-      "count": 13
-    },
-    "arch/no-ui-as-game-name": {
-      "count": 2
     },
     "arch/one-address-writer": {
       "count": 1

@@ -8,7 +8,7 @@ export interface StepView {
   kind: 'forge' | 'weld'
   id: string
   rules: string[]
-  name: LocalizedName
+  name: LocalizedName | null
   icon?: number
   times: number
   made: number
@@ -43,12 +43,12 @@ export const plateFromDoubleIngot = (d: Dataset, g: Goal): boolean =>
   !isWeld(g) && d.items[g.input.item]?.form === 'double_ingot' && d.items[g.output.item]?.form === 'sheet'
 
 /** A recipe that is not in the data (id and rules typed in): one forging, no materials. */
-export function customView(id: string, rules: string[], name: LocalizedName, quantity: number): ChainView {
+export function customView(id: string, rules: string[], quantity: number): ChainView {
   const step: StepView = {
     kind: 'forge',
     id,
     rules,
-    name,
+    name: null,
     times: quantity,
     made: quantity,
     spare: 0,

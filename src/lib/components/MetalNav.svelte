@@ -5,7 +5,7 @@
    * "Main" lists only the pack's main progression metals (and the open one); "All" lists every metal.
    */
   import type { Attachment } from 'svelte/attachments'
-  import { favouriteGoals, browseMetal, browseMetals, goalsOf, mainMetals } from '../data/select'
+  import { favouriteGoals, browseMetals, goalsOf, mainMetals } from '../data/select'
   import { metalsMain } from '../prefs'
   import { altName, nameIn } from '../data/view/names'
   import type { Dataset, Locale, Metal } from '../data/schema'
@@ -13,7 +13,7 @@
   import { useStores } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
 
-  const { appState } = useStores()
+  const { appState, nav } = useStores()
 
   let { dataset, locale, onpick }: { dataset: Dataset; locale: Locale; onpick?: () => void } = $props()
 
@@ -22,8 +22,8 @@
 
   let mainOnly = $state(metalsMain.get())
   const hasMain = $derived(mainMetals(dataset).length > 0)
-  const isOther = $derived(appState.ui.group === 'other')
-  const metal = $derived(browseMetal(dataset, appState.ui.metal))
+  const isOther = $derived(nav.page.kind === 'other')
+  const metal = $derived(nav.page.metal)
   /** in Main mode the open metal stays listed even when it is not a main one, in its dataset place */
   const metals = $derived(
     browseMetals(dataset).filter((x) => !hasMain || !mainOnly || x.main === true || x.key === metal),
@@ -64,7 +64,7 @@
       <button
         class="metal"
         type="button"
-        aria-current={appState.ui.group === 'fav' ? 'true' : undefined}
+        aria-current={nav.page.kind === 'fav' ? 'true' : undefined}
         onclick={() => {
           appState.setUi({ group: 'fav', selected: undefined })
           onpick?.()
@@ -77,7 +77,7 @@
       </button>
     </li>
     {#each metals as x (x.key)}
-      {const current = $derived(appState.ui.group !== 'fav' && !isOther && metal === x.key)}
+      {const current = $derived(nav.page.kind === 'metal' && metal === x.key)}
       <li data-metal={x.key} {@attach revealWhen(current)}>
         <button
           class="metal"

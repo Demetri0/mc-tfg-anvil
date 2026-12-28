@@ -3,6 +3,7 @@
  * its own. Components read it with `useStores()`; a test can pass its own to App (`stores` prop) or put it in a
  * component's context under STORES_KEY.
  */
+import { createNav, type Nav } from './nav.svelte'
 import { getContext, setContext } from 'svelte'
 import { createAppState, type AppState } from './app-state.svelte'
 import { createDatasetState, type DatasetState } from './dataset.svelte'
@@ -11,6 +12,7 @@ import { createViewState, type ViewState } from './view.svelte'
 export interface Stores {
   appState: AppState
   datasetState: DatasetState
+  nav: Nav
   view: ViewState
 }
 
@@ -19,7 +21,8 @@ export const STORES_KEY = Symbol('stores')
 /** Fresh state, read from localStorage. */
 export function createStores(): Stores {
   const appState = createAppState()
-  return { appState, datasetState: createDatasetState(appState), view: createViewState() }
+  const datasetState = createDatasetState(appState)
+  return { appState, datasetState, view: createViewState(), nav: createNav(appState, datasetState) }
 }
 
 /** Make the state available to the calling component's children. Call during component init. */

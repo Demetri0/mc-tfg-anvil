@@ -1,3 +1,4 @@
+import type { Dataset } from '../../../src/lib/data/schema'
 import { dataset } from '../../fixtures/dataset-builder'
 import {
   favouriteGoals,
@@ -6,10 +7,29 @@ import {
   graphOf,
   producerOfGoal,
   siblingsOf,
-  resolveSelection,
-  elsewhere,
+  pageOf,
+  parseSelection,
+  selectionOf,
+  selKey,
+  homePage,
+  placePatch,
+  cardState,
+  goalOfAddress,
+  goalKey,
+  type StoredPlace,
+  type Selection,
 } from '../../../src/lib/data/select'
 import { chainBuilder, chainDataset, minimalDataset } from '../../fixtures/datasets'
+
+/** The old resolution assertions now exercise the address and card decoders separately. */
+function selectedGoal(d: Dataset, selected: string, metal: string, group?: string) {
+  const stored = { selected, metal, group }
+  const page = pageOf(d, stored)
+  const selection = parseSelection(stored)
+  if (group === undefined) return goalOfAddress(d, page, selection)
+  const card = cardState(d, page, selection)
+  return card.kind === 'goal' ? card.goal : null
+}
 
 function twoMetals() {
   return dataset(minimalDataset())
@@ -26,28 +46,26 @@ function twoMetals() {
 }
 
 test('a family resolves to its recipe in the browsed metal', () => {
-  expect(resolveSelection(twoMetals(), 'family:helmet', 'bronze')?.id).toBe('tfc:anvil/bronze_helmet')
+  expect(selectedGoal(twoMetals(), 'family:helmet', 'bronze')?.id).toBe('tfc:anvil/bronze_helmet')
 })
 
 test('a family the browsed metal does not make resolves to nothing, not to another metal', () => {
-  expect(resolveSelection(twoMetals(), 'family:helmet', 'copper')).toBeNull()
+  expect(selectedGoal(twoMetals(), 'family:helmet', 'copper')).toBeNull()
 })
 
 // Regression: a metal family's card stayed open when browsing Other.
 test('a family with metals resolves to nothing on the Other page', () => {
   const d = minimalDataset()
   const selected = `family:${d.families[0]!.key}`
-  expect(resolveSelection(d, selected, 'copper', 'other')).toBeNull()
+  expect(selectedGoal(d, selected, 'copper', 'other')).toBeNull()
   // The address keeps the selected item even when its card is hidden.
-  expect(resolveSelection(d, selected, 'copper')).toBe(d.recipes[0])
+  expect(selectedGoal(d, selected, 'copper')).toBe(d.recipes[0])
 })
 
-test('resolveSelection returns the chestplate weld for recipe:tfc:welding/wrought_iron_chestplate', () => {
+test('address selections resolve to the chestplate weld by recipe or family', () => {
   const d = chainDataset()
-  expect(resolveSelection(d, 'recipe:tfc:welding/wrought_iron_chestplate', 'wrought_iron')).toBe(
-    d.welds.at(-1),
-  )
-  expect(resolveSelection(d, 'family:chestplate', 'wrought_iron')).toBe(d.welds.at(-1))
+  expect(selectedGoal(d, 'recipe:tfc:welding/wrought_iron_chestplate', 'wrought_iron')).toBe(d.welds.at(-1))
+  expect(selectedGoal(d, 'family:chestplate', 'wrought_iron')).toBe(d.welds.at(-1))
 })
 
 test('a recipe without a family shows only on its own page and in Favourites', () => {
@@ -60,16 +78,14 @@ test('a recipe without a family shows only on its own page and in Favourites', (
       metal: 'copper',
     })
     .build()
-  expect(resolveSelection(d, 'recipe:tfc:anvil/copper_tap', 'copper', 'tool')?.id).toBe(
-    'tfc:anvil/copper_tap',
-  )
-  expect(resolveSelection(d, 'recipe:tfc:anvil/copper_tap', 'bronze', 'tool')).toBeNull()
-  expect(resolveSelection(d, 'recipe:tfc:anvil/copper_tap', 'copper', 'other')).toBeNull()
-  expect(resolveSelection(d, 'recipe:tfc:anvil/copper_tap', 'bronze', 'fav')?.id).toBe('tfc:anvil/copper_tap')
-  expect(resolveSelection(d, 'recipe:afc:anvil/tree_tap', 'bronze', 'other')?.id).toBe('afc:anvil/tree_tap')
-  expect(resolveSelection(d, 'recipe:afc:anvil/tree_tap', 'bronze', 'tool')).toBeNull()
+  expect(selectedGoal(d, 'recipe:tfc:anvil/copper_tap', 'copper', 'tool')?.id).toBe('tfc:anvil/copper_tap')
+  expect(selectedGoal(d, 'recipe:tfc:anvil/copper_tap', 'bronze', 'tool')).toBeNull()
+  expect(selectedGoal(d, 'recipe:tfc:anvil/copper_tap', 'copper', 'other')).toBeNull()
+  expect(selectedGoal(d, 'recipe:tfc:anvil/copper_tap', 'bronze', 'fav')?.id).toBe('tfc:anvil/copper_tap')
+  expect(selectedGoal(d, 'recipe:afc:anvil/tree_tap', 'bronze', 'other')?.id).toBe('afc:anvil/tree_tap')
+  expect(selectedGoal(d, 'recipe:afc:anvil/tree_tap', 'bronze', 'tool')).toBeNull()
   // without a page it is the recipe itself, wherever it is browsed (the address keeps it)
-  expect(resolveSelection(d, 'recipe:tfc:anvil/copper_tap', 'bronze')?.id).toBe('tfc:anvil/copper_tap')
+  expect(selectedGoal(d, 'recipe:tfc:anvil/copper_tap', 'bronze')?.id).toBe('tfc:anvil/copper_tap')
 })
 
 test('siblingsOf(bolt from ingot) = [bolt from rod]', () => {
@@ -136,20 +152,116 @@ test('a counted input is one producer input per unit', () => {
 test('a family item on the Other page is made from its metal', () => {
   const d = minimalDataset()
   const goal = d.recipes[0]!
-  expect(elsewhere(d, `family:${goal.family}`, goal.metal, 'other')).toEqual({
-    madeFrom: d.metals.find((x) => x.key === goal.metal),
+  expect(cardState(d, pageOf(d, { metal: goal.metal, group: 'other' }), selectionOf(goal))).toEqual({
+    kind: 'made-from',
+    metal: d.metals.find((x) => x.key === goal.metal),
     item: goal.output.name,
   })
 })
 
 test('a family the browsed metal does not make is not in that metal', () => {
   const d = twoMetals()
-  expect(elsewhere(d, 'family:helmet', 'copper', 'tool')).toEqual({
-    notIn: d.metals.find((x) => x.key === 'copper'),
+  expect(cardState(d, { kind: 'metal', metal: 'copper' }, { kind: 'family', key: 'helmet' })).toEqual({
+    kind: 'not-in',
+    metal: d.metals.find((x) => x.key === 'copper'),
     item: { en: 'Helmet' },
   })
 })
 
 test('an item with a card here has nothing elsewhere', () => {
-  expect(elsewhere(twoMetals(), 'family:helmet', 'bronze', 'armor')).toBeNull()
+  expect(
+    cardState(twoMetals(), { kind: 'metal', metal: 'bronze' }, { kind: 'family', key: 'helmet' }).kind,
+  ).toBe('goal')
+})
+
+test.each(['tool', 'armor', 'part', undefined])('pageOf decodes %s as a metal page', (group) => {
+  expect(pageOf(twoMetals(), { group, metal: 'bronze' })).toEqual({ kind: 'metal', metal: 'bronze' })
+})
+
+test.each(['fav', 'other'] as const)('pageOf keeps the metal on %s', (group) => {
+  expect(pageOf(twoMetals(), { group, metal: 'bronze' })).toEqual({ kind: group, metal: 'bronze' })
+})
+
+test('pageOf falls back from an unknown metal and handles a dataset without metals', () => {
+  expect(pageOf(twoMetals(), { metal: 'missing' })).toEqual({ kind: 'metal', metal: 'copper' })
+  expect(pageOf(dataset().build(), {})).toEqual({ kind: 'metal', metal: undefined })
+})
+
+test.each<{ stored: StoredPlace; selection: Selection }>([
+  { stored: { selected: 'family:helmet' }, selection: { kind: 'family', key: 'helmet' } },
+  { stored: { selected: 'recipe:test:tap' }, selection: { kind: 'recipe', id: 'test:tap' } },
+  {
+    stored: { selected: 'custom', custom: { id: 'test:custom', rules: ['hit_last'] } },
+    selection: { kind: 'custom', id: 'test:custom', rules: ['hit_last'] },
+  },
+])('selection strings round trip $selection.kind', ({ stored, selection }) => {
+  expect(selKey(selection)).toBe(stored.selected)
+  expect(parseSelection({ ...stored, selected: selKey(selection) })).toEqual(selection)
+})
+
+test.each([{}, { selected: 'custom' }, { selected: 'nonsense' }])(
+  'invalid selections decode to null: %j',
+  (stored) => {
+    expect(parseSelection(stored)).toBeNull()
+  },
+)
+
+test('placePatch writes canonical pages and keeps an unrelated custom draft', () => {
+  const draft = { id: 'test:custom', rules: ['hit_last'] }
+  const patch = placePatch({ kind: 'metal', metal: 'bronze' }, { kind: 'family', key: 'helmet' })
+  expect(patch).toEqual({ group: 'tool', metal: 'bronze', selected: 'family:helmet' })
+  expect({ custom: draft, ...patch }.custom).toBe(draft)
+  expect(placePatch('keep', 'keep')).toEqual({})
+  expect(placePatch({ kind: 'other' }, null)).toEqual({ group: 'other', selected: undefined })
+  expect(placePatch('keep', { kind: 'custom', ...draft })).toEqual({ selected: 'custom', custom: draft })
+})
+
+test('a favourite of another metal opens its own metal and stays on Favourites', () => {
+  const d = twoMetals()
+  const goal = d.recipes.find((g) => g.metal === 'bronze')!
+  const patch = placePatch({ kind: 'fav' }, selectionOf(goal), goal)
+  expect(patch).toEqual({ group: 'fav', metal: 'bronze', selected: 'family:helmet' })
+  expect(homePage(goal)).toEqual({ kind: 'metal', metal: 'bronze' })
+  expect(cardState(d, pageOf(d, patch), parseSelection(patch))).toEqual({ kind: 'goal', goal })
+  const other = d.recipes.find((g) => !g.metal)!
+  expect(homePage(other)).toEqual({ kind: 'other' })
+  expect(selectionOf(other)).toEqual({ kind: 'recipe', id: other.id })
+})
+
+test.each([
+  ['family:helmet', 'bronze', 'tool', 'goal'],
+  ['family:helmet', 'copper', 'tool', 'not-in'],
+  ['family:helmet', 'bronze', 'other', 'made-from'],
+  ['family:helmet', 'bronze', 'fav', 'goal'],
+  ['recipe:test:bronze_tap', 'bronze', 'tool', 'goal'],
+  ['recipe:test:bronze_tap', 'copper', 'tool', 'made-from'],
+  ['recipe:test:bronze_tap', 'bronze', 'other', 'made-from'],
+  ['recipe:test:bronze_tap', 'copper', 'fav', 'goal'],
+  ['recipe:afc:anvil/tree_tap', 'copper', 'tool', 'not-in'],
+  ['recipe:afc:anvil/tree_tap', 'copper', 'other', 'goal'],
+  ['recipe:afc:anvil/tree_tap', 'copper', 'fav', 'goal'],
+  ['recipe:missing', 'copper', 'tool', 'none'],
+  ['family:missing', 'copper', 'tool', 'none'],
+])('cardState %s on %s / %s is %s', (selected, metal, group, kind) => {
+  const d = dataset(twoMetals())
+    .item('test:tap', { en: 'Bronze Tap' })
+    .recipe('test:bronze_tap', { input: 'minecraft:copper_ingot', output: 'test:tap', metal: 'bronze' })
+    .build()
+  const stored = { selected, metal, group }
+  const card = cardState(d, pageOf(d, stored), parseSelection(stored))
+  expect(card.kind).toBe(kind)
+  expect(goalKey(card)).toBe(card.kind === 'goal' ? card.goal.id : null)
+})
+
+test('goalOfAddress preserves a goal while its card is hidden and ignores custom selections', () => {
+  const d = twoMetals()
+  const page = pageOf(d, { group: 'other', metal: 'bronze' })
+  expect(goalOfAddress(d, page, { kind: 'family', key: 'helmet' })?.id).toBe('tfc:anvil/bronze_helmet')
+  expect(goalOfAddress(d, page, { kind: 'recipe', id: d.recipes[0]!.id })).toBe(d.recipes[0])
+  const custom: Selection = { kind: 'custom', id: 'test:custom', rules: ['hit_last', 'draw_any'] }
+  expect(goalOfAddress(d, page, custom)).toBeNull()
+  const card = cardState(d, page, custom)
+  expect(card).toEqual(custom)
+  expect(goalKey(card)).toBe('custom:test:custom|hit_last,draw_any')
+  expect(cardState(d, page, null)).toEqual({ kind: 'none' })
 })

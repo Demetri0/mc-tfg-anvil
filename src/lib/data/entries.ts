@@ -10,7 +10,7 @@ import {
   words,
   type SearchDoc,
 } from '../core/search'
-import { selOf, groupMetals } from './select'
+import { selKey, selectionOf, groupMetals } from './select'
 import { favouriteGoals, goalsOf } from './goals'
 import {
   GROUPS,
@@ -42,7 +42,7 @@ const otherEntries = (d: Dataset, locale: Locale, metal: string | undefined): En
   goalsOf(d)
     .filter((r) => r.group === 'other' && r.metal === metal)
     .map((r) => ({
-      sel: `recipe:${r.id}`,
+      sel: selKey(selectionOf(r)),
       goal: r,
       title: nameIn(r.output.name, locale),
       alt: altName(r.output.name, locale),
@@ -81,7 +81,7 @@ export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: str
       (useMetal ? undefined : goalsOf(d).find((x) => x.family === f.key))
     if (!r) continue
     out.push({
-      sel: `family:${f.key}`,
+      sel: selKey({ kind: 'family', key: f.key }),
       goal: r,
       title: nameIn(f.name, locale),
       alt: altName(f.name, locale),
@@ -92,7 +92,7 @@ export function groupEntries(d: Dataset, locale: Locale, g: Group, metalKey: str
     (r) => !r.family && r.group === g && (!useMetal || r.metal === metalKey),
   )) {
     out.push({
-      sel: `recipe:${r.id}`,
+      sel: selKey(selectionOf(r)),
       goal: r,
       title: nameIn(r.output.name, locale),
       alt: altName(r.output.name, locale),
@@ -193,7 +193,7 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
       .sort(byCost)
     if (!rs.length) continue
     out.push({
-      sel: `family:${f.key}`,
+      sel: selKey({ kind: 'family', key: f.key }),
       title: nameIn(f.name, locale),
       alt: altName(f.name, locale),
       options: rs.map(option),
@@ -209,7 +209,7 @@ export function searchEntries(d: Dataset, locale: Locale): SearchEntry[] {
   }
   for (const r of goalsOf(d).filter((x) => !x.family)) {
     out.push({
-      sel: `recipe:${r.id}`,
+      sel: selKey(selectionOf(r)),
       title: nameIn(r.output.name, locale),
       alt: altName(r.output.name, locale),
       options: [option(r)],
@@ -314,7 +314,7 @@ function rankResults(
 /** One entry per known favourite, named by its output including its metal. */
 export function favouriteEntries(d: Dataset, locale: Locale, ids: readonly string[]): Entry[] {
   return favouriteGoals(d, ids).map((goal) => ({
-    sel: selOf(goal),
+    sel: selKey(selectionOf(goal)),
     goal,
     title: nameIn(goal.output.name, locale),
     alt: altName(goal.output.name, locale),

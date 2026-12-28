@@ -13,7 +13,7 @@
     searchResults,
     type SearchResult,
   } from '../data/entries'
-  import { browseMetal, browsePlace } from '../data/select'
+  import { browsePlace } from '../data/select'
   import { altName, isWeld, nameIn, withAlt } from '../data/view/names'
   import type { Dataset, Locale, Metal } from '../data/schema'
   import { m } from '../paraglide/messages.js'
@@ -22,7 +22,7 @@
   import { recentGoals } from '../prefs'
   import Icon from './Icon.svelte'
 
-  const { appState } = useStores()
+  const { appState, nav } = useStores()
 
   /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
   const SP = ' '
@@ -65,9 +65,7 @@
   )
   const open = $derived(showing && (typing || favourites.length > 0 || recents.length > 0))
   /** the metal being browsed: results made of it come first and open in it */
-  const here = $derived(
-    ['other', 'fav'].includes(appState.ui.group ?? '') ? undefined : browseMetal(dataset, appState.ui.metal),
-  )
+  const here = $derived(nav.page.kind === 'metal' ? nav.page.metal : undefined)
   const exact = $derived(typing ? searchResults(all, query, here, appState.favourites) : [])
   /** nothing with every word: the results without the word that matches nothing */
   const relaxed = $derived(

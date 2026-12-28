@@ -1,4 +1,4 @@
-import { chainView } from '../../../src/lib/data/chain-view'
+import { customView, chainView } from '../../../src/lib/data/chain-view'
 import { chainBuilder, chainDataset } from '../../fixtures/datasets'
 
 test('three shields need four steps and six plates', () => {
@@ -125,7 +125,7 @@ test('a step names its form only for the chain metal; other materials keep their
     .build()
   const bloom = d.recipes.find((r) => r.id === 'tfc:anvil/wrought_iron_from_bloom')!
   const steps = chainView(d, bloom, {}).steps
-  expect(steps.map((s) => s.name.en)).toEqual(['Refined Iron Bloom', 'Ingot'])
+  expect(steps.map((s) => s.name?.en)).toEqual(['Refined Iron Bloom', 'Ingot'])
 })
 
 // Regression: counted forging inputs understated upstream runs and materials.
@@ -174,4 +174,16 @@ test('a counted input inside a weld chain is counted once per weld', () => {
   expect(view.materials[0]?.count).toBe(12)
   expect(view.steps.find((s) => s.id === 'test:counted')?.times).toBe(6)
   expect(view.steps.at(-1)?.inputs.map((i) => i.count)).toEqual([1, 1])
+})
+
+test('a custom chain carries no game name and keeps the requested quantity', () => {
+  const view = customView('test:custom', ['hit_last'], 3)
+  expect(view.steps[0]).toMatchObject({
+    name: null,
+    id: 'test:custom',
+    rules: ['hit_last'],
+    times: 3,
+    made: 3,
+  })
+  expect(view).toMatchObject({ materials: [], forgings: 3, welds: 0, flux: 0 })
 })

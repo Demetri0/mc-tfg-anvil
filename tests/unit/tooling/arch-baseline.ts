@@ -30,11 +30,8 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
       ids: 'M14 F7 share, M5 chain-view, M16 select (P5); M3 prefs (P7)',
       phases: { P5: 3, P7: 1 },
     },
-    'arch/no-raw-ui': { ids: 'M16 F6', phases: { P3: 13 } },
     'arch/state-writers': { ids: 'M14 M15 F7', phases: { P5: 3 } },
     'arch/one-address-writer': { ids: 'M14 F7', phases: { P5: 1 } },
-    'arch/decode-in-select': { ids: 'M16 F6', phases: { P3: 1 } },
-    'arch/no-ui-as-game-name': { ids: 'M5', phases: { P3: 2 } },
     'arch/no-dataset-scan': { ids: 'M5 F8', phases: { P5: 1 } },
     'arch/app-only-dom': { ids: 'M5 (document.title)', phases: { P6: 2 } },
   },
@@ -82,15 +79,11 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
   },
   'src/lib/components/MetalNav.svelte': {
     'arch/layers': { ids: 'M6 M21 F11 select, prefs (P7)', phases: { P7: 2 } },
-    'arch/no-raw-ui': { ids: 'M16 F6', phases: { P3: 4 } },
     'arch/state-writers': { ids: 'M17 F7', phases: { P5: 3 } },
-    'arch/decode-in-select': { ids: 'M16 F6', phases: { P3: 3 } },
   },
   'src/lib/components/RecipePicker.svelte': {
     'arch/layers': { ids: 'M1 M21 F11 entries, select, prefs (P7)', phases: { P7: 3 } },
-    'arch/no-raw-ui': { ids: 'M16 F6', phases: { P3: 4 } },
     'arch/state-writers': { ids: 'M17 F7', phases: { P5: 1 } },
-    'arch/decode-in-select': { ids: 'M16 F6', phases: { P3: 2 } },
     'arch/no-dataset-scan': { ids: 'M1 M23 F12', phases: { P7: 2 } },
   },
   'src/lib/components/SearchBox.svelte': {
@@ -98,7 +91,6 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
       ids: 'M2 select (P5); M2 M3 entries, prefs (P7)',
       phases: { P5: 1, P7: 2 },
     },
-    'arch/no-raw-ui': { ids: 'M16 F6', phases: { P3: 2 } },
     'arch/state-writers': { ids: 'M2 M17 F7', phases: { P5: 2 } },
     'arch/no-dataset-scan': { ids: 'M2 M23 F12', phases: { P7: 1 } },
     'arch/no-document-query': { ids: 'M9', phases: { P9: 1 } },
@@ -118,10 +110,6 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
   },
   'src/lib/state/links.ts': {
     'arch/state-writers': { ids: 'M11 M17 F7 (setUi ×3, setChain, .unavailable = ×2)', phases: { P5: 6 } },
-    'arch/decode-in-select': { ids: 'M16 F6', phases: { P3: 2 } },
-  },
-  'src/lib/data/entries.ts': {
-    'arch/decode-in-select': { ids: 'M16 F6 (template literals)', phases: { P3: 5 } },
   },
 }
 
