@@ -126,6 +126,8 @@ a literal `<a href="./#/r/x">`, `window.open('#/r/x', '_self')`, `Object.assign(
 `import { m as t }` followed by `{ en: t.x() }`, and `.split(new RegExp(...))`. These require broader receiver,
 URL, import-binding or expression tracking than the current cheap syntax selectors.
 
+A dialog that does not call `modal.enter()` also needs review: its presence never reaches App or SearchBox.
+
 ## Accepted exceptions
 
 - **`Icon` reads the atlas** (`datasetState.atlas`): the atlas is
@@ -146,9 +148,10 @@ The migration removed all 128 original findings. `eslint-suppressions.json` must
   rule. Fix the design that the guard rejects.
 - Components render `data/view/custom.ts` and `pack.ts` results; shared `SeedForm` uses `appState.checkSeed`.
   Seed identities are resolved through `appState.seedByValue`, source defaults through `registry.savedSourceId`.
+- `arch/modal-owner` permits `createModalState()` only in `stores.svelte.ts`.
 - Each App owns a modal counter in `Stores.modal`. Drawers call `modal.enter()` on mount and leave on cleanup;
   App alone makes `.behind` inert while `modal.open`. Search reads that state, never a DOM query. Header passes
-  the clicked button through App to MenuDrawer as its explicit `opener`.
+  the focused opener (falling back to its bound menu button) through App to MenuDrawer as its explicit `opener`.
 - If a guard blocks a change you need, change the design or ask the owner; the guard is not the problem.
 
 ## Before you reply

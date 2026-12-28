@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Dataset } from './lib/data/schema'
   import { onDestroy, onMount, untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import Header from './lib/components/Header.svelte'
@@ -23,9 +24,9 @@
   })
 
   let menuOpen = $state(false)
-  let menuOpener: HTMLButtonElement | undefined = $state()
+  let menuOpener: HTMLElement | undefined = $state()
 
-  function openMenu(opener: HTMLButtonElement) {
+  function openMenu(opener: HTMLElement) {
     menuOpener = opener
     menuOpen = true
   }
@@ -62,8 +63,8 @@
     )
   }
 
-  function apply(link: Link) {
-    const result = applyLink(appState, nav, link, datasetState.dataset!)
+  function apply(link: Link, dataset: Dataset) {
+    const result = applyLink(appState, nav, link, dataset)
     if (result.kind !== 'ok') {
       inPlace = false
       return
@@ -82,17 +83,18 @@
       if (appliedDataset) pending = parseHash(location.hash)
       appliedDataset = d
     }
-    if (pending && datasetState.status === 'ready' && datasetState.dataset) {
+    if (pending && datasetState.status === 'ready' && d) {
       const link = pending
       pending = null
-      untrack(() => apply(link))
+      untrack(() => apply(link, d))
     }
   })
 
   function readAddress() {
     const link = parseHash(location.hash)
     if (link.route === 'welcome') return
-    if (datasetState.status === 'ready' && datasetState.dataset && !pending) apply(link)
+    const d = datasetState.dataset
+    if (datasetState.status === 'ready' && d && !pending) apply(link, d)
     else {
       applyLinkSeed(appState, link)
       pending = link

@@ -43,7 +43,7 @@ src/lib/data/        DataSource interface, async source registry (registry.ts: B
                      entries.ts: picker, search and favourite entries, makingGoals;
                      chain-view.ts turns the core chain into named steps, materials and variant choices (and via rules), which view/card.ts (`cardView`) assembles into the card;
                      goals.ts: the goal indexes (goalById, familyByKey, metalByKey), WeakMaps of the frozen dataset
-src/lib/data/view/   the only data functions components may call; a fixed, snapshot-tested list. Now names.ts (nameIn,
+src/lib/data/view/   the only data functions components may call; a fixed, snapshot-tested list. names.ts (nameIn,
                      altName, withAlt, isWeld, GROUPS, LOCALES), card.ts (cardView, ForgingPlan); picker.ts, search.ts, metals.ts render browse lists; custom.ts and pack.ts validate forms and pack notes
 src/lib/state/       versioned localStorage document, view settings (view.svelte.ts: shown preferences and Recent, plus the tab's hit order), seed library, UI state (Svelte 5 runes); stores.svelte.ts: App
                      creates the state and hands it down by context (useStores()), so each App or test has its own;
@@ -62,7 +62,7 @@ src/lib/github.ts    the pack's latest GitHub release, cached 6 h, and the proje
 src/lib/version.ts   the release from package.json (Vite `define`) and the changelog link, shown in the footer
 src/lib/share.ts     the address format (pure): recipe, metal page, Other page, Favourites, seed, quantity and producer
                      variants; src/lib/state/links.ts maps it to the state
-src/lib/components/  Svelte components: ChainCard owns the full chain and progress; ForgeStep, WeldStep,
+src/lib/components/  Svelte components: SeedForm is shared by Welcome and the menu; ChainCard owns the full chain and progress; ForgeStep, WeldStep,
                      StepDetails and PlanChips render steps; ChainCompact renders sticky rows with tappable chips;
                      PackSwitch picks the pack version (menu); GithubStars is the star button (github-buttons);
                      AnvilRuler is a forging's work bar, laid out like the game's ruler, in the look the menu
@@ -77,7 +77,7 @@ tools/java-oracle/   Java program that produced the target fixtures from the gam
 tests/README.md      how to write tests here: levels, queries, waiting, data, helpers (read it before adding a test)
 tests/unit/          Vitest in Node: pure logic (core, data, share links, state/links, migrate); no DOM; 2 s cap
                      tooling/ checks that pinned versions and test rules agree, and the architecture guards
-                     (arch-policy, architecture, suppressions; the frozen baseline in arch-baseline.ts)
+                     (arch-policy, architecture, suppressions; the locked empty baseline in arch-baseline.ts)
 tests/browser/       Vitest Browser Mode in Chromium and Firefox: lib/, state/, i18n/ (browser APIs), components/
                      (one component), flows/ (the App), layout/ (360 px, 44 px); 10 s cap; support/ (render, network, fakes,
                      queries, matchers, actions)

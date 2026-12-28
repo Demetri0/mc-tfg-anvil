@@ -9,7 +9,17 @@
 
   const { modal } = useStores()
 
-  let { title, onclose, children }: { title: string; onclose: () => void; children: Snippet } = $props()
+  let {
+    title,
+    onclose,
+    children,
+    opener,
+  }: {
+    title: string
+    onclose: () => void
+    children: Snippet
+    opener: HTMLButtonElement
+  } = $props()
 
   let root: HTMLElement | undefined = $state()
   let sheet: HTMLElement | undefined = $state()
@@ -41,7 +51,6 @@
 
   onMount(() => {
     const leave = modal.enter()
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     // Move outside App's inert page so nothing on the page can sit above it.
     document.body.append(root!)
     focusables()[0]?.focus()

@@ -216,6 +216,30 @@ const arch = {
   rules: {
     layers,
     'state-writers': stateWriters,
+    'modal-owner': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        if (relOf(context.filename) === 'src/lib/state/stores.svelte.ts') return {}
+        return {
+          CallExpression(node) {
+            const callee = node.callee
+            let name = callee.name ?? callee.property?.name ?? callee.property?.value
+            if (callee.type === 'Identifier') {
+              let scope = context.sourceCode.getScope(node)
+              let variable
+              while (scope && !(variable = scope.set.get(callee.name))) scope = scope.upper
+              const binding = variable?.defs[0]?.node
+              if (binding?.type === 'ImportSpecifier') name = binding.imported.name
+            }
+            if (name === 'createModalState')
+              context.report({
+                node,
+                message: `Only stores.svelte.ts creates the modal counter ${SKILL}`,
+              })
+          },
+        }
+      },
+    },
     'one-address-writer': selectorRule(`Only App.svelte writes the address: open it through Nav ${SKILL}`, [
       "AssignmentExpression > MemberExpression.left[property.name=/^(hash|href|search|pathname)$/]:matches([object.name='location'], [object.property.name='location'])",
       "AssignmentExpression > Identifier.left[name='location']",
@@ -292,6 +316,7 @@ export default [
     rules: {
       'arch/layers': 'error',
       'arch/state-writers': 'error',
+      'arch/modal-owner': 'error',
       'arch/one-address-writer': 'error',
       'arch/app-only-dom': 'error',
       'arch/decode-in-select': 'error',

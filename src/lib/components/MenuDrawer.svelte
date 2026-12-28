@@ -14,7 +14,7 @@
 
   const { appState, view, router, modal } = useStores()
 
-  let { onclose, opener }: { onclose: () => void; opener: HTMLButtonElement } = $props()
+  let { onclose, opener }: { onclose: () => void; opener: HTMLElement } = $props()
 
   let editing = $state<string | null>(null)
   let editName = $state('')
