@@ -23,7 +23,10 @@ const STORES = `import { useStores } from '../state/stores.svelte'\n`
 const EL = `const el = {} as HTMLElement\n`
 
 const guarded = (id: string | null) =>
-  id === null || id.startsWith('arch/') || id.startsWith('@eslint-community/eslint-comments/')
+  id === null ||
+  id.startsWith('arch/') ||
+  id.startsWith('@eslint-community/eslint-comments/') ||
+  id === '@typescript-eslint/triple-slash-reference'
 /** the guard rules a snippet trips, with "unused-directive" for an unused disable comment */
 async function guardsOf(filePath: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath })
@@ -320,6 +323,68 @@ test.each([
     `// eslint-disable-next-line no-console\nexport const x = 1`,
     ['unused-directive'],
   ],
+  // Fix round: the escapes the Phase 0 review found
+  [
+    'a markup next-line disable',
+    C,
+    sv(``, `<!-- eslint-disable-next-line arch/one-address-writer -->\n<a href="#/r/x">x</a>`),
+    ['arch/one-address-writer'],
+  ],
+  [
+    'a markup block disable',
+    C,
+    sv(
+      `${STORES}const appState = useStores().appState`,
+      `<!-- eslint-disable -->\n{#if appState.ui.group === 'fav'}x{/if}`,
+    ),
+    ['arch/decode-in-select', 'arch/no-raw-ui'],
+  ],
+  [
+    'state re-exports a core value',
+    'src/lib/state/probe.ts',
+    `export { solve } from '../core/solver'`,
+    ['arch/layers'],
+  ],
+  ['platform re-exports all of core', 'src/lib/github.ts', `export * from './core/rules'`, ['arch/layers']],
+  [
+    'i18n exports an imported core value',
+    'src/lib/i18n/probe.ts',
+    `import { parseRule } from '../core/rules'\nexport { parseRule }`,
+    ['arch/layers'],
+  ],
+  [
+    'state exports a renamed core import',
+    'src/lib/state/probe.ts',
+    `import { parseRule as p } from '../core/rules'\nexport { p as parseRule }`,
+    ['arch/layers'],
+  ],
+  [
+    'a DOM lib reference in core',
+    'src/lib/core/probe.ts',
+    `/// <reference lib="dom" />\nexport const t = 1`,
+    ['@typescript-eslint/triple-slash-reference'],
+  ],
+  [
+    'a Node types reference in core',
+    'src/lib/core/probe.ts',
+    `/// <reference types="node" />\nexport const t = 1`,
+    ['@typescript-eslint/triple-slash-reference'],
+  ],
+  ['a template-literal import()', C, sv('void import(`../core/rules`)'), ['arch/layers']],
+  ['import.meta.glob', C, sv(`import.meta.glob('../core/*.ts', { eager: true })`), ['arch/layers']],
+  ['a removed inert attribute', C, sv(`${EL}el.removeAttribute('inert')`), ['arch/app-only-dom']],
+  [
+    'a view imports UI text',
+    'src/lib/data/view/probe.ts',
+    `import { m } from '../../paraglide/messages.js'\nexport const x = m`,
+    ['arch/layers'],
+  ],
+  [
+    'prefs import UI text',
+    'src/lib/prefs.ts',
+    `import { m } from './paraglide/messages.js'\nexport const x = m`,
+    ['arch/layers'],
+  ],
 ])('the architecture lint rejects %s', async (_name, filePath, code, ruleIds) => {
   expect(await guardsOf(filePath, code), code).toEqual(ruleIds)
 })
@@ -402,6 +467,14 @@ test.each([
       `let root: HTMLElement | undefined = $state()\nexport function f() {\n  // eslint-disable-next-line svelte/no-dom-manipulating\n  root?.remove()\n}`,
       `<div bind:this={root}></div>`,
     ),
+  ],
+  ['a view re-exports data', 'src/lib/data/view/probe.ts', `export { nameIn } from '../schema'`],
+  ['data re-exports data', 'src/lib/data/probe.ts', `export { goalsOf } from './select'`],
+  ['state re-exports core types', 'src/lib/state/probe.ts', `export type { Rule } from '../core/rules'`],
+  [
+    'state exports its own import of state',
+    'src/lib/state/probe.ts',
+    `import { useStores } from './stores.svelte'\nexport { useStores }`,
   ],
 ])('the architecture lint permits %s', async (_name, filePath, code) => {
   expect(await guardsOf(filePath, code), code).toEqual([])

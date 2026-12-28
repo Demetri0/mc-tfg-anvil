@@ -20,6 +20,7 @@ export type Layer =
 export const PACKAGES: Set<string>
 export const LAYERS: readonly (readonly [Layer, string])[]
 export const ALLOWED: Readonly<Record<Exclude<Layer, 'paraglide'>, readonly Layer[]>>
+export const REEXPORT: Readonly<Partial<Record<Layer, readonly Layer[]>>>
 export const TYPE_ONLY: Readonly<Partial<Record<Layer, readonly Layer[]>>>
 export const WRITERS: Readonly<Record<string, readonly string[]>>
 export const relOf: (abs: string) => string

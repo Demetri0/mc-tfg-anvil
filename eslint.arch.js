@@ -56,6 +56,12 @@ export const TYPE_ONLY = {
   i18n: ['data', 'state'],
   platform: ['state'],
 }
+/**
+ * Layers a layer may re-export values of (`export … from`, or `export { x }` of an import), besides its own. Only
+ * data/view is a facade, and its export list is snapshot-tested; elsewhere a re-export would hand a component a
+ * value of a layer it may not import.
+ */
+export const REEXPORT = { view: ['core', 'data'] }
 /** Packages a layer may not import (any subpath). */
 const BARE = {
   svelte: ['core', 'data', 'view', 'share', 'prefs'],
@@ -85,6 +91,9 @@ const layers = {
       bare: "{{from}} may not import '{{spec}}' (AGENTS.md rule 4)",
       alias: "'{{spec}}' is neither relative nor a package of package.json: no path aliases",
       unclassified: '{{file}} is in no layer: add it to LAYERS in eslint.arch.js',
+      reexport:
+        "{{from}} may not re-export values of {{to}} ('{{spec}}'): only data/view passes other layers on (its snapshot is in architecture.test.ts)",
+      glob: 'import.meta.glob hides imports from the layer table: import each module by name',
     },
   },
   create(context) {
@@ -97,7 +106,7 @@ const layers = {
         }
       return {}
     }
-    const check = (node, spec, typeOnly) => {
+    const check = (node, spec, typeOnly, reexport = false) => {
       if (typeof spec !== 'string') return
       if (!spec.startsWith('.')) {
         const pkg = pkgOf(spec)
@@ -106,19 +115,50 @@ const layers = {
         return
       }
       const to = layerOf(path.resolve(path.dirname(context.filename), spec))
-      if (!to || ALLOWED[from].includes(to)) return
-      if (typeOnly && TYPE_ONLY[from]?.includes(to)) return
-      context.report({
-        node,
-        messageId: 'layer',
-        data: { from, to, spec, kind: typeOnly ? 'types' : 'values' },
-      })
+      if (!to) return
+      if (!ALLOWED[from].includes(to) && !(typeOnly && TYPE_ONLY[from]?.includes(to)))
+        return context.report({
+          node,
+          messageId: 'layer',
+          data: { from, to, spec, kind: typeOnly ? 'types' : 'values' },
+        })
+      if (reexport && !typeOnly && to !== from && !REEXPORT[from]?.includes(to))
+        context.report({ node, messageId: 'reexport', data: { from, to, spec } })
     }
+    /** `export { x }` of an imported binding re-exports that import */
+    const exportsOfImports = (n) => {
+      for (const s of n.specifiers) {
+        if (s.exportKind === 'type' || s.local.type !== 'Identifier') continue
+        let scope = context.sourceCode.getScope(n)
+        let variable
+        while (scope && !(variable = scope.set.get(s.local.name))) scope = scope.upper
+        const def = variable?.defs[0]
+        if (def?.type !== 'ImportBinding') continue
+        check(
+          s,
+          def.parent.source.value,
+          def.parent.importKind === 'type' || def.node.importKind === 'type',
+          true,
+        )
+      }
+    }
+    /** a specifier written as a string or as a template without expressions */
+    const literal = (node) =>
+      node.type === 'Literal'
+        ? node.value
+        : node.type === 'TemplateLiteral' && node.expressions.length === 0
+          ? node.quasis[0].value.cooked
+          : undefined
     return {
       ImportDeclaration: (n) => check(n, n.source.value, isTypeOnly(n)),
-      ExportNamedDeclaration: (n) => n.source && check(n, n.source.value, isTypeOnly(n)),
-      ExportAllDeclaration: (n) => check(n, n.source.value, n.exportKind === 'type'),
-      ImportExpression: (n) => n.source.type === 'Literal' && check(n, n.source.value, false),
+      ExportNamedDeclaration: (n) =>
+        n.source
+          ? check(n, n.source.value, isTypeOnly(n), true)
+          : n.exportKind !== 'type' && exportsOfImports(n),
+      ExportAllDeclaration: (n) => check(n, n.source.value, n.exportKind === 'type', true),
+      ImportExpression: (n) => check(n, literal(n.source), false),
+      "CallExpression[callee.object.type='MetaProperty'][callee.property.name=/^glob/]": (node) =>
+        context.report({ node, messageId: 'glob' }),
     }
   },
 }
@@ -234,6 +274,10 @@ export default [
       'arch/app-only-dom': 'error',
       'arch/decode-in-select': 'error',
       'arch/no-ui-as-game-name': 'error',
+      // markup <!-- eslint-disable --> comments are directives too, and eslint-comments cannot see them
+      'svelte/comment-directive': 'off',
+      // a /// <reference lib="dom" /> or types="node" would undo tsconfig.core.json
+      '@typescript-eslint/triple-slash-reference': ['error', { lib: 'never', path: 'never', types: 'never' }],
       // no inline config (/* eslint … */, /* global */, /* eslint-env */); only eslint-disable-next-line, and never for arch/*
       '@eslint-community/eslint-comments/no-use': ['error', { allow: ['eslint-disable-next-line'] }],
       '@eslint-community/eslint-comments/no-restricted-disable': ['error', 'arch/*'],

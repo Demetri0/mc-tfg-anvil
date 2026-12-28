@@ -35,6 +35,16 @@ test('no suppressed count is above its frozen count', () => {
   expect(over).toEqual([])
 })
 
+// Regression: a pruned count left higher in FROZEN let a new break grow the count back (Phase 0 review).
+// Lint keeps the file equal to the tree (unused suppressions fail), so equality makes FROZEN follow every fix.
+test('every suppressed count equals its frozen count (lower arch-baseline.ts with each fix)', () => {
+  const limit = new Map(frozen.map((e) => [key(e), e.count]))
+  const differ = entries(suppressions)
+    .filter((e) => e.count !== limit.get(key(e)))
+    .map((e) => `${key(e)}: ${e.count}, frozen ${limit.get(key(e)) ?? 0}`)
+  expect(differ).toEqual([])
+})
+
 // A fixed break leaves the baseline too, so both files shrink together (4.3 step 2).
 test('every frozen entry is still suppressed (delete it from arch-baseline.ts when it is fixed)', () => {
   const present = new Set(entries(suppressions).map(key))
