@@ -44,7 +44,8 @@ every place that shows one follows it. `svelte` is forbidden in `core`, `data`, 
 allowed only in `data`; a bare import must name a package of `package.json` (no `$lib/…` alias). A re-export
 (`export … from`, or `export { x }` of an import) passes on only its own layer's values; `data/view` alone may
 re-export `core` and `data` (`REEXPORT` in `eslint.arch.js`), because it is the components' facade and its export
-list is snapshot-tested. `import.meta.glob` is rejected: it hides imports from the table.
+list is snapshot-tested. `import.meta.glob` and an `import()` of a non-constant specifier are rejected: they hide
+imports from the table.
 
 ## Where new things go
 
@@ -111,8 +112,7 @@ permit. Weakening a rule in `eslint.arch.js` fails there.
 
 What the guards cannot see, so review must: a method taken off its object first (`const { setUi } = appState`),
 an aliased location (`const h = location; h.hash = …`), `element.inert = true`, a value passed on by assignment
-(`export const run = solve` in a state file), `(globalThis as …).document` in core, an `import()` whose specifier is
-computed, a dynamic markup `href={…}` building a calculator address,
+(`export const run = solve` in a state file), `(globalThis as …).document` in core, a dynamic markup `href={…}` building a calculator address,
 `navigation.navigate()`, `'recipe:' + id` by concatenation, a renamed dataset prop (`const d = dataset; d.metals`),
 `.split(RE)` with the regex in a variable, a component typed with `UiState` as a prop. Each one is the break its
 rule names, spelled so a syntax rule misses it.

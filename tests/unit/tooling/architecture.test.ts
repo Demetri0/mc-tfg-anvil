@@ -91,7 +91,10 @@ function scriptEdges(from: string, code: string): Edge[] {
       for (const name of importedValues(n)) imported.set(name, n.moduleSpecifier.text)
     } else if (ts.isExportDeclaration(n) && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier))
       add(n.moduleSpecifier.text, typeOnlyExport(n) ? 'type' : 'value', true)
-    else if (
+    else if (ts.isExportAssignment(n) && !n.isExportEquals && ts.isIdentifier(n.expression)) {
+      const spec = imported.get(n.expression.text)
+      if (spec) add(spec, 'value', true)
+    } else if (
       ts.isExportDeclaration(n) &&
       !n.isTypeOnly &&
       n.exportClause &&
@@ -211,6 +214,11 @@ describe('the import graph (G1b)', () => {
         edgesOf('src/lib/i18n/x.ts', `import { parseRule as p } from '../core/rules'\nexport { p }`),
       ),
     ).toEqual(['src/lib/i18n/x.ts -> src/lib/core/rules.ts (re-export)'])
+    expect(
+      violations(
+        edgesOf('src/lib/state/x.ts', `import { parseRule } from '../core/rules'\nexport default parseRule`),
+      ),
+    ).toEqual(['src/lib/state/x.ts -> src/lib/core/rules.ts (re-export)'])
     expect(violations(edgesOf('src/lib/state/x.ts', `export type { Rule } from '../core/rules'`))).toEqual([])
     expect(violations(edgesOf('src/lib/data/view/x.ts', `export { nameIn } from '../schema'`))).toEqual([])
   })

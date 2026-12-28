@@ -94,6 +94,7 @@ const layers = {
       reexport:
         "{{from}} may not re-export values of {{to}} ('{{spec}}'): only data/view passes other layers on (its snapshot is in architecture.test.ts)",
       glob: 'import.meta.glob hides imports from the layer table: import each module by name',
+      dynamic: 'import() needs a constant specifier, or the layer table cannot check it',
     },
   },
   create(context) {
@@ -126,21 +127,23 @@ const layers = {
         context.report({ node, messageId: 'reexport', data: { from, to, spec } })
     }
     /** `export { x }` of an imported binding re-exports that import */
+    /** `export { x }` or `export default x` of an imported binding re-exports that import */
+    const exportOfImport = (node, name) => {
+      let scope = context.sourceCode.getScope(node)
+      let variable
+      while (scope && !(variable = scope.set.get(name))) scope = scope.upper
+      const def = variable?.defs[0]
+      if (def?.type !== 'ImportBinding') return
+      check(
+        node,
+        def.parent.source.value,
+        def.parent.importKind === 'type' || def.node.importKind === 'type',
+        true,
+      )
+    }
     const exportsOfImports = (n) => {
-      for (const s of n.specifiers) {
-        if (s.exportKind === 'type' || s.local.type !== 'Identifier') continue
-        let scope = context.sourceCode.getScope(n)
-        let variable
-        while (scope && !(variable = scope.set.get(s.local.name))) scope = scope.upper
-        const def = variable?.defs[0]
-        if (def?.type !== 'ImportBinding') continue
-        check(
-          s,
-          def.parent.source.value,
-          def.parent.importKind === 'type' || def.node.importKind === 'type',
-          true,
-        )
-      }
+      for (const s of n.specifiers)
+        if (s.exportKind !== 'type' && s.local.type === 'Identifier') exportOfImport(s, s.local.name)
     }
     /** a specifier written as a string or as a template without expressions */
     const literal = (node) =>
@@ -156,7 +159,13 @@ const layers = {
           ? check(n, n.source.value, isTypeOnly(n), true)
           : n.exportKind !== 'type' && exportsOfImports(n),
       ExportAllDeclaration: (n) => check(n, n.source.value, n.exportKind === 'type', true),
-      ImportExpression: (n) => check(n, literal(n.source), false),
+      ImportExpression: (n) => {
+        const spec = literal(n.source)
+        if (typeof spec !== 'string') return context.report({ node: n, messageId: 'dynamic' })
+        check(n, spec, false)
+      },
+      ExportDefaultDeclaration: (n) =>
+        n.declaration.type === 'Identifier' && exportOfImport(n, n.declaration.name),
       "CallExpression[callee.object.type='MetaProperty'][callee.property.name=/^glob/]": (node) =>
         context.report({ node, messageId: 'glob' }),
     }

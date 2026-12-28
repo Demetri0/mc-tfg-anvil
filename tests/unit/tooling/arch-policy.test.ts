@@ -385,6 +385,18 @@ test.each([
     `import { m } from './paraglide/messages.js'\nexport const x = m`,
     ['arch/layers'],
   ],
+  [
+    'a default export of an imported core value',
+    'src/lib/state/probe.ts',
+    `import { solve } from '../core/solver'\nexport default solve`,
+    ['arch/layers'],
+  ],
+  [
+    'an import() of a computed specifier',
+    C,
+    sv(`const p = '../core/rules'\nvoid import(p)`),
+    ['arch/layers'],
+  ],
 ])('the architecture lint rejects %s', async (_name, filePath, code, ruleIds) => {
   expect(await guardsOf(filePath, code), code).toEqual(ruleIds)
 })
@@ -475,6 +487,11 @@ test.each([
     'state exports its own import of state',
     'src/lib/state/probe.ts',
     `import { useStores } from './stores.svelte'\nexport { useStores }`,
+  ],
+  [
+    'state default-exports its own import',
+    'src/lib/state/probe.ts',
+    `import { useStores } from './stores.svelte'\nexport default useStores`,
   ],
 ])('the architecture lint permits %s', async (_name, filePath, code) => {
   expect(await guardsOf(filePath, code), code).toEqual([])
