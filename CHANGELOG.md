@@ -11,6 +11,14 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 
 - Group headings and the repeat counts on hit chips are easier to read: both meet the 4.5:1 contrast in both themes.
 - The quantity button is named with the number it shows, so voice control reaches it by what you see.
+- Seeds and favourites added in another tab are no longer lost when this tab saves, also after the browser
+  brings a tab back from its page cache.
+- Each tab keeps its own pack version: choosing one in another tab no longer changes it here.
+- A pack version that fails to load leaves the current one on screen with a message, and the choice is not saved.
+- A link to a recipe this pack version does not have keeps its address and says so, instead of showing the
+  previous recipe under the link's seed.
+- Typing the id of a recipe from the list into the custom recipe form offers to open that recipe instead.
+- An item opened on the Other page says which metal makes it, as a recipe without a family already did.
 
 ### Changed
 
