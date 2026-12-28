@@ -285,7 +285,7 @@ guard), so `page.reload()` keeps what the app saved.
 ## A11. Visual checks
 
 - `e2e/visual.spec.ts`, Playwright project `visual` (Chromium only, `snapshotPathTemplate:
-'{testDir}/__screenshots__/{testFilePath}/{arg}{ext}'`), run only inside `mcr.microsoft.com/playwright:v1.65.2-noble`
+'{testDir}/__screenshots__/{testFilePath}/{arg}{ext}'`), run only inside `mcr.microsoft.com/playwright:v1.66.1-noble`
   (fonts must match): `npm run visual` locally, job `visual` in CI.
 - Screens: see `ROWS` in `e2e/visual.spec.ts`. Mask `[data-testid="github-stars"]`; seeds and data fixed; animations disabled
   (`animations: 'disabled'`).

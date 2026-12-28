@@ -47,7 +47,7 @@ jobs:
 
   visual:
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.65.2-noble
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
     env:
       PW_VISUAL: '1'
     steps:
