@@ -136,6 +136,8 @@ export function createNav(app: AppState, data: LoadedData, recent: { addRecent(i
       chain = { key, quantity, via: nextAddressGoal ? allowedVia(d, nextAddressGoal, requested) : [] }
       unavailable = null
       if (
+        target.page !== 'keep' ||
+        requestedSelection !== 'keep' ||
         Object.keys(patch).some((field) => {
           const key = field as keyof typeof patch
           return JSON.stringify(patch[key]) !== JSON.stringify(app.ui[key])

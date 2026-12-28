@@ -444,7 +444,7 @@ test.each([
     `import type { Stores } from './state/stores.svelte'\nexport type S = Stores`,
   ],
   ['App writes the address', APP, sv(`history.pushState(null, '', '#/x')`)],
-  ['the router writes the address', 'src/lib/router.svelte.ts', `location.hash = '#/welcome'`],
+  ['the router writes the address', 'src/lib/state/router.svelte.ts', `location.hash = '#/welcome'`],
   ['a markup link home', C, sv(``, `<a href="#/">x</a>`)],
   ['a markup link to welcome', C, sv(``, `<a href="#/welcome">x</a>`)],
   ['App sets the tab title and inert', APP, sv(`${EL}document.title = 'x'\nel.setAttribute('inert', '')`)],

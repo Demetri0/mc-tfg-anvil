@@ -26,7 +26,6 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
       ids: 'M3 prefs (P7)',
       phases: { P7: 1 },
     },
-    'arch/app-only-dom': { ids: 'M5 (document.title)', phases: { P6: 2 } },
   },
   'src/routes/Welcome.svelte': {
     'arch/layers': { ids: 'M4 core/seed', phases: { P8: 1 } },

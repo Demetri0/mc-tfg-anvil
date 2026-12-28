@@ -243,3 +243,14 @@ test('a bare address leaves an unchanged stored place untouched', () => {
   applyLink(app, nav, { route: 'calculator' })
   expect(save).not.toHaveBeenCalled()
 })
+
+// Regression: reopening this tab's place left another tab's last place saved instead.
+test('reopening the place the tab holds saves it again', () => {
+  const app = fresh()
+  const d = minimalDataset()
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } }, { addRecent: vi.fn() })
+  nav.openGoal(d.recipes[0]!)
+  const save = vi.spyOn(app, 'setUi')
+  nav.openGoal(d.recipes[0]!)
+  expect(save).toHaveBeenCalledTimes(1)
+})

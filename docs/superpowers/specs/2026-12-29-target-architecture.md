@@ -1349,7 +1349,7 @@ export default [
     },
   },
   {
-    files: ['src/App.svelte', 'src/lib/router.svelte.ts', 'src/lib/state/router.svelte.ts'],
+    files: ['src/App.svelte', 'src/lib/state/router.svelte.ts'],
     rules: { 'arch/one-address-writer': 'off' },
   },
   { files: ['src/App.svelte'], rules: { 'arch/app-only-dom': 'off' } },

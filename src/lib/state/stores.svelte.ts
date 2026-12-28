@@ -3,6 +3,7 @@
  * its own. Components read it with `useStores()`; a test can pass its own to App (`stores` prop) or put it in a
  * component's context under STORES_KEY.
  */
+import { createRouter, type Router } from './router.svelte'
 import { createNav, type Nav } from './nav.svelte'
 import { getContext, setContext } from 'svelte'
 import { createAppState, type AppState } from './app-state.svelte'
@@ -14,6 +15,7 @@ export interface Stores {
   datasetState: DatasetState
   nav: Nav
   view: ViewState
+  router: Router
 }
 
 export const STORES_KEY = Symbol('stores')
@@ -27,6 +29,7 @@ export function createStores(): Stores {
   return {
     appState,
     datasetState,
+    router: createRouter(),
     view: createViewState(),
     nav: createNav(appState, datasetState, deferredRecentWriter),
   }

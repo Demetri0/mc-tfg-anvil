@@ -421,7 +421,7 @@ const RAW_UI_ALLOWED = [
   'src/lib/state/app-state.svelte.ts',
   'src/lib/state/storage.ts',
 ]
-const ADDRESS_WRITERS = ['src/App.svelte', 'src/lib/router.svelte.ts', 'src/lib/state/router.svelte.ts']
+const ADDRESS_WRITERS = ['src/App.svelte', 'src/lib/state/router.svelte.ts']
 /** the arch rules a file must have on, by its folder (spec 4.1) */
 const mustHave = (f: string): string[] => [
   'arch/layers',

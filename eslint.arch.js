@@ -27,11 +27,8 @@ export const LAYERS = [
   ['main', 'src/main.ts'],
   ['prefs', 'src/lib/prefs.ts'],
   ['prefs', 'src/lib/theme.ts'],
-  // browser glue, one by one so a new root file has to be classified (the router moves to state/ in P6)
-  ...['github', 'platform', 'offscreen', 'wake-lock', 'version', 'router.svelte'].map((f) => [
-    'platform',
-    `src/lib/${f}.ts`,
-  ]),
+  // browser glue, one by one so a new root file has to be classified
+  ...['github', 'platform', 'offscreen', 'wake-lock', 'version'].map((f) => ['platform', `src/lib/${f}.ts`]),
 ]
 /** Layers a layer may import values (and types) from. */
 export const ALLOWED = {
@@ -309,7 +306,7 @@ export default [
     },
   },
   {
-    files: ['src/App.svelte', 'src/lib/router.svelte.ts', 'src/lib/state/router.svelte.ts'],
+    files: ['src/App.svelte', 'src/lib/state/router.svelte.ts'],
     rules: { 'arch/one-address-writer': 'off' },
   },
   { files: ['src/App.svelte'], rules: { 'arch/app-only-dom': 'off' } },

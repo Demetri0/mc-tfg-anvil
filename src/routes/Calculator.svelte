@@ -7,7 +7,6 @@
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
   import { nameIn } from '../lib/data/view/names'
-  import { stepName } from '../lib/i18n/labels'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { useStores } from '../lib/state/stores.svelte'
@@ -51,13 +50,6 @@
       : m.card_not_in_metal({ item, metal: nameIn(away.metal.name, locale) })
   })
   const card = $derived(nav.view)
-  $effect(() => {
-    const goal = card && appState.seed ? stepName({ name: card.title }, currentLocale()) : undefined
-    document.title = goal ? m.title_with_goal({ goal, app: m.app_title() }) : m.app_title()
-    return () => {
-      document.title = m.app_title()
-    }
-  })
 </script>
 
 <div class="calc" data-testid="calculator-screen">

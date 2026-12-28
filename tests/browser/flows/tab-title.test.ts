@@ -75,3 +75,23 @@ test('tab title follows a retry of the same source', async () => {
   const title = nameIn(d.welds.find((g) => g.id === goal)!.output.name, 'en')
   await expect.poll(() => document.title).toBe(`${title} — ${m.app_title()}`)
 })
+
+// Regression: an unknown recipe hid the card but left its previous goal in the tab title.
+test('an unknown recipe notice uses the app title', async () => {
+  const d = chainDataset()
+  await renderApp({ dataset: d, hash: `#/r/${goal}?seed=12345` })
+  await expect.element(chainCard()).toBeVisible()
+  location.hash = '#/r/test:missing?seed=12345'
+  await expect.element(page.getByText(m.link_unknown_recipe({ id: 'test:missing' }))).toBeVisible()
+  await expect.poll(() => document.title).toBe(m.app_title())
+})
+
+test.each(['#/m/wrought_iron?seed=12345', '#/other?seed=12345', '#/welcome'])(
+  'a page without a card uses the app title: %s',
+  async (address) => {
+    await renderApp({ dataset: chainDataset(), hash: `#/r/${goal}?seed=12345` })
+    await expect.element(chainCard()).toBeVisible()
+    location.hash = address
+    await expect.poll(() => document.title).toBe(m.app_title())
+  },
+)

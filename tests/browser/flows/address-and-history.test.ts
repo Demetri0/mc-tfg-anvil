@@ -446,3 +446,60 @@ test('a shovel head keeps quantity three through Other', async () => {
     .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('3')
 })
+
+test('a pick after Back returns to the same entry on Back', async () => {
+  await start()
+  await pick(/Pickaxe Head/)
+  await recipeShown('tfc:anvil/copper_pickaxe_head')
+  await openIngot()
+  await recipeShown('tfc:anvil/copper_ingot')
+  history.back()
+  await recipeShown('tfc:anvil/copper_pickaxe_head')
+  await openIngot()
+  await recipeShown('tfc:anvil/copper_ingot')
+  history.back()
+  await recipeShown('tfc:anvil/copper_pickaxe_head')
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_pickaxe_head?seed=1')
+})
+
+test('Back from a canonical bare address leaves its entry', async () => {
+  history.replaceState({ floor: true }, '', '#/welcome')
+  history.pushState(null, '', '#/')
+  await start({ hash: '#/' })
+  await expect.poll(hash).toBe('#/m/copper?seed=1')
+  history.back()
+  await expect.poll(() => history.state).toEqual({ floor: true })
+  await expect.poll(hash).toBe('#/welcome')
+})
+
+test.each(['#/welcome', '#/'])('a first visit preserves %s without a seed', async (address) => {
+  await renderApp({ hash: address })
+  await expect.element(page.getByRole('button', { name: m.welcome_start() })).toBeVisible()
+  await expect.poll(hash).toBe(address)
+})
+
+test('each hash navigation applies its place once', async () => {
+  const app = await start({ hash: '#/m/copper?seed=1' })
+  await expect.element(nav()).toBeVisible()
+  const save = vi.spyOn(app.stores.appState, 'setUi')
+  location.hash = '#/m/bronze?seed=1'
+  await expect.element(nav().getByRole('button', { name: /^Bronze/ })).toHaveAttribute('aria-current', 'true')
+  await expect.poll(() => save.mock.calls.length).toBe(1)
+  history.back()
+  await expect.element(nav().getByRole('button', { name: /^Copper/ })).toHaveAttribute('aria-current', 'true')
+  await expect.poll(() => save.mock.calls.length).toBe(2)
+  history.forward()
+  await expect.element(nav().getByRole('button', { name: /^Bronze/ })).toHaveAttribute('aria-current', 'true')
+  await expect.poll(() => save.mock.calls.length).toBe(3)
+})
+
+// Regression: leaving welcome applied the writer's canonical page instead of the seedless bare address.
+test('starting after data loads keeps the bare address place unsaved', async () => {
+  const app = await renderApp({ hash: '#/welcome', dataset: twoMetalsWithIngotDataset() })
+  await expect.poll(() => app.stores.datasetState.status).toBe('ready')
+  const save = vi.spyOn(app.stores.appState, 'setUi')
+  await page.getByLabelText(m.seed_label()).fill('1')
+  await page.getByRole('button', { name: m.welcome_start() }).click()
+  await expect.poll(hash).toBe('#/m/copper?seed=1')
+  await expect.poll(() => save.mock.calls.length).toBe(0)
+})

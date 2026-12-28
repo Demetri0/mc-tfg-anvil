@@ -47,9 +47,6 @@
     }
   },
   "src/routes/Calculator.svelte": {
-    "arch/app-only-dom": {
-      "count": 2
-    },
     "arch/layers": {
       "count": 1
     }
