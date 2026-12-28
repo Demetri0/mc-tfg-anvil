@@ -366,7 +366,6 @@ describe('linting reaches every source file (G13b)', () => {
 })
 
 // G15: what components may call is a deliberate list; a new export of data/view is a reviewed snapshot change.
-// The folder arrives in P1; until then the surface is empty.
 const VIEW = path.join(ROOT, 'src/lib/data/view')
 const VIEW_MODULES = existsSync(VIEW)
   ? readdirSync(VIEW)
@@ -376,5 +375,16 @@ const VIEW_MODULES = existsSync(VIEW)
 test('the data/view modules export a fixed surface (G15)', async () => {
   const modules = await Promise.all(VIEW_MODULES.map((f) => import(path.join(VIEW, f)) as Promise<object>))
   const surface = Object.fromEntries(VIEW_MODULES.map((f, i) => [f, Object.keys(modules[i]!).sort()]))
-  expect(surface).toMatchInlineSnapshot(`{}`)
+  expect(surface).toMatchInlineSnapshot(`
+    {
+      "names.ts": [
+        "GROUPS",
+        "LOCALES",
+        "altName",
+        "isWeld",
+        "nameIn",
+        "withAlt",
+      ],
+    }
+  `)
 })

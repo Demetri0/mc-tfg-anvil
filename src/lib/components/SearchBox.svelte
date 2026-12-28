@@ -14,7 +14,8 @@
     type SearchResult,
   } from '../data/entries'
   import { browseMetal, browsePlace } from '../data/select'
-  import { altName, isWeld, nameIn, withAlt, type Dataset, type Locale, type Metal } from '../data/schema'
+  import { altName, isWeld, nameIn, withAlt } from '../data/view/names'
+  import type { Dataset, Locale, Metal } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { isMacLike } from '../platform'
   import { useStores } from '../state/stores.svelte'

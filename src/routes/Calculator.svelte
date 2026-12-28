@@ -7,7 +7,7 @@
   import MetalNav from '../lib/components/MetalNav.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
-  import { nameIn } from '../lib/data/schema'
+  import { nameIn } from '../lib/data/view/names'
   import { elsewhere, goalsOf, resolveSelection, siblingsOf } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'

@@ -7,16 +7,8 @@
    */
   import { favouriteEntries, groupEntries, makingGoals, type Entry } from '../data/entries'
   import { browsePlace, selOf, browseMetal, browseMetals, groupMetals } from '../data/select'
-  import {
-    GROUPS,
-    altName,
-    isWeld,
-    nameIn,
-    withAlt,
-    type Dataset,
-    type Group,
-    type Locale,
-  } from '../data/schema'
+  import { GROUPS, altName, isWeld, nameIn, withAlt } from '../data/view/names'
+  import type { Dataset, Group, Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
   import { favGrouped } from '../prefs'

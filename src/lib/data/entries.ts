@@ -11,6 +11,7 @@ import {
 import { favouriteGoals, selOf, goalsOf, groupMetals } from './select'
 import {
   GROUPS,
+  LOCALES,
   altName,
   nameIn,
   withAlt,
@@ -132,13 +133,15 @@ function metalAliasesRaw(d: Dataset): Map<string, string[]> {
   const own = new Map(d.metals.map((x) => [x.key, [x.name.en, x.name.ru ?? ''].map(normalize)]))
   for (const it of Object.values(d.items)) {
     if (!it.metal || !it.kind || !own.has(it.metal)) continue
-    for (const loc of ['en', 'ru'] as const) {
+    for (const loc of LOCALES) {
       const n = it.name[loc]
       const k = it.kind[loc]
       if (!n || !k) continue
       const kw = words(k)
       // the name without its kind, in brackets or as words: "Купроникель (Слиток)", "Cast Iron Rod"
-      const rest = n.replace(/\s*\([^)]*\)\s*/g, (m) => (kw.join(' ') === words(m).join(' ') ? ' ' : m)).trim()
+      const rest = n
+        .replace(/\s*\([^)]*\)\s*/g, (m) => (kw.join(' ') === words(m).join(' ') ? ' ' : m))
+        .trim()
       const kept = words(rest).filter((w) => !kw.includes(w))
       // an alias is a proper name: it opens with a capital, and the name has no bracket left over
       const first = kept.length ? rest[normalize(rest).indexOf(kept[0]!)] : undefined
@@ -385,12 +388,10 @@ export function metalMatches(d: Dataset, query: string): Metal[] {
   if (short.length) return short
   const typed = prefix(query)
   if (typed.length) return typed
-  const other = found.length ? null : otherLayout(query)
-  return other
-    ? named(other).length
-      ? named(other)
-      : suffix(other).length
-        ? suffix(other)
-        : prefix(other)
-    : found
+  const other = otherLayout(query)
+  if (!other) return found
+  const asNamed = named(other)
+  if (asNamed.length) return asNamed
+  const asSuffix = suffix(other)
+  return asSuffix.length ? asSuffix : prefix(other)
 }

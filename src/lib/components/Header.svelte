@@ -3,7 +3,7 @@
   import { reduceMotion } from '../platform'
   import GithubStars from './GithubStars.svelte'
   import { m } from '../paraglide/messages.js'
-  import { currentSeedLabel } from '../state/seed-label'
+  import { currentSeedLabel } from '../i18n/labels'
   import { useStores } from '../state/stores.svelte'
 
   const { appState, datasetState } = useStores()

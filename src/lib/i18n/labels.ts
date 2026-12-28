@@ -1,7 +1,10 @@
-/** UI labels for core enums (steps, rule types and orders), from Paraglide messages. */
+/** UI labels for core enums (steps, rule types and orders) and for seeds, from Paraglide messages. */
 import type { RuleOrder, RuleType } from '../core/rules'
+import { parseSeed } from '../core/seed'
 import type { StepId } from '../core/steps'
 import { m } from '../paraglide/messages.js'
+import type { CurrentSeed } from '../state/app-state.svelte'
+import type { SeedEntry } from '../state/storage'
 
 export const stepLabel: Record<StepId, () => string> = {
   hit_light: m.step_hit_light,
@@ -34,3 +37,11 @@ export const ruleOrderLabel: Record<RuleOrder, () => string> = {
 /** The anvil a step needs, read out: "Needs an anvil of tier 3 or higher: Wrought Iron Anvil" (name when the data has it) */
 export const anvilLabel = (tier: number, anvil: string | undefined): string =>
   anvil ? m.card_anvil_label({ anvil, tier }) : m.card_anvil_tier_label({ tier })
+
+/** How a seed is shown: its name, or "Seed <number>" when unnamed. */
+export const seedLabel = (s: SeedEntry): string =>
+  s.name || m.seed_unnamed({ value: String(parseSeed(s.input)?.value ?? s.input) })
+
+/** The seed in effect: a library seed by its label, a link's seed the library lacks by its number. */
+export const currentSeedLabel = (s: CurrentSeed): string =>
+  s.entry ? seedLabel(s.entry) : m.seed_unnamed({ value: String(s.value) })

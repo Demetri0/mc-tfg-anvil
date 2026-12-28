@@ -27,8 +27,8 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
   },
   'src/routes/Calculator.svelte': {
     'arch/layers': {
-      ids: 'names (P1); M14 F7 share, M5 chain-view, M16 select (P5); M3 prefs (P7)',
-      phases: { P1: 1, P5: 3, P7: 1 },
+      ids: 'M14 F7 share, M5 chain-view, M16 select (P5); M3 prefs (P7)',
+      phases: { P5: 3, P7: 1 },
     },
     'arch/no-raw-ui': { ids: 'M16 F6', phases: { P3: 13 } },
     'arch/state-writers': { ids: 'M14 M15 F7', phases: { P5: 3 } },
@@ -43,20 +43,19 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
   },
   'src/lib/components/ChainCard.svelte': {
     'arch/layers': {
-      ids: 'names (P1); M18 F8 chain-view, select, target, rules, solver (P4)',
-      phases: { P1: 1, P4: 5 },
+      ids: 'M18 F8 chain-view, select, target, rules, solver (P4)',
+      phases: { P4: 5 },
     },
     'arch/no-dataset-read': { ids: 'M18 F8', phases: { P4: 5 } },
   },
   'src/lib/components/ForgeStep.svelte': {
-    'arch/layers': { ids: 'names (P1); M4 solver (P4)', phases: { P1: 1, P4: 1 } },
+    'arch/layers': { ids: 'M4 solver (P4)', phases: { P4: 1 } },
   },
   'src/lib/components/StepDetails.svelte': {
-    'arch/layers': { ids: 'names (P1); M4 rules, solver, steps (P4)', phases: { P1: 1, P4: 3 } },
+    'arch/layers': { ids: 'M4 rules, solver, steps (P4)', phases: { P4: 3 } },
     'arch/no-dataset-read': { ids: 'M7 M23 F12', phases: { P4: 2 } },
   },
   'src/lib/components/WeldStep.svelte': {
-    'arch/layers': { ids: 'names', phases: { P1: 1 } },
     'arch/no-dataset-read': { ids: 'M23 F12', phases: { P4: 1 } },
   },
   'src/lib/components/PlanChips.svelte': {
@@ -81,17 +80,14 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
   'src/lib/components/Header.svelte': {
     'arch/no-dataset-read': { ids: 'M7 (packVersion)', phases: { P4: 2 } },
   },
-  'src/lib/components/HeatScale.svelte': {
-    'arch/layers': { ids: 'M8 (deleted)', phases: { P1: 1 } },
-  },
   'src/lib/components/MetalNav.svelte': {
-    'arch/layers': { ids: 'names (P1); M6 M21 F11 select, prefs (P7)', phases: { P1: 1, P7: 2 } },
+    'arch/layers': { ids: 'M6 M21 F11 select, prefs (P7)', phases: { P7: 2 } },
     'arch/no-raw-ui': { ids: 'M16 F6', phases: { P3: 4 } },
     'arch/state-writers': { ids: 'M17 F7', phases: { P5: 3 } },
     'arch/decode-in-select': { ids: 'M16 F6', phases: { P3: 3 } },
   },
   'src/lib/components/RecipePicker.svelte': {
-    'arch/layers': { ids: 'names (P1); M1 M21 F11 entries, select, prefs (P7)', phases: { P1: 1, P7: 3 } },
+    'arch/layers': { ids: 'M1 M21 F11 entries, select, prefs (P7)', phases: { P7: 3 } },
     'arch/no-raw-ui': { ids: 'M16 F6', phases: { P3: 4 } },
     'arch/state-writers': { ids: 'M17 F7', phases: { P5: 1 } },
     'arch/decode-in-select': { ids: 'M16 F6', phases: { P3: 2 } },
@@ -99,8 +95,8 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
   },
   'src/lib/components/SearchBox.svelte': {
     'arch/layers': {
-      ids: 'names (P1); M2 select (P5); M2 M3 entries, prefs (P7)',
-      phases: { P1: 1, P5: 1, P7: 2 },
+      ids: 'M2 select (P5); M2 M3 entries, prefs (P7)',
+      phases: { P5: 1, P7: 2 },
     },
     'arch/no-raw-ui': { ids: 'M16 F6', phases: { P3: 2 } },
     'arch/state-writers': { ids: 'M2 M17 F7', phases: { P5: 2 } },
@@ -119,9 +115,6 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
   },
   'src/lib/components/SideDrawer.svelte': {
     'arch/app-only-dom': { ids: 'M9 (inert)', phases: { P9: 2 } },
-  },
-  'src/lib/state/seed-label.ts': {
-    'arch/layers': { ids: 'M25 F14 paraglide', phases: { P1: 1 } },
   },
   'src/lib/state/links.ts': {
     'arch/state-writers': { ids: 'M11 M17 F7 (setUi ×3, setChain, .unavailable = ×2)', phases: { P5: 6 } },
@@ -144,39 +137,29 @@ export const KNOWN_EDGES: readonly string[] = [
   'src/lib/components/ChainCard.svelte -> src/lib/core/solver.ts',
   'src/lib/components/ChainCard.svelte -> src/lib/core/target.ts',
   'src/lib/components/ChainCard.svelte -> src/lib/data/chain-view.ts',
-  'src/lib/components/ChainCard.svelte -> src/lib/data/schema.ts',
   'src/lib/components/ChainCard.svelte -> src/lib/data/select.ts',
   'src/lib/components/CustomRecipe.svelte -> src/lib/core/ids.ts',
   'src/lib/components/CustomRecipe.svelte -> src/lib/core/rules.ts',
   'src/lib/components/ForgeStep.svelte -> src/lib/core/solver.ts',
-  'src/lib/components/ForgeStep.svelte -> src/lib/data/schema.ts',
-  'src/lib/components/HeatScale.svelte -> src/lib/core/steps.ts',
   'src/lib/components/MenuDrawer.svelte -> src/lib/core/seed.ts',
   'src/lib/components/MenuDrawer.svelte -> src/lib/theme.ts',
-  'src/lib/components/MetalNav.svelte -> src/lib/data/schema.ts',
   'src/lib/components/MetalNav.svelte -> src/lib/data/select.ts',
   'src/lib/components/MetalNav.svelte -> src/lib/prefs.ts',
   'src/lib/components/PackSwitch.svelte -> src/lib/core/semver.ts',
   'src/lib/components/PlanChips.svelte -> src/lib/core/steps.ts',
   'src/lib/components/RecipePicker.svelte -> src/lib/data/entries.ts',
-  'src/lib/components/RecipePicker.svelte -> src/lib/data/schema.ts',
   'src/lib/components/RecipePicker.svelte -> src/lib/data/select.ts',
   'src/lib/components/RecipePicker.svelte -> src/lib/prefs.ts',
   'src/lib/components/RuleList.svelte -> src/lib/core/rules.ts',
   'src/lib/components/SearchBox.svelte -> src/lib/data/entries.ts',
-  'src/lib/components/SearchBox.svelte -> src/lib/data/schema.ts',
   'src/lib/components/SearchBox.svelte -> src/lib/data/select.ts',
   'src/lib/components/SearchBox.svelte -> src/lib/prefs.ts',
   'src/lib/components/StepDetails.svelte -> src/lib/core/rules.ts',
   'src/lib/components/StepDetails.svelte -> src/lib/core/solver.ts',
   'src/lib/components/StepDetails.svelte -> src/lib/core/steps.ts',
-  'src/lib/components/StepDetails.svelte -> src/lib/data/schema.ts',
-  'src/lib/components/WeldStep.svelte -> src/lib/data/schema.ts',
   'src/lib/components/ruler/RulerSimple.svelte -> src/lib/core/steps.ts',
   'src/lib/components/ruler/RulerStandard.svelte -> src/lib/core/steps.ts',
-  'src/lib/state/seed-label.ts -> src/lib/paraglide/messages.js',
   'src/routes/Calculator.svelte -> src/lib/data/chain-view.ts',
-  'src/routes/Calculator.svelte -> src/lib/data/schema.ts',
   'src/routes/Calculator.svelte -> src/lib/data/select.ts',
   'src/routes/Calculator.svelte -> src/lib/prefs.ts',
   'src/routes/Calculator.svelte -> src/lib/share.ts',

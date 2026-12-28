@@ -4,6 +4,7 @@ import { DatasetSchema, type Dataset } from './schema'
 export interface DataSource {
   /** "bundled:tfg-<packVersion>", later "user:<uuid>" */
   id: string
+  /** Nothing reads `kind` or `label` yet: they are kept for user sources (spec §6.3). */
   kind: 'bundled' | 'user'
   label: string
   /** TFG-Modern version the data was taken from */

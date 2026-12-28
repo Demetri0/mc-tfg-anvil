@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { StepView } from '../data/chain-view'
-  import { nameIn } from '../data/schema'
+  import { nameIn } from '../data/view/names'
   import { currentLocale } from '../i18n/locale'
   import { anvilLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'

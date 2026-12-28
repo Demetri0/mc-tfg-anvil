@@ -14,7 +14,7 @@
   },
   "src/lib/components/ChainCard.svelte": {
     "arch/layers": {
-      "count": 6
+      "count": 5
     },
     "arch/no-dataset-read": {
       "count": 5
@@ -27,17 +27,12 @@
   },
   "src/lib/components/ForgeStep.svelte": {
     "arch/layers": {
-      "count": 2
+      "count": 1
     }
   },
   "src/lib/components/Header.svelte": {
     "arch/no-dataset-read": {
       "count": 2
-    }
-  },
-  "src/lib/components/HeatScale.svelte": {
-    "arch/layers": {
-      "count": 1
     }
   },
   "src/lib/components/Icon.svelte": {
@@ -58,7 +53,7 @@
       "count": 3
     },
     "arch/layers": {
-      "count": 3
+      "count": 2
     },
     "arch/no-raw-ui": {
       "count": 4
@@ -85,7 +80,7 @@
       "count": 2
     },
     "arch/layers": {
-      "count": 4
+      "count": 3
     },
     "arch/no-dataset-scan": {
       "count": 2
@@ -104,7 +99,7 @@
   },
   "src/lib/components/SearchBox.svelte": {
     "arch/layers": {
-      "count": 4
+      "count": 3
     },
     "arch/no-dataset-scan": {
       "count": 1
@@ -126,16 +121,13 @@
   },
   "src/lib/components/StepDetails.svelte": {
     "arch/layers": {
-      "count": 4
+      "count": 3
     },
     "arch/no-dataset-read": {
       "count": 2
     }
   },
   "src/lib/components/WeldStep.svelte": {
-    "arch/layers": {
-      "count": 1
-    },
     "arch/no-dataset-read": {
       "count": 1
     }
@@ -163,11 +155,6 @@
       "count": 6
     }
   },
-  "src/lib/state/seed-label.ts": {
-    "arch/layers": {
-      "count": 1
-    }
-  },
   "src/routes/Calculator.svelte": {
     "arch/app-only-dom": {
       "count": 2
@@ -176,7 +163,7 @@
       "count": 1
     },
     "arch/layers": {
-      "count": 5
+      "count": 4
     },
     "arch/no-dataset-scan": {
       "count": 1

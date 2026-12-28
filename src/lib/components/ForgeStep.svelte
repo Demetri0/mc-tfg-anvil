@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { StepView } from '../data/chain-view'
-  import { nameIn } from '../data/schema'
+  import { nameIn } from '../data/view/names'
   import { currentLocale } from '../i18n/locale'
   import { simulate } from '../core/solver'
   import { type StepId } from '../core/steps'

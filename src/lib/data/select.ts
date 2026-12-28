@@ -97,7 +97,6 @@ export const browseMetal = (d: Dataset, stored: string | undefined): string | un
   return metals.find((x) => x.key === stored)?.key ?? metals[0]?.key
 }
 
-/** How a recipe is selected: by its family (so the metal chip follows) or on its own. */
 /** The picker selection for a goal: its family when it has one, else the recipe itself. */
 export const selOf = (r: Goal): string => (r.family ? `family:${r.family}` : `recipe:${r.id}`)
 
