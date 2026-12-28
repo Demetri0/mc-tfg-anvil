@@ -163,7 +163,7 @@
       activeIndex = activeIndex < 0 ? (step > 0 ? 0 : n - 1) : (activeIndex + step + n) % n
       visibleCount = Math.max(visibleCount, activeIndex - metalRows.length + 1)
       await tick()
-      document.getElementById(`recipe-opt-${activeIndex}`)?.scrollIntoView?.({ block: 'nearest' })
+      list?.querySelector(`#recipe-opt-${activeIndex}`)?.scrollIntoView?.({ block: 'nearest' })
     } else if (ev.key === 'Enter') {
       ev.preventDefault()
       pickRow(Math.max(activeIndex, 0))

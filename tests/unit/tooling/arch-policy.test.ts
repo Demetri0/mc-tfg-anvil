@@ -496,3 +496,95 @@ test.each([
 ])('the architecture lint permits %s', async (_name, filePath, code) => {
   expect(await guardsOf(filePath, code), code).toEqual([])
 })
+
+// Regression: the release-1 review found these spellings passed their architecture guard.
+// Each row pins both the forbidden spelling and the corresponding permitted use.
+test.each([
+  [
+    'an import outside src',
+    'arch/layers',
+    C,
+    sv("import { x } from '../../../tools/x'\nx"),
+    sv("import { nameIn } from '../data/view/names'\nnameIn"),
+  ],
+  [
+    'a head title',
+    'arch/app-only-dom',
+    C,
+    sv('', '<svelte:head><title>x</title></svelte:head>'),
+    sv('', '<svelte:head><meta name="description" content="x" /></svelte:head>'),
+  ],
+  [
+    'markup inert',
+    'arch/app-only-dom',
+    C,
+    sv('', '<div inert={true}></div>'),
+    sv('', '<div hidden={true}></div>'),
+  ],
+  [
+    'a lang attribute write',
+    'arch/app-only-dom',
+    C,
+    sv("document.documentElement.setAttribute('lang', 'ru')"),
+    sv("document.documentElement.setAttribute('dir', 'ltr')"),
+  ],
+  [
+    'a computed title write',
+    'arch/app-only-dom',
+    C,
+    sv("document['title'] = 'x'"),
+    sv("const x = document['title']\nx"),
+  ],
+  ...['call', 'apply', 'bind'].map((method) => [
+    `a writer through ${method}`,
+    'arch/state-writers',
+    C,
+    sv(`const a = { setUi() {} }; a.setUi.${method}(a)`),
+    sv(`const a = { read() {} }; a.read.${method}(a)`),
+  ]),
+  [
+    'a selection regex',
+    'arch/decode-in-select',
+    'src/lib/data/probe.ts',
+    'export const f = (s: string) => /^recipe:/.test(s)',
+    'export const f = (s: string) => /^item:/.test(s)',
+  ],
+  [
+    'a family selection regex',
+    'arch/decode-in-select',
+    'src/lib/data/probe.ts',
+    'export const f = (s: string) => /^family:/.test(s)',
+    'export const f = (s: string) => /family:/.test(s)',
+  ],
+  [
+    'an element id query',
+    'arch/no-document-query',
+    C,
+    sv("document.getElementById('x')"),
+    sv("const el = { getElementById(_: string) {} }; el.getElementById('x')"),
+  ],
+  [
+    'a destructured dataset',
+    'arch/no-dataset-scan',
+    C,
+    sv('let { dataset } = $props(); const { metals } = dataset; metals'),
+    sv('const view = { metals: [] }; const { metals } = view; metals'),
+  ],
+  [
+    'regex matchAll',
+    'arch/one-tokeniser',
+    'src/lib/data/probe.ts',
+    'export const f = (s: string) => s.matchAll(/x/g)',
+    "export const f = (s: string) => s.matchAll('x')",
+  ],
+  ...['en', 'ru'].map((locale) => [
+    `a computed ${locale} game name`,
+    'arch/no-ui-as-game-name',
+    ROUTE,
+    sv(`import { m } from '../lib/paraglide/messages.js'; const n = { ['${locale}']: m.app_title() }; n`),
+    sv(`const n = { ['${locale}']: 'game name' }; n`),
+  ]),
+])('the release-1 guard rejects %s and permits its counterpart', async (_name, rule, file, bad, good) => {
+  expect(await guardsOf(file!, bad!), bad).toEqual([rule])
+  expect(await guardsOf(file!, good!), good).toEqual([])
+})

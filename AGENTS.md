@@ -39,16 +39,16 @@ src/lib/core/        pure logic, no DOM, no Svelte: target formula, rules, solve
                      chain.ts builds the producer graph (buildGraph) and resolves quantities and variants (chainTo)
 src/lib/data/        DataSource interface, async source registry (registry.ts: BUNDLED_PACK_VERSIONS, newest first),
                      Zod dataset schema, bundled source,
-                     selection rules shared by picker and calculator (select.ts: goalsOf, producerOfGoal, graphOf, siblingsOf);
+                     select.ts: decoders (pageOf, parseSelection, selKey, placePatch, goalOfAddress, cardState) and browse lists;
                      entries.ts: picker, search and favourite entries, makingGoals;
                      chain-view.ts turns the core chain into named steps, materials and variant choices (and via rules);
-                     goals.ts (from P2): the goal indexes (goalById, familyByKey, metalByKey), WeakMaps of the frozen dataset
+                     goals.ts: the goal indexes (goalById, familyByKey, metalByKey), WeakMaps of the frozen dataset
 src/lib/data/view/   the only data functions components may call; a fixed, snapshot-tested list. Now names.ts (nameIn,
                      altName, withAlt, isWeld, GROUPS, LOCALES); later card.ts (P4), picker.ts, search.ts, metals.ts
                      (P7), custom.ts, pack.ts (P8)
 src/lib/state/       versioned localStorage document, view settings (view.svelte.ts: the work bar's look, the hit order), seed library, UI state (Svelte 5 runes); stores.svelte.ts: App
                      creates the state and hands it down by context (useStores()), so each App or test has its own;
-                     links.ts maps the address to the state and back; nav.svelte.ts (from P3/P5) the open page,
+                     links.ts maps the address to the state and back; nav.svelte.ts (read side from P3, intents from P5) the open page,
                      selection and chain options and the intents that change them; router.svelte.ts (P6) and
                      modal.svelte.ts (P9)
 src/lib/i18n/        locale detection/switching around Paraglide, labels for steps and rules, seeds (labels.ts: seedLabel names a seed)

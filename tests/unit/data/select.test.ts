@@ -1,11 +1,10 @@
+import { graphOf, producerOfGoal } from '../../../src/lib/data/goals'
 import type { Dataset } from '../../../src/lib/data/schema'
 import { dataset } from '../../fixtures/dataset-builder'
 import {
   favouriteGoals,
   mainMetals,
   selOf,
-  graphOf,
-  producerOfGoal,
   siblingsOf,
   pageOf,
   parseSelection,

@@ -41,3 +41,18 @@ test('nav follows page, selection and custom draft changes without writing state
   expect(nav.customDraft).toEqual(custom)
   expect(app.ui.selected).toBe('family:pickaxe_head')
 })
+
+// Regression: RecipePicker encoded Nav's selection itself over a frozen data import edge.
+test('nav compares encoded selections as the place and custom recipe change', () => {
+  const app = fresh()
+  const nav = createNav(app, { dataset: minimalDataset(), source: { id: 'test' } })
+  expect(nav.isSelected('family:pickaxe_head')).toBe(false)
+  app.setUi({ selected: 'family:pickaxe_head' })
+  expect(nav.isSelected('family:pickaxe_head')).toBe(true)
+  expect(nav.isSelected('recipe:pickaxe_head')).toBe(false)
+  app.setUi({ selected: 'recipe:test:pickaxe' })
+  expect(nav.isSelected('recipe:test:pickaxe')).toBe(true)
+  expect(nav.isSelected('family:pickaxe_head')).toBe(false)
+  app.setUi({ selected: 'custom', custom: { id: 'test:custom', rules: ['hit_last'] } })
+  expect(nav.isSelected('custom')).toBe(true)
+})

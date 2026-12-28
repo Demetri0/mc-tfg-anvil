@@ -7,8 +7,8 @@ description: Use when adding or changing a feature, a component, app state, an a
 
 AGENTS.md has the module map and rules 1-10. This skill says why the layers are what they are, where a new piece
 goes, and which guard rejects a break. The target and the migration to it are in
-`docs/superpowers/specs/2026-12-29-target-architecture.md` (phases P1…P9); a target marked "from P<n>" does not
-exist yet, so until that phase build the new part the closest way the guards allow, never by copying a known break.
+`docs/superpowers/specs/2026-12-29-target-architecture.md` (phases P1…P9); P1–P3 have shipped. A target marked "from P<n>" for P4–P9
+does not exist yet, so until that phase build the new part the closest way the guards allow, never by copying a known break.
 
 The guards decide, this text explains. Every rule below names the lint rule (`eslint.arch.js`, run by
 `npm run lint`) or the test (`tests/unit/tooling/`, run by `npm test`) that fails a break; both run in
@@ -24,7 +24,7 @@ The table lives in `eslint.arch.js` (`LAYERS`, `ALLOWED`, `TYPE_ONLY`); `arch/la
 | ------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------- |
 | `core`       | `src/lib/core/`                                                                             | core                                                              | —                 |
 | `data`       | `src/lib/data/`                                                                             | core, data                                                        | —                 |
-| `view`       | `src/lib/data/view/` (from P1)                                                              | core, data, view                                                  | —                 |
+| `view`       | `src/lib/data/view/`                                                                        | core, data, view                                                  | —                 |
 | `share`      | `src/lib/share.ts`                                                                          | core, share                                                       | —                 |
 | `state`      | `src/lib/state/`                                                                            | core, data, share, state, platform, prefs                         | —                 |
 | `i18n`       | `src/lib/i18n/`                                                                             | core, view, paraglide, i18n                                       | data, state       |
@@ -45,18 +45,17 @@ allowed only in `data`; a bare import must name a package of `package.json` (no 
 (`export … from`, or `export { x }` of an import) passes on only its own layer's values; `data/view` alone may
 re-export `core` and `data` (`REEXPORT` in `eslint.arch.js`), because it is the components' facade and its export
 list is snapshot-tested. `import.meta.glob` and an `import()` of a non-constant specifier are rejected: they hide
-imports from the table.
+imports from the table. Relative imports leaving `src/` fail lint and the graph test. G16 permits only `.ts`/`.js`
+under `core/` and `data/` (including `data/view/`); G15 walks the view surface recursively.
 
 ## Where new things go
 
 - **A number on the card** (cost, count, price, target, plan, rule verdict): a field of `CardView`/`StepView`
   (`data/chain-view.ts`) or `ForgingPlan` (`data/view/card.ts`, from P4), unit-tested under `tests/unit/data/`.
   Until P4 a new one is a `ChainView` field in `chain-view.ts`.
-- **A list a component shows** (picker groups, search rows, the metal list): a `data/view/` function (from P1;
-  picker, search, metals from P7) taking the dataset and the component's own inputs (locale, query, a toggle).
+- **A list a component shows** (picker groups, search rows, the metal list): a `data/view/` function (picker, search, metals from P7) taking the dataset and the component's own inputs (locale, query, a toggle).
   Its export list is snapshot-tested (`architecture.test.ts`, G15): a new export is a reviewed snapshot change.
-- **A new page kind or selection kind:** the `Page`/`Selection` types and `placePatch` in `data/select.ts` (from
-  P3), never a string compare elsewhere.
+- **A new page kind or selection kind:** the `Page`/`Selection` types and `placePatch` in `data/select.ts`, never a string compare elsewhere.
 - **Opening something** (a goal, a page, a custom recipe): a `Nav` wrapper over `commit` in
   `state/nav.svelte.ts` (from P5). Until then a new `appState.setUi` call fails `arch/state-writers` everywhere
   but `nav.svelte.ts`: build the wrapper there first, or ask the owner.
@@ -68,8 +67,12 @@ imports from the table.
   runtime state, never `StoredState` or a pref.
 - **A new dataset assumption** (uniqueness, a reference, a count): a check in `DatasetSchema.superRefine`
   (`data/schema.ts`) with a test in `tests/unit/data/schema.test.ts`, not optional chaining in a renderer.
-- **A new dataset cache:** a `WeakMap` keyed by the dataset in `data/goals.ts` (from P2; until then `select.ts`)
+- **A new dataset cache:** a `WeakMap` keyed by the dataset in `data/goals.ts`
   or in the view module that uses it, with no revalidation.
+
+Read the place through `nav.page`, `nav.selection`, `nav.card` and `nav.customDraft`; compare a picker key with
+`nav.isSelected(sel)`. Render a custom (null) name with `stepName`. Look goals and their metal or family up with
+`goalById`, `metalByKey`, `familyByKey` from `data/goals.ts`, never `goalsOf(d).find(...)`.
 
 ## Invariants and their guards
 
@@ -79,16 +82,16 @@ imports from the table.
 | Core uses no host globals (`document`, `window`, `fetch`, `localStorage`)                 | `tsconfig.core.json` in `npm run check`; `architecture.test.ts` pins its config and its one-class shim; `@typescript-eslint/triple-slash-reference` rejects `/// <reference lib/types/path>` in `src/`                                                                                                                                                                                          |
 | Only `App.svelte` writes the calculator's address (the router only the welcome entry)     | `arch/one-address-writer` (hash/href writes, `pushState`/`replaceState`, `location.assign`, markup `href="#/r/…"`)                                                                                                                                                                                                                                                                              |
 | Only `App.svelte` sets the tab title, the page language and `inert`                       | `arch/app-only-dom`                                                                                                                                                                                                                                                                                                                                                                             |
-| Components read app state from the stores, not the DOM or storage                         | `arch/no-document-query` (`document.querySelector*`, `localStorage`, `sessionStorage`)                                                                                                                                                                                                                                                                                                          |
-| The stored page and selection are decoded and encoded only in `data/select.ts`            | `arch/decode-in-select` (`ui.group ===`, `startsWith('recipe:'/'family:')`, template literals starting so)                                                                                                                                                                                                                                                                                      |
+| Components read app state from the stores, not the DOM or storage                         | `arch/no-document-query` (`document.querySelector*`, `document.getElementById`, `localStorage`, `sessionStorage`)                                                                                                                                                                                                                                                                               |
+| The stored page and selection are decoded and encoded only in `data/select.ts`            | `arch/decode-in-select` (`ui.group ===`, `startsWith('recipe:'/'family:')`, template literals starting so, anchored regexes)                                                                                                                                                                                                                                                                    |
 | Components, routes, App and `state/` read the place from `Nav`, never the stored `ui`     | `arch/no-raw-ui` (except `nav.svelte.ts`, `links.ts`, `app-state.svelte.ts`, `storage.ts`)                                                                                                                                                                                                                                                                                                      |
-| One writer per state method                                                               | `arch/state-writers` (`WRITERS` in `eslint.arch.js`: `setUi` → `nav.svelte.ts`; `setChain` → nowhere (the frozen callers go in P5); `setSourceId` → `dataset.svelte.ts`; `commit` → `nav.svelte.ts`, `links.ts`; `showUnavailable` → `links.ts`; no `.unavailable =`)                                                                                                                           |
-| Components do not read the dataset; routes and components only pass it to a view function | `arch/no-dataset-read` (any `.dataset` but `documentElement.dataset`), `arch/no-dataset-scan` (`dataset.<x>`)                                                                                                                                                                                                                                                                                   |
-| UI text is never a game name (AGENTS rule 2)                                              | `arch/no-ui-as-game-name` (`{ en: m.x() }`); no `paraglide` edge from `core`, `data`, `view`, `state`, `prefs`                                                                                                                                                                                                                                                                                  |
-| One tokeniser: words are split and normalised by `core/search.ts`                         | `arch/one-tokeniser` in `data/`, components, routes (`.split(<regex>)`, `.split(' ')`, `.match(<regex>)`)                                                                                                                                                                                                                                                                                       |
+| One writer per state method                                                               | `arch/state-writers` (`WRITERS` in `eslint.arch.js`, including `.call`/`.apply`/`.bind`: `setUi` → `nav.svelte.ts`; `setChain` → nowhere (the frozen callers go in P5); `setSourceId` → `dataset.svelte.ts`; `commit` → `nav.svelte.ts`, `links.ts`; `showUnavailable` → `links.ts`; no `.unavailable =`)                                                                                       |
+| Components do not read the dataset; routes and components only pass it to a view function | `arch/no-dataset-read` (any `.dataset` but `documentElement.dataset`), `arch/no-dataset-scan` (`dataset.<x>`, destructuring from `dataset`)                                                                                                                                                                                                                                                     |
+| UI text is never a game name (AGENTS rule 2)                                              | `arch/no-ui-as-game-name` (`{ en: m.x() }`, including computed locale keys); no `paraglide` edge from `core`, `data`, `view`, `state`, `prefs`                                                                                                                                                                                                                                                  |
+| One tokeniser: words are split and normalised by `core/search.ts`                         | `arch/one-tokeniser` in `data/`, components, routes (`.split(<regex>)`, `.split(' ')`, `.match(<regex>)`, `.matchAll(<regex>)`)                                                                                                                                                                                                                                                                 |
 | Chain options belong to their goal                                                        | from P5: `Nav` stores the chain with its goal key; `tests/unit/state/nav.test.ts`, flow `chain-card.test.ts`                                                                                                                                                                                                                                                                                    |
 | A plan input resets the hit marks                                                         | `nav.cardKey` (from P5) and ChainCard's marks key (quantity, via, hit order); flow `hit-progress.test.ts`, one test per input. A new plan input joins both keys and gets its test there                                                                                                                                                                                                         |
-| A loaded dataset is immutable and validated                                               | from P2: `validateDataset` deep-freezes; `tests/unit/data/schema.test.ts`                                                                                                                                                                                                                                                                                                                       |
+| A loaded dataset is immutable and validated                                               | `validateDataset` deep-freezes; `tests/unit/data/schema.test.ts`                                                                                                                                                                                                                                                                                                                                |
 | The stored document is shared by tabs; a format change is a new `version` + `migrate()`   | `tests/unit/state/storage.test.ts`, `tests/browser/state/app-state.test.ts` (AGENTS rule 7)                                                                                                                                                                                                                                                                                                     |
 | `index.html`'s pre-paint script reads the same key as `theme.ts`                          | `architecture.test.ts`                                                                                                                                                                                                                                                                                                                                                                          |
 | No escape hatch                                                                           | `@eslint-community/eslint-comments/no-use` (no inline config, `/* global */`, `eslint-disable` blocks), `no-restricted-disable` for `arch/*`, unused disables are errors; `svelte/comment-directive` is off, so a markup `<!-- eslint-disable -->` does nothing; `architecture.test.ts` checks no source file is ignored, each has its folder's rules on, and no markup holds an eslint comment |
@@ -104,18 +107,24 @@ permit. Weakening a rule in `eslint.arch.js` fails there.
 | a pref or `theme.ts` value in a component (`metalsMain`, `setTheme`)           | `arch/layers`                                  | a `ViewState` setting through `useStores().view`                |
 | `location.hash =`, `history.pushState`, a markup `href="#/r/…"`                | `arch/one-address-writer`                      | a `Nav` intent (from P5); App writes the address                |
 | `document.title =`, `documentElement.lang =`, `setAttribute('inert')`          | `arch/app-only-dom`                            | App owns them; modal presence from P9 (`state/modal.svelte.ts`) |
-| `appState.ui.group === 'fav'`, `sel.startsWith('recipe:')`                     | `arch/decode-in-select`, `arch/no-raw-ui`      | `nav.page`, `nav.selection` (from P3), decoders in `select.ts`  |
+| `appState.ui.group === 'fav'`, `sel.startsWith('recipe:')`                     | `arch/decode-in-select`, `arch/no-raw-ui`      | `nav.page`, `nav.selection`, decoders in `select.ts`            |
 | `datasetState.dataset` in a component, `dataset.metals.find(…)`                | `arch/no-dataset-read`, `arch/no-dataset-scan` | a view field; pass `dataset` to a `data/view/` function         |
-| `{ en: m.custom_title() }`                                                     | `arch/no-ui-as-game-name`                      | a `null` name the component renders with `m.*()`                |
-| `title.split(/\s+/)` in `data/` or a component                                 | `arch/one-tokeniser`                           | `words()`/`normalize()` of `core/search.ts` (exported from P1)  |
+| `{ en: m.custom_title() }`                                                     | `arch/no-ui-as-game-name`                      | a `null` name the component renders with `stepName`             |
+| `title.split(/\s+/)` in `data/` or a component                                 | `arch/one-tokeniser`                           | `words()`/`normalize()` of `core/search.ts` (exported)          |
 | `// eslint-disable-next-line arch/…`, `/* eslint … */`, `/* eslint-disable */` | `eslint-comments` rules                        | change the design                                               |
 
-What the guards cannot see, so review must: a method taken off its object first (`const { setUi } = appState`),
+## What the guards cannot see
+
+Review must catch: a method taken off its object first (`const { setUi } = appState`),
 an aliased location (`const h = location; h.hash = …`), `element.inert = true`, a value passed on by assignment
 (`export const run = solve` in a state file), `(globalThis as …).document` in core, a dynamic markup `href={…}` building a calculator address,
 `navigation.navigate()`, `'recipe:' + id` by concatenation, a renamed dataset prop (`const d = dataset; d.metals`),
 `.split(RE)` with the regex in a variable, a component typed with `UiState` as a prop. Each one is the break its
-rule names, spelled so a syntax rule misses it.
+rule names, spelled so a syntax rule misses it. Other release-1 spellings left to review are
+`s.split(':')[0] === 'family'`, `window.document.querySelector(...)`, `globalThis['localStorage']`,
+a literal `<a href="./#/r/x">`, `window.open('#/r/x', '_self')`, `Object.assign(location, { hash })`,
+`import { m as t }` followed by `{ en: t.x() }`, and `.split(new RegExp(...))`. These require broader receiver,
+URL, import-binding or expression tracking than the current cheap syntax selectors.
 
 ## Accepted exceptions
 
@@ -131,7 +140,9 @@ rule names, spelled so a syntax rule misses it.
 
 The breaks that existed when the guards came in (128 findings, spec 5.1) are frozen in `eslint-suppressions.json`
 and `tests/unit/tooling/arch-baseline.ts` (each with its M/F id and the phase that removes it), and the 42 forbidden
-imports in its `KNOWN_EDGES`. They only shrink; P9 deletes both.
+imports in its `KNOWN_EDGES`. After P3: 74 findings and 32 edges; `arch-baseline.ts` is the live count.
+Each frozen edge now lists its permitted original imported value names; aliases do not admit a new name.
+They only shrink; P9 deletes both.
 
 - Never add to `eslint-suppressions.json` or `KNOWN_EDGES`, never raise a frozen count, never re-baseline with
   `--suppress-all`, never disable or weaken an `arch/*` rule. `tests/unit/tooling/suppressions.test.ts` and
