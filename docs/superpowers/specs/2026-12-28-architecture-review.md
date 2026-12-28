@@ -38,6 +38,9 @@ Counts after merging: High 4, Medium 5, Low 8.
 
 ### F1 (High): a save overwrites the shared library with this tab's stale copy
 
+**Status.** Fixed in 0.10.1 (`readState`, `mergeIncoming`, a re-read before every save, `pageshow`); the start-up
+write-back of a migrated document was left out. Plan: `docs/superpowers/plans/2026-12-28-architecture-fixes.md`.
+
 **Where.** `src/lib/state/app-state.svelte.ts:35-38` (`save` writes `$state.snapshot(doc)`), `:41-58`
 (`onStorage`), every mutator that calls `save()` (`:79-101, 124-129, 155-165, 180-209`);
 `src/lib/state/storage.ts:58-76` (`migrate`), `:88-91` (`lossy`), `:119-143` (`loadState`), `:145-154`.
@@ -85,6 +88,8 @@ seeds.
 
 ### F2 (High): a custom recipe with a known id turns into the bundled recipe when its address is applied again
 
+**Status.** Fixed in 0.10.1 by the owner's choice (b): the custom form refuses a known id and offers to open it.
+
 **Where.** `src/lib/components/CustomRecipe.svelte:26-30` (any valid id accepted), `src/routes/Calculator.svelte:33-34,
 71-78`, `src/lib/state/links.ts:30-35` (`if (r) … else if (link.rules)`), `:64-65`, `src/lib/share.ts:47, 88-89`.
 
@@ -102,6 +107,9 @@ through `applyLink` and `linkOf`. Browser flow `address-and-history.test.ts`: su
 its address again, and the card is the same.
 
 ### F3 (High): an unknown recipe address is not the state
+
+**Status.** Fixed in 0.10.1 (D4 (a)): an unknown link changes nothing, keeps its address and is retried on a
+pack change.
 
 **Where.** `src/lib/state/links.ts:21-37` (the seed is applied, then `return 'unknown'` comes before page and
 chain), `src/App.svelte:41-52` (`unknownRecipe`, `previousGoal`, `rewriteInPlace`), `:62-79` (the writer effect).
@@ -143,6 +151,9 @@ returns to that entry".
 
 ### F4 (High): the pack version has no single owner
 
+**Status.** Fixed in 0.10.1 (D2 (a), D5 (a)): `selectSource`, the pack is per tab, a failed switch keeps the
+current one.
+
 **Where.** `src/lib/state/app-state.svelte.ts:51-56` (`onStorage` spreads every field but `ui`, `sourceId`
 included), `:204-209`; `src/lib/state/dataset.svelte.ts:17-35` (reads `app.sourceId` only inside `reload()`;
 `status = 'loading'` and then `'error'` leaves the old dataset unused); `src/lib/components/PackSwitch.svelte:27-30`
@@ -179,6 +190,8 @@ version: the calculator stays, and the stored `sourceId` is unchanged. Browser m
 event with another `sourceId` does not change this tab's active source (per D2).
 
 ### F5 (Medium): the dataset schema does not guarantee what consumers assume
+
+**Status.** Fixed in 0.10.1. By the owner's choice D6 (b) counted inputs are counted in the chain, not forbidden.
 
 **Where.** `src/lib/data/schema.ts:104-143` (superRefine checks families, metals and icon bounds only), `:25`
 (`input.count` is positive and optional); `src/lib/data/source.ts:31-35`. Consumers: `chain-view.ts:106`

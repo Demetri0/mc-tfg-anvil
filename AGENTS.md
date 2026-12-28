@@ -138,10 +138,13 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 
 ## Behaviour worth knowing
 
-- **Tabs share the seed library and favourites.** The chosen recipe, metal and active seed stay per tab, so another tab or a shared link opened elsewhere never resets a plan in progress.
+- **Tabs share the seed library and favourites.** The chosen recipe, metal, active seed and pack version stay per tab, so another tab or a shared link opened elsewhere never resets a plan in progress. Every change re-reads the stored document and merges it before saving (`mergeIncoming` in `storage.ts`), so a tab that missed another tab's change (one restored from the back/forward cache re-reads on `pageshow`) never drops its seeds or favourites; a tab whose saves fail keeps working from memory and stops re-reading.
 - **Favourites** store concrete recipe or weld goal ids in `StoredState.favourites` (version 2). They are global, shared between tabs; ids missing from the current dataset are kept but hidden. Toggle a favourite only in the chain card header.
 - **Several pack versions are bundled** (`BUNDLED_PACK_VERSIONS`, newest first). The newest loads unless the user picks
-  another in the menu (`StoredState.sourceId`; picking the newest clears it, so a new version is followed by itself).
+  another in the menu. The pick applies to this tab and is saved as the default for tabs opened later
+  (`StoredState.sourceId`, read only at start; picking the newest clears it, so a new version is followed by itself).
+  While the picked version loads, the card stays; if it fails, the current version stays with a message and nothing
+  is saved. After a failed start, picking a version loads it.
   The header and the welcome screen show the loaded dataset's `packVersion`. "(latest)" next to the newest is shown
   only when the pack's GitHub releases confirm it (`src/lib/github.ts`, cached 6 h under
   `mc-tfg-anvil:upstream-latest`); a newer release there shows a note instead, and no answer claims nothing.
@@ -173,7 +176,9 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 - **The chain card is titled by the item it makes** (the output name, as in Favourites and the tab title), not
   by the family's metal-less name; the metal shows under the title only when the title does not name it.
 - **The menu is a modal:** focus moves in, Tab stays inside, the page behind is `inert`, Ctrl+K is ignored while it is open.
-- **The address is the screen's state** (`docs/superpowers/specs/2026-12-05-address-is-the-state-design.md`): `#/r/<recipe id>?seed=…[&rules=…][&at=<metal>|other|fav][&n=<quantity>][&via=<producer ids>]`, `#/m/<metal>?seed=…[&item=<family>]`, `#/other?seed=…`, `#/fav?seed=…`. Every change is a history entry (`pushState`), so Back and Forward undo and redo; `App.svelte` applies the address on load and on `hashchange`, `src/lib/state/links.ts` converts both ways. Storage only remembers where the user stopped, for an address without a seed or page. A seed in the address that the library has becomes the active one (`AppState.openSeed`); any other is temporary, never added to the library unless the user presses "Save to library" in the menu.
+- **The address is the screen's state** (`docs/superpowers/specs/2026-12-05-address-is-the-state-design.md`): `#/r/<recipe id>?seed=…[&rules=…][&at=<metal>|other|fav][&n=<quantity>][&via=<producer ids>]`, `#/m/<metal>?seed=…[&item=<family>]`, `#/other?seed=…`, `#/fav?seed=…`. Every change is a history entry (`pushState`), so Back and Forward undo and redo; `App.svelte` applies the address on load and on `hashchange`, `src/lib/state/links.ts` converts both ways. Storage only remembers where the user stopped, for an address without a seed or page. A recipe the loaded
+  pack version does not have (and no `rules` marking it custom) changes nothing: the address stays, a notice names
+  the id, no card shows, and the address is applied again when the pack version changes. A seed in the address that the library has becomes the active one (`AppState.openSeed`); any other is temporary, never added to the library unless the user presses "Save to library" in the menu.
 - **Each forging shows the game's work bar** (`AnvilRuler`): labels every 20, ticks every 10 and 5, the bar striped
   unit by unit as in the game (each value one unit-wide column), the red target arrow above and the green work arrow
   below, which follows the marked hits, so the player can match it against the game. Its greys follow the site's
