@@ -10,13 +10,19 @@ export { WORK_LIMIT } from '../../core/steps'
 export { MAX_QUANTITY } from '../../core/chain'
 
 export interface ForgingPlan {
-  target: number
-  hits: StepId[] | null
-  groups: { step: StepId; value: number; icon?: number; start: number; n: number }[]
-  workAfter: number[]
-  legend: { step: StepId; value: number; icon?: number }[]
-  rules: { type: RuleType; order: RuleOrder; met: boolean }[]
-  text: string
+  readonly target: number
+  readonly hits: readonly StepId[] | null
+  readonly groups: readonly Readonly<{
+    step: StepId
+    value: number
+    icon?: number
+    start: number
+    n: number
+  }>[]
+  readonly workAfter: readonly number[]
+  readonly legend: readonly Readonly<{ step: StepId; value: number; icon?: number }>[]
+  readonly rules: readonly Readonly<{ type: RuleType; order: RuleOrder; met: boolean }>[]
+  readonly text: string
 }
 const memo = new WeakMap<Dataset, Map<string, ForgingPlan>>()
 
@@ -39,7 +45,7 @@ export function planChain(
           const target = computeTarget(seed, s.id)
           const rules = s.rules.map(parseRule).filter((r) => r !== null)
           const hits = solve(target, rules, 0, [], order)
-          const groups: ForgingPlan['groups'] = []
+          const groups: { step: StepId; value: number; icon?: number; start: number; n: number }[] = []
           const workAfter = [0]
           for (const [i, step] of (hits ?? []).entries()) {
             const last = groups.at(-1)
@@ -47,22 +53,30 @@ export function planChain(
             else groups.push({ step, value: stepValue(step), icon: d.steps[step]?.icon, start: i, n: 1 })
             workAfter.push(workAfter.at(-1)! + stepValue(step))
           }
-          plan = {
+          plan = Object.freeze({
             target,
-            hits,
-            groups,
-            workAfter,
-            legend: [...new Set(hits ?? [])].map((step) => ({
-              step,
-              value: stepValue(step),
-              icon: d.steps[step]?.icon,
-            })),
-            rules: rules.map((r) => ({
-              ...r,
-              met: hits !== null && ruleMetByTail(r, hits.slice(-3).reverse()),
-            })),
+            hits: hits ? Object.freeze(hits) : null,
+            groups: Object.freeze(groups.map((group) => Object.freeze(group))),
+            workAfter: Object.freeze(workAfter),
+            legend: Object.freeze(
+              [...new Set(hits ?? [])].map((step) =>
+                Object.freeze({
+                  step,
+                  value: stepValue(step),
+                  icon: d.steps[step]?.icon,
+                }),
+              ),
+            ),
+            rules: Object.freeze(
+              rules.map((r) =>
+                Object.freeze({
+                  ...r,
+                  met: hits !== null && ruleMetByTail(r, hits.slice(-3).reverse()),
+                }),
+              ),
+            ),
             text: hits ? formatPlan(hits) : '',
-          }
+          })
           if (cache.size >= 512) cache.clear()
           cache.set(key, plan)
         }

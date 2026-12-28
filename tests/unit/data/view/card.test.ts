@@ -72,3 +72,20 @@ test('impossible rules yield empty display fields and unmet verdicts', () => {
   expect(p).toMatchObject({ hits: null, groups: [], legend: [], workAfter: [0], text: '' })
   expect(p.rules.every((r) => !r.met)).toBe(true)
 })
+
+// Regression: a consumer could mutate a shared cached plan for every later caller.
+test('cached plans and their nested display values are frozen', () => {
+  const d = minimalDataset()
+  const goal = d.recipes[0]!
+  const chain = chainView(d, goal, { quantity: 1 })
+  const first = planChain(d, chain, 12345n, 'runs')[goal.id]!
+  const cached = planChain(d, chain, 12345n, 'runs')[goal.id]!
+  expect(cached).toBe(first)
+  expect(Object.isFrozen(cached)).toBe(true)
+  for (const key of ['hits', 'groups', 'workAfter', 'legend', 'rules'] as const) {
+    expect(Object.isFrozen(cached[key]), key).toBe(true)
+  }
+  for (const key of ['groups', 'legend', 'rules'] as const) {
+    expect(cached[key].every(Object.isFrozen), key).toBe(true)
+  }
+})

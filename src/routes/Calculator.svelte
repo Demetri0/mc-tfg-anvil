@@ -3,6 +3,7 @@
   import { APP_VERSION, CHANGELOG_URL } from '../lib/version'
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ChainCard from '../lib/components/ChainCard.svelte'
+  import { MAX_QUANTITY } from '../lib/data/view/card'
   import { cardView, chooseVia } from '../lib/data/chain-view'
   import MetalNav from '../lib/components/MetalNav.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
@@ -39,7 +40,7 @@
     location.hash = buildHash({
       recipeId: r.id,
       seed: appState.seed!.input,
-      quantity: Math.max(1, Math.min(999, quantity)),
+      quantity: Math.max(1, Math.min(MAX_QUANTITY, quantity)),
       fav: nav.page.kind === 'fav',
     })
     pickerOpen = false

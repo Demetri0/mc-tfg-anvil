@@ -236,3 +236,20 @@ test('variants with different output names use output labels', () => {
   const goal = d.recipes.find((r) => r.id === 'test:other_bolt')!
   expect(cardView(d, { kind: 'goal', goal }, { quantity: 1, via: [] }).variantsByInput).toBe(false)
 })
+
+// Regression: variants whose names differed only in Russian received input labels.
+test('variants with names differing in one locale use output labels', () => {
+  const base = chainDataset()
+  const original = base.recipes.find((r) => r.id === 'tfc:anvil/wrought_iron_bolt_from_ingot')!
+  const d = chainBuilder(base)
+    .recipe('test:localized_bolt', {
+      input: 'gtceu:wrought_iron_ingot',
+      output: 'tfc:metal/bolt/wrought_iron',
+      outputName: { en: original.output.name.en, ru: 'Distinct localized bolt' },
+      metal: 'wrought_iron',
+      sameOutputAs: original.id,
+    })
+    .build()
+  const goal = d.recipes.find((r) => r.id === 'test:localized_bolt')!
+  expect(cardView(d, { kind: 'goal', goal }, { quantity: 1, via: [] }).variantsByInput).toBe(false)
+})

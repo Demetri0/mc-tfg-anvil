@@ -1,6 +1,6 @@
 /** Dataset names and icons for the pure crafting chain. */
 import { chainTo, type ChainOptions } from '../core/chain'
-import { goalInputs, isWeld, type Dataset, type Goal, type LocalizedName } from './schema'
+import { LOCALES, nameIn, goalInputs, isWeld, type Dataset, type Goal, type LocalizedName } from './schema'
 import { goalById, graphOf, producerOfGoal, metalByKey, siblingsOf } from './goals'
 import { goalKey, type CardState } from './select'
 
@@ -202,6 +202,8 @@ export function cardView(
     tier: goal.tier,
     chain: chainView(d, goal, { quantity: opts.quantity, via: [...opts.via] }),
     variants,
-    variantsByInput: variants.length > 0 && new Set(variants.map((v) => v.name.en)).size === 1,
+    variantsByInput:
+      variants.length > 0 &&
+      LOCALES.every((locale) => new Set(variants.map((v) => nameIn(v.name, locale))).size === 1),
   }
 }

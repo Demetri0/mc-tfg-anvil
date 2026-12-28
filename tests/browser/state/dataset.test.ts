@@ -40,3 +40,21 @@ test('the atlas and pack version follow the loaded source', async () => {
   await expect.poll(() => data.packVersion).toBe('0.13.19')
   await expect.poll(() => data.atlas?.url).toContain('0.13.19/icons.png')
 })
+
+test('a failed pack switch keeps the atlas and pack version', async () => {
+  routeNetwork({
+    dataset: (packVersion) =>
+      packVersion === '0.13.21'
+        ? new Response(JSON.stringify({ ...minimalDataset(), packVersion }))
+        : new Response('', { status: 503 }),
+  })
+  const app = createAppState()
+  onTestFinished(() => app.dispose())
+  const data = createDatasetState(app)
+  await data.reload()
+  await expect.poll(() => data.packVersion).toBe('0.13.21')
+  const atlas = data.atlas
+  await data.selectSource('bundled:tfg-0.13.19')
+  await expect.poll(() => data.packVersion).toBe('0.13.21')
+  await expect.poll(() => data.atlas).toBe(atlas)
+})

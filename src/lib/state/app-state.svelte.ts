@@ -1,5 +1,5 @@
-import { clampQuantity } from '../core/chain'
 /** Seed library and UI state as Svelte 5 runes over the persistent document of storage.ts. */
+import { clampQuantity } from '../core/chain'
 import { parseSeed } from '../core/seed'
 import {
   STATE_KEY,
