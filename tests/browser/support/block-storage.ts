@@ -19,3 +19,10 @@ export function blockStorage(): void {
 export function restoreStorage(): void {
   Object.defineProperty(window, 'localStorage', real)
 }
+
+/** Make every write to localStorage fail as a full quota does; reads keep working. Undone after each test. */
+export function fillStorage(): void {
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('full', 'QuotaExceededError')
+  })
+}

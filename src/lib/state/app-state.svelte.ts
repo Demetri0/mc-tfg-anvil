@@ -55,7 +55,8 @@ export function createAppState() {
    * drop another tab's seeds. Returns false when no readable document is stored.
    */
   const sync = (): boolean => {
-    if (newerVersion) return true
+    // a tab that cannot save holds changes only in memory: taking the stored library would drop them
+    if (newerVersion || !persistent) return true
     const read = readState()
     if (read.newer) {
       newerVersion = true

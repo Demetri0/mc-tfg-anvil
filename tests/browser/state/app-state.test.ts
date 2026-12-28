@@ -2,7 +2,7 @@ import { createDatasetState } from '../../../src/lib/state/dataset.svelte'
 import { routeNetwork } from '../support/network'
 import { createAppState, type AddSeedResult } from '../../../src/lib/state/app-state.svelte'
 import { STATE_KEY, emptyState } from '../../../src/lib/state/storage'
-import { blockStorage } from '../support/block-storage'
+import { blockStorage, fillStorage } from '../support/block-storage'
 
 const added = (r: AddSeedResult) => {
   expect(r).toMatchObject({ ok: true })
@@ -234,4 +234,16 @@ test('a page restored from the back/forward cache re-reads the library', () => {
   localStorage.setItem(STATE_KEY, JSON.stringify({ ...stored, seeds: [...stored.seeds, extraSeed] }))
   window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
   expect(app.seeds.map((s) => s.id)).toEqual([mine, 'x'])
+})
+
+test('a tab whose saves fail keeps the seeds it holds only in memory', () => {
+  // Regression: with the storage quota full, the next action re-read the stored library and dropped the seed added since.
+  const app = createAppState()
+  onTestFinished(() => app.dispose())
+  const first = added(app.addSeed('1'))
+  fillStorage()
+  const second = added(app.addSeed('2'))
+  expect(app.persistent).toBe(false)
+  const third = added(app.addSeed('3'))
+  expect(app.seeds.map((s) => s.id)).toEqual([first, second, third])
 })
