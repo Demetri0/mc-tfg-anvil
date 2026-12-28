@@ -86,7 +86,9 @@ test('a chain on the real data shows the chestplate steps and materials for thre
     .click()
   await page.getByRole('button', { name: msg('chain_quantity_more') }).click()
   await page.getByRole('button', { name: msg('chain_quantity_more') }).click()
-  await expect(page.getByRole('button', { name: msg('chain_quantity'), exact: true })).toHaveText('3')
+  await expect(page.getByRole('button', { name: msg('chain_quantity_value', { quantity: 3 }) })).toHaveText(
+    '3',
+  )
   await expect(page.getByRole('article')).toContainText(/12\s+Wrought Iron ingot/i)
   await expect(page).toHaveURL(/n=3/)
   await expectNoHorizontalOverflow(page)

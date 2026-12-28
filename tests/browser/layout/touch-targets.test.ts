@@ -38,7 +38,7 @@ const STATES: [string, () => Setup, () => Promise<unknown>][] = [
   [
     'quantity editing',
     () => ({ dataset: chainDataset(), hash: SHIELD }),
-    () => page.getByRole('button', { name: m.chain_quantity(), exact: true }).click(),
+    () => page.getByRole('button', { name: startingWith(m.chain_quantity()) }).click(),
   ],
   [
     'the compact card',

@@ -148,6 +148,7 @@
     }
   ],
   "chain_quantity": "Количество",
+  "chain_quantity_value": "Количество {quantity}",
   "chain_quantity_less": "Уменьшить количество",
   "chain_quantity_more": "Увеличить количество",
   "chain_weld_step": "Сварка",

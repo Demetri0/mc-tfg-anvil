@@ -127,8 +127,7 @@
   }
   .x {
     font: 600 15px/1 var(--mono);
-    color: var(--fg);
-    opacity: 0.6;
+    color: var(--muted);
   }
   .dots {
     position: absolute;

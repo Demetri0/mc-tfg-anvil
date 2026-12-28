@@ -142,6 +142,7 @@
     }
   ],
   "chain_quantity": "Quantity",
+  "chain_quantity_value": "Quantity {quantity}",
   "chain_quantity_less": "Decrease quantity",
   "chain_quantity_more": "Increase quantity",
   "chain_weld_step": "Weld",

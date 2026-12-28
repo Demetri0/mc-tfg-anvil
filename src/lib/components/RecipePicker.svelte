@@ -316,7 +316,7 @@
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: color-mix(in srgb, var(--muted) 75%, transparent);
+    color: var(--muted);
   }
   .cat-head .n {
     font-family: var(--mono);

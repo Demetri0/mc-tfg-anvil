@@ -5,16 +5,12 @@ import { msg } from './support/messages'
 import { expect, test } from './support/test'
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-/** D5: measured on 305fc5b — category headings and repeat counts fail color-contrast, the Quantity button
- *  label-content-name-mismatch. Only the screens that show them skip these two rules; D5's fix removes this. */
-const D5 = ['color-contrast', 'label-content-name-mismatch']
 
 type Locale = 'en' | 'ru'
-const violations = async (page: Page, skip: string[] = []) => {
+const violations = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page })
     .withTags(TAGS)
     .exclude('[data-testid="github-stars"]')
-    .disableRules(skip)
     .analyze()
   return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
@@ -49,42 +45,38 @@ for (const [theme, locale] of [
       expect(await violations(page)).toEqual([])
     })
 
-    test('a metal page has no accessibility violations besides D5', async ({ page }) => {
+    test('a metal page has no accessibility violations', async ({ page }) => {
       await asReturningUser(page)
       await page.goto('./#/m/bronze?seed=1')
       await searchReady(page, locale)
-      expect(await violations(page, D5)).toEqual([])
+      expect(await violations(page)).toEqual([])
     })
 
-    test('a chain card has no accessibility violations besides D5', async ({ page }) => {
+    test('a chain card has no accessibility violations', async ({ page }) => {
       await asReturningUser(page)
       await page.goto('./#/r/tfc:anvil/bronze_pickaxe_head?seed=1')
       await expect(
-        page.getByRole('button', { name: msg('chain_quantity', {}, locale), exact: true }),
+        page.getByRole('button', { name: msg('chain_quantity_value', { quantity: 1 }, locale) }),
       ).toBeVisible()
-      expect(await violations(page, D5)).toEqual([])
+      expect(await violations(page)).toEqual([])
     })
 
-    test('the open search has no accessibility violations besides D5', async ({ page }) => {
+    test('the open search has no accessibility violations', async ({ page }) => {
       await asReturningUser(page)
       await page.goto('./#/m/bronze?seed=1')
       await page
         .getByRole('combobox', { name: msg('search_label', {}, locale) })
         .fill(locale === 'en' ? 'pickaxe' : 'кирка')
       await expect(page.getByRole('listbox').getByRole('option').first()).toBeVisible()
-      expect(await violations(page, D5)).toEqual([])
+      expect(await violations(page)).toEqual([])
     })
 
-    test(
-      'the phone metals drawer has no accessibility violations besides D5',
-      { tag: '@phone' },
-      async ({ page }) => {
-        await asReturningUser(page)
-        await page.goto('./#/m/bronze?seed=1')
-        await page.getByRole('button', { name: locale === 'en' ? 'Bronze' : 'Бронза' }).click()
-        await expect(page.getByRole('dialog', { name: msg('nav_metals', {}, locale) })).toBeVisible()
-        expect(await violations(page, D5)).toEqual([])
-      },
-    )
+    test('the phone metals drawer has no accessibility violations', { tag: '@phone' }, async ({ page }) => {
+      await asReturningUser(page)
+      await page.goto('./#/m/bronze?seed=1')
+      await page.getByRole('button', { name: locale === 'en' ? 'Bronze' : 'Бронза' }).click()
+      await expect(page.getByRole('dialog', { name: msg('nav_metals', {}, locale) })).toBeVisible()
+      expect(await violations(page)).toEqual([])
+    })
   })
 }

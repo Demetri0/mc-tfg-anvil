@@ -95,7 +95,7 @@ test('a material opens the chain that makes it, for the count shown', async () =
   await material.click()
   await expect.poll(() => location.hash).toBe('#/r/tfc:anvil/wrought_iron_from_bloom?seed=12345&n=6')
   await expect
-    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('6')
   expect(entries()).toBe(1)
   history.back()
@@ -112,7 +112,7 @@ test('a material count above the address limit opens at 999 and stays on Favouri
   await material.click()
   await expect.poll(() => location.hash).toBe('#/r/tfc:anvil/wrought_iron_from_bloom?seed=12345&at=fav&n=999')
   await expect
-    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('999')
 })
 
@@ -263,12 +263,12 @@ test('choosing a variant rebuilds the earlier steps', async () => {
 
 test('a quantity above 999 becomes 999', async () => {
   await renderApp({ dataset: chainDataset(), hash: SHIELD })
-  await page.getByRole('button', { name: m.chain_quantity(), exact: true }).click()
+  await page.getByRole('button', { name: startingWith(m.chain_quantity()) }).click()
   await page.getByRole('spinbutton', { name: m.chain_quantity() }).fill('1200')
   await userEvent.keyboard('{Enter}')
   await expect.element(page.getByRole('button', { name: m.chain_quantity_more() })).toBeDisabled()
   await expect
-    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('999')
 })
 
@@ -280,7 +280,7 @@ test('quantity keyboard changes keep focus and open details', async () => {
   await userEvent.keyboard('{Enter}')
   await expect.element(increase).toHaveFocus()
   await expect
-    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('3')
   await expect.element(targetButton(89)).toHaveAttribute('aria-expanded', 'true')
 })

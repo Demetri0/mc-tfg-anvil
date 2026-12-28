@@ -277,8 +277,7 @@ guard), so `page.reload()` keeps what the app saved.
 - Accessibility: `e2e/a11y.spec.ts` runs axe (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) on the
   welcome screen, a metal page, a chain card, Favourites, the open menu, the open search and the phone metals drawer,
   in light theme with English and dark theme with Russian, in all three projects, excluding
-  `[data-testid="github-stars"]`. Until the known contrast and label mismatches are fixed, the four screens that show its violations skip exactly
-  `color-contrast` and `label-content-name-mismatch`; every other rule runs everywhere.
+  `[data-testid="github-stars"]`. Every rule runs on every screen; a new violation is fixed, never skipped.
 
 ## A11. Visual checks
 

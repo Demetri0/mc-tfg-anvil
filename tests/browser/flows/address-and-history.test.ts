@@ -198,11 +198,11 @@ test('changing quantity pushes a history entry and Back restores the previous qu
   await expect.poll(() => push.mock.calls.length).toBe(1)
   history.back()
   await expect
-    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('1')
   history.forward()
   await expect
-    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('2')
 })
 
@@ -234,11 +234,11 @@ test('changing the metal of a family resets quantity and Back restores it', asyn
     .click()
   await expect.poll(hash).toBe('#/r/tfc:anvil/bronze_pickaxe_head?seed=1')
   await expect
-    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('1')
   history.back()
   await expect
-    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('20')
 })
 
@@ -303,11 +303,11 @@ test('quantity and variants are never stored', async () => {
     hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=1&n=20&via=tfc:anvil/wrought_iron_rod,tfc:anvil/nope,tfc:anvil/wrought_iron_plate',
   })
   await expect
-    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('20')
   await reopenApp({ dataset: chainDataset() })
   await expect
-    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('1')
   await expect.poll(() => location.hash).not.toContain('via=')
 })
@@ -338,7 +338,7 @@ test('sibling keeps twenty bolts in one history entry', async () => {
   await page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: false }).click()
   await expect.poll(() => location.hash).toBe('#/r/tfc:anvil/wrought_iron_bolt_from_ingot?seed=12345&n=20')
   await expect
-    .element(page.getByRole('button', { name: m.chain_quantity(), exact: true }))
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
     .toHaveTextContent('20')
   await expect.poll(entries).toBe(1)
 })

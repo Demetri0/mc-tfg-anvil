@@ -171,7 +171,11 @@
           onkeydown={(e) => {
             if (e.key === 'Enter') change(e.currentTarget.valueAsNumber)
           }}
-        />{:else}<button type="button" aria-label={m.chain_quantity()} onclick={() => (editing = true)}>
+        />{:else}<button
+          type="button"
+          aria-label={m.chain_quantity_value({ quantity })}
+          onclick={() => (editing = true)}
+        >
           {quantity}
         </button>{/if}<button
         type="button"
