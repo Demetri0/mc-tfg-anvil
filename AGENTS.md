@@ -98,7 +98,7 @@ legacy/              the original single-page artifact and scratch scripts; read
 
 Project skills in `.claude/skills/`, for the work that keeps coming back:
 
-- `release`: ship to the live site (every push to `main` deploys): version, CHANGELOG, tag, the deploy.
+- `release`: ship to the live site (every merge into `main` deploys): version, CHANGELOG, tag, the deploy.
 - `regenerate-data`: rebuild `public/data` from the game instance and check the result.
 - `visual-check`: screenshot the built app in Russian and dark theme, on desktop and phone.
 - `writing-tests`: add, move or fix a test the way `tests/README.md` says, including regression tests and slow tests.
@@ -145,8 +145,10 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   under the family key in `tools/datagen/overrides/synonyms.json` and regenerate. The dataset carries it as the
   family's `synonyms`; search treats it as one of the family's names, the UI never shows it.
 - **Fix a name:** add `"family:<family key>"`, `"recipe:<recipe id>"`, `"metal:<metal key>"` or `"item:<item id>"` (any item, anvils included) with the name to `tools/datagen/overrides/names.<locale>.json` and regenerate. Family keys are in `dataset.json`.
-- **Release:** every push to `main` deploys, so every push is a release with a version, a `CHANGELOG.md`
-  section and an annotated `v<version>` tag. Follow `.claude/skills/release/SKILL.md`.
+- **Release:** every change to `main` deploys, so every merge is a release with a version, a `CHANGELOG.md`
+  section and an annotated `v<version>` tag. `main` takes changes only through a pull request whose required checks
+  pass (ruleset "Protect Main", no bypass); release tags `v*` cannot be moved or deleted. Follow
+  `.claude/skills/release/SKILL.md`.
 - **Check the target formula against a new game version:** see `tools/java-oracle/README.md`.
 
 ## Behaviour worth knowing
@@ -208,7 +210,8 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 
 ## CI
 
-`.github/workflows/deploy.yml` runs `verify`, the generator tests and the Playwright flow on every push to `main`, every pull request and a manual run (`gh workflow run deploy.yml --ref <branch>`, which never deploys), then deploys `dist/` to GitHub Pages from `main`. The `visual` job checks screenshots in the pinned
+`.github/workflows/deploy.yml` runs `verify`, the generator tests and the Playwright flow on every push to `main`, every pull request and a manual run (`gh workflow run deploy.yml --ref <branch>`, which never deploys), then deploys `dist/` to GitHub Pages from `main`. The `main` ruleset requires `build`, `visual`, `coverage`, `audit` and `dependency-review` to pass on a pull request
+up to date with `main` before it merges. The `visual` job checks screenshots in the pinned
 `mcr.microsoft.com/playwright:v1.66.1-noble` Docker image and uploads failures as `visual-diff`. The `coverage` job runs `npm run coverage` and uploads the HTML report as `coverage`. Deploy needs
 `build`, `visual` and `coverage`; a red visual job leaves the site on the old version. Playwright runs three projects (phone, desktop Chrome, desktop Firefox); their report and failure traces are uploaded as the `e2e-report` artifact.
 
