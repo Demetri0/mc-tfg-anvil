@@ -34,3 +34,22 @@ test('a failed switch keeps the current version and says so', async () => {
   await expect.poll(() => reopened.stores.datasetState.source?.id).toBe('bundled:tfg-0.13.21')
   await expect.poll(() => reopened.stores.appState.sourceId).toBeUndefined()
 })
+
+// Regression: after the saved version failed to load, the menu was disabled and Retry of that version was the only way out.
+test('after a failed start, another version can be picked', async () => {
+  const network = {
+    dataset: (v: string) => (v === '0.13.19' ? new Response('', { status: 503 }) : minimalDataset()),
+  }
+  const { stores } = await renderWith(
+    PackSwitch,
+    {},
+    { stored: { sourceId: 'bundled:tfg-0.13.19' }, network },
+  )
+  await stores.datasetState.reload()
+  await expect.poll(() => stores.datasetState.status).toBe('error')
+  const select = page.getByRole('combobox', { name: m.pack_label() })
+  await select.selectOptions('bundled:tfg-0.13.21')
+  await expect.poll(() => stores.datasetState.status).toBe('ready')
+  await expect.element(select).toHaveValue('bundled:tfg-0.13.21')
+  await expect.poll(() => stores.appState.sourceId).toBeUndefined()
+})

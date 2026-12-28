@@ -36,7 +36,7 @@
       <span class="cap">{m.pack_label()}</span>
       <select
         value={datasetState.source?.id}
-        disabled={datasetState.status !== 'ready' || datasetState.sources.length < 2}
+        disabled={datasetState.status === 'loading' || datasetState.sources.length < 2}
         onchange={(e) => void choose(e.currentTarget)}
       >
         {#each datasetState.sources as s (s.id)}

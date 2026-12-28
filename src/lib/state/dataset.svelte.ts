@@ -20,9 +20,17 @@ export function createDatasetState(app: AppState) {
   let switchError = $state.raw<{ packVersion: string } | null>(null)
 
   async function selectSource(id: string): Promise<void> {
-    if (status !== 'ready') return
+    // a pick never cancels a load in progress; it waits for its result
+    if (status === 'loading') return
     const s = sources.find((candidate) => candidate.id === id)
     if (!s) return
+    if (status === 'error') {
+      // nothing is on screen to keep: load the picked version, and remember it once it works
+      activeSourceId = s.id
+      await reload()
+      if (error === null && source?.id === s.id) app.setSourceId(s.id === sources[0]?.id ? undefined : s.id)
+      return
+    }
     const gen = ++generation
     switching = true
     switchingVersion = s.packVersion
