@@ -3,7 +3,7 @@
   import type { Attachment } from 'svelte/attachments'
   import { onDestroy } from 'svelte'
   import type { CardView } from '../data/chain-view'
-  import { planChain, MAX_QUANTITY } from '../data/view/card'
+  import { planChain, MAX_QUANTITY, capQuantity } from '../data/view/card'
   import { nameIn, metalNote } from '../data/view/names'
   import type { LocalizedName, Dataset } from '../data/schema'
   import { currentLocale } from '../i18n/locale'
@@ -80,7 +80,7 @@
     }
   }
   function change(n: number) {
-    if (Number.isFinite(n)) onquantity(Math.max(1, Math.min(MAX_QUANTITY, Math.trunc(n))))
+    if (Number.isFinite(n)) onquantity(capQuantity(Math.trunc(n)))
     editing = false
   }
   const joined = (labels: LocalizedName[]) => labels.map((l) => nameIn(l, currentLocale())).join(' + ')

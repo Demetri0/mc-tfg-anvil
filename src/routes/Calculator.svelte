@@ -2,7 +2,7 @@
   import { APP_VERSION, CHANGELOG_URL } from '../lib/version'
   import CustomRecipe from '../lib/components/CustomRecipe.svelte'
   import ChainCard from '../lib/components/ChainCard.svelte'
-  import { MAX_QUANTITY } from '../lib/data/view/card'
+  import { capQuantity } from '../lib/data/view/card'
   import MetalNav from '../lib/components/MetalNav.svelte'
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
@@ -34,7 +34,7 @@
   function openRecipe(id: string, quantity = nav.options.quantity) {
     if (
       nav.openGoalById(id, {
-        quantity: Math.max(1, Math.min(MAX_QUANTITY, quantity)),
+        quantity: capQuantity(quantity),
         at: nav.page.kind === 'fav' ? { kind: 'fav' } : undefined,
       })
     )

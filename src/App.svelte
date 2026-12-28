@@ -102,9 +102,7 @@
 
   $effect(() => {
     if (!canWrite()) return
-    const seed = appState.seed?.input
-    if (!seed) return
-    const hash = buildHash(linkOf(nav, seed))
+    const hash = buildHash(linkOf(nav, appState.seed!.input))
     if (location.hash !== hash) {
       if (inPlace) history.replaceState(history.state, '', hash)
       else history.pushState(null, '', hash)
@@ -115,16 +113,15 @@
   // The page language and title follow the UI language (screen readers, hyphenation, tab title).
   document.documentElement.lang = currentLocale()
   $effect(() => {
-    const view = nav.view
     const shown =
       screen === 'calculator' &&
       datasetState.status === 'ready' &&
       !pending &&
       !nav.unavailable &&
-      appState.seed &&
-      view
-    document.title = shown
-      ? m.title_with_goal({ goal: cardTitle(view!, currentLocale()), app: m.app_title() })
+      appState.seed
+    const view = shown ? nav.view : null
+    document.title = view
+      ? m.title_with_goal({ goal: cardTitle(view, currentLocale()), app: m.app_title() })
       : m.app_title()
   })
 

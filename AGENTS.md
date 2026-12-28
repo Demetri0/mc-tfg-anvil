@@ -41,14 +41,14 @@ src/lib/data/        DataSource interface, async source registry (registry.ts: B
                      Zod dataset schema, bundled source,
                      select.ts: decoders (pageOf, parseSelection, selKey, placePatch, goalOfAddress, cardState) and browse lists;
                      entries.ts: picker, search and favourite entries, makingGoals;
-                     chain-view.ts turns the core chain into named steps, materials and variant choices (and via rules);
+                     chain-view.ts turns the core chain into named steps, materials and variant choices (and via rules), which view/card.ts (`cardView`) assembles into the card;
                      goals.ts: the goal indexes (goalById, familyByKey, metalByKey), WeakMaps of the frozen dataset
 src/lib/data/view/   the only data functions components may call; a fixed, snapshot-tested list. Now names.ts (nameIn,
-                     altName, withAlt, isWeld, GROUPS, LOCALES); later card.ts (P4), picker.ts, search.ts, metals.ts
+                     altName, withAlt, isWeld, GROUPS, LOCALES), card.ts (cardView, ForgingPlan); later picker.ts, search.ts, metals.ts
                      (P7), custom.ts, pack.ts (P8)
 src/lib/state/       versioned localStorage document, view settings (view.svelte.ts: the work bar's look, the hit order), seed library, UI state (Svelte 5 runes); stores.svelte.ts: App
                      creates the state and hands it down by context (useStores()), so each App or test has its own;
-                     links.ts maps the address to the state and back; nav.svelte.ts (read side from P3, intents from P5) the open page,
+                     links.ts maps the address to the state and back; nav.svelte.ts (the read side and the intents) the open page,
                      selection and chain options and the intents that change them; router.svelte.ts: the hash router
                      (#/welcome, everything else is the calculator); modal.svelte.ts (P9)
 src/lib/i18n/        locale detection/switching around Paraglide, labels for steps and rules, seeds (labels.ts: seedLabel names a seed)
@@ -118,7 +118,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 10. **Tests follow tests/README.md.** Load the `writing-tests` skill before adding, changing or fixing a test. ESLint enforces part of it (eslint.tests.js).
 11. **Keep the layers.** The allowed imports are the table in `eslint.arch.js` (`npm run lint` and
     `tests/unit/tooling/architecture.test.ts` enforce it). Components render views from `src/lib/data/view/` and `Nav`,
-    and open things through `Nav` (both being built, P1…P5); only `App.svelte` writes the calculator's address.
+    and open things through `Nav` (both built, P1…P6); only `App.svelte` writes the calculator's address.
     `eslint-suppressions.json` only shrinks (gone after P9); never disable an `arch/*` rule. Load the
     `app-architecture` skill before adding a feature, state, a link parameter, a preference or a dataset field.
 

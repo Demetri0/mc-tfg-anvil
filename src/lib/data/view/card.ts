@@ -7,7 +7,7 @@ import { solve, formatPlan } from '../../core/solver'
 import { stepValue, type StepId } from '../../core/steps'
 import type { HitOrder } from '../../core/solver'
 export { WORK_LIMIT } from '../../core/steps'
-export { MAX_QUANTITY } from '../../core/chain'
+export { MAX_QUANTITY, capQuantity } from '../../core/chain'
 
 export interface ForgingPlan {
   readonly target: number

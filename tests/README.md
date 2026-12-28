@@ -83,7 +83,7 @@ ESLint rejects string literal `getByRole` option names (including templates with
 
 - Act as the user: `locator.click()`, `fill()`, `selectOptions()`, `userEvent.keyboard()`, `userEvent.tab()`;
   in e2e `page.keyboard.press()`, `page.goBack()`.
-- Never act through the store (`appState.setUi`, `setChain`, `toggleFavourite`, `openSeed`) or `tick()` in a
+- Never act through the store (`appState.setUi`, `nav.commit`, `nav.open*`, `nav.setQuantity`, `toggleFavourite`, `openSeed`) or `tick()` in a
   component, flow or layout test. Arrange initial state with `Setup` (`seeds`, `stored`, `hash`, `locale`,
   `dataset`, `network`) or a pref's own API (`recentGoals.add(id)`); a change in the middle of a test is a user
   action, so a test that needs one is a flow.

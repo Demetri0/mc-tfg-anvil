@@ -393,6 +393,8 @@ export interface Nav {
   isSelected(sel: string): boolean // compares through selKey in Nav, not a component
   readonly page: Page // pageOf(dataset, app.ui); { kind: 'metal', metal: undefined } until a dataset loads
   readonly selection: Selection | null
+  readonly addressGoal: Goal | null // the goal the address names (links.ts reads it); null for a custom card
+  goalById(id: string): Goal | null // the loaded goal index; leaves in P8 with the custom form's id check
   readonly card: CardState
   /** `${datasetState.source.id}|${appState.seed.value}|${goalKey(card) ?? ''}` (the seed in effect, a link's
    * seed included, as Calculator.svelte:103 today): a new key is a new card (ChainCard remounts) */
@@ -983,7 +985,7 @@ router.test.ts`: `navigate('welcome')` pushes one entry, leaving it from the app
   (Main keeps the open metal, counts, `current`). Flow `view-settings.test.ts`: Main/All in the drawer updates the
   sidebar (regression B5, fails first), the Favourites grouping, a theme pick redraws the star button. Browser module
   `tests/browser/state/view.test.ts`: `recent` follows a `storage` event for its key, `addRecent` moves an id to the
-  front and caps at eight, `theme` writes the key and `data-theme`. Unit `nav.test.ts`: "openGoal calls the recent writer"; `commit` to a goal card calls
+  front and caps at eight, `theme` writes the key and `data-theme`. Unit `nav.test.ts` (P6 added the two cases against the deferred no-op sink; P7 replaces that no-op with `ViewState.addRecent` and deletes `deferredRecentWriter`): "openGoal calls the recent writer"; `commit` to a goal card calls
   `addRecent`, a custom card does not, and a goal card after a custom one still does (B9, regression, fails first
   against today's `!ui.custom` rule); flow `search-flow.test.ts`: after a custom recipe was opened, opening an item
   puts it in Recent (B9); a reload with a bare address adds the restored goal (kept behaviour). Tooling: `index.html` reads `THEME_KEY`. Existing component tests of RecipePicker,
@@ -1242,7 +1244,7 @@ const SKILL = '(.claude/skills/app-architecture/SKILL.md)'
 /** Methods that change shared state, and the only files that may call them. */
 export const WRITERS = {
   setUi: ['src/lib/state/nav.svelte.ts'],
-  setChain: [], // goes in P5; until then every caller is a frozen entry
+  setChain: [], // removed in P5; listed so it cannot return
   setSourceId: ['src/lib/state/dataset.svelte.ts'],
   commit: ['src/lib/state/nav.svelte.ts', 'src/lib/state/links.ts'],
   showUnavailable: ['src/lib/state/links.ts'],

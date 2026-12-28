@@ -183,7 +183,7 @@ const SKILL = '(.claude/skills/app-architecture/SKILL.md)'
 /** Methods that change shared state, and the only files that may call them. */
 export const WRITERS = {
   setUi: ['src/lib/state/nav.svelte.ts'],
-  setChain: [], // goes in P5; until then every caller is a frozen entry
+  setChain: [], // removed in P5; listed so it cannot return
   setSourceId: ['src/lib/state/dataset.svelte.ts'],
   commit: ['src/lib/state/nav.svelte.ts', 'src/lib/state/links.ts'],
   showUnavailable: ['src/lib/state/links.ts'],

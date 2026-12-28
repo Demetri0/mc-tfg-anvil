@@ -254,3 +254,21 @@ test('reopening the place the tab holds saves it again', () => {
   nav.openGoal(d.recipes[0]!)
   expect(save).toHaveBeenCalledTimes(1)
 })
+
+// These pin behaviour Nav already has while the recent writer is a deferred no-op (P7 wires it).
+test('openGoal records the goal in Recent', () => {
+  const app = fresh()
+  const d = minimalDataset()
+  const recent = { addRecent: vi.fn() }
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } }, recent)
+  nav.openGoal(d.recipes[0]!)
+  expect(recent.addRecent).toHaveBeenCalledExactlyOnceWith(d.recipes[0]!.id)
+})
+
+test('a custom card is not recorded in Recent', () => {
+  const app = fresh()
+  const recent = { addRecent: vi.fn() }
+  const nav = createNav(app, { dataset: minimalDataset(), source: { id: 'test' } }, recent)
+  nav.openCustom({ id: 'test:custom', rules: [] })
+  expect(recent.addRecent).not.toHaveBeenCalled()
+})

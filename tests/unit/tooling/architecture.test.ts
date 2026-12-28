@@ -511,6 +511,7 @@ test('the data/view modules export a fixed surface (G15)', async () => {
       "card.ts": [
         "MAX_QUANTITY",
         "WORK_LIMIT",
+        "capQuantity",
         "planChain",
       ],
       "names.ts": [
