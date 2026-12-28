@@ -8,8 +8,14 @@
   let {
     initial,
     onsubmit,
-  }: { initial?: { id: string; rules: string[] }; onsubmit: (c: { id: string; rules: string[] }) => void } =
-    $props()
+    known,
+    onopen,
+  }: {
+    initial?: { id: string; rules: string[] }
+    onsubmit: (c: { id: string; rules: string[] }) => void
+    known?: (id: string) => boolean
+    onopen?: (id: string) => void
+  } = $props()
 
   const TYPES = RULE_TYPES
   const ORDERS = RULE_ORDERS
@@ -22,11 +28,17 @@
   let id = $state(initial?.id ?? '')
   let slots = $state([0, 1, 2].map((i) => split(initial?.rules[i])))
   let invalid = $state(false)
+  let knownId = $state<string | undefined>()
 
   function submit(e: SubmitEvent) {
     e.preventDefault()
+    knownId = undefined
     invalid = !isRecipeId(id.trim())
     if (invalid) return
+    if (known?.(id.trim())) {
+      knownId = id.trim()
+      return
+    }
     onsubmit({ id: id.trim(), rules: slots.filter(([t]) => t).map(([t, o]) => `${t}_${o}`) })
   }
 </script>
@@ -39,6 +51,7 @@
       <span>{m.custom_id_label()}</span>
       <input
         bind:value={id}
+        oninput={() => (knownId = undefined)}
         placeholder="tfc:anvil/copper_pickaxe_head"
         spellcheck="false"
         autocomplete="off"
@@ -46,6 +59,12 @@
       />
     </label>
     {#if invalid}<p class="err">{m.custom_id_invalid()}</p>{/if}
+    {#if knownId}
+      <p class="err">{m.custom_id_known()}</p>
+      <button class="btn" type="button" onclick={() => knownId && onopen?.(knownId)}>
+        {m.custom_open_known()}
+      </button>
+    {/if}
     {#each slots as slot, i (i)}
       <div class="row">
         <select bind:value={slot[0]} aria-label={m.custom_rule_type({ n: i + 1 })}>

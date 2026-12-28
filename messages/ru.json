@@ -50,6 +50,8 @@
   "custom_help": "Если предмета нет в списке: ID рецепта видно в EMI, а правила показаны на наковальне.",
   "custom_id_label": "ID рецепта",
   "custom_id_invalid": "ID рецепта выглядит так: tfc:anvil/copper_pickaxe_head",
+  "custom_id_known": "Этот рецепт уже есть в списке.",
+  "custom_open_known": "Открыть его",
   "custom_rule_type": "Тип правила {n}",
   "custom_rule_order": "Порядок правила {n}",
   "custom_calc": "Рассчитать",

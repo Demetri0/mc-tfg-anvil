@@ -156,7 +156,15 @@
         <RecipePicker {dataset} {locale} onselect={choose} />
         <!-- the form reads its initial value once: a new custom link starts a fresh form -->
         {#key `${appState.ui.custom?.id}|${appState.ui.custom?.rules.join(',')}`}
-          <CustomRecipe initial={appState.ui.custom} onsubmit={(c) => choose('custom', c)} />
+          <CustomRecipe
+            initial={appState.ui.custom}
+            onsubmit={(c) => choose('custom', c)}
+            known={(id) => goalsOf(dataset).some((g) => g.id === id)}
+            onopen={(id) => {
+              const g = goalsOf(dataset).find((g) => g.id === id)
+              if (g) openRecipe(g)
+            }}
+          />
         {/key}
       {/if}
     </div>

@@ -157,6 +157,22 @@ test('a custom recipe whose rules cannot be met says so instead of crashing', as
   await expect.element(page.getByText(m.no_plan(), { exact: true })).toBeVisible()
 })
 
+// Regression: a known id typed as a custom recipe turned into the bundled one on reload.
+test('the custom form refuses a recipe the list has and opens it instead', async () => {
+  const dataset = minimalDataset()
+  const known = dataset.recipes.find((r) => r.id === 'tfc:anvil/copper_pickaxe_head')!
+  const previous = dataset.recipes.find((r) => r.id === 'afc:anvil/tree_tap')!
+  await renderApp({ dataset, hash: `#/r/${previous.id}?seed=${SEED}` })
+  await page.getByText(m.custom_title(), { exact: true }).click()
+  await page.getByLabelText(m.custom_id_label()).fill(known.id)
+  await page.getByRole('button', { name: m.custom_calc() }).click()
+  await expect.element(page.getByRole('article', { name: previous.output.name.en })).toBeVisible()
+  await expect.element(page.getByText(m.custom_id_known(), { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: m.custom_open_known() }).click()
+  await expect.element(page.getByRole('article', { name: known.output.name.en })).toBeVisible()
+  await expect.poll(() => location.hash).toBe(`#/r/${known.id}?seed=${SEED}`)
+})
+
 test('a malformed custom recipe id is refused', async () => {
   await renderApp({ hash: pickaxe })
   await page.getByText(m.custom_title(), { exact: true }).click()

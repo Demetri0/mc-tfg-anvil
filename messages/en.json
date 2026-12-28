@@ -50,6 +50,8 @@
   "custom_help": "If an item is missing: EMI shows the recipe id, and the anvil shows the rules.",
   "custom_id_label": "Recipe id",
   "custom_id_invalid": "A recipe id looks like tfc:anvil/copper_pickaxe_head",
+  "custom_id_known": "This recipe is already in the list.",
+  "custom_open_known": "Open it",
   "custom_rule_type": "Rule {n} type",
   "custom_rule_order": "Rule {n} order",
   "custom_calc": "Calculate",
