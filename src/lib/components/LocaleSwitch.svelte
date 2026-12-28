@@ -1,15 +1,15 @@
 <script lang="ts">
   import { currentLocale, switchLocale } from '../i18n/locale'
   import { m } from '../paraglide/messages.js'
+  import { LOCALES } from '../data/view/names'
   import type { Locale } from '../data/schema'
   import { useStores } from '../state/stores.svelte'
 
   const { appState } = useStores()
 
-  const options: { value: Locale; label: () => string }[] = [
-    { value: 'en', label: m.lang_en },
-    { value: 'ru', label: m.lang_ru },
-  ]
+  // a new locale without a label is a type error
+  const labels: Record<Locale, () => string> = { en: m.lang_en, ru: m.lang_ru }
+  const options = LOCALES.map((value) => ({ value, label: labels[value] }))
 </script>
 
 <label class="locale">
