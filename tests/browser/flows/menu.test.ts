@@ -157,3 +157,19 @@ test('a pack switch keeps the open card while it loads', async () => {
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   await expect.element(search).toHaveValue('pick')
 })
+
+// Regression: after a successful pack switch the hit marks stayed, though the other version may plan the forging differently.
+test('a successful pack switch clears the hit marks', async () => {
+  const { stores } = await renderApp({
+    hash: '#/r/tfc:anvil/copper_pickaxe_head?seed=1',
+    network: { dataset: () => minimalDataset() },
+  })
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  await page.getByRole('button', { name: m.nav_menu() }).click()
+  await menu().getByRole('combobox', { name: m.pack_label() }).selectOptions('bundled:tfg-0.13.19')
+  await expect.poll(() => stores.datasetState.source?.id).toBe('bundled:tfg-0.13.19')
+  await page.getByRole('button', { name: m.close() }).click()
+  await expect.element(chainCard()).toBeVisible()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(false)
+})

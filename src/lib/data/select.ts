@@ -1,5 +1,5 @@
 /** Pure selection rules shared by the picker and the calculator, so both always agree on the metal. */
-import { isWeld, type Dataset, type Group, type Metal, type Goal } from './schema'
+import { isWeld, type Dataset, type Group, type LocalizedName, type Metal, type Goal } from './schema'
 import { buildGraph, type Graph, type Producer } from '../core/chain'
 
 const goalLists = new WeakMap<Dataset, { recipes: number; welds: number; list: readonly Goal[] }>()
@@ -50,6 +50,34 @@ export function resolveSelection(
   if (!members.some((r) => r.metal)) return members[0] ?? null
   const metal = browseMetal(d, storedMetal)
   return members.find((r) => r.metal === metal) ?? null
+}
+
+/**
+ * Why the chosen item has no card on the page being browsed: it is made from another metal (`madeFrom`), or the
+ * browsed metal does not make it (`notIn`). Null when it has a card, or nothing is chosen.
+ */
+export type Elsewhere = { madeFrom: Metal; item: LocalizedName } | { notIn: Metal; item: LocalizedName }
+export function elsewhere(
+  d: Dataset,
+  selected: string | undefined,
+  storedMetal: string | undefined,
+  group: string | undefined,
+): Elsewhere | null {
+  const sel = selected ?? ''
+  if (resolveSelection(d, sel, storedMetal, group)) return null
+  const metal = (key: string | undefined) => d.metals.find((x) => x.key === key)
+  const browsed = group === 'other' ? undefined : metal(browseMetal(d, storedMetal))
+  if (sel.startsWith('recipe:') || (sel.startsWith('family:') && group === 'other')) {
+    // a recipe without a family, or a metal's item on the Other page: say where it is made
+    const goal = resolveSelection(d, sel, storedMetal)
+    if (!goal) return null
+    const own = metal(goal.metal)
+    if (own) return { madeFrom: own, item: goal.output.name }
+    return browsed ? { notIn: browsed, item: goal.output.name } : null
+  }
+  if (!sel.startsWith('family:')) return null
+  const family = d.families.find((f) => f.key === sel.slice(7))
+  return family && browsed ? { notIn: browsed, item: family.name } : null
 }
 
 /** Metals that have at least one recipe: the browse list, in dataset order. */

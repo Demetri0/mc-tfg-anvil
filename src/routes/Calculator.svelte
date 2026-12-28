@@ -8,7 +8,7 @@
   import RecipePicker from '../lib/components/RecipePicker.svelte'
   import SearchBox from '../lib/components/SearchBox.svelte'
   import { nameIn } from '../lib/data/schema'
-  import { browseMetal, goalsOf, resolveSelection, siblingsOf } from '../lib/data/select'
+  import { elsewhere, goalsOf, resolveSelection, siblingsOf } from '../lib/data/select'
   import { currentLocale } from '../lib/i18n/locale'
   import { m } from '../lib/paraglide/messages.js'
   import { useStores } from '../lib/state/stores.svelte'
@@ -46,34 +46,14 @@
     pickerOpen = false
     if (narrow.current) window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  /** The chosen item when the browsed metal does not make it: its name and the metal's, for the note. */
+  /** The note when the chosen item has no card here: which metal makes it, or that this one does not. */
   const missing = $derived.by(() => {
-    const sel = appState.ui.selected ?? ''
-    if (recipe) return null
-    const metalName = (key: string | undefined) => dataset.metals.find((x) => x.key === key)?.name
-    const browsed =
-      appState.ui.group === 'other' ? undefined : metalName(browseMetal(dataset, appState.ui.metal))
-    if (sel.startsWith('recipe:')) {
-      // a recipe without a family, browsed away from its own page: say where it is made
-      const goal = resolveSelection(dataset, sel, appState.ui.metal)
-      if (!goal) return null
-      const own = metalName(goal.metal)
-      const item = nameIn(goal.output.name, locale)
-      if (own) return m.card_made_from({ item, metal: nameIn(own, locale) })
-      return browsed ? m.card_not_in_metal({ item, metal: nameIn(browsed, locale) }) : null
-    }
-    if (!sel.startsWith('family:')) return null
-    if (appState.ui.group === 'other') {
-      const goal = resolveSelection(dataset, sel, appState.ui.metal)
-      const own = metalName(goal?.metal)
-      return goal && own
-        ? m.card_made_from({ item: nameIn(goal.output.name, locale), metal: nameIn(own, locale) })
-        : null
-    }
-    const family = dataset.families.find((f) => f.key === sel.slice(7))
-    return family && browsed
-      ? m.card_not_in_metal({ item: nameIn(family.name, locale), metal: nameIn(browsed, locale) })
-      : null
+    const away = elsewhere(dataset, appState.ui.selected, appState.ui.metal, appState.ui.group)
+    if (!away) return null
+    const item = nameIn(away.item, locale)
+    return 'madeFrom' in away
+      ? m.card_made_from({ item, metal: nameIn(away.madeFrom.name, locale) })
+      : m.card_not_in_metal({ item, metal: nameIn(away.notIn.name, locale) })
   })
   const custom = $derived(appState.ui.selected === 'custom' ? appState.ui.custom : undefined)
 
@@ -119,7 +99,8 @@
     </aside>
     <div class="content">
       {#if !appState.unavailable && card && appState.seed}
-        {#key `${appState.seed.value}|${recipe?.id ?? custom?.id}|${custom?.rules.join(',')}`}
+        <!-- the marks reset with the plan: another pack version may plan the same recipe differently -->
+        {#key `${datasetState.source?.id}|${appState.seed.value}|${recipe?.id ?? custom?.id}|${custom?.rules.join(',')}`}
           <ChainCard
             {...card}
             seed={appState.seed.value}

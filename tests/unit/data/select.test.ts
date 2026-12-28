@@ -6,6 +6,7 @@ import {
   producerOfGoal,
   siblingsOf,
   resolveSelection,
+  elsewhere,
 } from '../../../src/lib/data/select'
 import { chainBuilder, chainDataset, minimalDataset } from '../../fixtures/datasets'
 
@@ -114,4 +115,25 @@ test('a counted input is one producer input per unit', () => {
     .recipe('test:counted', { input: 'x', inputCount: 2, output: 'test:counted' })
     .build()
   expect(producerOfGoal(d.recipes.find((r) => r.id === 'test:counted')!).inputs).toEqual(['x', 'x'])
+})
+
+test('a family item on the Other page is made from its metal', () => {
+  const d = minimalDataset()
+  const goal = d.recipes[0]!
+  expect(elsewhere(d, `family:${goal.family}`, goal.metal, 'other')).toEqual({
+    madeFrom: d.metals.find((x) => x.key === goal.metal),
+    item: goal.output.name,
+  })
+})
+
+test('a family the browsed metal does not make is not in that metal', () => {
+  const d = twoMetals()
+  expect(elsewhere(d, 'family:helmet', 'copper', 'tool')).toEqual({
+    notIn: d.metals.find((x) => x.key === 'copper'),
+    item: { en: 'Helmet' },
+  })
+})
+
+test('an item with a card here has nothing elsewhere', () => {
+  expect(elsewhere(twoMetals(), 'family:helmet', 'bronze', 'armor')).toBeNull()
 })
