@@ -110,12 +110,46 @@ export const DatasetSchema = z
   .superRefine((d, ctx) => {
     const families = new Set(d.families.map((f) => f.key))
     const metals = new Set(d.metals.map((m) => m.key))
+    const issue = (message: string, path: (string | number)[]) => {
+      ctx.addIssue({ code: 'custom', message: `${path.join('.')}: ${message}`, path })
+    }
+    const uniqueKeys = (entries: { key: string }[], collection: string) => {
+      const seen = new Set<string>()
+      entries.forEach(({ key }, i) => {
+        if (seen.has(key)) issue(`duplicate key ${key}`, [collection, i, 'key'])
+        seen.add(key)
+      })
+    }
+    uniqueKeys(d.metals, 'metals')
+    uniqueKeys(d.families, 'families')
+    const ids = new Set<string>()
+    const familyMetals = new Map<string, Set<string | undefined>>()
+    const checkGoal = (goal: { id: string; family?: string; metal?: string }, path: (string | number)[]) => {
+      if (ids.has(goal.id)) issue(`duplicate goal id ${goal.id}`, [...path, 'id'])
+      ids.add(goal.id)
+      if (goal.family) {
+        const seen = familyMetals.get(goal.family) ?? new Set<string | undefined>()
+        if (seen.has(goal.metal))
+          issue(`duplicate goal for family ${goal.family} and metal ${goal.metal ?? '(none)'}`, [
+            ...path,
+            'family',
+          ])
+        seen.add(goal.metal)
+        familyMetals.set(goal.family, seen)
+      }
+    }
+    const checkItem = (item: string, path: (string | number)[]) => {
+      if (!Object.hasOwn(d.items, item)) issue(`unknown item ${item}`, path)
+    }
     const cells = d.icons ? d.icons.cols * d.icons.rows : 0
     const checkIcon = (icon: number | undefined, path: (string | number)[]) => {
       if (icon !== undefined && icon >= cells)
         ctx.addIssue({ code: 'custom', message: `icon ${icon} outside the atlas`, path })
     }
     d.recipes.forEach((r, i) => {
+      checkGoal(r, ['recipes', i])
+      checkItem(r.input.item, ['recipes', i, 'input', 'item'])
+      checkItem(r.output.item, ['recipes', i, 'output', 'item'])
       if (r.family && !families.has(r.family))
         ctx.addIssue({
           code: 'custom',
@@ -128,6 +162,9 @@ export const DatasetSchema = z
       checkIcon(r.input.icon, ['recipes', i, 'input', 'icon'])
     })
     d.welds.forEach((w, i) => {
+      checkGoal(w, ['welds', i])
+      w.inputs.forEach((input, j) => checkItem(input.item, ['welds', i, 'inputs', j, 'item']))
+      checkItem(w.output.item, ['welds', i, 'output', 'item'])
       if (w.family && !families.has(w.family))
         ctx.addIssue({ code: 'custom', message: `unknown family ${w.family}`, path: ['welds', i, 'family'] })
       if (w.metal && !metals.has(w.metal))

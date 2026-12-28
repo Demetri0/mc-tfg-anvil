@@ -1,5 +1,6 @@
 import { DatasetSchema, isWeld, nameIn, type Dataset } from '../../../src/lib/data/schema'
-import { chainDataset, minimalDataset } from '../../fixtures/datasets'
+import { DataLoadError, validateDataset } from '../../../src/lib/data/source'
+import { chainBuilder, chainDataset, minimalDataset } from '../../fixtures/datasets'
 
 test('the minimal dataset parses', () => {
   expect(DatasetSchema.safeParse(minimalDataset()).success).toBe(true)
@@ -131,4 +132,63 @@ test('isWeld distinguishes weld goals from forging recipes', () => {
   const d = chainDataset()
   expect(isWeld(d.welds[0]!)).toBe(true)
   expect(isWeld(d.recipes[0]!)).toBe(false)
+})
+
+// Regression: malformed source data loaded despite ambiguous goals and missing item references.
+test.each([
+  [
+    'duplicate goal ids across recipes and welds are refused',
+    (d: Dataset) => {
+      d.welds[0]!.id = d.recipes[0]!.id
+    },
+    'welds.0.id',
+  ],
+  [
+    'an input item missing from items is refused',
+    (d: Dataset) => {
+      d.recipes[0]!.input.item = 'test:missing'
+    },
+    'recipes.0.input.item',
+  ],
+  [
+    'an output item missing from items is refused',
+    (d: Dataset) => {
+      d.welds[0]!.output.item = 'test:missing'
+    },
+    'welds.0.output.item',
+  ],
+  [
+    'two goals of one family and metal are refused',
+    (d: Dataset) => {
+      d.recipes[0]!.family = d.welds[0]!.family
+    },
+    'welds.0.family',
+  ],
+  [
+    'duplicate metal keys are refused',
+    (d: Dataset) => {
+      d.metals.push({ ...d.metals[0]! })
+    },
+    'metals.1.key',
+  ],
+  [
+    'duplicate family keys are refused',
+    (d: Dataset) => {
+      d.families.push({ ...d.families[0]! })
+    },
+    'families.3.key',
+  ],
+] as const)('%s', (_name, defect, path) => {
+  const d = chainBuilder(chainDataset()).build()
+  defect(d)
+  expect(() => validateDataset(d)).toThrow(DataLoadError)
+  expect(() => validateDataset(d)).toThrow(
+    expect.objectContaining({ kind: 'schema', message: expect.stringContaining(path) }),
+  )
+})
+
+test('a counted input is accepted', () => {
+  const d = chainBuilder(chainDataset()).build()
+  d.recipes[0]!.input.count = 2
+  expect(validateDataset(d).recipes[0]!.input.count).toBe(2)
 })

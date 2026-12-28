@@ -104,6 +104,7 @@ test('a metal without the open item says so, keeps the choice, and shows it agai
 test('a recipe without a family stays on its own page: another metal or Other says where it is made', async () => {
   const d = twoMetalsDataset()
   const bucket = { en: 'Bucket' }
+  d.items['x:bucket'] = { name: bucket }
   d.recipes.push({
     ...d.recipes[1]!,
     id: 'tfc:anvil/bronze_bucket',
