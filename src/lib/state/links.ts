@@ -1,8 +1,8 @@
 /**
  * The address and the app state, both ways: `applyLink` puts a parsed address into the state, `linkOf` gives the
- * address of what the state shows. Pure apart from the AppState calls; App.svelte keeps the two in sync.
+ * address of what the state shows. AppState and Nav apply changes; App.svelte keeps the two in sync.
  */
-import { selectionOf, type PageRequest } from '../data/select'
+import type { PageRequest } from '../data/select'
 import type { Link, LinkParts } from '../share'
 import type { AppState } from './app-state.svelte'
 import type { Nav, NavTarget } from './nav.svelte'
@@ -32,21 +32,21 @@ export function applyLink(app: AppState, nav: Nav, link: Link): Applied {
       : link.metal
         ? { kind: 'metal', metal: link.metal }
         : undefined
-  const target: NavTarget = {
-    page: page ?? 'keep',
-    selection: 'keep',
-    quantity: link.quantity ?? 1,
-    via: link.via ?? [],
-  }
-  if (recipe) {
-    target.goal = recipe
-    target.page = page ?? 'home'
-    target.selection = selectionOf(recipe)
-  } else if (link.recipeId && link.rules) {
-    target.selection = { kind: 'custom', id: link.recipeId, rules: link.rules }
-  } else if (page) {
-    target.selection = link.item ? { kind: 'family', key: link.item } : null
-  }
+  const options = { quantity: link.quantity ?? 1, via: link.via ?? [] }
+  const target: NavTarget = recipe
+    ? { goal: recipe, page: page ?? 'home', ...options }
+    : {
+        page: page ?? 'keep',
+        selection:
+          link.recipeId && link.rules
+            ? { kind: 'custom', id: link.recipeId, rules: link.rules }
+            : page
+              ? link.item
+                ? { kind: 'family', key: link.item }
+                : null
+              : 'keep',
+        ...options,
+      }
   nav.commit(target)
   return { kind: 'ok' }
 }

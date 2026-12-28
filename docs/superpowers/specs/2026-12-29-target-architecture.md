@@ -120,9 +120,9 @@ export function selKey(s: Selection): string // 'family:<key>' | 'recipe:<id>' |
 export function homePage(g: Goal): PageRequest // a metal goal's metal page, else Other (was browsePlace)
 /** The only encoder: the patch that stores a page and a selection. A metal page is stored as group 'tool';
  * 'keep' leaves the field alone; a non-custom selection never clears the custom draft. When the selection comes
- * from `goal` and the goal has a metal, the patch stores `metal: goal.metal` whatever the page, Favourites
- * included (today's rule, RecipePicker.svelte:146 and links.ts:39: a favourite of another metal opens that metal's
- * item and stays on Favourites; coordinator call C3). */
+ * from `goal` and the goal has a metal, the patch stores `metal: goal.metal` on Favourites, Other, or when the
+ * page is kept. An explicit metal page keeps its own metal. A favourite of another metal still opens that
+ * metal's item and stays on Favourites (RecipePicker.svelte:146 and links.ts:39; coordinator call C3). */
 export function placePatch(
   page: PageRequest | 'keep',
   sel: Selection | null | 'keep',
@@ -388,7 +388,7 @@ export interface LoadedData {
   readonly source: { readonly id: string } | null
 }
 // P3 read side; P5 adds recent: { addRecent(id: string): void } for intents.
-export function createNav(app: AppState, data: LoadedData): Nav
+export function createNav(app: AppState, data: LoadedData, recent: { addRecent(id: string): void }): Nav
 export interface Nav {
   isSelected(sel: string): boolean // compares through selKey in Nav, not a component
   readonly page: Page // pageOf(dataset, app.ui); { kind: 'metal', metal: undefined } until a dataset loads
@@ -397,11 +397,11 @@ export interface Nav {
   /** `${datasetState.source.id}|${appState.seed.value}|${goalKey(card) ?? ''}` (the seed in effect, a link's
    * seed included, as Calculator.svelte:103 today): a new key is a new card (ChainCard remounts) */
   readonly cardKey: string
-  readonly options: { quantity: number; via: readonly string[] } // the default unless the chain's key is goalKey(card)
+  readonly options: { quantity: number; via: readonly string[] } // the default unless the chain's key is the address goal's id (or the custom rules key)
   readonly view: CardView | null // P5: cardView(dataset, card, options) for a goal or custom card
   readonly customDraft: { id: string; rules: string[] } | undefined // app.ui.custom: the form's initial value
   readonly unavailable: string | null // a recipe link the data lacks (D4 (a)); cleared by every intent
-  /** The one writer: one setUi (one save), the chain set for the new goal key in the same call. */
+  /** The one writer: at most one setUi when the place changes; chain options change in the same call. */
   commit(target: NavTarget): void // nav.svelte.ts and links.ts only (arch/state-writers)
   openGoal(goal: Goal, opts?: { at?: PageRequest; quantity?: number; via?: readonly string[] }): void
   openGoalById(id: string, opts?: { at?: PageRequest; quantity?: number }): boolean
@@ -411,19 +411,24 @@ export interface Nav {
   chooseVia(producerId: string): void // chooseVia(d, goal, options, id)
   showUnavailable(recipeId: string): void // links.ts only (arch/state-writers)
 }
-export interface NavTarget {
+export type NavTarget = {
   page: PageRequest | 'home' | 'keep' // 'home': homePage(goal of the selection)
-  selection: Selection | null | 'keep'
   quantity?: number // default 1 for a new goal key, kept for the same key
   via?: readonly string[] // checked with allowedVia against the new goal; default [] for a new key
-}
+} & (
+  | { goal: Goal; selection?: never } // commit derives selectionOf(goal), including on Favourites
+  | { goal?: never; selection: Selection | null | 'keep' }
+)
 ```
 
-`commit` computes the patch with `placePatch`, the new card with `cardState` on the patched place, its `goalKey`, and
+`commit` computes the patch with `placePatch`, the new card with `cardState` on the patched place, the address goal's id
+(or `goalKey` for a custom selection), and
 sets `chain = { key, quantity, via }` in the same call. So "chain options belong to their goal" holds by
 construction: there is no reset effect and no second reset point (App's `previousGoal`/`setChain`,
-`App.svelte:45,50,73-77`, and `setUi`'s reset go). A goal that disappears and comes back (another metal page, then
-back) gets the default again, as today, because `commit` ran with the key `null` in between.
+`App.svelte:45,50,73-77`, and `setUi`'s reset go). A goal that leaves the address and comes back gets the default again because
+`commit` ran with a different key in between. Hiding only the card (for example on Other) keeps quantity and
+producer choices while the address still names the same goal. Quantity and via changes do not save the stored
+place; applying a bare address saves only when the place changed.
 
 `commit` also calls `recent.addRecent(goal.id)` when the resulting card is `{ kind: 'goal' }`, whatever the custom
 draft holds (today's `!appState.ui.custom` test at `Calculator.svelte:30` stops Recent for good after any custom
@@ -883,7 +888,8 @@ from './goals'`) until their last component importer goes (P4, P5, P7), so no co
   missing, an unknown metal); `parseSelection`/`selKey` round trip; `placePatch` (metal page writes `'tool'`, a
   non-custom selection keeps the draft); `cardState` table: a family item and a recipe without a family, on a metal
   page that makes it, one that does not, Other (D3 (a)), Favourites; `placePatch` with a goal: "a favourite of
-  another metal opens that metal's item and stays on Favourites" (C3); `goalOfAddress`. Unit `nav.test.ts` (read
+  another metal opens that metal's item and stays on Favourites" (C3), while an explicit metal page
+  keeps the page's metal rather than the goal's metal; `goalOfAddress`. Unit `nav.test.ts` (read
   side) with a fake `LoadedData`. Existing `links.test.ts` keeps passing unchanged (it is the address contract).
   Flow `metal-pages.test.ts` stays the end-to-end check.
 - **Gate:** verify, visual.
@@ -926,7 +932,8 @@ from './goals'`) until their last component importer goes (P4, P5, P7), so no co
 - **Suppressions removed:** 24. Also gone: `selOf`, `browsePlace` (2.2.1), (`select.ts`'s re-export of `goals.ts` names stays until Phase 7, where MetalNav and RecipePicker stop importing
   them; see 5.4).
 - **Tests:** unit `nav.test.ts` (write side): each wrapper's stored place, `options` and `linkOf`; a metal switch
-  within a family gives the default options; a goal that leaves the card and comes back gets the default; a
+  within a family gives the default options; a goal that leaves the address and comes back gets the default;
+  hiding the card while the address goal stays keeps quantity and via; a
   custom recipe whose rules change gets the default (behaviour change B2, fails first); `openGoalById` keeps
   Favourites when asked and carries the quantity; `setQuantity` clamps; `via` checked against the new goal.
   Unit `links.test.ts`: existing cases with the new signature, plus `Applied` for an unknown id (nothing changes).
@@ -976,7 +983,7 @@ router.test.ts`: `navigate('welcome')` pushes one entry, leaving it from the app
   (Main keeps the open metal, counts, `current`). Flow `view-settings.test.ts`: Main/All in the drawer updates the
   sidebar (regression B5, fails first), the Favourites grouping, a theme pick redraws the star button. Browser module
   `tests/browser/state/view.test.ts`: `recent` follows a `storage` event for its key, `addRecent` moves an id to the
-  front and caps at eight, `theme` writes the key and `data-theme`. Unit `nav.test.ts`: `commit` to a goal card calls
+  front and caps at eight, `theme` writes the key and `data-theme`. Unit `nav.test.ts`: "openGoal calls the recent writer"; `commit` to a goal card calls
   `addRecent`, a custom card does not, and a goal card after a custom one still does (B9, regression, fails first
   against today's `!ui.custom` rule); flow `search-flow.test.ts`: after a custom recipe was opened, opening an item
   puts it in Recent (B9); a reload with a bare address adds the restored goal (kept behaviour). Tooling: `index.html` reads `THEME_KEY`. Existing component tests of RecipePicker,
@@ -990,6 +997,7 @@ router.test.ts`: `navigate('welcome')` pushes one entry, leaving it from the app
 - **Moves:** M4 (CustomRecipe, PackSwitch, Welcome, MenuDrawer), F12 (seed form, seed by value), M10.
 - **New/changed:** `data/view/custom.ts`, `data/view/pack.ts`, `SeedForm.svelte`, `AppState.checkSeed`,
   `AppState.seedByValue`, `registry.ts` `savedSourceId`, `createDatasetState(saved)`.
+  `Nav.goalById` leaves Nav for `data/view/custom.ts` when CustomRecipe's known-id check moves here.
 - **Suppressions removed:** 5.
 - **Tests:** unit `custom.test.ts` (`slotsOf` through `parseRule`, `checkCustom` invalid/known/ok, D1 (b)), unit
   `pack.test.ts` (`packNote`), unit `registry.test.ts` (`savedSourceId`); browser module `app-state.test.ts`
@@ -1367,7 +1375,7 @@ export default [
 - C1 → fixed: G1b records file → file edges with a type/value kind; `KNOWN_EDGES` is the 42 value edges, exact.
 - C2 → fixed: `eslint-comments/no-use` allows only `eslint-disable-next-line`; `no-restricted-disable` bans it for
   `arch/*` (G13; probe cases pass).
-- C3 → fixed: `placePatch(page, sel, goal?)` stores the goal's metal on every page, Favourites included; unit and
+- C3 → fixed: `placePatch(page, sel, goal?)` stores the goal's metal on Favourites, Other or a kept page; an explicit metal page keeps its own metal; unit and
   flow cases in P3/P5.
 - I1 → fixed: 4.1 is Appendix A verbatim, re-measured (109 → 128).
 - I2 → fixed: `.js`/`.svelte.ts` scopes, per-method writer files, unclassified files reported, G13b

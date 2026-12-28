@@ -275,3 +275,13 @@ test('goalOfAddress preserves a goal while its card is hidden and ignores custom
   expect(goalKey(card)).toBe('custom:test:custom|hit_last,draw_any')
   expect(cardState(d, page, null)).toEqual({ kind: 'none' })
 })
+
+// Regression: an explicit metal page was replaced by the selected goal's metal.
+test('placePatch on a metal page keeps the page metal', () => {
+  const goal = minimalDataset().recipes[0]!
+  expect(placePatch({ kind: 'metal', metal: 'bronze' }, selectionOf(goal), goal)).toEqual({
+    group: 'tool',
+    metal: 'bronze',
+    selected: 'family:pickaxe_head',
+  })
+})

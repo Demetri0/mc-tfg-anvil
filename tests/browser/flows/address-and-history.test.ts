@@ -1,4 +1,5 @@
 /** The address is the screen's state: every change is a history entry, and Back / Forward walk through them. */
+import { dataset as buildDataset } from '../../fixtures/dataset-builder'
 import { computeTarget } from '../../../src/lib/core/target'
 import { page } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
@@ -376,4 +377,72 @@ test('sibling navigation stays on Favourites', async () => {
   await page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: false }).click()
   await expect.poll(() => location.hash).toBe('#/r/tfc:anvil/wrought_iron_bolt_from_ingot?seed=12345&at=fav')
   await expect.element(currentPage(m.fav_title())).toBeVisible()
+})
+
+// Regression: Back rewrote an explicit Bronze page to the standalone goal's Copper page.
+test('Back restores the tree tap alert on Bronze', async () => {
+  const dataset = structuredClone(twoMetalsWithIngotDataset())
+  dataset.recipes = dataset.recipes.map((g) =>
+    g.id === 'afc:anvil/tree_tap' ? { ...g, metal: 'copper' } : g,
+  )
+  const goal = dataset.recipes.find((g) => g.id === 'afc:anvil/tree_tap')!
+  const copper = dataset.metals.find((m) => m.key === 'copper')!
+  await start({ dataset, hash: '#/r/afc:anvil/tree_tap?seed=1' })
+  await expect.element(chainCard()).toBeVisible()
+  await nav()
+    .getByRole('button', { name: /^Bronze/ })
+    .click()
+  await expect.poll(hash).toBe('#/r/afc:anvil/tree_tap?seed=1&at=bronze')
+  await nav()
+    .getByRole('button', { name: /^Copper/ })
+    .click()
+  await expect.element(chainCard()).toBeVisible()
+  history.back()
+  await expect
+    .element(page.getByText(m.card_made_from({ item: goal.output.name.en, metal: copper.name.en })))
+    .toBeVisible()
+  await expect.poll(hash).toBe('#/r/afc:anvil/tree_tap?seed=1&at=bronze')
+})
+
+// Regression: a shared Copper family link ignored its explicit Bronze page.
+test('a shared family link opens the member on its addressed metal page', async () => {
+  await start({ hash: '#/r/tfc:anvil/copper_pickaxe_head?seed=1&at=bronze' })
+  await expect
+    .element(
+      page.getByRole('article', {
+        name: twoMetalsWithIngotDataset().recipes.find((g) => g.id === 'tfc:anvil/bronze_pickaxe_head')!
+          .output.name.en,
+        exact: true,
+      }),
+    )
+    .toBeVisible()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/bronze_pickaxe_head?seed=1')
+})
+
+// Regression: visiting Other removed n=3 and returning to Copper reset the quantity.
+test('a shovel head keeps quantity three through Other', async () => {
+  const dataset = buildDataset(twoMetalsWithIngotDataset())
+    .family('shovel_head', { en: 'Shovel Head', group: 'tool' })
+    .item('test:shovel', { en: 'Copper Shovel Head' })
+    .recipe('tfc:anvil/copper_shovel_head', {
+      input: 'minecraft:copper_ingot',
+      output: 'test:shovel',
+      family: 'shovel_head',
+      metal: 'copper',
+    })
+    .build()
+  await start({ dataset, hash: '#/r/tfc:anvil/copper_shovel_head?seed=1&n=3' })
+  await expect.element(chainCard()).toBeVisible()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_shovel_head?seed=1&n=3')
+  await nav()
+    .getByRole('button', { name: startingWith(m.group_other()) })
+    .click()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_shovel_head?seed=1&at=other&n=3')
+  await nav()
+    .getByRole('button', { name: /^Copper/ })
+    .click()
+  await expect.poll(hash).toBe('#/r/tfc:anvil/copper_shovel_head?seed=1&n=3')
+  await expect
+    .element(page.getByRole('button', { name: startingWith(m.chain_quantity()) }))
+    .toHaveTextContent('3')
 })

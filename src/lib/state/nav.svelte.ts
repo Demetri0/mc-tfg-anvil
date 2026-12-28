@@ -24,14 +24,11 @@ export interface LoadedData {
   readonly dataset: Dataset | null
   readonly source: { readonly id: string } | null
 }
-export interface NavTarget {
-  /** Concrete goal of a family pick, including on Favourites. */
-  goal?: Goal
+export type NavTarget = {
   page: PageRequest | 'home' | 'keep'
-  selection: Selection | null | 'keep'
   quantity?: number
   via?: readonly string[]
-}
+} & ({ goal: Goal; selection?: never } | { goal?: never; selection: Selection | null | 'keep' })
 export interface Nav {
   isSelected(sel: string): boolean
   /** The loaded goal index, also used to check a custom form's id until P8. */
@@ -55,11 +52,7 @@ export interface Nav {
   showUnavailable(recipeId: string): void
 }
 
-export function createNav(
-  app: AppState,
-  data: LoadedData,
-  recent: { addRecent(id: string): void } = { addRecent() {} },
-): Nav {
+export function createNav(app: AppState, data: LoadedData, recent: { addRecent(id: string): void }): Nav {
   let chain = $state<{ key: string | null; quantity: number; via: readonly string[] }>({
     key: null,
     quantity: 1,
@@ -71,8 +64,10 @@ export function createNav(
   )
   const selection = $derived(parseSelection(app.ui))
   const card: CardState = $derived(data.dataset ? cardState(data.dataset, page, selection) : { kind: 'none' })
+  const addressGoal = $derived(data.dataset ? goalOfAddress(data.dataset, page, selection) : null)
+  const addressKey = $derived(selection?.kind === 'custom' ? goalKey(selection) : (addressGoal?.id ?? null))
   const options = $derived(
-    chain.key === goalKey(card) ? { quantity: chain.quantity, via: chain.via } : { quantity: 1, via: [] },
+    chain.key === addressKey ? { quantity: chain.quantity, via: chain.via } : { quantity: 1, via: [] },
   )
   const view = $derived(
     data.dataset && (card.kind === 'goal' || card.kind === 'custom')
@@ -97,7 +92,7 @@ export function createNav(
       return card
     },
     get addressGoal() {
-      return data.dataset ? goalOfAddress(data.dataset, page, selection) : null
+      return addressGoal
     },
     get cardKey() {
       return `${data.source?.id}|${app.seed?.value}|${goalKey(card) ?? ''}`
@@ -120,33 +115,39 @@ export function createNav(
     commit(target) {
       const d = data.dataset
       if (!d) return
-      const nextSelection = target.selection === 'keep' ? selection : target.selection
+      const requestedSelection = target.goal ? selectionOf(target.goal) : target.selection
+      const nextSelection = requestedSelection === 'keep' ? selection : requestedSelection
       // Resolve the requested selection before encoding: only a selection pick supplies its goal's metal.
       const requestedPage =
         target.page !== 'keep' && target.page !== 'home'
           ? pageOf(d, { ...app.ui, ...placePatch(target.page, 'keep') })
           : page
       const goal =
-        target.goal ?? (target.selection !== 'keep' ? goalOfAddress(d, requestedPage, nextSelection) : null)
+        target.goal ?? (requestedSelection !== 'keep' ? goalOfAddress(d, requestedPage, nextSelection) : null)
       const nextPage = target.page === 'home' ? (goal ? homePage(goal) : 'keep') : target.page
-      const patch = placePatch(nextPage, target.selection, goal ?? undefined)
+      const patch = placePatch(nextPage, requestedSelection, goal ?? undefined)
       const stored = { ...app.ui, ...patch }
       const nextCard = cardState(d, pageOf(d, stored), parseSelection(stored))
-      const key = goalKey(nextCard)
+      const nextAddressGoal = goalOfAddress(d, pageOf(d, stored), parseSelection(stored))
+      const key = nextCard.kind === 'custom' ? goalKey(nextCard) : (nextAddressGoal?.id ?? null)
       const previous = chain.key === key ? chain : { quantity: 1, via: [] }
       const quantity = clampQuantity(target.quantity ?? previous.quantity)
       const requested = { quantity, via: [...(target.via ?? previous.via)] }
-      const addressGoal = goalOfAddress(d, pageOf(d, stored), parseSelection(stored))
-      chain = { key, quantity, via: addressGoal ? allowedVia(d, addressGoal, requested) : [] }
+      chain = { key, quantity, via: nextAddressGoal ? allowedVia(d, nextAddressGoal, requested) : [] }
       unavailable = null
-      app.setUi(patch)
+      if (
+        Object.keys(patch).some((field) => {
+          const key = field as keyof typeof patch
+          return JSON.stringify(patch[key]) !== JSON.stringify(app.ui[key])
+        })
+      )
+        app.setUi(patch)
       if (nextCard.kind === 'goal') recent.addRecent(nextCard.goal.id)
     },
     openGoal(goal, opts = {}) {
       nav.commit({
         goal,
         page: opts.at ?? homePage(goal),
-        selection: selectionOf(goal),
         quantity: opts.quantity,
         via: opts.via,
       })

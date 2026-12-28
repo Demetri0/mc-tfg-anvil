@@ -26,7 +26,7 @@ test.each([
 ] as const)('%s opens its page, and its address is written back canonically', (hash, ui, canonical) => {
   const app = fresh()
   const d = chainDataset()
-  const nav = createNav(app, { dataset: d, source: { id: 'test' } })
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } }, { addRecent: vi.fn() })
   expect(applyLink(app, nav, parseHash(hash))).toEqual({ kind: 'ok' })
   expect(app.ui).toMatchObject(ui)
   expect(buildHash(linkOf(nav, '1'))).toBe(canonical)
@@ -34,7 +34,7 @@ test.each([
 
 test('unknown via ids are dropped', () => {
   const app = fresh()
-  const nav = createNav(app, { dataset: chainDataset(), source: { id: 'test' } })
+  const nav = createNav(app, { dataset: chainDataset(), source: { id: 'test' } }, { addRecent: vi.fn() })
   applyLink(
     app,
     nav,
@@ -48,7 +48,7 @@ test('unknown via ids are dropped', () => {
 test('an address without n or via resets them', () => {
   const app = fresh()
   const d = chainDataset()
-  const nav = createNav(app, { dataset: d, source: { id: 'test' } })
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } }, { addRecent: vi.fn() })
   applyLink(
     app,
     nav,
@@ -61,7 +61,7 @@ test('an address without n or via resets them', () => {
 test('a Favourites address keeps the page and the goal metal', () => {
   const app = fresh()
   const d = chainDataset()
-  const nav = createNav(app, { dataset: d, source: { id: 'test' } })
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } }, { addRecent: vi.fn() })
   applyLink(app, nav, parseHash('#/fav?seed=1'))
   expect(buildHash(linkOf(nav, '1'))).toBe('#/fav?seed=1')
   applyLink(app, nav, { route: 'calculator', fav: true, recipeId: 'tfc:anvil/wrought_iron_plate' })
@@ -73,7 +73,7 @@ test('an unknown recipe changes neither seed, page nor chain', () => {
   // Regression: an unknown recipe kept the old selection under the link's new seed.
   const app = fresh()
   const d = chainDataset()
-  const nav = createNav(app, { dataset: d, source: { id: 'test' } })
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } }, { addRecent: vi.fn() })
   applyLink(app, nav, parseHash('#/r/tfc:anvil/wrought_iron_plate?seed=1&n=3'))
   const ui = JSON.parse(JSON.stringify(app.ui))
   const chain = JSON.parse(JSON.stringify(nav.options))

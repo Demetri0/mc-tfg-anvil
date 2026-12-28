@@ -69,7 +69,7 @@ export function placePatch(
     patch.selected = sel ? selKey(sel) : undefined
     if (sel?.kind === 'custom') patch.custom = { id: sel.id, rules: [...sel.rules] }
   }
-  if (goal?.metal) patch.metal = goal.metal
+  if (goal?.metal && (page === 'keep' || page.kind !== 'metal')) patch.metal = goal.metal
   return patch
 }
 
