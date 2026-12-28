@@ -8,6 +8,9 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # first, so it wins over minor-and-patch: its pull request also needs the image tag moved by hand
+      playwright:
+        patterns: ['playwright', '@playwright/test']
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions

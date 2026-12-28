@@ -10,7 +10,7 @@ test('both Playwright packages are pinned to the same exact version', () => {
   expect(pkg.devDependencies.playwright).toBe(version)
 })
 
-test.each(['scripts/visual.sh', '.github/workflows/deploy.yml', 'tests/README.md'])(
+test.each(['scripts/visual.sh', '.github/workflows/deploy.yml', 'tests/README.md', 'AGENTS.md'])(
   'the visual image in %s matches the pinned Playwright version',
   (path) => {
     const tags = [...read(path).matchAll(/mcr\.microsoft\.com\/playwright:v([^\s`]+)-noble/g)].map(

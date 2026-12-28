@@ -1,7 +1,7 @@
 name: Security
 
 # Separate from the deploy workflow on purpose: a new advisory in a dev tool must not freeze the site. A red check
-# here and the Dependabot alert say what to update.
+# here says what to update (Dependabot update pull requests follow on their own).
 on:
   push:
     branches: [main]
