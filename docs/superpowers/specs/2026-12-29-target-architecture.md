@@ -1135,8 +1135,8 @@ export const LAYERS = [
   ['main', 'src/main.ts'],
   ['prefs', 'src/lib/prefs.ts'],
   ['prefs', 'src/lib/theme.ts'],
-  // browser glue, one by one so a new root file has to be classified (the router moves to state/ in P6)
-  ...['github', 'platform', 'offscreen', 'wake-lock', 'version', 'router.svelte'].map((f) => [
+  // browser glue, one by one so a new root file has to be classified (the router moved to state/ in P6)
+  ...['github', 'platform', 'offscreen', 'wake-lock', 'version'].map((f) => [
     'platform',
     `src/lib/${f}.ts`,
   ]),
