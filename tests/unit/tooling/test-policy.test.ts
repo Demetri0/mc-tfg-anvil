@@ -2,6 +2,12 @@ import { ESLint } from 'eslint'
 
 const eslint = new ESLint()
 
+// Loading the repository's ESLint config and its plugins takes about two seconds, once per file: that is setup,
+// not the first case's work, so it is done before the cases (it put the first case over the 2 s cap on CI).
+beforeAll(async () => {
+  await eslint.lintText('', { filePath: 'tests/unit/policy.test.ts' })
+})
+
 // Regression: numeric Vitest waits and e2e timeout/retry options escaped the hang-guard policy.
 test.each([
   ['tests/unit/policy.test.ts', 'vi.waitFor(() => true, 9000)', 'test-policy/no-raised-timeouts'],
