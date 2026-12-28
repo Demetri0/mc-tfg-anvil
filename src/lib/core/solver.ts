@@ -35,7 +35,7 @@ const FATAL = [false, true].map((fresh) =>
   ),
 )
 
-// The graph is fixed; encode each legal edge once rather than decode it on every visit.
+// The graph depends only on the game's buttons and work limit, never on a call: built once, read-only after.
 const edges = new Int32Array(STATE_COUNT * STEPS.length).fill(-1)
 const works = new Uint8Array(STATE_COUNT)
 const lasts = new Int8Array(STATE_COUNT)
@@ -58,12 +58,6 @@ for (let w = 0; w <= WORK_LIMIT; w++) {
   }
 }
 
-// Calls are synchronous: reuse scratch storage, resetting only the visitation marks.
-const depths = new Uint8Array(STATE_COUNT)
-const costs = new Float64Array(STATE_COUNT)
-const previous = new Int32Array(STATE_COUNT)
-const tails = new Uint8Array(9 * 9 * 9)
-
 export function solve(
   goal: number,
   rules: Rule[],
@@ -78,8 +72,11 @@ export function solve(
   // the run of equal hits the plan continues: 0…3, where 3 = three or more
   let run0 = 0
   while (run0 < 3 && made[made.length - 1 - run0] === last(1) && run0 < made.length) run0++
-  depths.fill(0)
-  tails.fill(0)
+  // per-call search state: nothing outlives the call, so calls never share it
+  const depths = new Uint8Array(STATE_COUNT)
+  const costs = new Float64Array(STATE_COUNT)
+  const previous = new Int32Array(STATE_COUNT)
+  const tails = new Uint8Array(9 * 9 * 9)
   const first = key(start, last(1), last(2), run0)
   depths[first] = 1 // stored depth + 1, with zero meaning unseen
   costs[first] = 0
