@@ -1,5 +1,13 @@
 /** Goal list entries for the picker (one group + metal) and for search (every item once, in all its metals). Pure. */
-import { isPrefixOfName, isNameOf, matchDoc, otherLayout, type SearchDoc } from '../core/search'
+import {
+  isPrefixOfName,
+  isNameOf,
+  matchDoc,
+  normalize,
+  otherLayout,
+  words,
+  type SearchDoc,
+} from '../core/search'
 import { favouriteGoals, selOf, goalsOf, groupMetals } from './select'
 import {
   GROUPS,
@@ -121,31 +129,22 @@ export function metalAliases(d: Dataset): Map<string, string[]> {
 }
 function metalAliasesRaw(d: Dataset): Map<string, string[]> {
   const seen = new Map<string, Map<string, number>>()
-  const lower = (x: string) => x.toLowerCase().replace(/ё/g, 'е')
-  const ws = (x: string) =>
-    lower(x)
-      .split(/[^a-zа-я0-9]+/)
-      .filter(Boolean)
-  const own = new Map(d.metals.map((x) => [x.key, [x.name.en, x.name.ru ?? ''].map(lower)]))
+  const own = new Map(d.metals.map((x) => [x.key, [x.name.en, x.name.ru ?? ''].map(normalize)]))
   for (const it of Object.values(d.items)) {
     if (!it.metal || !it.kind || !own.has(it.metal)) continue
     for (const loc of ['en', 'ru'] as const) {
       const n = it.name[loc]
       const k = it.kind[loc]
       if (!n || !k) continue
-      const kw = ws(k)
+      const kw = words(k)
       // the name without its kind, in brackets or as words: "Купроникель (Слиток)", "Cast Iron Rod"
-      const rest = n.replace(/\s*\([^)]*\)\s*/g, (m) => (kw.join(' ') === ws(m).join(' ') ? ' ' : m)).trim()
-      const words = rest.split(/\s+/).filter((w) => !kw.includes(lower(w)))
-      const alias = words.join(' ')
-      if (
-        !alias ||
-        /[()]/.test(alias) ||
-        ws(alias).some((w) => kw.includes(w)) ||
-        alias[0] !== alias[0]!.toUpperCase()
-      )
-        continue
-      if (own.get(it.metal)!.includes(lower(alias))) continue
+      const rest = n.replace(/\s*\([^)]*\)\s*/g, (m) => (kw.join(' ') === words(m).join(' ') ? ' ' : m)).trim()
+      const kept = words(rest).filter((w) => !kw.includes(w))
+      // an alias is a proper name: it opens with a capital, and the name has no bracket left over
+      const first = kept.length ? rest[normalize(rest).indexOf(kept[0]!)] : undefined
+      if (!first || /[()]/.test(rest) || first !== first.toUpperCase()) continue
+      const alias = kept.join(' ')
+      if (own.get(it.metal)!.includes(alias)) continue
       const m = seen.get(it.metal) ?? new Map<string, number>()
       seen.set(it.metal, m.set(alias, (m.get(alias) ?? 0) + 1))
     }
@@ -282,7 +281,7 @@ function rankResults(
         here: browsed(option),
         strong: m.strong,
         tier: option.goal.tier,
-        len: entry.title.split(/\s+/).length,
+        len: words(entry.title).length,
         i,
       }
     })
@@ -335,7 +334,7 @@ export function relaxedSearch(
   browsedMetal: string | undefined,
   favourites: readonly string[] = [],
 ): { results: SearchResult[]; without: string } | null {
-  const ws = query.trim().split(/\s+/)
+  const ws = words(query)
   if (ws.length < 2) return null
   // drop words one by one until something is found: "кирка для шахты" → "кирка" (without "шахты", then "для")
   const strongHits = new Map(ws.map((w) => [w, entries.filter((e) => matchDoc(w, e.doc).strong).length]))
@@ -372,10 +371,10 @@ export function metalMatches(d: Dataset, query: string): Metal[] {
   }
   // A shared suffix can name a metal by itself when only that metal uses it (for example cast iron).
   const suffix = (q: string) => {
-    const length = q.trim().split(/\s+/).length
+    const length = words(q).length
     const found = d.metals.filter((x) =>
       [x.name.en, x.name.ru, ...(aliases.get(x.key) ?? [])].some(
-        (n) => !!n && isNameOf(q, n.split(/\s+/).slice(-length).join(' ')),
+        (n) => !!n && isNameOf(q, words(n).slice(-length).join(' ')),
       ),
     )
     return found.length === 1 ? found : []

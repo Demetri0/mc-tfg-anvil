@@ -6,9 +6,11 @@
  * matchDoc weighs where the words matched and how much of a name they cover.
  */
 
-const norm = (x: string): string => x.toLowerCase().replace(/ё/g, 'е')
-const words = (x: string): string[] =>
-  norm(x)
+/** Lower case, ё as е: the one spelling every comparison in search uses. */
+export const normalize = (x: string): string => x.toLowerCase().replace(/ё/g, 'е')
+/** The one tokeniser: the normalised runs of Latin letters, Cyrillic letters and digits ("кирка,медь" is two words). */
+export const words = (x: string): string[] =>
+  normalize(x)
     .split(/[^a-zа-я0-9]+/)
     .filter(Boolean)
 
@@ -84,14 +86,6 @@ const cut = (w: string, ends: string[]) => {
   const e = ends.find((x) => w.endsWith(x) && w.length - x.length >= 3)
   return e ? w.slice(0, -e.length) : null
 }
-/**
- * A crude Russian stem so that a material adjective meets its noun: медный/медь → мед, железная/железо →
- * желез, бронзовая/бронза → бронз, оловянный/олово → олов, стальной/сталь → стал.
- */
-export function ruStem(w: string): string {
-  return ruStems(w)[0]!
-}
-
 /** the stem without a fleeting о/е before its last consonant: слиток → слитк, стержен → стержн, свинец → свинц */
 const fleeting = (s: string): string | null => {
   const m = /^(.*[^аеиоуыэюя])[ое]([^аеиоуыэюяьй])$/.exec(s)
@@ -99,8 +93,9 @@ const fleeting = (s: string): string | null => {
 }
 
 /**
- * The stems a Russian word may share with another form of itself: ruStem's, the one without a fleeting vowel
- * (слитки/слиток), and for an adjective the root before its suffix (латунный → латун, like латунь). Two words
+ * The stems a Russian word may share with another form of itself. The first is a crude stem so that a material
+ * adjective meets its noun (медный/медь → мед, железная/железо → желез, стальной/сталь → стал); then the one
+ * without a fleeting vowel (слитки/слиток), and for an adjective the root before its suffix (латунный → латун, like латунь). Two words
  * are forms of one word when their stems meet. A non-Cyrillic word is its own only stem.
  */
 const stemCache = new Map<string, string[]>()
@@ -391,12 +386,13 @@ export function otherLayout(query: string): string | null {
   return out && out !== q ? out : null
 }
 
-/** The query is this name, word by word and in any form of each word: "кованое железо" is "Кованое железо". */
+/** The name starts with the query's words, in order, as written (three letters at least): "кован" opens "Кованое железо". */
 export function isPrefixOfName(query: string, name: string): boolean {
   const q = words(query).join(' ')
   return q.length >= 3 && words(name).join(' ').startsWith(q)
 }
 
+/** The query is this name, word by word and in any form of each word: "кованое железо" is "Кованое железо". */
 export function isNameOf(query: string, name: string): boolean {
   const ts = words(query)
   const ws = words(name)

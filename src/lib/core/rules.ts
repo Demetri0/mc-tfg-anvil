@@ -17,7 +17,7 @@ export function parseRule(raw: string): Rule | null {
   return m ? { type: m[1] as RuleType, order: m[2] as RuleOrder } : null
 }
 
-export const stepIsType = (s: StepId | undefined, type: RuleType): boolean =>
+const stepIsType = (s: StepId | undefined, type: RuleType): boolean =>
   s !== undefined && (type === 'hit' ? s.startsWith('hit_') : s === type)
 
 /** tail = [last, second last, third last]; missing hits are undefined. */

@@ -153,9 +153,6 @@
   "src/lib/data/entries.ts": {
     "arch/decode-in-select": {
       "count": 5
-    },
-    "arch/one-tokeniser": {
-      "count": 6
     }
   },
   "src/lib/state/links.ts": {

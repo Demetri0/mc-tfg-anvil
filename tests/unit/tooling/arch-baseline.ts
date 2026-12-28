@@ -128,7 +128,6 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
     'arch/decode-in-select': { ids: 'M16 F6', phases: { P3: 2 } },
   },
   'src/lib/data/entries.ts': {
-    'arch/one-tokeniser': { ids: 'M12 M20 F10', phases: { P1: 6 } },
     'arch/decode-in-select': { ids: 'M16 F6 (template literals)', phases: { P3: 5 } },
   },
 }

@@ -160,6 +160,14 @@ describe('one word too many', () => {
     )
   })
 
+  test('a punctuated query relaxes like a spaced one', () => {
+    const spaced = relaxedSearch(index.ru, 'кирка для шахты', 'copper')
+    const punctuated = relaxedSearch(index.ru, 'кирка,для,шахты', 'copper')
+    expect(punctuated?.without).toBe(spaced?.without)
+    expect(punctuated?.results.map((r) => r.entry.sel)).toEqual(spaced?.results.map((r) => r.entry.sel))
+    expect(punctuated?.results[0]?.entry.sel).toBe('family:tfc_anvil_m_pickaxe_head')
+  })
+
   test('a one-word query is never relaxed to nothing', () => {
     expect(relaxedSearch(index.ru, 'zzqqxx', undefined)).toBeNull()
   })
