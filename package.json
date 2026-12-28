@@ -50,9 +50,9 @@
     "vitest-browser-svelte": "^3.1.0"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-sans": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
-    "@fontsource/oswald": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^6.0.1",
+    "@fontsource/jetbrains-mono": "^6.0.1",
+    "@fontsource/oswald": "^6.0.1",
     "github-buttons": "2.33.2",
     "zod": "^4.6.7"
   },
