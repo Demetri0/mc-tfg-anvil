@@ -1055,6 +1055,10 @@ state would keep them across a trip to the welcome screen, a behaviour change); 
 
 **Questions only the owner can decide:**
 
+**Owner answers (2026-12-29):** Q1 — branch protection with required checks is on for `main`. Q2 — four
+releases as recommended: P0–P3, P4–P6, P7, P8–P9. Q3 — the coordinator's call: unify the seed form fully (the
+welcome screen gains the duplicate confirmation, B7).
+
 - **Q1.** Require the `build` (and `visual`) check in branch protection for `main`? Without it a direct push with
   red guards still lands in `main` (the deploy stays blocked). It is the only hard stop the plan cannot install.
 - **Q2.** Release cadence. Recommended: group by what the user sees, four releases: P0–P3 (guards and invisible
