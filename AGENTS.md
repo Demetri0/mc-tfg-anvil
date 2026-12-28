@@ -154,7 +154,6 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 - **View preferences and Recent have one owner:** `ViewState`. Main/All metals, Favourites grouping, theme and the
   work bar's look follow other tabs live, as does Recent (including an open search panel). Hit order is read at
   start and stays local to the tab: changing it clears hit marks, so another tab must never reset a plan in progress.
-
 - **Tabs share the seed library and favourites.** The chosen recipe, metal, active seed and pack version stay per tab, so another tab or a shared link opened elsewhere never resets a plan in progress. Every change re-reads the stored document and merges it before saving (`mergeIncoming` in `storage.ts`), so a tab that missed another tab's change (one restored from the back/forward cache re-reads on `pageshow`) never drops its seeds or favourites; a tab whose saves fail keeps working from memory and stops re-reading.
 - **Favourites** store concrete recipe or weld goal ids in `StoredState.favourites` (version 2). They are global, shared between tabs; ids missing from the current dataset are kept but hidden. Toggle a favourite only in the chain card header.
 - **Several pack versions are bundled** (`BUNDLED_PACK_VERSIONS`, newest first). The newest loads unless the user picks
