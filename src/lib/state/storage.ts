@@ -142,6 +142,47 @@ export function loadState(): Loaded {
   return { state, persistent: true, newer: false }
 }
 
+/** The stored document as it is now, for a running tab. Never writes: backups belong to the start (loadState). */
+export interface Read {
+  /** null: no document, or one this build cannot read */
+  state: StoredState | null
+  /** the stored document's own version (1 for a document written by an older build) */
+  version: number
+  /** the stored document belongs to a newer build of the app */
+  newer: boolean
+}
+export function readState(): Read {
+  const text = storage()?.getItem(STATE_KEY) ?? null
+  if (text === null) return { state: null, version: 0, newer: false }
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    raw = undefined
+  }
+  if (isNewer(raw)) return { state: null, version: 0, newer: true }
+  const state = migrate(raw)
+  return { state, version: state ? ((raw as { version: number }).version ?? 0) : 0, newer: false }
+}
+
+/**
+ * This tab's document after another tab stored `incoming`: the shared library (seeds, favourites, the pack
+ * default) comes from the store; this tab's own view (ui, active seed while it exists) stays. A document from a
+ * build older than version 2 cannot carry favourites, so this tab's are kept.
+ */
+export function mergeIncoming(current: StoredState, incoming: StoredState, rawVersion: number): StoredState {
+  const keepActive = incoming.seeds.some((s) => s.id === current.activeSeedId)
+  const merged: StoredState = {
+    version: 2,
+    favourites: rawVersion < 2 ? [...current.favourites] : incoming.favourites,
+    seeds: incoming.seeds,
+    activeSeedId: keepActive ? current.activeSeedId : incoming.activeSeedId,
+  }
+  if (incoming.sourceId !== undefined) merged.sourceId = incoming.sourceId
+  if (current.ui) merged.ui = current.ui
+  return merged
+}
+
 export function saveState(state: StoredState): boolean {
   const s = storage()
   if (!s) return false

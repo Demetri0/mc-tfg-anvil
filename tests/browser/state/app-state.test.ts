@@ -200,3 +200,38 @@ test('another tab’s pack choice does not change this tab’s pack', async () =
   await data.reload()
   await expect.poll(() => data.source?.id).toBe('bundled:tfg-0.13.19')
 })
+
+const extraSeed = { id: 'x', name: 'other tab', input: '2', createdAt: '2026-12-27T00:00:00.000Z' }
+const storedSeedIds = () =>
+  (JSON.parse(localStorage.getItem(STATE_KEY)!) as { seeds: { id: string }[] }).seeds.map((s) => s.id)
+
+test('a save keeps a seed another tab stored without an event reaching this tab', () => {
+  // Regression: a tab that missed another tab's change wrote back its old seed list.
+  const app = createAppState()
+  onTestFinished(() => app.dispose())
+  const mine = added(app.addSeed('1'))
+  const stored = JSON.parse(localStorage.getItem(STATE_KEY)!) as ReturnType<typeof emptyState>
+  localStorage.setItem(STATE_KEY, JSON.stringify({ ...stored, seeds: [...stored.seeds, extraSeed] }))
+  app.toggleFavourite('tfc:anvil/copper_ingot')
+  expect(storedSeedIds()).toEqual([mine, 'x'])
+})
+
+test('a removed state key keeps this tab’s seeds', () => {
+  const app = createAppState()
+  onTestFinished(() => app.dispose())
+  const mine = added(app.addSeed('1'))
+  localStorage.removeItem(STATE_KEY)
+  window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY, newValue: null }))
+  expect(app.seeds.map((s) => s.id)).toEqual([mine])
+  expect(storedSeedIds()).toEqual([mine])
+})
+
+test('a page restored from the back/forward cache re-reads the library', () => {
+  const app = createAppState()
+  onTestFinished(() => app.dispose())
+  const mine = added(app.addSeed('1'))
+  const stored = JSON.parse(localStorage.getItem(STATE_KEY)!) as ReturnType<typeof emptyState>
+  localStorage.setItem(STATE_KEY, JSON.stringify({ ...stored, seeds: [...stored.seeds, extraSeed] }))
+  window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+  expect(app.seeds.map((s) => s.id)).toEqual([mine, 'x'])
+})

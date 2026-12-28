@@ -1,6 +1,15 @@
 /** Seed library and UI state as Svelte 5 runes over the persistent document of storage.ts. */
 import { parseSeed } from '../core/seed'
-import { STATE_KEY, loadState, saveState, type SeedEntry, type StoredState, type UiState } from './storage'
+import {
+  STATE_KEY,
+  loadState,
+  mergeIncoming,
+  readState,
+  saveState,
+  type SeedEntry,
+  type StoredState,
+  type UiState,
+} from './storage'
 
 const nowIso = (): string => new Date(Date.now()).toISOString()
 
@@ -38,26 +47,37 @@ export function createAppState() {
     if (!saveState($state.snapshot(doc) as StoredState)) persistent = false
   }
 
-  /** Another tab changed the stored document. */
-  const onStorage = (e: StorageEvent) => {
-    if (e.key !== STATE_KEY) return
-    const next = loadState()
-    if (next.newer) {
+  /**
+   * Take what other tabs stored: their seed library, favourites and pack default, while this tab keeps its own
+   * recipe, metal and active seed, so a pick or a shared link opened in another tab never swaps this card
+   * mid-hammering. Every change re-reads first, because a storage event can be missed (a tab frozen in the
+   * back/forward cache) or arrive after this tab's own write; writing the whole in-memory copy back would then
+   * drop another tab's seeds. Returns false when no readable document is stored.
+   */
+  const sync = (): boolean => {
+    if (newerVersion) return true
+    const read = readState()
+    if (read.newer) {
       newerVersion = true
       persistent = false
-    } else if (next.persistent && !newerVersion) {
-      // Take the other tab's seed library and favourites, but keep this tab's own recipe, metal and active seed, so
-      // a pick or a shared link opened in another tab never swaps this card mid-hammering.
-      const keepActive = next.state.seeds.some((s) => s.id === doc.activeSeedId)
-      const { ui, ...rest } = next.state // eslint: rest sibling, `ui` deliberately dropped
-      doc = {
-        ...rest,
-        activeSeedId: keepActive ? doc.activeSeedId : next.state.activeSeedId,
-        ...(doc.ui ? { ui: doc.ui } : {}),
-      }
+      return true
     }
+    if (!read.state) return false
+    doc = mergeIncoming($state.snapshot(doc) as StoredState, read.state, read.version)
+    return true
   }
-  if (typeof window !== 'undefined') window.addEventListener('storage', onStorage)
+  /** Another tab changed the stored document. A removed or unreadable one is replaced by this tab's copy. */
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== STATE_KEY && e.key !== null) return
+    if (!sync() && persistent) save()
+  }
+  const onPageShow = (e: PageTransitionEvent) => {
+    if (e.persisted) sync()
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('pageshow', onPageShow)
+  }
 
   const activeSeed = $derived(doc.seeds.find((s) => s.id === doc.activeSeedId) ?? null)
   const activeSeedValue = $derived(activeSeed ? (parseSeed(activeSeed.input)?.value ?? null) : null)
@@ -80,6 +100,7 @@ export function createAppState() {
   function addSeed(input: string, name = ''): AddSeedResult {
     const parsed = parseSeed(input)
     if (!parsed) return { ok: false, reason: 'invalid' }
+    sync()
     const dup = doc.seeds.find((s) => parseSeed(s.input)?.value === parsed.value)
     const entry: SeedEntry = {
       id: newId(),
@@ -94,6 +115,7 @@ export function createAppState() {
   }
 
   function setActiveSeed(id: string) {
+    sync()
     if (!doc.seeds.some((s) => s.id === id)) return
     linkSeed = null // choosing from the library replaces a link's seed
     if (doc.activeSeedId === id) return
@@ -104,7 +126,9 @@ export function createAppState() {
   return {
     /** Stop following other tabs; the App calls it when it is destroyed, so an old state never keeps changing. */
     dispose() {
-      if (typeof window !== 'undefined') window.removeEventListener('storage', onStorage)
+      if (typeof window === 'undefined') return
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('pageshow', onPageShow)
     },
     get unavailable(): string | null {
       return unavailable
@@ -129,6 +153,7 @@ export function createAppState() {
       return doc.favourites.includes(id)
     },
     toggleFavourite(id: string): void {
+      sync()
       doc.favourites = doc.favourites.includes(id)
         ? doc.favourites.filter((goal) => goal !== id)
         : [id, ...doc.favourites]
@@ -161,6 +186,7 @@ export function createAppState() {
     /** Keep the link's seed: add it to the library (or reuse an equal one) and make it active. */
     saveLinkSeed() {
       if (linkSeed === null) return
+      sync()
       const existing = seed?.entry
       if (existing) doc.activeSeedId = existing.id
       else {
@@ -185,12 +211,14 @@ export function createAppState() {
 
     addSeed,
     renameSeed(id: string, name: string) {
+      sync()
       const s = doc.seeds.find((x) => x.id === id)
       if (!s) return
       s.name = name.trim()
       save()
     },
     deleteSeed(id: string) {
+      sync()
       const i = doc.seeds.findIndex((x) => x.id === id)
       if (i < 0) return
       doc.seeds.splice(i, 1)
@@ -199,6 +227,7 @@ export function createAppState() {
     },
     setActiveSeed,
     setUi(patch: Partial<UiState>) {
+      sync()
       unavailable = null
       if (
         ('selected' in patch && patch.selected !== doc.ui?.selected) ||
@@ -211,6 +240,7 @@ export function createAppState() {
     },
     /** The data source to load; undefined follows the newest one, so a new pack version is picked up by itself. */
     setSourceId(id: string | undefined) {
+      sync()
       if (id === undefined) delete doc.sourceId
       else doc.sourceId = id
       save()
