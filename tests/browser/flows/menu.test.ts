@@ -2,6 +2,7 @@ import { page, userEvent } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { minimalDataset } from '../../fixtures/datasets'
 import { renderApp, reopenApp } from '../support/render'
+import { chainCard, chips, isMarked } from '../support/queries'
 import { focusControl, tabCycle } from '../support/actions'
 
 const menu = () => page.getByRole('dialog', { name: m.nav_menu() })
@@ -126,4 +127,33 @@ test('without an answer from GitHub nothing is claimed', async () => {
   await expect
     .element(menu().getByText(m.pack_upstream_newer({ version: '0.13.22' })))
     .not.toBeInTheDocument()
+})
+
+// Regression: switching packs unmounted the calculator, losing hit marks and the search draft even on failure.
+test('a pack switch keeps the open card while it loads', async () => {
+  let finish!: (response: Response) => void
+  const pending = new Promise<Response>((resolve) => {
+    finish = resolve
+  })
+  const { stores } = await renderApp({
+    hash: '#/r/tfc:anvil/copper_pickaxe_head?seed=1',
+    network: {
+      dataset: (v) => (v === '0.13.19' ? pending : minimalDataset()),
+    },
+  })
+  await chips(chainCard()).nth(1).click()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  const search = page.getByRole('combobox', { name: m.search_label() })
+  await page.getByRole('button', { name: m.nav_menu() }).click()
+  await menu().getByRole('combobox', { name: m.pack_label() }).selectOptions('bundled:tfg-0.13.19')
+  await expect.element(menu().getByRole('status')).toHaveTextContent(m.pack_switching({ version: '0.13.19' }))
+  await page.getByRole('button', { name: m.close() }).click()
+  await expect.element(chainCard()).toBeVisible()
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  await search.fill('pick')
+  await expect.element(search).toHaveValue('pick')
+  finish(new Response('', { status: 503 }))
+  await expect.poll(() => stores.datasetState.switchError).toEqual({ packVersion: '0.13.19' })
+  await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
+  await expect.element(search).toHaveValue('pick')
 })

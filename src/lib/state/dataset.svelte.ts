@@ -13,18 +13,56 @@ export function createDatasetState(app: AppState) {
   let source = $state.raw<DataSource | null>(null)
   let sources = $state.raw<DataSource[]>([])
   let generation = 0
+  // The shared saved default is read once; later reloads belong to this tab.
+  let activeSourceId = app.sourceId
+  let switching = $state(false)
+  let switchingVersion = $state<string | null>(null)
+  let switchError = $state.raw<{ packVersion: string } | null>(null)
+
+  async function selectSource(id: string): Promise<void> {
+    if (status !== 'ready') return
+    const s = sources.find((candidate) => candidate.id === id)
+    if (!s) return
+    const gen = ++generation
+    switching = true
+    switchingVersion = s.packVersion
+    switchError = null
+    try {
+      const d = await s.load()
+      if (gen !== generation) return
+      dataset = d
+      source = s
+      activeSourceId = s.id
+      status = 'ready'
+      app.setSourceId(s.id === sources[0]?.id ? undefined : s.id)
+    } catch {
+      if (gen !== generation) return
+      switchError = { packVersion: s.packVersion }
+    } finally {
+      if (gen === generation) {
+        switching = false
+        switchingVersion = null
+      }
+    }
+  }
 
   async function reload(): Promise<void> {
     const gen = ++generation
     status = 'loading'
+    switching = false
+    switchingVersion = null
+    switchError = null
     error = null
     try {
-      sources = await listSources()
-      const s = sources.find((x) => x.id === app.sourceId) ?? sources[0]
+      const available = await listSources()
+      if (gen !== generation) return
+      sources = available
+      const s = sources.find((x) => x.id === activeSourceId) ?? sources[0]
       if (!s) throw new DataLoadError('http', 'no data sources')
       const d = await s.load()
       if (gen !== generation) return
       source = s
+      activeSourceId = s.id
       dataset = d
       status = 'ready'
     } catch (e) {
@@ -50,6 +88,16 @@ export function createDatasetState(app: AppState) {
     get sources() {
       return sources
     },
+    get switching() {
+      return switching
+    },
+    get switchingVersion() {
+      return switchingVersion
+    },
+    get switchError() {
+      return switchError
+    },
+    selectSource,
     reload,
   }
 }

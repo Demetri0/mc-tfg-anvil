@@ -201,5 +201,7 @@
   "order_runs_hint": "Equal hits together: fewer button changes.",
   "order_pairs_hint": "At most two equal hits in a row where the plan allows: three equal icons in the game mean one press too many.",
   "chain_hit_plan": "Hit plan",
-  "chain_variants": "Variants"
+  "chain_variants": "Variants",
+  "pack_switch_failed": "Could not load version {version}. The current one stays.",
+  "pack_switching": "Loading version {version}…"
 }

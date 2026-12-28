@@ -1,3 +1,5 @@
+import { createDatasetState } from '../../../src/lib/state/dataset.svelte'
+import { routeNetwork } from '../support/network'
 import { createAppState, type AddSeedResult } from '../../../src/lib/state/app-state.svelte'
 import { STATE_KEY, emptyState } from '../../../src/lib/state/storage'
 import { blockStorage } from '../support/block-storage'
@@ -179,4 +181,22 @@ test('a disposed state no longer follows other tabs', () => {
   localStorage.setItem(STATE_KEY, JSON.stringify(other))
   window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
   expect(app.seeds).toEqual([])
+})
+
+// Regression: a reload read another tab's shared pack choice and replaced this tab's active pack.
+test('another tab’s pack choice does not change this tab’s pack', async () => {
+  routeNetwork({})
+  const app = createAppState()
+  onTestFinished(() => app.dispose())
+  const data = createDatasetState(app)
+  await data.reload()
+  localStorage.setItem(STATE_KEY, JSON.stringify({ ...emptyState(), sourceId: 'bundled:tfg-0.13.19' }))
+  window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
+  await data.reload()
+  await expect.poll(() => data.source?.id).toBe('bundled:tfg-0.13.21')
+  await data.selectSource('bundled:tfg-0.13.19')
+  localStorage.setItem(STATE_KEY, JSON.stringify(emptyState()))
+  window.dispatchEvent(new StorageEvent('storage', { key: STATE_KEY }))
+  await data.reload()
+  await expect.poll(() => data.source?.id).toBe('bundled:tfg-0.13.19')
 })
