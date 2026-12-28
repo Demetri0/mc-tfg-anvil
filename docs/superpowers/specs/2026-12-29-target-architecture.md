@@ -448,6 +448,8 @@ export function applyLink(app: AppState, nav: Nav, link: Link): Applied // exact
 export function linkOf(nav: Nav, seed: string | undefined): LinkParts // reads nav.page/selection/options
 
 // view.svelte.ts (P7)
+// B10: Main/All metals, Favourites grouping, theme and ruler look follow other tabs live.
+// Hit order is read at start and stays local: another tab must never clear hit marks.
 export interface ViewState {
   rulerLook: RulerLook
   hitOrder: HitOrder
@@ -1037,6 +1039,7 @@ router.test.ts`: `navigate('welcome')` pushes one entry, leaving it from the app
 | B5  | P7    | Main/All in the drawer updates the sidebar at once; the Favourites grouping is shared the same way                                             | F11 bug                                       |
 | B8  | P7    | The search panel's Recent list updates while it is open when another tab opens an item (today it is read when the panel opens)                 | M3: one reactive owner                        |
 | B9  | P7    | Recent keeps updating after a custom recipe was opened (today `Calculator.svelte:30` skips every goal once `ui.custom` is set, which persists) | bug (coordinator call); regression test in P7 |
+| B10 | P7 | Main/All metals, Favourites grouping, theme and the work bar's look follow other tabs live. Hit order is read at start and stays local to the tab. | ViewState owns shown prefs; another tab must never clear hit marks or reset a plan in progress |
 | B6  | P5    | A pick stores the metal page as `group: 'tool'` (was `'armor'`/`'part'` after some picks); no format change, every build reads both            | M17; not visible                              |
 | B7  | P8    | The welcome form asks to confirm a duplicate seed, as the menu does (possible only when seeds exist but none is active)                        | one `SeedForm`                                |
 

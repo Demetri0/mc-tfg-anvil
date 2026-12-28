@@ -1,14 +1,6 @@
 /** Shared shown preferences, persisted through prefs.ts and theme.ts. */
 import type { HitOrder } from '../core/solver'
-import {
-  favGrouped,
-  hitOrder,
-  metalsMain,
-  recentGoals,
-  rulerLook,
-  type BoolPref,
-  type RulerLook,
-} from '../prefs'
+import { favGrouped, hitOrder, metalsMain, recentGoals, rulerLook, type RulerLook } from '../prefs'
 import { applyTheme, getTheme, setTheme, THEME_KEY, type Theme } from '../theme'
 
 export interface ViewState {
@@ -44,7 +36,8 @@ export function createViewState(): ViewState {
   const grouped = setting(favGrouped)
   const theme = setting({ get: getTheme, set: setTheme })
   let recent = $state<readonly string[]>(recentGoals.get())
-  const settings: [BoolPref, { refresh(): void }][] = [
+  const settings: [{ readonly key: string }, { refresh(): void }][] = [
+    [rulerLook, look],
     [metalsMain, main],
     [favGrouped, grouped],
   ]

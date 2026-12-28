@@ -13,13 +13,15 @@ grouping, theme, recent items) live in `ViewState` and are shared; 12 suppressio
 
 **Tech Stack:** Svelte 5 runes, TypeScript strict, Vitest.
 
-**Spec:** `docs/superpowers/specs/2026-12-29-target-architecture.md` (5.9, 2.2, 2.3, 2.4, 5.12 B5, B9, section 3, 4.3).
+**Spec:** `docs/superpowers/specs/2026-12-29-target-architecture.md` (5.9, 2.2, 2.3, 2.4, 5.12 B5, B8, B9, B10, section 3, 4.3).
 
 ## Global Constraints
 
-- Intended behaviour changes: B5 (Main/All in the drawer updates the sidebar at once) and B9 (after a custom recipe
-  was opened, opening an item puts it in Recent). Everything else stays: row order, search results and their order,
-  the relaxed note, metal rows, Favourites and Recent lists, the stored prefs keys and their values.
+- Intended behaviour changes: B5 (Main/All in the drawer updates the sidebar at once), B8 (Recent updates while
+  the search panel is open when another tab opens an item), B9 (after a custom recipe was opened, opening an item
+  puts it in Recent), and B10 (Main/All metals, Favourites grouping, theme and the work bar's look follow other tabs
+  live; hit order stays local to protect hit marks). Everything else stays: row order, search results and their
+  order, the relaxed note, metal rows, list contents, the stored prefs keys and their values.
 - `search-eval` ranks unchanged on every bundled version (never run `search-eval:update`).
 - Nav's deferred recent writer is replaced by `ViewState.addRecent`; `deferredRecentWriter` is deleted.
 - `select.ts`'s re-export of the `goals.ts` names goes once MetalNav and RecipePicker stop importing them.

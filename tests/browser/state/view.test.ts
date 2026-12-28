@@ -1,5 +1,5 @@
 import { createViewState } from '../../../src/lib/state/view.svelte'
-import { favGrouped, metalsMain, recentGoals } from '../../../src/lib/prefs'
+import { favGrouped, hitOrder, metalsMain, recentGoals, rulerLook } from '../../../src/lib/prefs'
 import { THEME_KEY } from '../../../src/lib/theme'
 import { blockStorage } from '../support/block-storage'
 
@@ -64,4 +64,21 @@ test('disposing stops following other tabs', async () => {
   metalsMain.set(false)
   window.dispatchEvent(new StorageEvent('storage', { key: metalsMain.key, storageArea: localStorage }))
   await expect.poll(() => view.metalsMain).toBe(true)
+})
+
+// Regression: the work bar's look stayed stale after another tab changed it.
+test('the work bar look follows another tab storage event', async () => {
+  const view = fresh()
+  rulerLook.set('simple')
+  window.dispatchEvent(new StorageEvent('storage', { key: rulerLook.key, storageArea: localStorage }))
+  await expect.poll(() => view.rulerLook).toBe('simple')
+})
+
+test('hit order stays local when another tab changes it', async () => {
+  const view = fresh()
+  hitOrder.set('pairs')
+  window.dispatchEvent(new StorageEvent('storage', { key: null, storageArea: localStorage }))
+  await expect.poll(() => view.hitOrder).toBe('runs')
+  const reopened = fresh()
+  await expect.poll(() => reopened.hitOrder).toBe('pairs')
 })

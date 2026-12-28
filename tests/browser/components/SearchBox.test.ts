@@ -363,16 +363,13 @@ test('large searches reveal further results when scrolled', async () => {
     .toBeLessThanOrEqual(30)
 })
 
-// Regression: P7 must preserve the open panel's Recent list until it is reopened (B8 is outside this phase).
-test('Recent keeps its displayed items until the panel is reopened after another tab opens a goal', async () => {
+// Regression: Recent stayed stale while the panel was open when another tab opened an item.
+test('Recent updates while the panel is open when another tab opens an item', async () => {
   recentGoals.add(copperSword)
   await renderSearch({ keepStorage: true })
   await field().click()
   await expect.poll(() => names(results())).toEqual([nameStarting(title(copperSword))])
   openGoalInOtherTab(bronzePick)
-  await expect.poll(() => names(results())).toEqual([nameStarting(title(copperSword))])
-  await userEvent.keyboard('{Escape}')
-  await field().click()
   await expect
     .poll(() => names(results()))
     .toEqual([nameStarting(title(bronzePick)), nameStarting(title(copperSword))])

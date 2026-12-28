@@ -4,7 +4,7 @@
    * every group and every metal, metal names count as search words ("copper axe", "медный топор").
    * Arrows move, Enter picks (the first result when none is highlighted), Escape or a click outside closes.
    */
-  import { tick, untrack } from 'svelte'
+  import { tick } from 'svelte'
   import { searchIndex, searchView, type SearchRow } from '../data/view/search'
   import { withAlt } from '../data/view/names'
   import type { Dataset, Locale, Metal } from '../data/schema'
@@ -42,16 +42,11 @@
   let activeIndex = $state(-1)
   const all = $derived(searchIndex(dataset, locale))
   const typing = $derived(query.trim().length > 0)
-  // Keep the panel's displayed Recent list until it is reopened, as before P7.
-  let recentIds = $state<readonly string[]>([])
-  $effect(() => {
-    if (showing) recentIds = untrack(() => [...view.recent])
-  })
   const search = $derived(
     searchView(all, dataset, query, {
       page: nav.page,
       favourites: appState.favourites,
-      recent: recentIds,
+      recent: view.recent,
       locale,
     }),
   )

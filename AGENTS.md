@@ -44,9 +44,8 @@ src/lib/data/        DataSource interface, async source registry (registry.ts: B
                      chain-view.ts turns the core chain into named steps, materials and variant choices (and via rules), which view/card.ts (`cardView`) assembles into the card;
                      goals.ts: the goal indexes (goalById, familyByKey, metalByKey), WeakMaps of the frozen dataset
 src/lib/data/view/   the only data functions components may call; a fixed, snapshot-tested list. Now names.ts (nameIn,
-                     altName, withAlt, isWeld, GROUPS, LOCALES), card.ts (cardView, ForgingPlan); later picker.ts, search.ts, metals.ts
-                     (P7), custom.ts, pack.ts (P8)
-src/lib/state/       versioned localStorage document, view settings (view.svelte.ts: the work bar's look, the hit order), seed library, UI state (Svelte 5 runes); stores.svelte.ts: App
+                     altName, withAlt, isWeld, GROUPS, LOCALES), card.ts (cardView, ForgingPlan); picker.ts, search.ts, metals.ts render browse lists; later custom.ts, pack.ts (P8)
+src/lib/state/       versioned localStorage document, view settings (view.svelte.ts: shown preferences and Recent, plus the tab's hit order), seed library, UI state (Svelte 5 runes); stores.svelte.ts: App
                      creates the state and hands it down by context (useStores()), so each App or test has its own;
                      links.ts maps the address to the state and back; nav.svelte.ts (the read side and the intents) the open page,
                      selection and chain options and the intents that change them; router.svelte.ts: the hash router
@@ -151,6 +150,10 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 - **Check the target formula against a new game version:** see `tools/java-oracle/README.md`.
 
 ## Behaviour worth knowing
+
+- **View preferences and Recent have one owner:** `ViewState`. Main/All metals, Favourites grouping, theme and the
+  work bar's look follow other tabs live, as does Recent (including an open search panel). Hit order is read at
+  start and stays local to the tab: changing it clears hit marks, so another tab must never reset a plan in progress.
 
 - **Tabs share the seed library and favourites.** The chosen recipe, metal, active seed and pack version stay per tab, so another tab or a shared link opened elsewhere never resets a plan in progress. Every change re-reads the stored document and merges it before saving (`mergeIncoming` in `storage.ts`), so a tab that missed another tab's change (one restored from the back/forward cache re-reads on `pageshow`) never drops its seeds or favourites; a tab whose saves fail keeps working from memory and stops re-reading.
 - **Favourites** store concrete recipe or weld goal ids in `StoredState.favourites` (version 2). They are global, shared between tabs; ids missing from the current dataset are kept but hidden. Toggle a favourite only in the chain card header.
