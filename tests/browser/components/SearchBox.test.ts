@@ -8,6 +8,7 @@ import { dataset, manyRecipes } from '../../fixtures/dataset-builder'
 import { chainDataset, pickerDataset } from '../../fixtures/datasets'
 import { renderWith, type Setup } from '../support/render'
 import { names, nameStarting, startingWith } from '../support/queries'
+import { openGoalInOtherTab } from '../support/other-tab'
 
 const results = () => page.getByRole('listbox', { name: m.search_results() }).getByRole('option')
 const field = () => page.getByRole('combobox', { name: m.search_label() })
@@ -360,4 +361,16 @@ test('large searches reveal further results when scrolled', async () => {
   await expect
     .poll(() => names(results().filter({ hasNotText: m.search_metal_page() })).length)
     .toBeLessThanOrEqual(30)
+})
+
+// Regression: Recent stayed stale while the panel was open when another tab opened an item.
+test('Recent updates while the panel is open when another tab opens an item', async () => {
+  recentGoals.add(copperSword)
+  await renderSearch({ keepStorage: true })
+  await field().click()
+  await expect.poll(() => names(results())).toEqual([nameStarting(title(copperSword))])
+  openGoalInOtherTab(bronzePick)
+  await expect
+    .poll(() => names(results()))
+    .toEqual([nameStarting(title(bronzePick)), nameStarting(title(copperSword))])
 })

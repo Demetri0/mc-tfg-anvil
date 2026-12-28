@@ -5,9 +5,9 @@ description: Use when adding or changing a feature, a component, app state, an a
 
 # App architecture
 
-AGENTS.md has the module map and rules 1-10. This skill says why the layers are what they are, where a new piece
+AGENTS.md has the module map and rules 1-11. This skill says why the layers are what they are, where a new piece
 goes, and which guard rejects a break. The target and the migration to it are in
-`docs/superpowers/specs/2026-12-29-target-architecture.md` (phases P1…P9); P1–P6 have shipped. A target marked "from P<n>" for P7–P9
+`docs/superpowers/specs/2026-12-29-target-architecture.md` (phases P1…P9); P1–P7 have shipped. A target marked "from P<n>" for P8–P9
 does not exist yet, so until that phase build the new part the closest way the guards allow, never by copying a known break.
 
 The guards decide, this text explains. Every rule below names the lint rule (`eslint.arch.js`, run by
@@ -52,7 +52,7 @@ under `core/` and `data/` (including `data/view/`); G15 walks the view surface r
 
 - **A number on the card** (cost, count, price, target, plan, rule verdict): a field of `CardView`/`StepView`
   (`data/chain-view.ts`) or `ForgingPlan` (`data/view/card.ts`), unit-tested under `tests/unit/data/`.
-- **A list a component shows** (picker groups, search rows, the metal list): a `data/view/` function (picker, search, metals from P7) taking the dataset and the component's own inputs (locale, query, a toggle).
+- **A list a component shows** (picker groups, search rows, the metal list): a `data/view/` function (`picker.ts`, `search.ts`, `metals.ts`) taking the dataset and the component's own inputs (locale, query, a toggle).
   Its export list is snapshot-tested (`architecture.test.ts`, G15): a new export is a reviewed snapshot change.
 - **A new page kind or selection kind:** the `Page`/`Selection` types and `placePatch` in `data/select.ts`, never a string compare elsewhere.
 - **Opening something** (a goal, a page, a custom recipe): a `Nav` wrapper over `commit` in
@@ -60,7 +60,9 @@ under `core/` and `data/` (including `data/view/`); G15 walks the view surface r
   but `nav.svelte.ts`.
 - **A new chain option:** `NavTarget` and `options` in `Nav`, so it belongs to its goal.
 - **A new shown preference:** a `setting()` in `ViewState` (`state/view.svelte.ts`) under its own
-  `mc-tfg-anvil:*` key in `prefs.ts`, read through `useStores().view`.
+  `mc-tfg-anvil:*` key in `prefs.ts`, read through `useStores().view`. Main/All metals, Favourites grouping,
+  theme and the work bar's look refresh on other tabs' storage events, as does Recent. Hit order is read at start
+  and stays local, because changing it clears hit marks (B10); another tab must never reset a plan in progress.
 - **A new link parameter:** parsed and built in `share.ts`, applied by `applyLink`, written back by `linkOf`
   (`state/links.ts`); a round trip in `tests/unit/lib/share.test.ts` and `tests/unit/state/links.test.ts`. It is
   runtime state, never `StoredState` or a pref.

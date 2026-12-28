@@ -21,28 +21,10 @@ export interface FrozenBreak {
 
 /** file → arch rule → the frozen findings (eslint-suppressions.json must stay within these counts) */
 export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak>>>> = {
-  'src/routes/Calculator.svelte': {
-    'arch/layers': {
-      ids: 'M3 prefs (P7)',
-      phases: { P7: 1 },
-    },
-  },
   'src/routes/Welcome.svelte': {
     'arch/layers': { ids: 'M4 core/seed', phases: { P8: 1 } },
   },
-  'src/lib/components/MetalNav.svelte': {
-    'arch/layers': { ids: 'M6 M21 F11 select, prefs (P7)', phases: { P7: 2 } },
-  },
-  'src/lib/components/RecipePicker.svelte': {
-    'arch/layers': { ids: 'M1 M21 F11 entries, select, prefs (P7)', phases: { P7: 3 } },
-    'arch/no-dataset-scan': { ids: 'M1 M23 F12', phases: { P7: 2 } },
-  },
   'src/lib/components/SearchBox.svelte': {
-    'arch/layers': {
-      ids: 'M2 M3 entries, prefs (P7)',
-      phases: { P7: 2 },
-    },
-    'arch/no-dataset-scan': { ids: 'M2 M23 F12', phases: { P7: 1 } },
     'arch/no-document-query': { ids: 'M9', phases: { P9: 1 } },
   },
   'src/lib/components/CustomRecipe.svelte': {
@@ -52,7 +34,7 @@ export const FROZEN: Readonly<Record<string, Readonly<Record<string, FrozenBreak
     'arch/layers': { ids: 'M4 core/semver', phases: { P8: 1 } },
   },
   'src/lib/components/MenuDrawer.svelte': {
-    'arch/layers': { ids: 'M3 theme (P7); M4 core/seed (P8)', phases: { P7: 1, P8: 1 } },
+    'arch/layers': { ids: 'M4 core/seed (P8)', phases: { P8: 1 } },
     'arch/no-document-query': { ids: 'M9', phases: { P9: 1 } },
   },
   'src/lib/components/SideDrawer.svelte': {
@@ -71,30 +53,6 @@ export const KNOWN_EDGES: Readonly<Record<string, readonly string[]>> = {
   'src/lib/components/CustomRecipe.svelte -> src/lib/core/ids.ts': ['isRecipeId'],
   'src/lib/components/CustomRecipe.svelte -> src/lib/core/rules.ts': ['RULE_ORDERS', 'RULE_TYPES'],
   'src/lib/components/MenuDrawer.svelte -> src/lib/core/seed.ts': ['parseSeed'],
-  'src/lib/components/MenuDrawer.svelte -> src/lib/theme.ts': ['getTheme', 'setTheme'],
-  'src/lib/components/MetalNav.svelte -> src/lib/data/select.ts': [
-    'browseMetals',
-    'favouriteGoals',
-    'goalsOf',
-    'mainMetals',
-  ],
-  'src/lib/components/MetalNav.svelte -> src/lib/prefs.ts': ['metalsMain'],
   'src/lib/components/PackSwitch.svelte -> src/lib/core/semver.ts': ['compareVersions'],
-  'src/lib/components/RecipePicker.svelte -> src/lib/data/entries.ts': [
-    'favouriteEntries',
-    'groupEntries',
-    'makingGoals',
-  ],
-  'src/lib/components/RecipePicker.svelte -> src/lib/data/select.ts': ['browseMetals', 'groupMetals'],
-  'src/lib/components/RecipePicker.svelte -> src/lib/prefs.ts': ['favGrouped'],
-  'src/lib/components/SearchBox.svelte -> src/lib/data/entries.ts': [
-    'favouriteResults',
-    'metalMatches',
-    'relaxedSearch',
-    'searchEntries',
-    'searchResults',
-  ],
-  'src/lib/components/SearchBox.svelte -> src/lib/prefs.ts': ['recentGoals'],
-  'src/routes/Calculator.svelte -> src/lib/prefs.ts': ['recentGoals'],
   'src/routes/Welcome.svelte -> src/lib/core/seed.ts': ['parseSeed'],
 }

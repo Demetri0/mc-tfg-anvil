@@ -94,3 +94,33 @@ test('search opens a weld goal as a full chain', async () => {
   await expect.element(page.getByRole('article', { name, exact: true })).toBeVisible()
   await expect.poll(() => page.getByTestId('chain-step').elements().length).toBe(5)
 })
+
+// Regression: after opening a custom recipe, later bundled items stopped entering Recent.
+test('an item opened after a custom recipe appears in Recent', async () => {
+  const d = pickerDataset()
+  const recipe = d.recipes.find((r) => r.id === 'tfc:anvil/copper_sword_blade')!
+  await renderApp({ dataset: d, hash: '#/r/test:custom?seed=1&rules=hit_last' })
+  await expect.element(page.getByRole('article', { name: m.custom_title(), exact: true })).toBeVisible()
+  await field().fill(recipe.output.name.en)
+  await page.getByRole('option', { name: startingWith(recipe.output.name.en) }).click()
+  await expect.element(page.getByRole('article', { name: recipe.output.name.en, exact: true })).toBeVisible()
+  await field().click()
+  await expect
+    .element(page.getByRole('listbox').getByRole('option').first())
+    .toHaveAccessibleName(startingWith(recipe.output.name.en))
+})
+
+test('a bare address adds the restored item to Recent', async () => {
+  const d = pickerDataset()
+  const recipe = d.recipes.find((r) => r.id === 'tfc:anvil/copper_sword_blade')!
+  await renderApp({
+    dataset: d,
+    seeds: [{ input: '1' }],
+    stored: { ui: { metal: 'copper', group: 'tool', selected: 'family:sword_blade' } },
+  })
+  await expect.element(page.getByRole('article', { name: recipe.output.name.en, exact: true })).toBeVisible()
+  await field().click()
+  await expect
+    .element(page.getByRole('listbox').getByRole('option').first())
+    .toHaveAccessibleName(startingWith(recipe.output.name.en))
+})

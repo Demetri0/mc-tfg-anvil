@@ -1,8 +1,9 @@
+import { render as renderStars } from 'github-buttons'
 import { page } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
-import { chainDataset } from '../../fixtures/datasets'
+import { chainDataset, mainMetalsDataset, pickerDataset } from '../../fixtures/datasets'
 import { reopenApp, renderApp } from '../support/render'
-import { chips, chainCard, isMarked, names } from '../support/queries'
+import { chips, chainCard, isMarked, names, startingWith } from '../support/queries'
 
 const SHIELD = '#/r/tfc:anvil/wrought_iron_shield?seed=12345'
 const step = (i: number) => page.getByTestId('chain-step').nth(i)
@@ -64,4 +65,45 @@ test('the menu switches the work bar to Simple, and the choice is remembered', a
   await expect.element(step(3).getByRole('meter')).toHaveAttribute('data-look', 'simple')
   await reopenApp({ dataset: chainDataset(), hash: SHIELD })
   await expect.element(step(1).getByRole('meter')).toHaveAttribute('data-look', 'simple')
+})
+
+// Regression: Main/All changed only the drawer's private copy, leaving the sidebar stale.
+test('All chosen in the metals drawer updates the sidebar', async () => {
+  const d = mainMetalsDataset()
+  const bronze = d.metals.find((metal) => metal.key === 'bronze')!
+  const copper = d.metals.find((metal) => metal.key === 'copper')!
+  await page.viewport(360, 740)
+  await renderApp({ dataset: d, hash: '#/m/copper?seed=1' })
+  await page.getByRole('button', { name: copper.name.en, exact: true }).click()
+  const drawer = page.getByRole('dialog', { name: m.nav_metals() })
+  await drawer.getByRole('button', { name: m.metals_all(), exact: true }).click()
+  await expect.element(drawer.getByRole('button', { name: startingWith(bronze.name.en) })).toBeVisible()
+  await drawer.getByRole('button', { name: m.close(), exact: true }).click()
+  await page.viewport(1280, 800)
+  const sidebar = page.getByRole('navigation', { name: m.nav_metals() })
+  await expect
+    .element(sidebar.getByRole('button', { name: m.metals_all(), exact: true }))
+    .toHaveAttribute('aria-pressed', 'true')
+  await expect.element(sidebar.getByRole('button', { name: startingWith(bronze.name.en) })).toBeVisible()
+})
+
+test('Favourites grouping is remembered across reopening the app', async () => {
+  const d = pickerDataset()
+  const favourites = ['tfc:anvil/bronze_pickaxe_head', 'tfc:anvil/copper_sword_blade']
+  await renderApp({ dataset: d, hash: '#/fav?seed=1', stored: { favourites } })
+  const toggle = page.getByRole('button', { name: m.fav_group_by_metal() })
+  await toggle.click()
+  await expect.element(toggle).toHaveAttribute('aria-pressed', 'false')
+  await reopenApp({ dataset: d, hash: '#/fav?seed=1' })
+  await expect.element(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(() => names(page.getByRole('heading', { level: 3 }))).toEqual([])
+})
+
+test('choosing a theme redraws the GitHub star button in that theme', async () => {
+  const draw = vi.mocked(renderStars)
+  await renderApp({ dataset: chainDataset(), hash: SHIELD })
+  await pick(m.theme_label(), m.theme_dark())
+  await expect
+    .poll(() => draw.mock.calls.at(-1)?.[0])
+    .toEqual(expect.objectContaining({ 'data-color-scheme': 'dark' }))
 })

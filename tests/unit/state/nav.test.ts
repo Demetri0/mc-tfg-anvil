@@ -255,7 +255,7 @@ test('reopening the place the tab holds saves it again', () => {
   expect(save).toHaveBeenCalledTimes(1)
 })
 
-// These pin behaviour Nav already has while the recent writer is a deferred no-op (P7 wires it).
+// The sink records goal cards only.
 test('openGoal records the goal in Recent', () => {
   const app = fresh()
   const d = minimalDataset()
@@ -271,4 +271,15 @@ test('a custom card is not recorded in Recent', () => {
   const nav = createNav(app, { dataset: minimalDataset(), source: { id: 'test' } }, recent)
   nav.openCustom({ id: 'test:custom', rules: [] })
   expect(recent.addRecent).not.toHaveBeenCalled()
+})
+
+// The sink records a goal even while the custom recipe draft remains.
+test('a goal after a custom card is recorded in Recent', () => {
+  const app = fresh()
+  const d = minimalDataset()
+  const recent = { addRecent: vi.fn() }
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } }, recent)
+  nav.openCustom({ id: 'test:custom', rules: ['hit_last'] })
+  nav.openGoal(d.recipes[0]!)
+  expect(recent.addRecent).toHaveBeenCalledExactlyOnceWith(d.recipes[0]!.id)
 })

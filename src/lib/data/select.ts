@@ -1,7 +1,6 @@
 /** Pure selection rules shared by the picker and the calculator, so both always agree on the metal. */
 import type { Dataset, Group, LocalizedName, Metal, Goal } from './schema'
 import { goalsOf, goalById, familyByKey, metalByKey } from './goals'
-export { goalsOf, siblingsOf, favouriteGoals } from './goals'
 
 /** Metals used by the families of a group, in dataset order. */
 export function groupMetals(d: Dataset, group: Group): Metal[] {

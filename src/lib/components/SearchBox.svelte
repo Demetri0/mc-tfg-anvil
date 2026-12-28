@@ -5,23 +5,15 @@
    * Arrows move, Enter picks (the first result when none is highlighted), Escape or a click outside closes.
    */
   import { tick } from 'svelte'
-  import {
-    favouriteResults,
-    metalMatches,
-    relaxedSearch,
-    searchEntries,
-    searchResults,
-    type SearchResult,
-  } from '../data/entries'
-  import { altName, isWeld, nameIn, withAlt } from '../data/view/names'
+  import { searchIndex, searchView, type SearchRow } from '../data/view/search'
+  import { withAlt } from '../data/view/names'
   import type { Dataset, Locale, Metal } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { isMacLike } from '../platform'
   import { useStores } from '../state/stores.svelte'
-  import { recentGoals } from '../prefs'
   import Icon from './Icon.svelte'
 
-  const { appState, nav } = useStores()
+  const { appState, nav, view } = useStores()
 
   /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
   const SP = ' '
@@ -48,28 +40,17 @@
     }
   }
   let activeIndex = $state(-1)
-  const all = $derived(searchEntries(dataset, locale))
+  const all = $derived(searchIndex(dataset, locale))
   const typing = $derived(query.trim().length > 0)
-  const favourites = $derived(favouriteResults(all, appState.favourites))
-  /** read when the panel opens: another tab or the card may have added one since */
-  let recentIds = $state<string[]>([])
-  $effect(() => {
-    if (showing) recentIds = recentGoals.get()
-  })
-  const recents = $derived(
-    favouriteResults(
-      all,
-      recentIds.filter((id) => !appState.isFavourite(id)),
-    ),
+  const search = $derived(
+    searchView(all, dataset, query, {
+      page: nav.page,
+      favourites: appState.favourites,
+      recent: view.recent,
+      locale,
+    }),
   )
-  const open = $derived(showing && (typing || favourites.length > 0 || recents.length > 0))
-  /** the metal being browsed: results made of it come first and open in it */
-  const here = $derived(nav.page.kind === 'metal' ? nav.page.metal : undefined)
-  const exact = $derived(typing ? searchResults(all, query, here, appState.favourites) : [])
-  /** nothing with every word: the results without the word that matches nothing */
-  const relaxed = $derived(
-    typing && !exact.length ? relaxedSearch(all, query, here, appState.favourites) : null,
-  )
+  const open = $derived(showing && (typing || search.rows.length > 0))
   const PAGE_SIZE = 30
   let list: HTMLElement | undefined = $state()
   let visibleCount = $state(PAGE_SIZE)
@@ -82,21 +63,9 @@
     const el = ev.currentTarget as HTMLElement
     if (el.scrollTop + el.clientHeight >= el.scrollHeight - 200) visibleCount += PAGE_SIZE
   }
-  const results = $derived(typing ? (relaxed?.results ?? exact) : [...favourites, ...recents])
-  /** metals the query names whole: their pages come first ("медь", "кованое железо") */
-  const metalRows = $derived(typing ? metalMatches(dataset, query) : [])
-  /** every row the keyboard moves through: metal pages, then items */
+  const results = $derived(search.rows)
+  const metalRows = $derived(search.metals)
   const rowCount = $derived(metalRows.length + results.length)
-  const metalsByKey = $derived(new Map(dataset.metals.map((x) => [x.key, x])))
-  /** the option's metal, unless its title already names it ("Оголовье топора (Медь)" needs no "Медь") */
-  function shownMetal(res: SearchResult, title: string): string | undefined {
-    const x = res.option.goal.metal ? metalsByKey.get(res.option.goal.metal) : undefined
-    if (!x || !res.option.metalName) return undefined
-    return title.toLowerCase().includes(nameIn(x.name, locale).toLowerCase())
-      ? undefined
-      : res.option.metalName
-  }
-
   /**
    * The room above the on-screen keyboard: `dvh` does not shrink for it (iOS, Android by default), the visual
    * viewport does. The panel never reaches below it, so its last rows are not hidden under the keyboard.
@@ -121,8 +90,8 @@
   let announced = $state('')
   $effect(() => {
     const text = typing
-      ? relaxed
-        ? m.search_without({ word: relaxed.without })
+      ? search.without !== undefined
+        ? m.search_without({ word: search.without })
         : m.search_found({ count: results.length })
       : ''
     const t = setTimeout(() => (announced = text), 600)
@@ -135,9 +104,9 @@
     activeIndex = -1
   }
 
-  function pick({ entry, option }: SearchResult) {
-    nav.openGoal(option.goal)
-    onselect(entry.sel)
+  function pick(row: SearchRow) {
+    nav.openGoal(row.goal)
+    onselect(row.result.entry.sel)
     close()
   }
 
@@ -219,10 +188,10 @@
     <div class="panel" bind:this={panel} style:--fit={fit === undefined ? undefined : `${fit}px`}>
       <p class="found" aria-hidden={typing ? 'true' : undefined} role={typing ? undefined : 'status'}>
         {typing
-          ? relaxed
-            ? m.search_without({ word: relaxed.without })
+          ? search.without !== undefined
+            ? m.search_without({ word: search.without })
             : m.search_found({ count: results.length })
-          : favourites.length
+          : search.rows.length && search.rows[0]?.favourite
             ? m.fav_title()
             : m.search_recent()}
       </p>
@@ -255,17 +224,12 @@
             </span>
           </button>
         {/each}
-        {#each results.slice(0, visibleCount) as res, j (res.option.goal.id)}
+        {#each results.slice(0, visibleCount) as res, j (res.goal.id)}
           {const i = $derived(j + metalRows.length)}
-          {#if !typing && favourites.length && j === favourites.length}
+          {#if !typing && search.recentFrom !== null && search.recentFrom > 0 && j === search.recentFrom}
             <p class="group" role="presentation">{m.search_recent()}</p>
           {/if}
-          {const r = $derived(res.option.goal)}
-          {const n = $derived(res.entry.options.length)}
-          <!-- titled by the item it opens, as in Favourites and on the card -->
-          {const title = $derived(nameIn(r.output.name, locale))}
-          {const alt = $derived(altName(r.output.name, locale))}
-          {const metal = $derived(shownMetal(res, title))}
+          {const r = $derived(res.goal)}
           <button
             class={['item', { active: i === activeIndex }]}
             type="button"
@@ -277,31 +241,30 @@
             aria-posinset={i + 1}
             data-testid="search-result"
             data-recipe={r.id}
-            data-favourite={typing && appState.isFavourite(r.id) ? 'true' : undefined}
+            data-favourite={typing && res.favourite ? 'true' : undefined}
             onclick={() => pick(res)}
           >
             <Icon index={r.output.icon} />
-            {#if typing && appState.isFavourite(r.id)}
+            {#if typing && res.favourite}
               <span class="sr-only">{m.fav_marker()}</span>
             {/if}
             <span class="nm">
               <span class="title">
-                {title}{r.output.count > 1 ? ` ×${r.output.count}` : ''}
+                {res.title}{r.output.count > 1 ? ` ×${r.output.count}` : ''}
               </span>
-              {#if alt}{SP}<span class="alt">{alt}</span>{/if}
+              {#if res.alt}{SP}<span class="alt">{res.alt}</span>{/if}
               <small>
-                {isWeld(r)
-                  ? m.search_weld({
-                      a: nameIn(r.inputs[0].name, locale),
-                      b: nameIn(r.inputs[1].name, locale),
-                    })
-                  : m.picker_from({ input: nameIn(r.input.name, locale) })}{n > 1
-                  ? ` · ${m.search_metals({ count: n })}`
+                {res.from.kind === 'weld'
+                  ? m.search_weld({ a: res.from.a, b: res.from.b })
+                  : m.picker_from({ input: res.from.input })}{res.metals > 1
+                  ? ` · ${m.search_metals({ count: res.metals })}`
                   : ''}
               </small>
             </span>
             <span class="metal">
-              {#if metal}{metal}<br />{/if}<span class="tier">{m.tier_short({ tier: r.tier })}</span>
+              {#if res.metalNote}{res.metalNote}<br />{/if}<span class="tier">
+                {m.tier_short({ tier: r.tier })}
+              </span>
             </span>
           </button>
         {:else}

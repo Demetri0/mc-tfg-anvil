@@ -3,15 +3,17 @@
    * The standard GitHub "Star" button with its count (github-buttons, as on buttons.github.io), linking to this
    * project. It follows the page theme: the user's choice (html[data-theme]) or, without one, the system's.
    */
-  import { onMount } from 'svelte'
   import { render } from 'github-buttons'
   import { REPO_URL } from '../github'
   import { m } from '../paraglide/messages.js'
+  import { useStores } from '../state/stores.svelte'
+
+  const { view } = useStores()
 
   let box = $state<HTMLElement>()
 
   const scheme = () => {
-    const t = document.documentElement.dataset.theme
+    const t = view.theme
     return t === 'light' || t === 'dark' ? t : 'no-preference: light; light: light; dark: dark;'
   }
 
@@ -31,12 +33,8 @@
     )
   }
 
-  onMount(() => {
+  $effect(() => {
     draw()
-    // the theme switch in the menu changes html[data-theme]: redraw in the new colours
-    const watch = new MutationObserver(draw)
-    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-    return () => watch.disconnect()
   })
 </script>
 

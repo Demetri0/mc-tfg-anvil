@@ -4,7 +4,7 @@ import { HIT_ORDERS, type HitOrder } from './core/solver'
 export interface BoolPref {
   readonly key: string
   get(): boolean
-  /** Storage blocked: the choice is kept only by the component that made it. */
+  /** Storage blocked: ViewState keeps the choice in tab memory until reload. */
   set(on: boolean): void
 }
 
@@ -48,7 +48,7 @@ export const recentGoals = {
       return []
     }
   },
-  /** Storage blocked: nothing is remembered. */
+  /** Storage blocked: ViewState keeps Recent in tab memory until reload. */
   add(id: string): void {
     try {
       const ids = [id, ...this.get().filter((x) => x !== id)].slice(0, RECENT_MAX)

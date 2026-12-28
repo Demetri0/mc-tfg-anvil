@@ -5,18 +5,16 @@
    * input.
    * Opens the picked goal through Nav. Search lives in SearchBox, the metal list in MetalNav.
    */
-  import { favouriteEntries, groupEntries, makingGoals, type Entry } from '../data/entries'
-  import { browseMetals, groupMetals } from '../data/select'
-  import { GROUPS, altName, isWeld, nameIn, withAlt } from '../data/view/names'
+  import { pickerView, type PickerView } from '../data/view/picker'
+  import { isWeld, withAlt } from '../data/view/names'
   import type { Dataset, Group, Locale } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
-  import { favGrouped } from '../prefs'
   import Icon from './Icon.svelte'
   import MetalNav from './MetalNav.svelte'
   import SideDrawer from './SideDrawer.svelte'
 
-  const { appState, nav } = useStores()
+  const { appState, nav, view } = useStores()
 
   /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
   const SP = ' '
@@ -30,102 +28,23 @@
     part: m.group_part,
     other: m.group_other,
   }
-  let grouped = $state(favGrouped.get())
-  const isFav = $derived(nav.page.kind === 'fav')
-  const favourites = $derived(
-    favouriteEntries(dataset, locale, appState.favourites).filter(
-      (e) => isFav || e.goal.metal === (isOther ? undefined : metal),
-    ),
-  )
-  const favouriteGroups = $derived(
-    [
-      ...browseMetals(dataset).map((x) => ({
-        key: x.key,
-        label: withAlt(x.name, locale),
-        icon: x.icon,
-        items: favourites.filter((e) => e.goal.metal === x.key),
-      })),
-      {
-        key: 'other',
-        label: m.group_other(),
-        icon: undefined,
-        items: favourites.filter((e) => !e.goal.metal),
-      },
-    ].filter((g) => g.items.length),
-  )
-  const isOther = $derived(nav.page.kind === 'other')
-  const metal = $derived(nav.page.metal)
-  const metalObj = $derived(dataset.metals.find((x) => x.key === metal))
+  const picker = $derived(pickerView(dataset, nav.page, nav.selection, appState.favourites, locale))
+  const isFav = $derived(picker.heading.kind === 'fav')
+  const favourites = $derived(picker.favourites)
+  const favouriteGroups = $derived(picker.favouriteGroups)
+  const making = $derived(picker.making)
+  const inputGroups = $derived(picker.inputGroups)
   let navOpen = $state(false)
-  /** "Copper", or "Other" */
   const currentLabel = $derived(
-    isFav ? m.fav_title() : isOther || !metalObj ? groupLabel.other() : withAlt(metalObj.name, locale),
+    picker.heading.kind === 'fav'
+      ? m.fav_title()
+      : picker.heading.kind === 'other'
+        ? m.group_other()
+        : withAlt(picker.heading.metal.name, locale),
   )
-
-  /** entries grouped by the input's shown name; on a metal page only the form ("Ingot", "Plate"), since the
-   * metal is in the title. A tag and an item may both read "Copper Ingot": they share a group. */
-  function byInput(entries: Entry[], formOnly: boolean) {
-    const groups: { key: string; label: string; icon?: number; items: Entry[] }[] = []
-    for (const e of entries) {
-      const input = isWeld(e.goal) ? (e.goal.inputs.find((i) => i.kind) ?? e.goal.inputs[0]) : e.goal.input
-      const kind = formOnly ? input.kind : undefined
-      const label =
-        formOnly && kind
-          ? withAlt(kind, locale)
-          : formOnly && isWeld(e.goal)
-            ? ''
-            : withAlt(input.name, locale)
-      let g = groups.find((x) => x.key === label)
-      if (!g) groups.push((g = { key: label, label, icon: input.icon, items: [] }))
-      g.items.push(e)
-    }
-    return groups
-  }
-
-  /** the metal page's entries, before they are split into the making section and the input groups */
-  const pageEntries = $derived(
-    isFav || isOther
-      ? []
-      : GROUPS.filter((g) => g === 'other' || groupMetals(dataset, g).some((x) => x.key === metal)).flatMap(
-          (g) => groupEntries(dataset, locale, g, metal),
-        ),
-  )
-  /** "Making the metal": the steps that make this metal's ingot, in working order, above the input groups;
-   * titled by what each step makes (like Favourites), since they read as a chain */
-  const makingIds = $derived(isFav || isOther ? [] : makingGoals(dataset, metal).map((g) => g.id))
-  const making = $derived(
-    makingIds.flatMap((id) =>
-      pageEntries
-        .filter((e) => e.goal.id === id)
-        .map((e) => ({
-          ...e,
-          title: nameIn(e.goal.output.name, locale),
-          alt: altName(e.goal.output.name, locale),
-        })),
-    ),
-  )
-
-  /** input groups, each split by category (Tools / Armor / Parts / Other, in that order, empty ones left out);
-   * the Other page has a single unlabelled category */
-  const inputGroups = $derived.by(() => {
-    if (isFav) return []
-    if (isOther)
-      return byInput(groupEntries(dataset, locale, 'other', undefined), false).map((g) => ({
-        ...g,
-        cats: [{ group: null, items: g.items }],
-      }))
-    const entries = pageEntries.filter((e) => !makingIds.includes(e.goal.id))
-    return byInput(entries, true).map((g) => ({
-      ...g,
-      cats: GROUPS.map((c) => ({
-        group: c as Group | null,
-        items: g.items.filter((e) => e.group === c),
-      })).filter((c) => c.items.length),
-    }))
-  })
 </script>
 
-{#snippet recipeItem(e: Entry)}
+{#snippet recipeItem(e: PickerView['favourites'][number])}
   <button
     class={['item', { weld: isWeld(e.goal) }]}
     type="button"
@@ -133,7 +52,7 @@
     data-sel={e.sel}
     data-recipe={e.goal.id}
     data-favourite={!isFav && appState.isFavourite(e.goal.id) ? 'true' : undefined}
-    aria-pressed={nav.isSelected(e.sel) && (!e.goal.metal || e.goal.metal === metal)}
+    aria-pressed={e.pressed}
     onclick={() => {
       nav.openGoal(e.goal, { at: isFav ? { kind: 'fav' } : undefined })
       onselect(e.sel)
@@ -143,7 +62,7 @@
     {#if !isFav && appState.isFavourite(e.goal.id)}<span class="sr-only">{m.fav_marker()}</span>{/if}
     {#if isWeld(e.goal)}
       <span class="weld-badge" role="img" aria-label={m.chain_weld_step()}>
-        <Icon index={dataset.anvils?.[String(e.goal.tier)]?.icon} size={18} />
+        <Icon index={e.anvil?.icon} size={18} />
       </span>
     {/if}
     <span class="nm">
@@ -165,10 +84,9 @@
       <button
         class="group-toggle"
         type="button"
-        aria-pressed={grouped}
+        aria-pressed={view.favGrouped}
         onclick={() => {
-          grouped = !grouped
-          favGrouped.set(grouped)
+          view.favGrouped = !view.favGrouped
         }}
       >
         <span class="switch" aria-hidden="true"></span>{m.fav_group_by_metal()}
@@ -184,12 +102,12 @@
   {#if favourites.length}
     <div class="cat" role="group" aria-label={m.fav_title()}>
       {#if !isFav}<h3 class="input-head">{m.fav_title()}</h3>{/if}
-      {#if isFav && grouped}
+      {#if isFav && view.favGrouped}
         {#each favouriteGroups as g (g.key)}
-          <div role="group" aria-label={g.label}>
+          <div role="group" aria-label={g.metal ? withAlt(g.metal.name, locale) : m.group_other()}>
             <h3 class="input-head">
-              {#if g.icon !== undefined}<Icon index={g.icon} size={20} />{/if}
-              <span>{g.label}</span>
+              {#if g.metal?.icon !== undefined}<Icon index={g.metal.icon} size={20} />{/if}
+              <span>{g.metal ? withAlt(g.metal.name, locale) : m.group_other()}</span>
             </h3>
             <div class="grid">
               {#each g.items as e (e.goal.id)}{@render recipeItem(e)}{/each}

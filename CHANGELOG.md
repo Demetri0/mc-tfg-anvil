@@ -5,6 +5,19 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.10.6] - 2026-12-29
+
+### Changed
+
+- The Main / All metal switch, the Favourites grouping, the theme and the work bar's look follow a change made in
+  another tab at once. The hit order stays as each tab chose it, so a plan in progress is never reset.
+
+### Fixed
+
+- The Main / All switch in the menu updates the metal list beside it at once.
+- An item opened after a custom recipe shows up in Recent again.
+- The Recent list in an open search panel shows items another tab opens meanwhile.
+
 ## [0.10.5] - 2026-12-29
 
 ### Fixed
@@ -252,6 +265,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.10.6]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.4...v0.10.5
 [0.10.4]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.3...v0.10.4
 [0.10.3]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.2...v0.10.3

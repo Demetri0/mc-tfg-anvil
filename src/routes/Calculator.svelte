@@ -11,7 +11,6 @@
   import { m } from '../lib/paraglide/messages.js'
   import { useStores } from '../lib/state/stores.svelte'
   import { MediaQuery } from 'svelte/reactivity'
-  import { recentGoals } from '../lib/prefs'
 
   const { appState, datasetState, nav } = useStores()
 
@@ -20,11 +19,6 @@
   let pickerOpen = $state(false)
   const dataset = $derived(datasetState.dataset!)
 
-  // Recent's prefs edge and production writer stay here until P7.
-  const recipe = $derived(nav.card.kind === 'goal' ? nav.card.goal : null)
-  $effect(() => {
-    if (recipe && !nav.customDraft) recentGoals.add(recipe.id)
-  })
   /** On a phone, fold the picker away and bring the selected card into view. */
   function choose() {
     pickerOpen = false
