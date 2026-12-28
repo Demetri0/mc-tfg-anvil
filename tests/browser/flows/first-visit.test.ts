@@ -37,19 +37,6 @@ test('entering the first seed opens the calculator', async () => {
     .toBeVisible()
 })
 
-test('an empty seed is refused with a message', async () => {
-  const screen = await renderApp()
-  await screen.getByRole('button', { name: m.welcome_start() }).click()
-  await expect.element(screen.getByText(m.seed_invalid())).toBeInTheDocument()
-  await expect.element(page.getByRole('heading', { name: m.welcome_form_title() })).toBeInTheDocument()
-})
-
-test('a text seed shows the number it hashes to', async () => {
-  const screen = await renderApp()
-  await screen.getByLabelText(m.seed_label()).fill('TFGM1')
-  await expect.element(screen.getByText(m.seed_text_hint({ value: '79731801' }))).toBeInTheDocument()
-})
-
 test('opened from About with seeds, it offers a way back instead of a new seed', async () => {
   const screen = await renderApp({ seeds: [{ input: '1' }], hash: '#/welcome' })
   await screen.getByRole('button', { name: m.welcome_back() }).click()

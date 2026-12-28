@@ -5,6 +5,13 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.10.7] - 2026-12-29
+
+### Changed
+
+- Nothing a user would notice: the last step of the code reorganisation (the seed form, the custom recipe form,
+  the pack switch and the menu now share one way of working), checked against 0.10.6 on phone and desktop.
+
 ## [0.10.6] - 2026-12-29
 
 ### Changed
@@ -265,6 +272,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.10.7]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.4...v0.10.5
 [0.10.4]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.3...v0.10.4

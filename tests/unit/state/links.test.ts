@@ -27,20 +27,22 @@ test.each([
   const app = fresh()
   const d = chainDataset()
   const nav = createNav(app, { dataset: d, source: { id: 'test' } }, { addRecent: vi.fn() })
-  expect(applyLink(app, nav, parseHash(hash))).toEqual({ kind: 'ok' })
+  expect(applyLink(app, nav, parseHash(hash), d)).toEqual({ kind: 'ok' })
   expect(app.ui).toMatchObject(ui)
   expect(buildHash(linkOf(nav, '1'))).toBe(canonical)
 })
 
 test('unknown via ids are dropped', () => {
   const app = fresh()
-  const nav = createNav(app, { dataset: chainDataset(), source: { id: 'test' } }, { addRecent: vi.fn() })
+  const d = chainDataset()
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } }, { addRecent: vi.fn() })
   applyLink(
     app,
     nav,
     parseHash(
       '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=1&n=20&via=tfc:anvil/wrought_iron_rod,tfc:anvil/nope,tfc:anvil/wrought_iron_plate',
     ),
+    d,
   )
   expect(nav.options).toEqual({ quantity: 20, via: ['tfc:anvil/wrought_iron_rod'] })
 })
@@ -53,8 +55,9 @@ test('an address without n or via resets them', () => {
     app,
     nav,
     parseHash('#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=1&n=20&via=tfc:anvil/wrought_iron_rod'),
+    d,
   )
-  applyLink(app, nav, parseHash('#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=1'))
+  applyLink(app, nav, parseHash('#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=1'), d)
   expect(nav.options).toEqual({ quantity: 1, via: [] })
 })
 
@@ -62,9 +65,9 @@ test('a Favourites address keeps the page and the goal metal', () => {
   const app = fresh()
   const d = chainDataset()
   const nav = createNav(app, { dataset: d, source: { id: 'test' } }, { addRecent: vi.fn() })
-  applyLink(app, nav, parseHash('#/fav?seed=1'))
+  applyLink(app, nav, parseHash('#/fav?seed=1'), d)
   expect(buildHash(linkOf(nav, '1'))).toBe('#/fav?seed=1')
-  applyLink(app, nav, { route: 'calculator', fav: true, recipeId: 'tfc:anvil/wrought_iron_plate' })
+  applyLink(app, nav, { route: 'calculator', fav: true, recipeId: 'tfc:anvil/wrought_iron_plate' }, d)
   expect(app.ui).toMatchObject({ group: 'fav', metal: 'wrought_iron' })
   expect(buildHash(linkOf(nav, '1'))).toBe('#/r/tfc:anvil/wrought_iron_plate?seed=1&at=fav')
 })
@@ -74,10 +77,10 @@ test('an unknown recipe changes neither seed, page nor chain', () => {
   const app = fresh()
   const d = chainDataset()
   const nav = createNav(app, { dataset: d, source: { id: 'test' } }, { addRecent: vi.fn() })
-  applyLink(app, nav, parseHash('#/r/tfc:anvil/wrought_iron_plate?seed=1&n=3'))
+  applyLink(app, nav, parseHash('#/r/tfc:anvil/wrought_iron_plate?seed=1&n=3'), d)
   const ui = JSON.parse(JSON.stringify(app.ui))
   const chain = JSON.parse(JSON.stringify(nav.options))
-  expect(applyLink(app, nav, parseHash('#/r/tfc:anvil/nope?seed=777&at=other'))).toEqual({
+  expect(applyLink(app, nav, parseHash('#/r/tfc:anvil/nope?seed=777&at=other'), d)).toEqual({
     kind: 'unavailable',
     recipeId: 'tfc:anvil/nope',
   })

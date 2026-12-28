@@ -9,6 +9,7 @@ import { getContext, setContext } from 'svelte'
 import { createAppState, type AppState } from './app-state.svelte'
 import { createDatasetState, type DatasetState } from './dataset.svelte'
 import { createViewState, type ViewState } from './view.svelte'
+import { createModalState, type ModalState } from './modal.svelte'
 
 export interface Stores {
   appState: AppState
@@ -16,6 +17,7 @@ export interface Stores {
   nav: Nav
   view: ViewState
   router: Router
+  modal: ModalState
 }
 
 export const STORES_KEY = Symbol('stores')
@@ -29,6 +31,7 @@ export function createStores(): Stores {
     appState,
     datasetState,
     router: createRouter(),
+    modal: createModalState(),
     view,
     nav: createNav(appState, datasetState, view),
   }

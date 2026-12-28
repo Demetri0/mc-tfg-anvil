@@ -5,7 +5,7 @@
    * than any bundled data, a note says so. Unknown (offline, rate limit): no claim either way.
    */
   import { onMount } from 'svelte'
-  import { compareVersions } from '../core/semver'
+  import { packNote } from '../data/view/pack'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
   import { latestPackVersion } from '../github'
@@ -21,8 +21,7 @@
     })
     return () => (live = false)
   })
-  const isLatest = $derived(!!upstream && !!newest && compareVersions(newest.packVersion, upstream) >= 0)
-  const newer = $derived(!!upstream && !!newest && compareVersions(upstream, newest.packVersion) > 0)
+  const note = $derived(packNote(newest?.packVersion, upstream))
 
   async function choose(select: HTMLSelectElement) {
     await datasetState.selectSource(select.value)
@@ -30,7 +29,7 @@
   }
 </script>
 
-{#if datasetState.sources.length > 1 || newer}
+{#if datasetState.sources.length > 1 || note === 'newer'}
   <div class="pack">
     <label class="field">
       <span class="cap">{m.pack_label()}</span>
@@ -41,7 +40,9 @@
       >
         {#each datasetState.sources as s (s.id)}
           <option value={s.id}>
-            {s.id === newest?.id && isLatest ? m.pack_latest({ version: s.packVersion }) : s.packVersion}
+            {s.id === newest?.id && note === 'latest'
+              ? m.pack_latest({ version: s.packVersion })
+              : s.packVersion}
           </option>
         {/each}
       </select>
@@ -53,7 +54,7 @@
         {m.pack_switch_failed({ version: datasetState.switchError.packVersion })}
       </p>
     {/if}
-    {#if newer}<p class="note" data-testid="pack-newer">
+    {#if note === 'newer'}<p class="note" data-testid="pack-newer">
         {m.pack_upstream_newer({ version: upstream! })}
       </p>{/if}
   </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Dataset } from './lib/data/schema'
   import { onDestroy, onMount, untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import Header from './lib/components/Header.svelte'
@@ -16,15 +17,21 @@
   /** the app's state; a test may pass its own */
   let { stores = createStores() }: { stores?: Stores } = $props()
   // svelte-ignore state_referenced_locally
-  const { appState, datasetState, nav, router, view } = provideStores(stores)
+  const { appState, datasetState, nav, router, view, modal } = provideStores(stores)
   onDestroy(() => {
     appState.dispose()
     view.dispose()
   })
 
   let menuOpen = $state(false)
+  let menuOpener: HTMLElement | undefined = $state()
 
-  /** The page behind the open menu is inert: no focus, no clicks, hidden from screen readers. */
+  function openMenu(opener: HTMLElement) {
+    menuOpener = opener
+    menuOpen = true
+  }
+
+  /** The page behind either drawer is inert: no focus, no clicks, hidden from screen readers. */
   function inertWhen(on: boolean): Attachment<HTMLElement> {
     return (node) => {
       node.toggleAttribute('inert', on)
@@ -56,8 +63,8 @@
     )
   }
 
-  function apply(link: Link) {
-    const result = applyLink(appState, nav, link)
+  function apply(link: Link, dataset: Dataset) {
+    const result = applyLink(appState, nav, link, dataset)
     if (result.kind !== 'ok') {
       inPlace = false
       return
@@ -76,17 +83,18 @@
       if (appliedDataset) pending = parseHash(location.hash)
       appliedDataset = d
     }
-    if (pending && datasetState.status === 'ready' && datasetState.dataset) {
+    if (pending && datasetState.status === 'ready' && d) {
       const link = pending
       pending = null
-      untrack(() => apply(link))
+      untrack(() => apply(link, d))
     }
   })
 
   function readAddress() {
     const link = parseHash(location.hash)
     if (link.route === 'welcome') return
-    if (datasetState.status === 'ready' && datasetState.dataset && !pending) apply(link)
+    const d = datasetState.dataset
+    if (datasetState.status === 'ready' && d && !pending) apply(link, d)
     else {
       applyLinkSeed(appState, link)
       pending = link
@@ -141,10 +149,10 @@
 </script>
 
 <div class="wrap" data-testid="app-root">
-  <!-- everything behind the open menu, the header included, is inert; display: contents keeps the layout -->
-  <div class="behind" {@attach inertWhen(menuOpen)}>
-    <Header onmenu={() => (menuOpen = true)} brand={screen !== 'welcome'} />
-    <div class="main" data-testid="main-content" {@attach inertWhen(menuOpen)}>
+  <!-- Both drawers leave this subtree; display: contents keeps the layout. -->
+  <div class="behind" {@attach inertWhen(modal.open)}>
+    <Header onmenu={openMenu} brand={screen !== 'welcome'} />
+    <div class="main" data-testid="main-content">
       {#if screen === 'welcome'}
         <Welcome />
       {:else}
@@ -158,8 +166,8 @@
       {/if}
     </div>
   </div>
-  {#if menuOpen}
-    <MenuDrawer onclose={() => (menuOpen = false)} />
+  {#if menuOpen && menuOpener}
+    <MenuDrawer opener={menuOpener} onclose={() => (menuOpen = false)} />
   {/if}
 </div>
 

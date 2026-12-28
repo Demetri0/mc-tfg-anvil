@@ -95,12 +95,12 @@
         <!-- the form reads its initial value once: a new custom link starts a fresh form -->
         {#key `${nav.customDraft?.id}|${nav.customDraft?.rules.join(',')}`}
           <CustomRecipe
+            {dataset}
             initial={nav.customDraft}
             onsubmit={(c) => {
               nav.openCustom(c)
               choose()
             }}
-            known={(id) => nav.goalById(id) !== null}
             onopen={(id) => openRecipe(id)}
           />
         {/key}

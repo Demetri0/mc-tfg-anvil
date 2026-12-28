@@ -34,6 +34,7 @@
   const favouriteGroups = $derived(picker.favouriteGroups)
   const making = $derived(picker.making)
   const inputGroups = $derived(picker.inputGroups)
+  let navOpener: HTMLButtonElement = $state()!
   let navOpen = $state(false)
   const currentLabel = $derived(
     picker.heading.kind === 'fav'
@@ -77,7 +78,15 @@
 <section class="picker">
   <div class="current">
     <h2 class="current-label">{currentLabel}</h2>
-    <button class="btn nav-toggle" type="button" aria-haspopup="dialog" onclick={() => (navOpen = true)}>
+    <button
+      class="btn nav-toggle"
+      type="button"
+      aria-haspopup="dialog"
+      onclick={(e) => {
+        navOpener = e.currentTarget
+        navOpen = true
+      }}
+    >
       <span>{currentLabel}</span><span aria-hidden="true">▾</span>
     </button>
     {#if isFav && favourites.length}
@@ -94,7 +103,7 @@
     {/if}
   </div>
   {#if navOpen}
-    <SideDrawer title={m.nav_metals()} onclose={() => (navOpen = false)}>
+    <SideDrawer opener={navOpener} title={m.nav_metals()} onclose={() => (navOpen = false)}>
       <MetalNav {dataset} {locale} onpick={() => (navOpen = false)} />
     </SideDrawer>
   {/if}

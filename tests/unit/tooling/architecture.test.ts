@@ -518,6 +518,11 @@ test('the data/view modules export a fixed surface (G15)', async () => {
         "capQuantity",
         "planChain",
       ],
+      "custom.ts": [
+        "RULE_CHOICES",
+        "checkCustom",
+        "slotsOf",
+      ],
       "metals.ts": [
         "metalNavView",
       ],
@@ -529,6 +534,9 @@ test('the data/view modules export a fixed surface (G15)', async () => {
         "metalNote",
         "nameIn",
         "withAlt",
+      ],
+      "pack.ts": [
+        "packNote",
       ],
       "picker.ts": [
         "pickerView",

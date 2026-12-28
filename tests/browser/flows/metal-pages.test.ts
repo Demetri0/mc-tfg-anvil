@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { pickerDataset, twoMetalsDataset, chainDataset, minimalDataset } from '../../fixtures/datasets'
 import { renderApp } from '../support/render'
+import { focusControl, tabCycle } from '../support/actions'
 import { startingWith, chainCard, currentPage } from '../support/queries'
 
 import { nameIn } from '../../../src/lib/data/schema'
@@ -10,6 +11,31 @@ import { targetIn } from '../../fixtures/targets'
 import targetFixture from '../../fixtures/targets/seed_-7347267541319917241.txt?raw'
 
 const nav = () => page.getByRole('navigation', { name: m.nav_metals() })
+
+test('the metals drawer keeps the page behind it out of the focus order', async () => {
+  await page.viewport(360, 740)
+  const d = pickerDataset()
+  await renderApp({ dataset: d, hash: '#/m/copper?seed=1' })
+  await page.getByRole('button', { name: startingWith(d.metals[0]!.name.en) }).click()
+  const drawer = page.getByRole('dialog', { name: m.nav_metals() })
+  const close = drawer.getByRole('button', { name: m.close() })
+  await expect.element(close).toHaveFocus()
+  focusControl(page.getByRole('banner').getByRole('button', { name: m.nav_menu() }))
+  await expect.element(close).toHaveFocus()
+  const cycle = await tabCycle(drawer)
+  await expect.poll(() => cycle.every((el) => drawer.element().contains(el))).toBe(true)
+})
+
+test('closing the metals drawer returns focus to its opener', async () => {
+  await page.viewport(360, 740)
+  const d = pickerDataset()
+  await renderApp({ dataset: d, hash: '#/m/copper?seed=1' })
+  const opener = page.getByRole('button', { name: startingWith(d.metals[0]!.name.en) })
+  await opener.click()
+  await expect.element(page.getByRole('dialog', { name: m.nav_metals() })).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(opener).toHaveFocus()
+})
 
 test('leaving the calculator with the metals drawer open takes the drawer away', async () => {
   // Regression: the drawer moved itself to <body> and stayed there over the welcome screen

@@ -1,4 +1,7 @@
-/** Keep the phone screen on while a hit plan is in progress (Screen Wake Lock API, where supported). */
+/**
+ * Keep the phone screen on while a hit plan is in progress (Screen Wake Lock API, where supported).
+ * Page-global by design: the page has one ChainCard, which owns the plan in progress and releases on teardown.
+ */
 
 type Sentinel = { release(): Promise<void> }
 type WakeLockApi = { request(type: 'screen'): Promise<Sentinel> }

@@ -2,6 +2,8 @@
  * The address and the app state, both ways: `applyLink` puts a parsed address into the state, `linkOf` gives the
  * address of what the state shows. AppState and Nav apply changes; App.svelte keeps the two in sync.
  */
+import { goalById } from '../data/goals'
+import type { Dataset } from '../data/schema'
 import type { PageRequest } from '../data/select'
 import type { Link, LinkParts } from '../share'
 import type { AppState } from './app-state.svelte'
@@ -18,8 +20,8 @@ export function applyLinkSeed(app: AppState, link: Link): void {
  */
 export type Applied = { kind: 'ok' } | { kind: 'unavailable'; recipeId: string }
 
-export function applyLink(app: AppState, nav: Nav, link: Link): Applied {
-  const recipe = link.recipeId ? nav.goalById(link.recipeId) : null
+export function applyLink(app: AppState, nav: Nav, link: Link, dataset: Dataset): Applied {
+  const recipe = link.recipeId ? (goalById(dataset).get(link.recipeId) ?? null) : null
   if (link.recipeId && !recipe && !link.rules) {
     nav.showUnavailable(link.recipeId)
     return { kind: 'unavailable', recipeId: link.recipeId }

@@ -7,7 +7,7 @@ import { renderWith } from '../support/render'
 // Regression: editing a refused known id left an action that opened the previous id.
 test('editing a refused recipe id removes the action for its previous value', async () => {
   const known = minimalDataset().recipes[0]!
-  await renderWith(CustomRecipe, { known: (id: string) => id === known.id, onsubmit: vi.fn() })
+  await renderWith(CustomRecipe, { dataset: minimalDataset(), onsubmit: vi.fn() })
   await page.getByText(m.custom_title(), { exact: true }).click()
   await page.getByLabelText(m.custom_id_label()).fill(known.id)
   await page.getByRole('button', { name: m.custom_calc() }).click()

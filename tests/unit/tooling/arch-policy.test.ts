@@ -588,3 +588,10 @@ test.each([
   expect(await guardsOf(file!, bad!), bad).toEqual([rule])
   expect(await guardsOf(file!, good!), good).toEqual([])
 })
+
+// Regression: a component could create a private modal counter that App never reads.
+test('only Stores creates the modal counter', async () => {
+  const code = "import { createModalState } from './modal.svelte'\ncreateModalState()"
+  expect(await guardsOf('src/lib/state/nav.svelte.ts', code)).toEqual(['arch/modal-owner'])
+  expect(await guardsOf('src/lib/state/stores.svelte.ts', code)).toEqual([])
+})

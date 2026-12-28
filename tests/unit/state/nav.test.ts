@@ -162,7 +162,7 @@ test('every applied bare address commits once and records the restored goal', ()
   app.setUi({ selected: 'family:pickaxe_head', metal: 'copper' })
   const commit = vi.spyOn(nav, 'commit')
   const save = vi.spyOn(app, 'setUi')
-  expect(applyLink(app, nav, { route: 'calculator' })).toEqual({ kind: 'ok' })
+  expect(applyLink(app, nav, { route: 'calculator' }, d)).toEqual({ kind: 'ok' })
   expect(commit).toHaveBeenCalledTimes(1)
   expect(save).not.toHaveBeenCalled()
   expect(recent.addRecent).toHaveBeenCalledWith(d.recipes[0]!.id)
@@ -237,10 +237,11 @@ test('the address goal keeps its options while its card is hidden', () => {
 // Regression: reapplying a bare address saved an unchanged stored place.
 test('a bare address leaves an unchanged stored place untouched', () => {
   const app = fresh()
-  const nav = createNav(app, { dataset: minimalDataset(), source: { id: 'test' } }, { addRecent: vi.fn() })
+  const d = minimalDataset()
+  const nav = createNav(app, { dataset: d, source: { id: 'test' } }, { addRecent: vi.fn() })
   nav.openGoalById('tfc:anvil/copper_pickaxe_head')
   const save = vi.spyOn(app, 'setUi')
-  applyLink(app, nav, { route: 'calculator' })
+  applyLink(app, nav, { route: 'calculator' }, d)
   expect(save).not.toHaveBeenCalled()
 })
 
