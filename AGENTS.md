@@ -91,6 +91,8 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 - `regenerate-data`: rebuild `public/data` from the game instance and check the result.
 - `visual-check`: screenshot the built app in Russian and dark theme, on desktop and phone.
 - `writing-tests`: add, move or fix a test the way `tests/README.md` says, including regression tests and slow tests.
+- `app-architecture`: where new logic, state, link parameters, preferences and dataset checks belong, and the
+  invariants a change must keep (known breaks: `docs/superpowers/specs/2026-12-28-architecture-review.md`).
 
 ## Rules
 
@@ -104,6 +106,9 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 8. **Code, comments and docs in English.** Russian lives only in `messages/ru.json`, dataset names and name overrides (`tools/datagen/overrides/names.ru.json`, form nouns included as `kind:<form>`) and search synonyms (`tools/datagen/overrides/synonyms.json`). The one exception is the Russian adjective endings the search strips (`src/lib/core/search.ts`): they are matching rules, not text.
 9. **Mobile first.** No horizontal overflow at 360 px, touch targets at least 44×44 px, nothing only on hover. The GitHub star button keeps its original size (owner's decision).
 10. **Tests follow tests/README.md.** Load the `writing-tests` skill before adding, changing or fixing a test. ESLint enforces part of it (eslint.tests.js).
+11. **Keep the layers.** Components render views that `src/lib/data/` computes; only `App.svelte` writes the calculator's
+    address (the router only the welcome entry).
+    Load the `app-architecture` skill before adding a feature, state, a link parameter, a preference or a dataset field.
 
 ## How to
 
