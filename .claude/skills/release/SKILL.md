@@ -5,8 +5,8 @@ description: Use when shipping work in this repository to the live site, when th
 
 # Release
 
-Every push to `main` deploys the site (GitHub Pages, `.github/workflows/deploy.yml`). So every push to `main` is a
-release: it gets a version, a CHANGELOG section and a tag. The footer shows the version from `package.json`.
+Every change to `main` deploys the site (GitHub Pages, `.github/workflows/deploy.yml`), and `main` changes only
+through a merged pull request. So every merge is a release: it gets a version, a CHANGELOG section and a tag. The footer shows the version from `package.json`.
 
 ## Before you start
 
@@ -31,17 +31,34 @@ release: it gets a version, a CHANGELOG section and a tag. The footer shows the 
 4. **Checks, on the branch:** `npm run verify`, `npm run build && npm run e2e`, `npm run visual`, and
    `python3 -m unittest discover -s tools/datagen/tests` when `tools/` or `public/data/` changed. All green, or
    stop and report the failure with its output.
-5. **Merge, tag, push:**
+5. **Pull request.** `main` is protected (ruleset "Protect Main", no bypass): it takes changes only through a pull
+   request whose required checks pass on a branch up to date with `main` (`build`, `visual`, `coverage`, `audit`,
+   `dependency-review`). A direct push to `main` is refused.
    ```bash
-   git checkout -q main && git pull -q --ff-only && git merge -q --ff-only <branch>
-   git tag -a vx.y.z -m "vx.y.z: <what the release is, a few words>"
-   git push -q origin main --follow-tags
+   git push -q -u origin <branch>
+   gh pr create --base main --head <branch> --title "x.y.z: <what the release is>" --body "<CHANGELOG lines, checks>"
+   ```
+   Behind `main`: rebase the branch on `origin/main`, rerun step 4, push (a rebased branch is a new branch: push it
+   under a new name rather than force-pushing).
+6. **Wait for the checks** in the background, then read each job's result; the exit code of a watch is not enough:
+   ```bash
+   gh pr checks <pr> --required --watch
+   gh pr checks <pr> --required --json name,state -q '.[] | "\(.name) \(.state)"'
+   ```
+   Every required check `SUCCESS`, or stop and report the failure with its log (`gh run view <run> --log-failed`).
+   Never merge a pull request with a failed or pending required check.
+7. **Merge and tag** the merge commit on `main` (release tags `v*` are protected: they cannot be moved or deleted,
+   so check the commit before tagging):
+   ```bash
+   gh pr merge <pr> --merge --subject "Merge x.y.z: <what the release is>"
+   git checkout -q main && git pull -q --ff-only
+   git tag -a vx.y.z -m "vx.y.z: <what the release is, a few words>" && git push -q origin vx.y.z
    git branch -d <branch>
    ```
-   Not a fast-forward: rebase the branch on `main`, rerun step 4, try again. Never force-push, never move a tag.
-6. **Watch the deploy** in the background (`run_in_background`), it takes several minutes:
-   `gh run watch $(gh run list --branch main --limit 1 --json databaseId -q '.[0].databaseId') --exit-status`.
-   Report the outcome when it arrives; until then say it is still running.
+8. **Watch the deploy** in the background (`run_in_background`), it takes several minutes:
+   `gh run watch $(gh run list --branch main --workflow deploy.yml --limit 1 --json databaseId -q '.[0].databaseId') --exit-status`,
+   then `gh run view <run> --json jobs -q '.jobs[] | "\(.name) \(.conclusion)"'`: deployed means the `deploy` job
+   is `success`. Report the outcome when it arrives; until then say it is still running.
 
 ## The report (Russian)
 
@@ -55,6 +72,7 @@ deploy state: passed, failed with the reason, or still running.
 | CHANGELOG lists only the branch's own fix | Cover every commit since the last tag (step 1)                             |
 | Version bumped on `main` after the merge  | Bump on the branch, so `main` only moves by fast-forward                   |
 | Only `verify` before the merge            | e2e too: CI runs it, and a red CI leaves the site on the old version       |
+| Merged with a red or pending check        | `gh pr checks --required` shows every required check `SUCCESS` first       |
 | Lightweight tag (`git tag v1`)            | Annotated: `git tag -a … -m …`; `--follow-tags` pushes only annotated tags |
 | Waiting for CI in the foreground          | Background it; a foreground wait hits the tool timeout                     |
 | Saying "deployed" when the push succeeded | Deployed means the CI run finished with success                            |
