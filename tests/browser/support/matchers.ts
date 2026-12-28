@@ -150,12 +150,13 @@ expect.extend({
   toEndInVisualViewport(received: Target) {
     const els = requireElements(received, 'toEndInVisualViewport')
     // the visual viewport shrinks under an on-screen keyboard; the layout viewport and <body> do not
-    const height = window.visualViewport?.height ?? window.innerHeight
-    const bad = els.filter((e) => box(e).bottom > height + 0.5)
+    const vv = window.visualViewport
+    const bottom = (vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight)
+    const bad = els.filter((e) => box(e).bottom > bottom + 0.5)
     return {
       pass: bad.length === 0,
       message: () =>
-        `expected ${(bad.length ? bad : els).map((e) => `${label(e)} (bottom ${px(box(e).bottom)})`).join(', ')} ${bad.length ? 'not ' : ''}to end below the visual viewport (height ${px(height)})`,
+        `expected ${(bad.length ? bad : els).map((e) => `${label(e)} (bottom ${px(box(e).bottom)})`).join(', ')} ${bad.length ? 'not ' : ''}to end below the visual viewport (bottom ${px(bottom)})`,
     }
   },
   toOverlap(received: Target, other: Target) {

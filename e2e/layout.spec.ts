@@ -103,12 +103,15 @@ test('on a desktop the metals are a left column', { tag: '@desktop' }, async ({ 
   const nav = page.getByRole('navigation', { name: msg('nav_metals') })
   await expect(nav).toBeVisible()
   await nav.getByRole('button', { name: /^Bronze/ }).click()
-  await expect(
-    page
-      .getByRole('group', { name: msg('group_armor') })
-      .getByRole('button')
-      .first(),
-  ).toHaveAttribute('data-recipe', /bronze/)
+  const firstArmour = page
+    .getByRole('group', { name: msg('group_armor') })
+    .getByRole('button')
+    .first()
+  const shieldName = 'Shield'
+  const bronzeShieldName = 'Bronze Shield'
+  await expect(firstArmour).toHaveAccessibleName(shieldName)
+  await firstArmour.click()
+  await expect(page.getByRole('article')).toHaveAccessibleName(bronzeShieldName)
 })
 
 test('scrolling past the chain shows tappable sticky rows with shared progress', async ({ page }) => {

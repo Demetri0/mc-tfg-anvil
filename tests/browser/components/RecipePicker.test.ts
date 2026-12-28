@@ -1,7 +1,7 @@
+import { nameIn, withAlt } from '../../../src/lib/data/schema'
 import RecipePicker from '../../../src/lib/components/RecipePicker.svelte'
 import { page } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
-import { nameIn, withAlt } from '../../../src/lib/data/schema'
 import { blockStorage } from '../support/block-storage'
 import { favGrouped } from '../../../src/lib/prefs'
 import { renderWith, type Setup } from '../support/render'
@@ -71,11 +71,7 @@ test('russian names show in russian with the english name on a line below, falli
   await renderPicker({ dataset: d, locale: 'ru' })
   await expect
     .poll(() => names(inputGroups().getByRole('button')))
-    .toEqual(
-      d.families.map((f) =>
-        [nameIn(f.name, 'ru'), f.name.ru ? f.name.en : undefined].filter(Boolean).join(' '),
-      ),
-    )
+    .toEqual(['оголовье кирки Pickaxe Head', 'Sword Blade'])
 })
 
 test('english shows no brackets', async () => {
@@ -125,10 +121,10 @@ test('inputs with the same name form one group even when one is a tag and one an
 
 test('with a known form the group heading is short: the form with the material icon', async () => {
   const d = pickerDataset()
-  const kind = { en: 'Ingot', ru: nameIn(d.recipes[0]!.input.name, 'ru').split(' ').at(-1)! }
+  const kind = { en: 'Ingot', ru: 'слиток' }
   for (const r of d.recipes) r.input = { ...r.input, kind, icon: 1 }
   const { screen } = await renderPicker({ dataset: d, locale: 'ru' })
-  const label = withAlt(kind, 'ru')
+  const label = 'слиток (Ingot)'
   await expect
     .element(
       screen

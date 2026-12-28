@@ -15,6 +15,19 @@ test('the chain card is named by the item it makes', async () => {
   await expect.element(page.getByRole('article', { name: shieldName })).toBeVisible()
 })
 
+// Regression: the Russian chestplate output names lost their browser-level identity checks.
+test.each([
+  ['tfc:anvil/wrought_iron_unfinished_chestplate', 'tfc:metal/unfinished_chestplate/wrought_iron'],
+  ['tfc:welding/wrought_iron_chestplate', 'tfc:metal/chestplate/wrought_iron'],
+])('the chestplate card uses its Russian output name (%s)', async (goal, item) => {
+  const dataset = chainDataset()
+  const outputName = dataset.items[item]!.name.ru!
+  await renderApp({ dataset, locale: 'ru', hash: `#/r/${goal}?seed=12345` })
+  await expect
+    .element(page.getByRole('article', { name: outputName, exact: true }), { message: goal })
+    .toBeVisible()
+})
+
 test('variants are a group named Variants with one pressed', async () => {
   await renderApp({ dataset: chainDataset(), hash: '#/r/tfc:anvil/wrought_iron_bolt_from_ingot?seed=12345' })
   const variants = page.getByRole('group', { name: m.chain_variants() })
@@ -169,9 +182,15 @@ test('the recipe id is shown but has no copy button', async () => {
   await renderApp({ hash: pickaxe })
   await targetButton(66).click()
   await expect.element(page.getByText('tfc:anvil/copper_pickaxe_head', { exact: true })).toBeVisible()
-  // Exact-copy absence contract: the recipe id has no button named copy.
-  // eslint-disable-next-line no-restricted-syntax
-  await expect.element(page.getByRole('button', { name: 'copy', exact: true })).not.toBeInTheDocument()
+  // Exclude the target toggle and hit-plan buttons; every remaining step button belongs to the open details.
+  const step = page.getByTestId('chain-step')
+  await expect
+    .poll(() =>
+      names(step.getByRole('button')).filter(
+        (name) => name !== m.chain_target_details({ target: 66 }) && !names(chips(step)).includes(name),
+      ),
+    )
+    .toEqual([m.copy_hits()])
 })
 
 test('target details name the input, anvil and recipe id in Russian', async () => {

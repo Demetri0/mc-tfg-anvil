@@ -90,12 +90,13 @@ test('switching the seed starts the marks over', async () => {
   await page.getByRole('button', { name: m.nav_menu() }).click()
   await page.getByRole('button', { name: m.seed_use_named({ name: 'Mine' }) }).click()
   await expect
-    .poll(() =>
-      chips(chainCard())
-        .all()
-        .some((c) => isMarked(c)),
-    )
-    .toBe(false)
+    .poll(() => {
+      const marks = chips(chainCard())
+        .elements()
+        .map((c) => c.getAttribute('aria-pressed'))
+      return marks.length > 0 && marks.every((mark) => mark === 'false')
+    })
+    .toBe(true)
 })
 
 test('tapping a marked chip undoes it', async () => {
@@ -116,12 +117,13 @@ test('choosing a variant clears marks', async () => {
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   await page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: false }).click()
   await expect
-    .poll(() =>
-      chips(chainCard())
-        .all()
-        .some((c) => isMarked(c)),
-    )
-    .toBe(false)
+    .poll(() => {
+      const marks = chips(chainCard())
+        .elements()
+        .map((c) => c.getAttribute('aria-pressed'))
+      return marks.length > 0 && marks.every((mark) => mark === 'false')
+    })
+    .toBe(true)
 })
 
 test('changing quantity clears marks', async () => {
@@ -130,12 +132,13 @@ test('changing quantity clears marks', async () => {
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   await page.getByRole('button', { name: m.chain_quantity_more() }).click()
   await expect
-    .poll(() =>
-      chips(chainCard())
-        .all()
-        .some((c) => isMarked(c)),
-    )
-    .toBe(false)
+    .poll(() => {
+      const marks = chips(chainCard())
+        .elements()
+        .map((c) => c.getAttribute('aria-pressed'))
+      return marks.length > 0 && marks.every((mark) => mark === 'false')
+    })
+    .toBe(true)
 })
 
 test('the wake lock is not released between hits', async () => {
@@ -153,18 +156,20 @@ test("marking a step changes only that step's marks", async () => {
   await expect.poll(() => isMarked(chips(step(3)).nth(0))).toBe(true)
   await expect.poll(() => isMarked(chips(step(3)).nth(1))).toBe(false)
   await expect
-    .poll(() =>
-      chips(step(1))
-        .all()
-        .some((c) => isMarked(c)),
-    )
-    .toBe(false)
+    .poll(() => {
+      const marks = chips(step(1))
+        .elements()
+        .map((c) => c.getAttribute('aria-pressed'))
+      return marks.length > 0 && marks.every((mark) => mark === 'false')
+    })
+    .toBe(true)
   await chips(step(3)).nth(0).click()
   await expect
-    .poll(() =>
-      chips(step(3))
-        .all()
-        .some((c) => isMarked(c)),
-    )
-    .toBe(false)
+    .poll(() => {
+      const marks = chips(step(3))
+        .elements()
+        .map((c) => c.getAttribute('aria-pressed'))
+      return marks.length > 0 && marks.every((mark) => mark === 'false')
+    })
+    .toBe(true)
 })

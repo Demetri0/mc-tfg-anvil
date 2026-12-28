@@ -37,6 +37,13 @@ test('toEndInVisualViewport compares the bottom edge with the visual viewport he
   await expect.element(box(`top:${h - 10}px;left:0;width:10px;height:20px`)).not.toEndInVisualViewport()
 })
 
+// Regression: a shifted visual viewport rejected boxes above its visible bottom.
+test('toEndInVisualViewport includes the visual viewport offset', async () => {
+  vi.stubGlobal('visualViewport', { offsetTop: 100, height: 200 })
+  await expect.element(box('top:270px;left:0;width:10px;height:20px')).toEndInVisualViewport()
+  await expect.element(box('top:291px;left:0;width:10px;height:20px')).not.toEndInVisualViewport()
+})
+
 test('toLieInside keeps a margin', async () => {
   const outer = box('top:0;left:0;width:100px;height:100px')
   await expect.element(box('top:10px;left:10px;width:80px;height:20px')).toLieInside(outer, { right: 8 })

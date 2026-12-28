@@ -19,6 +19,9 @@ says which level a case belongs to and what the reply must show (the failing run
 | Visual             | `e2e/visual.spec.ts`, project `visual`                                                                      | Playwright in the pinned Docker image                      | looks: colours, outlines, hover veils, corner marks, badges                                                                                                                                                                                           | behaviour                                                              |
 | Datagen            | `tools/datagen/tests/test_<module>.py`                                                                      | Python `unittest`                                          | the generator: names, icons, overrides                                                                                                                                                                                                                | the web app                                                            |
 
+Repository tooling invariants (ESLint policy and the visual runner’s Playwright version) live in
+`tests/unit/tooling/`; their deciding code is the repository configuration rather than `src/lib`.
+
 Decide by asking, in order: is it pure? → unit. Does it need one browser API but no component? → browser module.
 Is the subject one component's contract (what it renders, which callback it calls)? → component. Does it need
 several components or the address? → flow. Is it about pixels? → layout. Does it need a real reload, a fresh

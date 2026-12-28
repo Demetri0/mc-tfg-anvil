@@ -1,3 +1,4 @@
+import { computeTarget } from '../../../src/lib/core/target'
 import { page, userEvent } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { renderApp, reopenApp } from '../support/render'
@@ -110,7 +111,9 @@ test('a shared link uses its seed without adding it to the library', async () =>
     .element(headerSeed(m.seed_unnamed({ value: '12345' })))
     .toHaveAccessibleName(new RegExp(m.seed_from_link()))
   await expect
-    .element(page.getByRole('button', { name: m.chain_target_details({ target: 91 }) }))
+    .element(
+      page.getByRole('button', { name: m.chain_target_details({ target: computeTarget(12345n, ID) }) }),
+    )
     .toBeVisible()
   await reopenApp()
   await expect.element(page.getByRole('heading', { name: m.welcome_form_title() })).toBeVisible()
@@ -125,7 +128,9 @@ test('a link seed that is in the library becomes the active library seed, with i
   })
   await expect.element(headerSeed('B')).toBeVisible()
   await expect
-    .element(page.getByRole('button', { name: m.chain_target_details({ target: 91 }) }))
+    .element(
+      page.getByRole('button', { name: m.chain_target_details({ target: computeTarget(12345n, ID) }) }),
+    )
     .toBeVisible()
   await reopenApp()
   await expect.element(headerSeed('B')).toBeVisible()
@@ -152,7 +157,7 @@ test('choosing a library seed replaces the link seed and updates the address', a
   await menu().getByRole('button', { name: m.close() }).click()
   await expect.element(headerSeed('Mine')).toBeVisible()
   await expect
-    .element(page.getByRole('button', { name: m.chain_target_details({ target: 102 }) }))
+    .element(page.getByRole('button', { name: m.chain_target_details({ target: computeTarget(1n, ID) }) }))
     .toBeVisible()
   await expect.poll(() => location.hash).toBe(`#/r/${ID}?seed=1`)
 })

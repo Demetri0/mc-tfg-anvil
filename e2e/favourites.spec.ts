@@ -2,6 +2,7 @@ import { expect, test } from './support/test'
 import { expectNoHorizontalOverflow, openMetals } from './support/app'
 import { msg } from './support/messages'
 
+const pickaxeName = 'Copper Pickaxe Head'
 const SEED = '-7347267541319917241'
 
 test('a starred recipe survives a reload and opens from search and the Favourites page', async ({
@@ -18,7 +19,7 @@ test('a starred recipe survives a reload and opens from search and the Favourite
   await expect(search).toHaveValue('')
   await search.focus()
   await expect(page.getByRole('status')).toHaveText(msg('fav_title'))
-  const favourite = page.getByRole('option').filter({ hasText: /Copper Pickaxe Head/i })
+  const favourite = page.getByRole('option').filter({ has: page.getByText(pickaxeName, { exact: true }) })
   await expect(favourite).toBeVisible()
   // every row of the favourites-only list is a favourite: no per-row mark there (designer's spec)
   await expect(favourite).not.toContainText(msg('fav_marker'))
@@ -32,8 +33,7 @@ test('a starred recipe survives a reload and opens from search and the Favourite
   await expect(page).toHaveURL(new RegExp(`#/fav\\?seed=${SEED}$`))
   const listed = page
     .getByRole('group', { name: msg('fav_title'), exact: true })
-    .getByRole('button', { name: /head/i })
-    .filter({ hasText: /Copper Pickaxe Head/i })
+    .getByRole('button', { name: pickaxeName, exact: true })
   await expect(listed).toBeVisible()
   await expect(listed).not.toContainText(msg('fav_marker'))
 })

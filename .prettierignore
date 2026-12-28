@@ -9,3 +9,4 @@ tools/datagen/tests/fixtures/
 package-lock.json
 tools/datagen/materials.json
 tests/fixtures/search-eval.ranks.*.json
+.claude/worktrees/

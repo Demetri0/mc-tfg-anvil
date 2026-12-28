@@ -66,7 +66,11 @@ const timeoutPlugin = {
             if (
               (suite && node.arguments.length >= 3) ||
               (hook && node.arguments.length >= 2) ||
-              (root === 'vi' && method === 'setConfig')
+              (root === 'vi' && method === 'setConfig') ||
+              (root === 'vi' &&
+                /^(waitFor|waitUntil)$/.test(method) &&
+                node.arguments[1]?.type === 'Literal' &&
+                typeof node.arguments[1].value === 'number')
             ) {
               context.report({ node, messageId: 'timeout' })
               return
@@ -158,6 +162,15 @@ const uiSyntax = [
 ]
 const e2eSyntax = [
   testidRule,
+  {
+    selector: "CallExpression Property:matches([key.name='timeout'], [key.value='timeout'])",
+    message: timeout,
+  },
+  {
+    selector:
+      "CallExpression[callee.property.name='configure'] Property:matches([key.name='retries'], [key.value='retries'])",
+    message: 'No retries: fix the flaky test (tests/README.md A9).',
+  },
   {
     selector: "CallExpression[callee.object.name='test'][callee.property.name=/^(setTimeout|slow)$/]",
     message: timeout,
