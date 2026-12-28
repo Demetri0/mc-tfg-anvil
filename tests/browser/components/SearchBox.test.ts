@@ -8,6 +8,7 @@ import { dataset, manyRecipes } from '../../fixtures/dataset-builder'
 import { chainDataset, pickerDataset } from '../../fixtures/datasets'
 import { renderWith, type Setup } from '../support/render'
 import { names, nameStarting, startingWith } from '../support/queries'
+import { openGoalInOtherTab } from '../support/other-tab'
 
 const results = () => page.getByRole('listbox', { name: m.search_results() }).getByRole('option')
 const field = () => page.getByRole('combobox', { name: m.search_label() })
@@ -360,4 +361,19 @@ test('large searches reveal further results when scrolled', async () => {
   await expect
     .poll(() => names(results().filter({ hasNotText: m.search_metal_page() })).length)
     .toBeLessThanOrEqual(30)
+})
+
+// Regression: P7 must preserve the open panel's Recent list until it is reopened (B8 is outside this phase).
+test('Recent keeps its displayed items until the panel is reopened after another tab opens a goal', async () => {
+  recentGoals.add(copperSword)
+  await renderSearch({ keepStorage: true })
+  await field().click()
+  await expect.poll(() => names(results())).toEqual([nameStarting(title(copperSword))])
+  openGoalInOtherTab(bronzePick)
+  await expect.poll(() => names(results())).toEqual([nameStarting(title(copperSword))])
+  await userEvent.keyboard('{Escape}')
+  await field().click()
+  await expect
+    .poll(() => names(results()))
+    .toEqual([nameStarting(title(bronzePick)), nameStarting(title(copperSword))])
 })

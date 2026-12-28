@@ -5,36 +5,21 @@
    * "Main" lists only the pack's main progression metals (and the open one); "All" lists every metal.
    */
   import type { Attachment } from 'svelte/attachments'
-  import { favouriteGoals, browseMetals, goalsOf, mainMetals } from '../data/select'
-  import { metalsMain } from '../prefs'
+  import { metalNavView } from '../data/view/metals'
   import { altName, nameIn } from '../data/view/names'
   import type { Dataset, Locale, Metal } from '../data/schema'
   import { m } from '../paraglide/messages.js'
   import { useStores } from '../state/stores.svelte'
   import Icon from './Icon.svelte'
 
-  const { appState, nav } = useStores()
+  const { appState, nav, view } = useStores()
 
   let { dataset, locale, onpick }: { dataset: Dataset; locale: Locale; onpick?: () => void } = $props()
 
   /** a real space before the English name: Svelte trims literal ones, and screen readers need it */
   const SP = ' '
 
-  let mainOnly = $state(metalsMain.get())
-  const hasMain = $derived(mainMetals(dataset).length > 0)
-  const isOther = $derived(nav.page.kind === 'other')
-  const metal = $derived(nav.page.metal)
-  /** in Main mode the open metal stays listed even when it is not a main one, in its dataset place */
-  const metals = $derived(
-    browseMetals(dataset).filter((x) => !hasMain || !mainOnly || x.main === true || x.key === metal),
-  )
-
-  function showMain(main: boolean) {
-    mainOnly = main
-    metalsMain.set(main)
-  }
-  const otherCount = $derived(goalsOf(dataset).filter((r) => r.group === 'other' && !r.metal).length)
-
+  const metalsView = $derived(metalNavView(dataset, nav.page, view.metalsMain, appState.favourites))
   /** keep the current metal in view inside a scrolling column or drawer */
   function revealWhen(on: boolean): Attachment<HTMLElement> {
     return (node) => {
@@ -53,10 +38,14 @@
 </script>
 
 <nav class="metal-nav" aria-label={m.nav_metals()}>
-  {#if hasMain}
+  {#if metalsView.showSwitch}
     <div class="shown" role="group" aria-label={m.metals_shown()}>
-      <button type="button" aria-pressed={mainOnly} onclick={() => showMain(true)}>{m.metals_main()}</button>
-      <button type="button" aria-pressed={!mainOnly} onclick={() => showMain(false)}>{m.metals_all()}</button>
+      <button type="button" aria-pressed={view.metalsMain} onclick={() => (view.metalsMain = true)}>
+        {m.metals_main()}
+      </button>
+      <button type="button" aria-pressed={!view.metalsMain} onclick={() => (view.metalsMain = false)}>
+        {m.metals_all()}
+      </button>
     </div>
   {/if}
   <ul>
@@ -64,7 +53,7 @@
       <button
         class="metal"
         type="button"
-        aria-current={nav.page.kind === 'fav' ? 'true' : undefined}
+        aria-current={metalsView.favourites.current ? 'true' : undefined}
         onclick={() => {
           nav.openPage({ kind: 'fav' })
           onpick?.()
@@ -72,12 +61,13 @@
       >
         <span class="favourite-icon" aria-hidden="true">★</span>
         <span class="nm">{m.fav_title()}</span><span class="n">
-          {favouriteGoals(dataset, appState.favourites).length}
+          {metalsView.favourites.count}
         </span>
       </button>
     </li>
-    {#each metals as x (x.key)}
-      {const current = $derived(nav.page.kind === 'metal' && metal === x.key)}
+    {#each metalsView.metals as row (row.metal.key)}
+      {const x = $derived(row.metal)}
+      {const current = $derived(row.current)}
       <li data-metal={x.key} {@attach revealWhen(current)}>
         <button
           class="metal"
@@ -96,8 +86,13 @@
       </li>
     {/each}
     <li class="other-item">
-      <button class="metal" type="button" aria-current={isOther ? 'true' : undefined} onclick={chooseOther}>
-        <span class="nm">{m.group_other()}</span><span class="n">{otherCount}</span>
+      <button
+        class="metal"
+        type="button"
+        aria-current={metalsView.other.current ? 'true' : undefined}
+        onclick={chooseOther}
+      >
+        <span class="nm">{m.group_other()}</span><span class="n">{metalsView.other.count}</span>
       </button>
     </li>
   </ul>

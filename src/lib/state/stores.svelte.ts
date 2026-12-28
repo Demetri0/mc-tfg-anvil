@@ -24,14 +24,13 @@ export const STORES_KEY = Symbol('stores')
 export function createStores(): Stores {
   const appState = createAppState()
   const datasetState = createDatasetState(appState)
-  // P7 (spec 5.9/B9) wires ViewState.addRecent and removes Calculator's recent effect.
-  const deferredRecentWriter = { addRecent(_id: string) {} }
+  const view = createViewState()
   return {
     appState,
     datasetState,
     router: createRouter(),
-    view: createViewState(),
-    nav: createNav(appState, datasetState, deferredRecentWriter),
+    view,
+    nav: createNav(appState, datasetState, view),
   }
 }
 

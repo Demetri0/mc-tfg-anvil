@@ -249,14 +249,14 @@ describe('the import graph (G1b)', () => {
 
   // Regression: adding a value to an existing suppressed edge must fail without a count change.
   test('rejects a new original value name on a frozen edge, including an alias', () => {
-    const file = 'src/lib/components/RecipePicker.svelte'
+    const file = 'src/lib/components/CustomRecipe.svelte'
     const snippet = (names: string) =>
-      edgesOf(file, `<script lang="ts">import { ${names} } from '../data/select'</script>`)
-    expect(frozenNameViolations(snippet('browseMetals'))).toEqual([])
-    expect(frozenNameViolations(snippet('browseMetals, selKey as key'))).toEqual([
-      `${file} -> src/lib/data/select.ts: selKey`,
+      edgesOf(file, `<script lang="ts">import { ${names} } from '../core/rules'</script>`)
+    expect(frozenNameViolations(snippet('RULE_TYPES'))).toEqual([])
+    expect(frozenNameViolations(snippet('RULE_TYPES, parseRule as parse'))).toEqual([
+      `${file} -> src/lib/core/rules.ts: parseRule`,
     ])
-    expect(frozenNameViolations(snippet('browseMetals, type Page'))).toEqual([])
+    expect(frozenNameViolations(snippet('RULE_TYPES, type Rule'))).toEqual([])
   })
 
   // Regression: a relative import outside src bypassed both sides of the layer table.
@@ -514,6 +514,9 @@ test('the data/view modules export a fixed surface (G15)', async () => {
         "capQuantity",
         "planChain",
       ],
+      "metals.ts": [
+        "metalNavView",
+      ],
       "names.ts": [
         "GROUPS",
         "LOCALES",
@@ -523,6 +526,20 @@ test('the data/view modules export a fixed surface (G15)', async () => {
         "nameIn",
         "withAlt",
       ],
+      "picker.ts": [
+        "pickerView",
+      ],
+      "search.ts": [
+        "searchIndex",
+        "searchView",
+      ],
     }
   `)
+})
+
+// The inline pre-paint theme must read the same preference as ViewState.
+test('the pre-paint theme reads THEME_KEY', async () => {
+  const { THEME_KEY } = await import('../../../src/lib/theme')
+  const html = readFileSync(path.join(ROOT, 'index.html'), 'utf8')
+  expect(html).toContain(`localStorage.getItem('${THEME_KEY}')`)
 })

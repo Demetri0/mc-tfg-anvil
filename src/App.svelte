@@ -16,8 +16,11 @@
   /** the app's state; a test may pass its own */
   let { stores = createStores() }: { stores?: Stores } = $props()
   // svelte-ignore state_referenced_locally
-  const { appState, datasetState, nav, router } = provideStores(stores)
-  onDestroy(() => appState.dispose())
+  const { appState, datasetState, nav, router, view } = provideStores(stores)
+  onDestroy(() => {
+    appState.dispose()
+    view.dispose()
+  })
 
   let menuOpen = $state(false)
 

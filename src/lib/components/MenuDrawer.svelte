@@ -5,7 +5,7 @@
   import { m } from '../paraglide/messages.js'
   import { seedLabel } from '../i18n/labels'
   import { useStores } from '../state/stores.svelte'
-  import { getTheme, setTheme, type Theme } from '../theme'
+  import type { Theme } from '../theme'
   import type { HitOrder } from '../core/solver'
   import type { RulerLook } from '../prefs'
   import LocaleSwitch from './LocaleSwitch.svelte'
@@ -24,7 +24,6 @@
   let editName = $state('')
   let deleting = $state<string | null>(null)
   let adding = $state(false)
-  let theme = $state<Theme>(getTheme())
   const rulers: { value: RulerLook; label: () => string }[] = [
     { value: 'standard', label: m.ruler_standard },
     { value: 'simple', label: m.ruler_simple },
@@ -317,11 +316,8 @@
               type="radio"
               name="theme"
               value={t.value}
-              checked={theme === t.value}
-              onchange={() => {
-                theme = t.value
-                setTheme(t.value)
-              }}
+              checked={view.theme === t.value}
+              onchange={() => (view.theme = t.value)}
             />
             <span>{t.label()}</span>
           </label>

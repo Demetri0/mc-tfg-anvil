@@ -49,7 +49,10 @@ export function prepare(opts: Setup = {}): { stores: Stores; network: NetworkLog
   history.replaceState(null, '', location.pathname + location.search + (opts.hash ?? ''))
   window.dispatchEvent(new HashChangeEvent('hashchange'))
   const stores = createStores()
-  onTestFinished(() => stores.appState.dispose())
+  onTestFinished(() => {
+    stores.appState.dispose()
+    stores.view.dispose()
+  })
   return { stores, network }
 }
 

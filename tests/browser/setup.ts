@@ -10,7 +10,7 @@ import './support/matchers'
 // github-buttons draws the star into a closed shadow root and asks api.github.com for the count; the fake keeps
 // the closed shadow root (the menu's Tab-trap regression depends on it) and asks nothing.
 vi.mock('github-buttons', () => ({
-  render: (_options: unknown, done: (el: HTMLElement) => void) => {
+  render: vi.fn((_options: unknown, done: (el: HTMLElement) => void) => {
     const host = document.createElement('span')
     host.style.cssText = 'display:inline-block;width:76px;height:28px'
     const link = document.createElement('a')
@@ -18,7 +18,7 @@ vi.mock('github-buttons', () => ({
     link.textContent = 'Star'
     host.attachShadow({ mode: 'closed' }).append(link)
     done(host)
-  },
+  }),
 }))
 
 const DESKTOP = [1280, 800] as const
