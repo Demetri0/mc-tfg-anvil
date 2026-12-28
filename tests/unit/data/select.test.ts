@@ -7,7 +7,7 @@ import {
   siblingsOf,
   resolveSelection,
 } from '../../../src/lib/data/select'
-import { chainDataset, minimalDataset } from '../../fixtures/datasets'
+import { chainBuilder, chainDataset, minimalDataset } from '../../fixtures/datasets'
 
 function twoMetals() {
   const d = minimalDataset()
@@ -95,4 +95,14 @@ test('main metals are the browsable ones marked main, in dataset order', () => {
   d.metals.push({ key: 'tin', name: { en: 'Tin' }, tier: 1, main: true }) // no recipes: not browsable
   expect(mainMetals(d).map((x) => x.key)).toEqual(['copper', 'bronze'])
   expect(mainMetals(twoMetals())).toEqual([])
+})
+
+// Regression: counted forging inputs were priced as a single unit.
+test('a counted input is one producer input per unit', () => {
+  const d = chainBuilder(chainDataset())
+    .item('x', { en: 'Input' })
+    .item('test:counted', { en: 'Counted' })
+    .recipe('test:counted', { input: 'x', inputCount: 2, output: 'test:counted' })
+    .build()
+  expect(producerOfGoal(d.recipes.find((r) => r.id === 'test:counted')!).inputs).toEqual(['x', 'x'])
 })

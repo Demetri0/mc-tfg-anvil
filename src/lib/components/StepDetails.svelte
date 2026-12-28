@@ -46,6 +46,7 @@
       {m.card_from()}
       <Icon index={input.icon} size={24} />
       {nameIn(input.name, currentLocale())}
+      {#if input.count > 1}<span class="x">×{input.count}</span>{/if}
     </div>{/each}
   {#if step.tier !== undefined}<div
       data-testid="card-anvil"
@@ -61,6 +62,10 @@
 </div>
 
 <style>
+  .x {
+    font: 600 15px/1 var(--mono);
+    color: var(--muted);
+  }
   .details {
     display: grid;
     gap: 10px;

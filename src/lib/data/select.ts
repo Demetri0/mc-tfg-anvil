@@ -76,7 +76,9 @@ export const selOf = (r: Goal): string => (r.family ? `family:${r.family}` : `re
 export const producerOfGoal = (g: Goal): Producer => ({
   kind: isWeld(g) ? 'weld' : 'forge',
   id: g.id,
-  inputs: (isWeld(g) ? g.inputs : [g.input]).map((i) => i.item),
+  inputs: isWeld(g)
+    ? g.inputs.map((i) => i.item)
+    : [g.input].flatMap((i) => Array.from({ length: i.count ?? 1 }, () => i.item)),
   output: g.output.item,
   count: g.output.count,
   metal: g.metal,

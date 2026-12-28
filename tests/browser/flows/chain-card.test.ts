@@ -1,3 +1,4 @@
+import { computeTarget } from '../../../src/lib/core/target'
 import { page, userEvent } from 'vitest/browser'
 import { m } from '../../../src/lib/paraglide/messages.js'
 import { chainBuilder, chainDataset, minimalDataset } from '../../fixtures/datasets'
@@ -446,4 +447,25 @@ test('custom recipe card has no favourite toggle', async () => {
   await renderApp({ dataset: chainDataset(), hash: '#/r/test:custom?seed=12345&rules=hit_last' })
   await expect.element(chainCard()).toBeVisible()
   await expect.element(page.getByRole('button', { name: m.fav_add(), exact: true })).not.toBeInTheDocument()
+})
+
+// Regression: step details hid the number of items consumed by a counted input.
+test('a counted input shows its count in the step', async () => {
+  const d = chainBuilder(chainDataset())
+    .item('test:counted', { en: 'Counted' })
+    .recipe('test:counted', {
+      input: 'gtceu:wrought_iron_ingot',
+      inputCount: 2,
+      output: 'test:counted',
+      metal: 'wrought_iron',
+    })
+    .build()
+  const inputName = d.items['gtceu:wrought_iron_ingot']!.name.en
+  await renderApp({ dataset: d, hash: '#/r/test:counted?seed=12345' })
+  const goalStep = page.getByTestId('chain-step').last()
+  await goalStep
+    .getByRole('button', { name: m.chain_target_details({ target: computeTarget(12345n, 'test:counted') }) })
+    .click()
+  const input = goalStep.getByText(`${m.card_from()} ${inputName}`, { exact: false })
+  await expect.element(input).toHaveTextContent(`${m.card_from()} ${inputName} ×2`)
 })

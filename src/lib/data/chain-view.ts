@@ -13,7 +13,7 @@ export interface StepView {
   times: number
   made: number
   spare: number
-  inputs: { name: LocalizedName; icon?: number }[]
+  inputs: { name: LocalizedName; icon?: number; count: number }[]
   /** other producers of this step's output: what each is made from, its cost and output per run */
   options: { id: string; via: LocalizedName[]; forgings: number; perRun: number }[]
   /** the anvil tier the step needs; none for a custom recipe */
@@ -80,6 +80,7 @@ export function chainView(d: Dataset, goal: Goal, opts: ChainOptions): ChainView
       spare: step.spare,
       inputs: (isWeld(g) ? g.inputs : [g.input]).map((i) => ({
         name: i.name,
+        count: 'count' in i ? (i.count ?? 1) : 1,
         icon: i.icon ?? d.items[i.item]?.icon,
       })),
       options: step.options.map((p) => {

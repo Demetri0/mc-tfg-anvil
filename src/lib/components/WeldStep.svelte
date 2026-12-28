@@ -37,11 +37,15 @@
     {#each step.inputs as input, i (i)}{#if i}<span aria-hidden="true">+</span>{/if}<Icon
         index={input.icon}
         size={18}
-      />{/each}
+      />{#if input.count > 1}<span class="x">×{input.count}</span>{/if}{/each}
   </span>
 </div>
 
 <style>
+  .x {
+    font: 600 15px/1 var(--mono);
+    color: var(--muted);
+  }
   .weld {
     display: flex;
     align-items: center;
