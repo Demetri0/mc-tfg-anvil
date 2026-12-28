@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "npm run paraglide && svelte-check --tsconfig ./tsconfig.app.json && svelte-check --tsconfig ./tsconfig.test.json && tsc -p tsconfig.node.json && tsc -p tsconfig.e2e.json",
+    "check": "npm run paraglide && svelte-check --tsconfig ./tsconfig.app.json && svelte-check --tsconfig ./tsconfig.test.json && tsc -p tsconfig.node.json && tsc -p tsconfig.e2e.json && tsc -p tsconfig.core.json",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "npm run paraglide && vitest run",
@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "~4.14.1",
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/js": "^10.0.1",
     "@inlang/paraglide-js": "^3.2.2",
     "@playwright/test": "1.66.1",
