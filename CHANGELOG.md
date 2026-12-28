@@ -5,6 +5,17 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.10.1] - Unreleased
+
+### Fixed
+
+- Group headings and the repeat counts on hit chips are easier to read: both meet the 4.5:1 contrast in both themes.
+- The quantity button is named with the number it shows, so voice control reaches it by what you see.
+
+### Changed
+
+- Dependencies updated (Svelte, Vite, fonts and the tools); nothing you see should change.
+
 ## [0.10.0] - 2026-12-28
 
 ### Added
@@ -201,6 +212,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.10.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.7.1...v0.8.0
