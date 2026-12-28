@@ -1,6 +1,7 @@
 legacy/
 public/data/
 dist/
+coverage/
 src/lib/paraglide/
 docs/
 tests/fixtures/targets/

@@ -13,22 +13,23 @@ The design is in `docs/superpowers/specs/2026-12-02-anvil-calculator-design.md`.
 
 ## Commands
 
-| Command                                                                                                        | What it does                                                                                                              |
-| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                                                                                  | Vite dev server                                                                                                           |
-| `npm run build` / `npm run preview`                                                                            | production build into `dist/` / serve it                                                                                  |
-| `npm run check`                                                                                                | `svelte-check` + `tsc` (strict)                                                                                           |
-| `npm run lint`                                                                                                 | ESLint + Prettier check (`npm run format` fixes formatting)                                                               |
-| `npm run i18n:check`                                                                                           | `messages/en.json` and `messages/ru.json` have the same keys, every key is used                                           |
-| `npm test`                                                                                                     | all Vitest tests: `unit` (Node) and `browser` (real Chromium and Firefox)                                                 |
-| `npm run test:unit` / `npm run test:browser`                                                                   | one Vitest project only                                                                                                   |
-| `npm run e2e`                                                                                                  | Playwright on phone (360×740), desktop Chrome and Firefox; run `npm run build` first                                      |
-| `npx playwright install chromium firefox`                                                                      | one-time browser download for e2e and the browser test suite                                                              |
-| `npm run visual`                                                                                               | Build and check screenshots via `bash scripts/visual.sh` (Docker, pinned Playwright image); run after CSS or data changes |
-| `npm run visual:update`                                                                                        | Rewrite visual baselines in the same Docker image; inspect every changed PNG                                              |
-| `npm run search-eval:update`                                                                                   | Record ranks after an intended ranking change or a new bundled version                                                    |
-| `npm run verify`                                                                                               | everything except e2e and visual; run it before every commit                                                              |
-| `pip install -r tools/datagen/requirements.txt`, then `python3 -m unittest discover -s tools/datagen/tests -v` | data generator tests                                                                                                      |
+| Command                                                                                                        | What it does                                                                                                                                        |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                                                                                  | Vite dev server                                                                                                                                     |
+| `npm run build` / `npm run preview`                                                                            | production build into `dist/` / serve it                                                                                                            |
+| `npm run check`                                                                                                | `svelte-check` + `tsc` (strict)                                                                                                                     |
+| `npm run lint`                                                                                                 | ESLint + Prettier check (`npm run format` fixes formatting)                                                                                         |
+| `npm run i18n:check`                                                                                           | `messages/en.json` and `messages/ru.json` have the same keys, every key is used                                                                     |
+| `npm test`                                                                                                     | all Vitest tests: `unit` (Node) and `browser` (real Chromium and Firefox)                                                                           |
+| `npm run test:unit` / `npm run test:browser`                                                                   | one Vitest project only                                                                                                                             |
+| `npm run e2e`                                                                                                  | Playwright on phone (360×740), desktop Chrome and Firefox; run `npm run build` first                                                                |
+| `npx playwright install chromium firefox`                                                                      | one-time browser download for e2e and the browser test suite                                                                                        |
+| `npm run visual`                                                                                               | Build and check screenshots via `bash scripts/visual.sh` (Docker, pinned Playwright image); run after CSS or data changes                           |
+| `npm run visual:update`                                                                                        | Rewrite visual baselines in the same Docker image; inspect every changed PNG                                                                        |
+| `npm run search-eval:update`                                                                                   | Record ranks after an intended ranking change or a new bundled version                                                                              |
+| `npm run coverage`                                                                                             | v8 coverage of the unit and Chromium browser runs into `coverage/` (HTML); fails under the thresholds in `vite.config.ts`; caps ×3 in this run only |
+| `npm run verify`                                                                                               | everything except e2e and visual; run it before every commit                                                                                        |
+| `pip install -r tools/datagen/requirements.txt`, then `python3 -m unittest discover -s tools/datagen/tests -v` | data generator tests                                                                                                                                |
 
 ## Module map
 
@@ -196,8 +197,8 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 ## CI
 
 `.github/workflows/deploy.yml` runs `verify`, the generator tests and the Playwright flow on every push to `main`, every pull request and a manual run (`gh workflow run deploy.yml --ref <branch>`, which never deploys), then deploys `dist/` to GitHub Pages from `main`. The `visual` job checks screenshots in the pinned
-`mcr.microsoft.com/playwright:v1.66.1-noble` Docker image and uploads failures as `visual-diff`. Deploy needs both
-`build` and `visual`; a red visual job leaves the site on the old version. Playwright runs three projects (phone, desktop Chrome, desktop Firefox); their report and failure traces are uploaded as the `e2e-report` artifact.
+`mcr.microsoft.com/playwright:v1.66.1-noble` Docker image and uploads failures as `visual-diff`. The `coverage` job runs `npm run coverage` and uploads the HTML report as `coverage`. Deploy needs
+`build`, `visual` and `coverage`; a red visual job leaves the site on the old version. Playwright runs three projects (phone, desktop Chrome, desktop Firefox); their report and failure traces are uploaded as the `e2e-report` artifact.
 
 `.github/workflows/security.yml` runs `npm audit --audit-level=high`, CodeQL (JavaScript/TypeScript, Python, the
 workflows) and, on pull requests, the dependency review; it is separate from deploy, so a new advisory in a dev tool

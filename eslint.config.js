@@ -13,6 +13,7 @@ export default ts.config(
       'node_modules/',
       'src/lib/paraglide/',
       'test-results/',
+      'coverage/',
       'playwright-report/',
       '.superpowers/',
       '.claude/worktrees/',

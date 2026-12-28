@@ -33,7 +33,8 @@ normal time, so a loaded machine does not break them; never raise one for a test
 watched by the slow mark, which reports without failing: Vitest 5 takes `slowTestThreshold` only globally, so
 `vite.config.ts` uses 500 ms when only the unit project runs (`npm run test:unit`) and 1500 ms otherwise. A test
 over its mark is made cheaper (the `writing-tests` skill, "A slow or flaky test"); the worker count is never fitted to
-one machine's load. The suite targets (unit < 6 s, browser < 30 s, e2e < 20 s on a developer machine) are aims, not
+one machine's load. `npm run coverage` multiplies every cap and the slow mark by 3 for its own run only, because
+instrumentation slows the whole suite alike; that is the mode's cost, not a raised cap. The suite targets (unit < 6 s, browser < 30 s, e2e < 20 s on a developer machine) are aims, not
 gates; times depend on the machine and on what else runs, so judge them from CI.
 
 ## A2. Layout and naming

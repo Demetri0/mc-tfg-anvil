@@ -65,9 +65,28 @@ jobs:
           name: visual-diff
           path: test-results/
 
+  # v8 coverage of the unit and Chromium browser runs; below the thresholds in vite.config.ts it fails
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run coverage
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
+
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [build, visual]
+    needs: [build, visual, coverage]
     runs-on: ubuntu-latest
     permissions:
       pages: write
