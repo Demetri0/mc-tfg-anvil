@@ -860,7 +860,7 @@ from './goals'`) until their last component importer goes (P4, P5, P7), so no co
   `resolveSelection`/`elsewhere` removed); `state/nav.svelte.ts` with the read side (`page`, `selection`, `card`,
   `customDraft`) and `Stores.nav`; `links.ts` uses the decoders; MetalNav, RecipePicker, SearchBox and Calculator
   read `nav.*`; `customView` loses its name parameter and the custom step's `name` is `null`, rendered through
-  `i18n` `stepName` (ForgeStep, ChainCompact, Calculator title). Writes still go through `appState.setUi`.
+  `i18n` `stepName` (ForgeStep, ChainCard, WeldStep, Calculator title; ChainCompact shows no step name). Writes still go through `appState.setUi`.
 - **Suppressions removed:** 38. `entries.ts` encodes `Entry.sel` through `selKey`; `links.ts` decodes and
   encodes through `parseSelection`/`selKey` (it still writes with `setUi` until P5); `selOf`/`browsePlace` stay
   (2.2.1).

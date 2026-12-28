@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { stepName } from '../i18n/labels'
-  import { currentLocale } from '../i18n/locale'
   import type { ChainView, Solved } from '../data/chain-view'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
@@ -22,7 +20,7 @@
 <div class="chain-compact">
   {#each view.steps as step (step.id)}
     <div class={['step', { weld: step.kind === 'weld' }]} data-testid="compact-step" data-id={step.id}>
-      <div class="item" title={stepName(step, currentLocale())}>
+      <div class="item">
         <Icon index={step.icon} size={22} />
         {#if step.times > 1}<b class="count">×{step.times}</b>{/if}
       </div>

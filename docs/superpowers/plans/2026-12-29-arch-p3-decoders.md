@@ -48,5 +48,5 @@ browsed-metal rule in 2.3 (metal pages only), and the custom name in 2.5 (`stepN
 ### Task 3: The custom name
 
 - [ ] `customView` loses its name parameter, the custom step's `name` is `null`, rendered through `i18n` `stepName`
-  (ForgeStep, ChainCompact, Calculator title).
+  (ForgeStep, ChainCard, WeldStep, Calculator title).
 - [ ] Prune the suppressions; `npm run verify`, `npm run build && npm run e2e`, `npm run visual` (no PNG changes).

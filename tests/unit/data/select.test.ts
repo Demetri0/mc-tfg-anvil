@@ -21,13 +21,16 @@ import {
 } from '../../../src/lib/data/select'
 import { chainBuilder, chainDataset, minimalDataset } from '../../fixtures/datasets'
 
-/** The old resolution assertions now exercise the address and card decoders separately. */
-function selectedGoal(d: Dataset, selected: string, metal: string, group?: string) {
+/** The goal an address opens: decoded without a stored group, as links.ts does. */
+function addressGoal(d: Dataset, selected: string, metal: string) {
+  const stored = { selected, metal }
+  return goalOfAddress(d, pageOf(d, stored), parseSelection(stored))
+}
+
+/** The goal the card shows for a stored place; a missing group is a metal page, as pageOf reads it. */
+function cardGoal(d: Dataset, selected: string, metal: string, group?: string) {
   const stored = { selected, metal, group }
-  const page = pageOf(d, stored)
-  const selection = parseSelection(stored)
-  if (group === undefined) return goalOfAddress(d, page, selection)
-  const card = cardState(d, page, selection)
+  const card = cardState(d, pageOf(d, stored), parseSelection(stored))
   return card.kind === 'goal' ? card.goal : null
 }
 
@@ -46,26 +49,26 @@ function twoMetals() {
 }
 
 test('a family resolves to its recipe in the browsed metal', () => {
-  expect(selectedGoal(twoMetals(), 'family:helmet', 'bronze')?.id).toBe('tfc:anvil/bronze_helmet')
+  expect(addressGoal(twoMetals(), 'family:helmet', 'bronze')?.id).toBe('tfc:anvil/bronze_helmet')
 })
 
 test('a family the browsed metal does not make resolves to nothing, not to another metal', () => {
-  expect(selectedGoal(twoMetals(), 'family:helmet', 'copper')).toBeNull()
+  expect(addressGoal(twoMetals(), 'family:helmet', 'copper')).toBeNull()
 })
 
 // Regression: a metal family's card stayed open when browsing Other.
 test('a family with metals resolves to nothing on the Other page', () => {
   const d = minimalDataset()
   const selected = `family:${d.families[0]!.key}`
-  expect(selectedGoal(d, selected, 'copper', 'other')).toBeNull()
+  expect(cardGoal(d, selected, 'copper', 'other')).toBeNull()
   // The address keeps the selected item even when its card is hidden.
-  expect(selectedGoal(d, selected, 'copper')).toBe(d.recipes[0])
+  expect(addressGoal(d, selected, 'copper')).toBe(d.recipes[0])
 })
 
 test('address selections resolve to the chestplate weld by recipe or family', () => {
   const d = chainDataset()
-  expect(selectedGoal(d, 'recipe:tfc:welding/wrought_iron_chestplate', 'wrought_iron')).toBe(d.welds.at(-1))
-  expect(selectedGoal(d, 'family:chestplate', 'wrought_iron')).toBe(d.welds.at(-1))
+  expect(addressGoal(d, 'recipe:tfc:welding/wrought_iron_chestplate', 'wrought_iron')).toBe(d.welds.at(-1))
+  expect(addressGoal(d, 'family:chestplate', 'wrought_iron')).toBe(d.welds.at(-1))
 })
 
 test('a recipe without a family shows only on its own page and in Favourites', () => {
@@ -78,14 +81,14 @@ test('a recipe without a family shows only on its own page and in Favourites', (
       metal: 'copper',
     })
     .build()
-  expect(selectedGoal(d, 'recipe:tfc:anvil/copper_tap', 'copper', 'tool')?.id).toBe('tfc:anvil/copper_tap')
-  expect(selectedGoal(d, 'recipe:tfc:anvil/copper_tap', 'bronze', 'tool')).toBeNull()
-  expect(selectedGoal(d, 'recipe:tfc:anvil/copper_tap', 'copper', 'other')).toBeNull()
-  expect(selectedGoal(d, 'recipe:tfc:anvil/copper_tap', 'bronze', 'fav')?.id).toBe('tfc:anvil/copper_tap')
-  expect(selectedGoal(d, 'recipe:afc:anvil/tree_tap', 'bronze', 'other')?.id).toBe('afc:anvil/tree_tap')
-  expect(selectedGoal(d, 'recipe:afc:anvil/tree_tap', 'bronze', 'tool')).toBeNull()
+  expect(cardGoal(d, 'recipe:tfc:anvil/copper_tap', 'copper', 'tool')?.id).toBe('tfc:anvil/copper_tap')
+  expect(cardGoal(d, 'recipe:tfc:anvil/copper_tap', 'bronze', 'tool')).toBeNull()
+  expect(cardGoal(d, 'recipe:tfc:anvil/copper_tap', 'copper', 'other')).toBeNull()
+  expect(cardGoal(d, 'recipe:tfc:anvil/copper_tap', 'bronze', 'fav')?.id).toBe('tfc:anvil/copper_tap')
+  expect(cardGoal(d, 'recipe:afc:anvil/tree_tap', 'bronze', 'other')?.id).toBe('afc:anvil/tree_tap')
+  expect(cardGoal(d, 'recipe:afc:anvil/tree_tap', 'bronze', 'tool')).toBeNull()
   // without a page it is the recipe itself, wherever it is browsed (the address keeps it)
-  expect(selectedGoal(d, 'recipe:tfc:anvil/copper_tap', 'bronze')?.id).toBe('tfc:anvil/copper_tap')
+  expect(addressGoal(d, 'recipe:tfc:anvil/copper_tap', 'bronze')?.id).toBe('tfc:anvil/copper_tap')
 })
 
 test('siblingsOf(bolt from ingot) = [bolt from rod]', () => {
@@ -172,6 +175,15 @@ test('an item with a card here has nothing elsewhere', () => {
   expect(
     cardState(twoMetals(), { kind: 'metal', metal: 'bronze' }, { kind: 'family', key: 'helmet' }).kind,
   ).toBe('goal')
+})
+
+test('a stored recipe of another metal with no group shows the alert, as a metal page does', () => {
+  const d = twoMetals()
+  expect(cardGoal(d, 'recipe:tfc:anvil/bronze_helmet', 'bronze')?.id).toBe('tfc:anvil/bronze_helmet')
+  expect(cardGoal(d, 'recipe:tfc:anvil/bronze_helmet', 'copper')).toBeNull()
+  expect(
+    cardState(d, pageOf(d, { metal: 'copper' }), { kind: 'recipe', id: 'tfc:anvil/bronze_helmet' }).kind,
+  ).not.toBe('goal')
 })
 
 test.each(['tool', 'armor', 'part', undefined])('pageOf decodes %s as a metal page', (group) => {
