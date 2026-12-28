@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte'
+  import type { Attachment } from 'svelte/attachments'
   import Header from './lib/components/Header.svelte'
   import LoadState from './lib/components/LoadState.svelte'
   import MenuDrawer from './lib/components/MenuDrawer.svelte'
@@ -21,9 +22,10 @@
   let menuOpen = $state(false)
 
   /** The page behind the open menu is inert: no focus, no clicks, hidden from screen readers. */
-  function inertWhen(node: HTMLElement, on: boolean) {
-    node.toggleAttribute('inert', on)
-    return { update: (next: boolean) => node.toggleAttribute('inert', next) }
+  function inertWhen(on: boolean): Attachment<HTMLElement> {
+    return (node) => {
+      node.toggleAttribute('inert', on)
+    }
   }
   const screen = $derived(!appState.seed || route.name === 'welcome' ? 'welcome' : 'calculator')
 
@@ -101,9 +103,9 @@
 
 <div class="wrap" data-testid="app-root">
   <!-- everything behind the open menu, the header included, is inert; display: contents keeps the layout -->
-  <div class="behind" use:inertWhen={menuOpen}>
+  <div class="behind" {@attach inertWhen(menuOpen)}>
     <Header onmenu={() => (menuOpen = true)} brand={screen !== 'welcome'} />
-    <div class="main" data-testid="main-content" use:inertWhen={menuOpen}>
+    <div class="main" data-testid="main-content" {@attach inertWhen(menuOpen)}>
       {#if screen === 'welcome'}
         <Welcome />
       {:else}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Attachment } from 'svelte/attachments'
   import { onDestroy } from 'svelte'
   import { chainView, inputLabels, type ChainView, type Solved } from '../data/chain-view'
   import { nameIn, type LocalizedName } from '../data/schema'
@@ -105,9 +106,11 @@
     window.addEventListener('resize', place)
     return () => window.removeEventListener('resize', place)
   })
-  function focusQuantity(input: HTMLInputElement) {
-    input.focus()
-    input.select()
+  function focusQuantity(): Attachment<HTMLInputElement> {
+    return (input) => {
+      input.focus()
+      input.select()
+    }
   }
   function change(n: number) {
     if (Number.isFinite(n)) onquantity(Math.max(1, Math.min(999, Math.trunc(n))))
@@ -161,7 +164,7 @@
       >
         −
       </button>{#if editing}<input
-          use:focusQuantity
+          {@attach focusQuantity()}
           aria-label={m.chain_quantity()}
           type="number"
           min="1"
@@ -224,9 +227,7 @@
     {#each view.steps as step, i (step.id)}
       {#if i}<span class="arrow" aria-hidden="true">▼</span>{/if}
       <section
-        class="step"
-        class:weld={step.kind === 'weld'}
-        class:goal={step.isGoal}
+        class={['step', { weld: step.kind === 'weld', goal: step.isGoal }]}
         data-testid="chain-step"
         data-id={step.id}
       >
@@ -244,7 +245,7 @@
           >
             {#each goalOptions as option (option.id)}<button
                 type="button"
-                class:selected={option.id === step.id}
+                class={{ selected: option.id === step.id }}
                 aria-pressed={option.id === step.id}
                 onclick={() => onsibling(option.id)}
               >
@@ -262,7 +263,7 @@
           >
             {#each step.options as option (option.id)}<button
                 type="button"
-                class:selected={option.id === step.id}
+                class={{ selected: option.id === step.id }}
                 aria-pressed={option.id === step.id}
                 onclick={() => onvia(option.id)}
               >

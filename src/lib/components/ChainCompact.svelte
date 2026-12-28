@@ -19,7 +19,7 @@
 
 <div class="chain-compact">
   {#each view.steps as step (step.id)}
-    <div class="step" class:weld={step.kind === 'weld'} data-testid="compact-step" data-id={step.id}>
+    <div class={['step', { weld: step.kind === 'weld' }]} data-testid="compact-step" data-id={step.id}>
       <div class="item">
         <Icon index={step.icon} size={22} />
         {#if step.times > 1}<b class="count">×{step.times}</b>{/if}
@@ -30,7 +30,7 @@
           </b>{/if}
       </div>
       {#if step.kind === 'forge'}
-        {@const plan = solved[step.id]?.plan}
+        {const plan = $derived(solved[step.id]?.plan)}
         {#if plan}<PlanChips
             {plan}
             done={done[step.id] ?? 0}

@@ -18,7 +18,10 @@
   })
 </script>
 
-<span class="ico" class:none={!style} style="width:{size}px;height:{size}px;{style ?? ''}" aria-hidden="true"
+<span
+  class={['ico', { none: !style }]}
+  style="width:{size}px;height:{size}px;{style ?? ''}"
+  aria-hidden="true"
 ></span>
 
 <style>

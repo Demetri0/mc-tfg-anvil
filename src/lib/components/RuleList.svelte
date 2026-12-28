@@ -10,8 +10,8 @@
 <div class="rules">
   <h2>{m.card_rules()}</h2>
   {#each rules as r, i (i)}
-    {@const ok = tail !== null && ruleMetByTail(r, tail)}
-    <div class="rule" class:ok>
+    {const ok = $derived(tail !== null && ruleMetByTail(r, tail))}
+    <div class={['rule', { ok }]}>
       <span>{ruleTypeLabel[r.type]()}</span>
       <span class="ord">{ruleOrderLabel[r.order]()}{ok ? ' ✓' : ''}</span>
     </div>

@@ -16,7 +16,7 @@
 </script>
 
 <div
-  class:complete
+  class={{ complete }}
   role="meter"
   data-look={view.rulerLook}
   aria-label={m.chain_work({ current, target })}

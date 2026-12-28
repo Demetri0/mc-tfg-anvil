@@ -17,7 +17,7 @@
     <svg viewBox="0 0 {WORK_LIMIT} 10" preserveAspectRatio="none" aria-hidden="true">
       <rect width={WORK_LIMIT} height="10" />
       {#each ticks as v (v)}
-        <line class:major={v % 10 === 0} x1={v} x2={v} y1="0" y2={v % 10 === 0 ? 10 : 6} />
+        <line class={{ major: v % 10 === 0 }} x1={v} x2={v} y1="0" y2={v % 10 === 0 ? 10 : 6} />
       {/each}
     </svg>
     <span class="arrow target" data-testid="ruler-target" style:left={at(target)}></span>

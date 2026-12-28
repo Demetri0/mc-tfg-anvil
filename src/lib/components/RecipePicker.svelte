@@ -135,8 +135,7 @@
 
 {#snippet recipeItem(e: Entry)}
   <button
-    class="item"
-    class:weld={isWeld(e.goal)}
+    class={['item', { weld: isWeld(e.goal) }]}
     type="button"
     data-testid="recipe-item"
     data-sel={e.sel}

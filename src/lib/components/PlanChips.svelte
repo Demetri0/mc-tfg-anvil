@@ -38,13 +38,11 @@
   }
 </script>
 
-<div class="seq" class:compact role="group" aria-label={m.chain_hit_plan()}>
+<div class={['seq', { compact }]} role="group" aria-label={m.chain_hit_plan()}>
   {#each groups as g, k (g.start)}
     {#if k}<span class="sep" aria-hidden="true">›</span>{/if}
     <button
-      class="chip"
-      class:neg={stepValue(g.step) < 0}
-      class:done={done >= g.start + g.n}
+      class={['chip', { neg: stepValue(g.step) < 0, done: done >= g.start + g.n }]}
       type="button"
       data-testid="chip"
       aria-pressed={done >= g.start + g.n ? 'true' : done > g.start ? 'mixed' : 'false'}
@@ -57,7 +55,7 @@
       {#if g.n > 1}<span class="x">×{g.n}</span>{/if}
       {#if g.n > 1}
         <span class="dots">
-          {#each { length: g.n } as _, j (j)}<span class="dot" class:on={done > g.start + j}></span>{/each}
+          {#each { length: g.n } as _, j (j)}<span class={['dot', { on: done > g.start + j }]}></span>{/each}
         </span>
       {/if}
     </button>

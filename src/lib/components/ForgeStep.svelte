@@ -38,7 +38,10 @@
     aria-expanded={details}
     onclick={() => (details = !details)}
   >
-    <i></i><b data-testid="target">{target}</b><span class="chevron" class:open={details} aria-hidden="true">
+    <i></i><b data-testid="target">{target}</b><span
+      class={['chevron', { open: details }]}
+      aria-hidden="true"
+    >
       ▾
     </span>
   </button>

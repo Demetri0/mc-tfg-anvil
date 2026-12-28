@@ -4,6 +4,7 @@
    * shows its page. Desktop shows it as a left column, phones in a drawer (onpick closes it).
    * "Main" lists only the pack's main progression metals (and the open one); "All" lists every metal.
    */
+  import type { Attachment } from 'svelte/attachments'
   import { favouriteGoals, browseMetal, browseMetals, goalsOf, mainMetals } from '../data/select'
   import { metalsMain } from '../prefs'
   import { altName, nameIn, type Dataset, type Locale, type Metal } from '../data/schema'
@@ -34,10 +35,10 @@
   const otherCount = $derived(goalsOf(dataset).filter((r) => r.group === 'other' && !r.metal).length)
 
   /** keep the current metal in view inside a scrolling column or drawer */
-  function revealWhen(node: HTMLElement, on: boolean) {
-    const reveal = (v: boolean) => v && node.scrollIntoView?.({ block: 'nearest' })
-    reveal(on)
-    return { update: reveal }
+  function revealWhen(on: boolean): Attachment<HTMLElement> {
+    return (node) => {
+      if (on) node.scrollIntoView?.({ block: 'nearest' })
+    }
   }
 
   function chooseMetal(x: Metal) {
@@ -75,8 +76,8 @@
       </button>
     </li>
     {#each metals as x (x.key)}
-      {@const current = appState.ui.group !== 'fav' && !isOther && metal === x.key}
-      <li data-metal={x.key} use:revealWhen={current}>
+      {const current = $derived(appState.ui.group !== 'fav' && !isOther && metal === x.key)}
+      <li data-metal={x.key} {@attach revealWhen(current)}>
         <button
           class="metal"
           type="button"

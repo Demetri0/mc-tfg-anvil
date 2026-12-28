@@ -40,9 +40,9 @@
     <!-- the header has no room for it on a phone; the menu shows it there -->
     <span class="wide-only"><GithubStars /></span>
     {#if appState.seed}
-      {@const cur = appState.seed}
-      {@const label = currentSeedLabel(cur)}
-      <button class="chip" class:link={cur.fromLink && !cur.entry} type="button" onclick={onmenu}>
+      {const cur = $derived(appState.seed)}
+      {const label = $derived(currentSeedLabel(cur))}
+      <button class={['chip', { link: cur.fromLink && !cur.entry }]} type="button" onclick={onmenu}>
         <span class="dot" aria-hidden="true"></span>
         <span class="name">{label}</span>
         {#if cur.fromLink && !cur.entry}

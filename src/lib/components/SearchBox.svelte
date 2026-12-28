@@ -239,8 +239,7 @@
       >
         {#each metalRows as x, i (x.key)}
           <button
-            class="item"
-            class:active={i === activeIndex}
+            class={['item', { active: i === activeIndex }]}
             type="button"
             id="recipe-opt-{i}"
             role="option"
@@ -259,19 +258,18 @@
           </button>
         {/each}
         {#each results.slice(0, visibleCount) as res, j (res.option.goal.id)}
-          {@const i = j + metalRows.length}
+          {const i = $derived(j + metalRows.length)}
           {#if !typing && favourites.length && j === favourites.length}
             <p class="group" role="presentation">{m.search_recent()}</p>
           {/if}
-          {@const r = res.option.goal}
-          {@const n = res.entry.options.length}
+          {const r = $derived(res.option.goal)}
+          {const n = $derived(res.entry.options.length)}
           <!-- titled by the item it opens, as in Favourites and on the card -->
-          {@const title = nameIn(r.output.name, locale)}
-          {@const alt = altName(r.output.name, locale)}
-          {@const metal = shownMetal(res, title)}
+          {const title = $derived(nameIn(r.output.name, locale))}
+          {const alt = $derived(altName(r.output.name, locale))}
+          {const metal = $derived(shownMetal(res, title))}
           <button
-            class="item"
-            class:active={i === activeIndex}
+            class={['item', { active: i === activeIndex }]}
             type="button"
             id="recipe-opt-{i}"
             role="option"

@@ -138,8 +138,8 @@
 
   <ul class="list">
     {#each appState.seeds as s (s.id)}
-      {@const active = s.id === appState.seed?.entry?.id}
-      <li class:active>
+      {const active = $derived(s.id === appState.seed?.entry?.id)}
+      <li class={{ active }}>
         {#if editing === s.id}
           <form
             class="edit"
