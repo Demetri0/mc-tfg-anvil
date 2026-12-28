@@ -49,6 +49,28 @@ test('Other picks the recipes without a metal', async () => {
     .not.toHaveAttribute('aria-current')
 })
 
+// Regression: a metal family's card stayed open on the Other page.
+test('a family item stays off the Other page and says where it is made', async () => {
+  const d = twoMetalsDataset()
+  const metal = d.metals[0]!
+  const recipe = d.recipes[0]!
+  const family = d.families.find((f) => f.key === recipe.family)!
+  await renderApp({ dataset: d, hash: '#/m/copper?seed=1' })
+  await page.getByRole('button', { name: family.name.en, exact: true }).click()
+  await expect.element(chainCard()).toHaveAccessibleName(recipe.output.name.en)
+  await nav()
+    .getByRole('button', { name: startingWith(m.group_other()) })
+    .click()
+  await expect.element(chainCard()).not.toBeInTheDocument()
+  await expect
+    .element(page.getByRole('status').filter({ hasText: metal.name.en }))
+    .toHaveTextContent(m.card_made_from({ item: recipe.output.name.en, metal: metal.name.en }))
+  await nav()
+    .getByRole('button', { name: startingWith(metal.name.en) })
+    .click()
+  await expect.element(chainCard()).toHaveAccessibleName(recipe.output.name.en)
+})
+
 test('on a phone the metals open in a drawer that closes once something is picked', async () => {
   await page.viewport(360, 740)
   await renderApp({ seeds: [{ input: '1' }] })

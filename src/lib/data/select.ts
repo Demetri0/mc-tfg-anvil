@@ -45,6 +45,7 @@ export function resolveSelection(
   const family = d.families.find((f) => f.key === sel.slice(7))
   if (!family) return null
   const members = goalsOf(d).filter((r) => r.family === family.key)
+  if (group === 'other' && members.some((r) => r.metal)) return null
   // a family without metals has one recipe; otherwise only the browsed metal's, never another metal's
   if (!members.some((r) => r.metal)) return members[0] ?? null
   const metal = browseMetal(d, storedMetal)

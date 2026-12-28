@@ -31,6 +31,15 @@ test('a family the browsed metal does not make resolves to nothing, not to anoth
   expect(resolveSelection(twoMetals(), 'family:helmet', 'copper')).toBeNull()
 })
 
+// Regression: a metal family's card stayed open when browsing Other.
+test('a family with metals resolves to nothing on the Other page', () => {
+  const d = minimalDataset()
+  const selected = `family:${d.families[0]!.key}`
+  expect(resolveSelection(d, selected, 'copper', 'other')).toBeNull()
+  // The address keeps the selected item even when its card is hidden.
+  expect(resolveSelection(d, selected, 'copper')).toBe(d.recipes[0])
+})
+
 test('resolveSelection returns the chestplate weld for recipe:tfc:welding/wrought_iron_chestplate', () => {
   const d = chainDataset()
   expect(resolveSelection(d, 'recipe:tfc:welding/wrought_iron_chestplate', 'wrought_iron')).toBe(

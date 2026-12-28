@@ -63,6 +63,13 @@
       return browsed ? m.card_not_in_metal({ item, metal: nameIn(browsed, locale) }) : null
     }
     if (!sel.startsWith('family:')) return null
+    if (appState.ui.group === 'other') {
+      const goal = resolveSelection(dataset, sel, appState.ui.metal)
+      const own = metalName(goal?.metal)
+      return goal && own
+        ? m.card_made_from({ item: nameIn(goal.output.name, locale), metal: nameIn(own, locale) })
+        : null
+    }
     const family = dataset.families.find((f) => f.key === sel.slice(7))
     return family && browsed
       ? m.card_not_in_metal({ item: nameIn(family.name, locale), metal: nameIn(browsed, locale) })
