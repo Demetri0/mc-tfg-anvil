@@ -5,6 +5,22 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.11.0] - 2026-12-29
+
+### Added
+
+- A wrong hit on the anvil no longer means guessing: tap the hit where it went wrong and say what happened (one
+  press too many, one fewer in a run, or another button on a pad laid out as in the game). The rest of the plan is
+  recomputed at once from the real work and last hits, the card says how much longer it is, and Undo steps back.
+  A press that destroys the piece says so. Nothing has to be marked beforehand.
+- Lost count: put the green arrow where the game shows it on a larger copy of the ruler (the number beside it is
+  a trial) and get a plan from there.
+
+### Changed
+
+- A tap on a hit opens the correction instead of marking hits; "Done up to here" in it marks them. Done hits are
+  readable (no longer faded) with a check, the next hit is ringed and off-plan hits are dashed.
+
 ## [0.10.7] - 2026-12-29
 
 ### Changed
@@ -272,6 +288,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.11.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.7...v0.11.0
 [0.10.7]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.5...v0.10.6
 [0.10.5]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.4...v0.10.5
