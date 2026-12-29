@@ -210,5 +210,55 @@
   "chain_hit_plan": "План ударов",
   "chain_variants": "Варианты",
   "pack_switch_failed": "Не удалось загрузить версию {version}. Остаётся текущая.",
-  "pack_switching": "Загружается версия {version}…"
+  "pack_switching": "Загружается версия {version}…",
+  "fix_hint": "Ошиблись? Нажмите удар, на котором пошло не так.",
+  "fix_chip_label": "{hit}. Сообщить об ошибке здесь",
+  "fix_panel": "Исправить план",
+  "fix_title": "Ошибка здесь: {hit}",
+  "fix_before": "Всё до этого удара — по плану. Выберите, что было на самом деле: план пересчитается сразу.",
+  "fix_more": "Нажал лишний раз",
+  "fix_twice": "Нажал дважды",
+  "fix_less": "На раз меньше",
+  "fix_press": "На каком нажатии ошибка",
+  "fix_instead": "На нажатии {k} вместо {hit} нажал:",
+  "fix_key_plan": "по плану",
+  "fix_key_breaks": "сломает",
+  "fix_key_refused": "игра не даст",
+  "fix_breaks_note": "{hit} ×{count} — сломает",
+  "fix_mark": "✓ Сделал до сюда",
+  "fix_close": "Готово",
+  "fix_same": "Новый план той же длины.",
+  "fix_finished": "Готово: цель достигнута, правила выполнены.",
+  "fix_broken_below": "Заготовка сломана: работа ушла ниже 0. Её остаётся только переплавить.",
+  "fix_broken_above": "Заготовка сломана: работа ушла выше 150. Её остаётся только переплавить.",
+  "fix_undo": "Отменить",
+  "fix_undone": "Исправление отменено.",
+  "fix_start_over": "Заново",
+  "fix_next_piece": "Следующая заготовка",
+  "chip_done": "сделано",
+  "chip_off": "не по плану",
+  "fix_longer": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Новый план: на {count} удар больше.",
+        "countPlural=few": "Новый план: на {count} удара больше.",
+        "countPlural=many": "Новый план: на {count} ударов больше.",
+        "countPlural=*": "Новый план: на {count} удара больше."
+      }
+    }
+  ],
+  "fix_shorter": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Новый план: на {count} удар меньше.",
+        "countPlural=few": "Новый план: на {count} удара меньше.",
+        "countPlural=many": "Новый план: на {count} ударов меньше.",
+        "countPlural=*": "Новый план: на {count} удара меньше."
+      }
+    }
+  ]
 }

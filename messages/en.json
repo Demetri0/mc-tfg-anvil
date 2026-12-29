@@ -203,5 +203,51 @@
   "chain_hit_plan": "Hit plan",
   "chain_variants": "Variants",
   "pack_switch_failed": "Could not load version {version}. The current one stays.",
-  "pack_switching": "Loading version {version}…"
+  "pack_switching": "Loading version {version}…",
+  "fix_hint": "Off plan? Tap the hit where it went wrong.",
+  "fix_chip_label": "{hit}. Report a mistake here",
+  "fix_panel": "Fix the plan",
+  "fix_title": "Went wrong here: {hit}",
+  "fix_before": "Everything before it went as planned. Pick what really happened: the plan is recomputed at once.",
+  "fix_more": "One press too many",
+  "fix_twice": "Pressed twice",
+  "fix_less": "One press too few",
+  "fix_press": "At which press",
+  "fix_instead": "At press {k} instead of {hit} I pressed:",
+  "fix_key_plan": "as planned",
+  "fix_key_breaks": "breaks",
+  "fix_key_refused": "the game refuses",
+  "fix_breaks_note": "{hit} ×{count}, breaks the piece",
+  "fix_mark": "✓ Done up to here",
+  "fix_close": "Done",
+  "fix_same": "New plan: same length.",
+  "fix_finished": "Done: on target, rules met.",
+  "fix_broken_below": "The piece is broken: the work went below 0. It can only be melted down.",
+  "fix_broken_above": "The piece is broken: the work went above 150. It can only be melted down.",
+  "fix_undo": "Undo",
+  "fix_undone": "Correction undone.",
+  "fix_start_over": "Start over",
+  "fix_next_piece": "Next piece",
+  "chip_done": "done",
+  "chip_off": "off plan",
+  "fix_longer": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "New plan: {count} hit more.",
+        "countPlural=*": "New plan: {count} hits more."
+      }
+    }
+  ],
+  "fix_shorter": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "New plan: {count} hit fewer.",
+        "countPlural=*": "New plan: {count} hits fewer."
+      }
+    }
+  ]
 }

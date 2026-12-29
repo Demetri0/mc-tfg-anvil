@@ -126,6 +126,7 @@ test('scrolling past the chain shows tappable sticky rows with shared progress',
     .getByRole('button', { name: /^(?!.*×)/ })
     .first()
   await tile.click()
+  await page.getByRole('button', { name: msg('fix_mark') }).click()
   const targets = (await full.getByRole('button', { name: /^Target / }).allTextContents()).map((text) =>
     text.replace(/\D/g, ''),
   )
@@ -148,13 +149,18 @@ test('scrolling past the chain shows tappable sticky rows with shared progress',
     .getByRole('button', { name: /^(?!.*×)/ })
     .first()
   await expect(compactChip).toHaveAttribute('aria-pressed', 'true')
-  await compactChip.click()
-  await expect(tile).toHaveAttribute('aria-pressed', 'false')
-  await expect(compactChip).toHaveAttribute('aria-pressed', 'false')
   const cardBox = (await full.boundingBox())!
   const barBox = (await bar.boundingBox())!
   expect(barBox.x).toBeCloseTo(cardBox.x)
   expect(barBox.width).toBeCloseTo(cardBox.width)
+  await compactChip.click()
+  await expect(
+    page
+      .getByRole('region')
+      .filter({ has: page.getByRole('heading', { name: new RegExp(msg('fix_title', { hit: '' })) }) }),
+  ).toBeVisible()
+  await expect(tile).toHaveAttribute('aria-pressed', 'true')
+  await expect(bar).toHaveCount(0)
   await expectNoHorizontalOverflow(page)
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect(bar).toHaveCount(0)

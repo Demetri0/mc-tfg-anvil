@@ -1,7 +1,19 @@
 <script lang="ts">
+  import { SvelteMap } from 'svelte/reactivity'
   import { stepName, cardTitle } from '../i18n/labels'
   import type { Attachment } from 'svelte/attachments'
   import { onDestroy } from 'svelte'
+  import {
+    START,
+    forgingRow,
+    fixPanel,
+    applyCorrection,
+    undoCorrection,
+    markUpTo,
+    type Recovery,
+    type ForgingRow,
+    type Correction,
+  } from '../data/view/recovery'
   import type { CardView } from '../data/chain-view'
   import { planChain, MAX_QUANTITY, capQuantity } from '../data/view/card'
   import { nameIn, metalNote } from '../data/view/names'
@@ -37,14 +49,91 @@
   const { appState, nav, view: settings } = useStores()
   const view = $derived(card.chain)
   const favourite = $derived(appState.isFavourite(card.goalId))
-  // Writable derived marks reset synchronously with every plan input, without an effect.
+  // Progress belongs to the piece on this tab and resets synchronously with every plan input.
   const planKey = $derived(`${nav.cardKey}|${quantity}|${via.join(',')}|${settings.hitOrder}`)
-  let done = $derived.by(() => {
+  let recovery = $derived.by(() => {
     void planKey
-    return {} as Record<string, number>
+    return {} as Record<string, Recovery>
   })
-  function mark(id: string, n: number) {
-    done = { ...done, [id]: n }
+  type Panel = {
+    step: string
+    at: number
+    press: number
+    applied: boolean
+    row: ForgingRow
+    choice: Correction | null
+    opening: object
+  }
+  let panel = $derived.by(() => {
+    void planKey
+    return null as Panel | null
+  })
+  let notice = $derived.by(() => {
+    void planKey
+    return null as string | null
+  })
+  const sections = new SvelteMap<string, HTMLElement>()
+  function bindStep(id: string): Attachment<HTMLElement> {
+    return (element) => {
+      sections.set(id, element)
+      return () => {
+        sections.delete(id)
+      }
+    }
+  }
+  function tap(id: string, at: number, jump = false) {
+    const row = forgingRows[id]
+    if (!row?.hits || row.status === 'destroyed' || row.status === 'no-plan') return
+    const group = row.groups.find((g) => g.start === at)
+    if (!group) return
+    const marks = (recovery[id] ?? START).marks
+    const press = marks > at && marks < at + group.n ? marks - at + 1 : 1
+    panel = { step: id, at, press, applied: false, row, choice: null, opening: {} }
+    notice = null
+    if (jump) sections.get(id)?.scrollIntoView({ block: 'start' })
+  }
+  function correct(c: Correction) {
+    if (!panel) return
+    const p = panel
+    const rec = applyCorrection(recovery[p.step] ?? START, p.row, p.at, c, p.applied)
+    recovery = { ...recovery, [p.step]: rec }
+    notice = null
+    const step = view.steps.find((s) => s.id === p.step)!
+    if (forgingRow(dataset, solved[p.step]!, step, rec, settings.hitOrder).status === 'destroyed')
+      panel = null
+    else panel = { ...p, applied: true, choice: c }
+  }
+  function press(k: number) {
+    if (!panel) return
+    panel = { ...panel, press: k }
+    if (panel.choice?.kind === 'instead') {
+      const step = panel.choice.step
+      const refused = fixPanel(dataset, panel.row, panel.at, k)
+        .keys.flat()
+        .some((key) => key.step === step && key.caption === 'refused')
+      if (refused) {
+        const p = panel
+        if (p.applied) recovery = { ...recovery, [p.step]: undoCorrection(recovery[p.step] ?? START) }
+        panel = { ...p, applied: false, choice: null }
+      } else correct({ ...panel.choice, press: k })
+    }
+  }
+  function mark() {
+    if (!panel) return
+    const p = panel
+    recovery = { ...recovery, [p.step]: markUpTo(recovery[p.step] ?? START, p.row, p.at) }
+    panel = null
+    notice = null
+  }
+  function undo(id: string) {
+    recovery = { ...recovery, [id]: undoCorrection(recovery[id] ?? START) }
+    panel = null
+    notice = id
+  }
+  function restart(id: string) {
+    recovery = { ...recovery, [id]: START }
+    panel = null
+    notice = null
   }
   let editing = $state(false)
   const titleId = $props.id()
@@ -55,10 +144,18 @@
   let box = $state({ left: 0, width: 0 })
   /** each forging's target and hit plan, solved once here for the steps and the compact view */
   const solved = $derived(planChain(dataset, view, seed, settings.hitOrder))
-  const active = $derived(
-    Object.entries(solved).some(
-      ([id, { hits }]) => hits && (done[id] ?? 0) > 0 && (done[id] ?? 0) < hits.length,
+  const forgingRows = $derived(
+    Object.fromEntries(
+      view.steps
+        .filter((step) => step.kind === 'forge')
+        .map((step) => [
+          step.id,
+          forgingRow(dataset, solved[step.id]!, step, recovery[step.id] ?? START, settings.hitOrder),
+        ]),
     ),
+  )
+  const active = $derived(
+    Object.values(forgingRows).some((row) => row.status === 'forging' && (row.done > 0 || row.canUndo)),
   )
   $effect(() => holdWakeLock(active))
   onDestroy(() => holdWakeLock(false))
@@ -173,12 +270,30 @@
         class={['step', { weld: step.kind === 'weld', goal: step.isGoal }]}
         data-testid="chain-step"
         data-id={step.id}
+        {@attach bindStep(step.id)}
       >
         {#if step.kind === 'forge'}<ForgeStep
             {step}
             plan={solved[step.id]!}
-            done={done[step.id] ?? 0}
-            onmark={(n) => mark(step.id, n)}
+            row={forgingRows[step.id]!}
+            fix={panel?.step === step.id
+              ? {
+                  view: fixPanel(dataset, panel.row, panel.at, panel.press),
+                  origin: panel.row,
+                  opening: panel.opening,
+                  choice: panel.choice,
+                }
+              : null}
+            undone={notice === step.id}
+            ontap={(at) => tap(step.id, at)}
+            oncorrect={correct}
+            onpress={press}
+            onmark={mark}
+            onundo={() => undo(step.id)}
+            onstartover={() => restart(step.id)}
+            onclose={() => {
+              panel = null
+            }}
           />{:else}<WeldStep {step} />{/if}
         {#if step.isGoal && card.variants.length}<div
             class="variants"
@@ -224,7 +339,7 @@
 </article>
 {#if compact && Object.keys(solved).length}
   <div class="compact" data-testid="card-compact" style:left="{box.left}px" style:width="{box.width}px">
-    <ChainCompact {view} {solved} {done} onmark={mark} />
+    <ChainCompact {view} rows={forgingRows} ontap={(id, at) => tap(id, at, true)} />
   </div>
 {/if}
 
@@ -340,6 +455,7 @@
     min-width: 0;
   }
   .step {
+    scroll-margin-top: calc(var(--search-bar-h) + 12px);
     padding: 9px;
     border: 1px solid var(--line);
     border-radius: 10px;

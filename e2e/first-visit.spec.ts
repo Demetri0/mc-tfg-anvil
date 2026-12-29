@@ -31,6 +31,7 @@ test('welcome → seed → recipe → mark hits', async ({ page }) => {
     .getByRole('button', { name: /^(?!.*×)/ })
     .first()
   await chip.click()
+  await page.getByRole('button', { name: msg('fix_mark') }).click()
   await expect(chip).toHaveAttribute('aria-pressed', 'true')
 
   await page.getByRole('button', { name: msg('nav_menu') }).click()

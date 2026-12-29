@@ -1,6 +1,8 @@
 <script lang="ts">
-  /** The hit plan as chips; repeats collapse to ×N. Tapping marks the next hit; tapping a finished chip undoes it. */
-  import type { ForgingPlan } from '../data/view/card'
+  import { SvelteMap } from 'svelte/reactivity'
+  /** Repeated hits share a chip; a tap reports where the plan went wrong. */
+  import type { Attachment } from 'svelte/attachments'
+  import type { ChipGroup } from '../data/view/recovery'
   import { stepLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
@@ -8,37 +10,63 @@
   let {
     groups,
     done,
-    onmark,
+    next = null,
+    ontap,
     compact = false,
+    broken = false,
   }: {
-    groups: ForgingPlan['groups']
+    groups: readonly ChipGroup[]
     done: number
-    onmark: (done: number) => void
-    /** one scrollable row of smaller chips (the sticky compact card) */
+    next?: number | null
+    ontap: (at: number, n: number) => void
     compact?: boolean
+    broken?: boolean
   } = $props()
-
-  const next = $derived(groups.find((g) => done < g.start + g.n)?.start)
-
-  const sg = (v: number) => (v > 0 ? '+' : '−') + Math.abs(v)
-
-  function tap(start: number, n: number) {
-    const end = start + n
-    onmark(done >= end ? start : Math.max(done, start) + 1)
+  const buttons = new SvelteMap<number, HTMLButtonElement>()
+  function bindChip(at: number): Attachment<HTMLButtonElement> {
+    return (button) => {
+      buttons.set(at, button)
+      return () => {
+        buttons.delete(at)
+      }
+    }
   }
+  export function focus(at: number) {
+    const group = groups.find((g) => at >= g.start && at < g.start + g.n) ?? groups[0]
+    if (group) buttons.get(group.start)?.focus({ preventScroll: true })
+  }
+  const sg = (v: number) => (v > 0 ? '+' : '−') + Math.abs(v)
+  const label = (g: ChipGroup) =>
+    [
+      m.fix_chip_label({ hit: `${stepLabel[g.step]()} ${sg(g.value)}${g.n > 1 ? ` ×${g.n}` : ''}` }),
+      ...(done >= g.start + g.n ? [m.chip_done()] : []),
+      ...(g.off ? [m.chip_off()] : []),
+    ].join(', ')
 </script>
 
 <div class={['seq', { compact }]} role="group" aria-label={m.chain_hit_plan()}>
   {#each groups as g, k (g.start)}
     {#if k}<span class="sep" aria-hidden="true">›</span>{/if}
     <button
-      class={['chip', { neg: g.value < 0, done: done >= g.start + g.n, next: g.start === next }]}
+      class={[
+        'chip',
+        {
+          neg: g.value < 0,
+          done: done >= g.start + g.n,
+          off: g.off,
+          next: g.start === next,
+          broken: broken && k === groups.length - 1,
+        },
+      ]}
       type="button"
       data-testid="chip"
+      {@attach bindChip(g.start)}
+      disabled={broken}
+      aria-current={g.start === next ? 'step' : undefined}
       aria-pressed={done >= g.start + g.n ? 'true' : done > g.start ? 'mixed' : 'false'}
-      title="{stepLabel[g.step]()} {sg(g.value)}{g.n > 1 ? ` ×${g.n}` : ''}"
-      aria-label="{stepLabel[g.step]()} {sg(g.value)}{g.n > 1 ? ` ×${g.n}` : ''}"
-      onclick={() => tap(g.start, g.n)}
+      title={label(g)}
+      aria-label={label(g)}
+      onclick={() => ontap(g.start, g.n)}
     >
       {#if done >= g.start + g.n}<span class="check" aria-hidden="true">✓</span>{/if}
       <Icon index={g.icon} size={compact ? 20 : 26} />
@@ -112,11 +140,18 @@
     color: var(--muted);
     box-shadow: inset 0 0 0 1px var(--line);
   }
-  /* Off-plan hits get a source when corrections are introduced in R2. */
-  .chip:global(.off) {
+  .chip.off {
     box-shadow: inset 0 0 0 1.5px var(--accent);
     outline: 1.5px dashed var(--accent);
     outline-offset: -1.5px;
+  }
+  .chip.done :global(.ico) {
+    filter: grayscale(1);
+  }
+  .chip.broken {
+    background: var(--neg-bg);
+    color: var(--neg);
+    box-shadow: inset 0 0 0 2px var(--neg);
   }
   .chip.next {
     box-shadow: 0 0 0 2px var(--fg);

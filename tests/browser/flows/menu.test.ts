@@ -152,6 +152,7 @@ test('a pack switch keeps the open card while it loads', async () => {
     },
   })
   await chips(chainCard()).nth(1).click()
+  await page.getByRole('button', { name: m.fix_mark() }).click()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   const search = page.getByRole('combobox', { name: m.search_label() })
   await page.getByRole('button', { name: m.nav_menu() }).click()
@@ -175,6 +176,11 @@ test('a successful pack switch clears the hit marks', async () => {
     network: { dataset: () => minimalDataset() },
   })
   await chips(chainCard()).nth(1).click()
+  await page.getByRole('button', { name: m.fix_mark() }).click()
+  await chips(chainCard()).first().click()
+  await page.getByRole('button', { name: m.fix_more(), exact: false }).click()
+  await page.getByRole('button', { name: m.fix_close() }).click()
+  await expect.element(page.getByRole('button', { name: m.fix_undo() })).toBeVisible()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   await page.getByRole('button', { name: m.nav_menu() }).click()
   await menu().getByRole('combobox', { name: m.pack_label() }).selectOptions('bundled:tfg-0.13.19')
@@ -182,4 +188,5 @@ test('a successful pack switch clears the hit marks', async () => {
   await page.getByRole('button', { name: m.close() }).click()
   await expect.element(chainCard()).toBeVisible()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(false)
+  await expect.element(page.getByRole('button', { name: m.fix_undo() })).not.toBeInTheDocument()
 })

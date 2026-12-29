@@ -35,7 +35,7 @@ The design is in `docs/superpowers/specs/2026-12-02-anvil-calculator-design.md`.
 
 ```
 src/lib/core/        pure logic, no DOM, no Svelte: target formula, rules, solver, seed parsing, search, recipe-id check,
-                     version comparison (semver.ts);
+                     version comparison (semver.ts); recovery.ts corrects known hits and replans a piece;
                      chain.ts builds the producer graph (buildGraph) and resolves quantities and variants (chainTo)
 src/lib/data/        DataSource interface, async source registry (registry.ts: BUNDLED_PACK_VERSIONS, newest first),
                      Zod dataset schema, bundled source,
@@ -44,7 +44,7 @@ src/lib/data/        DataSource interface, async source registry (registry.ts: B
                      chain-view.ts turns the core chain into named steps, materials and variant choices (and via rules), which view/card.ts (`cardView`) assembles into the card;
                      goals.ts: the goal indexes (goalById, familyByKey, metalByKey), WeakMaps of the frozen dataset
 src/lib/data/view/   the only data functions components may call; a fixed, snapshot-tested list. names.ts (nameIn,
-                     altName, withAlt, isWeld, GROUPS, LOCALES), card.ts (cardView, ForgingPlan); picker.ts, search.ts, metals.ts render browse lists; custom.ts and pack.ts validate forms and pack notes
+                     altName, withAlt, isWeld, GROUPS, LOCALES), card.ts (cardView, ForgingPlan); picker.ts, search.ts, metals.ts render browse lists; custom.ts and pack.ts validate forms and pack notes; recovery.ts renders forging rows and correction panels
 src/lib/state/       versioned localStorage document, view settings (view.svelte.ts: shown preferences and Recent, plus the tab's hit order), seed library, UI state (Svelte 5 runes); stores.svelte.ts: App
                      creates the state and hands it down by context (useStores()), so each App or test has its own;
                      links.ts maps the address to the state and back; nav.svelte.ts (the read side and the intents) the open page,
@@ -209,7 +209,9 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   miscount inside a longer run does not show), then the fewest button changes. Runs is the default (owner's decision,
   2026-12-26); the choice lives under `mc-tfg-anvil:order`, outside `StoredState`. `solve` also plans from the middle
   of forging: from the work now, counting the hits already made for the rules.
-- **The chain card shows every step** in working order, including welds, with a separate target and hit plan for each forging. The quantity stepper updates runs, materials and spares. Intermediate variants change the route; a goal sibling opens a new goal. `n` is the goal output quantity (1…999, omitted at 1); `via` is a comma-separated list of non-default producer ids. Both live only in runtime state and the address, never storage. Hit marks stay in tab memory and clear when seed, goal, quantity, variants or the hit order change. The existing PlanChips chips are used in the card and compact view; compact chips are tappable and share marks (owner’s decision, 2026-12-08).
+- **The chain card shows every step** in working order, including welds, with a separate target and hit plan for each forging. The quantity stepper updates runs, materials and spares. Intermediate variants change the route; a goal sibling opens a new goal. `n` is the goal output quantity (1…999, omitted at 1); `via` is a comma-separated list of non-default producer ids. Both live only in runtime state and the address, never storage. Hit marks and corrections stay in tab memory and clear when seed, goal, pack, custom rules, quantity, variants or the hit order change. The existing PlanChips chips are used in the card and compact view; a chip tap opens the correction panel; marks are set from it (owner’s decision, 2026-12-29, replacing 2026-12-08).
+
+- **Mistake recovery:** a chip identifies where the piece left the plan, without requiring prior marks. One extra press, one fewer in a run, or a different pad button replans immediately; Undo restores the previous correction. Corrections remain in tab memory only. The compact chip opens the same panel and scrolls to its forging. Next piece explicitly clears a repeated forging. Lost count is planned for the next task.
 
 ## CI
 

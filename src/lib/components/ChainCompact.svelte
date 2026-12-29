@@ -1,20 +1,18 @@
 <script lang="ts">
   import type { ChainView } from '../data/chain-view'
-  import type { ForgingPlan } from '../data/view/card'
+  import type { ForgingRow } from '../data/view/recovery'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
   import PlanChips from './PlanChips.svelte'
 
   let {
     view,
-    solved,
-    done,
-    onmark,
+    rows,
+    ontap,
   }: {
     view: ChainView
-    solved: Record<string, ForgingPlan>
-    onmark: (id: string, n: number) => void
-    done: Record<string, number>
+    rows: Record<string, ForgingRow>
+    ontap: (id: string, at: number) => void
   } = $props()
 </script>
 
@@ -27,16 +25,18 @@
       </div>
       <div class="target-column">
         {#if step.kind === 'forge'}<b class="target" data-testid="compact-target">
-            {solved[step.id]?.target}
+            {rows[step.id]?.target}
           </b>{/if}
       </div>
       {#if step.kind === 'forge'}
-        {const plan = $derived(solved[step.id])}
+        {const plan = $derived(rows[step.id])}
         {#if plan?.hits}<PlanChips
             groups={plan.groups}
-            done={done[step.id] ?? 0}
+            done={plan.done}
+            next={plan.next}
+            broken={plan.status === 'destroyed'}
             compact
-            onmark={(n) => onmark(step.id, n)}
+            ontap={(at) => ontap(step.id, at)}
           />{:else}<span>{m.no_plan()}</span>{/if}
       {:else}
         <div class="inputs" role="group" aria-label={m.chain_weld_step()}>

@@ -338,8 +338,8 @@ test("a chip's name is the same hit the details legend lists", async () => {
     [2, 'Light Hit −3 ×3', '−3', stepLabel.hit_light],
   ] as const) {
     const chip = chips(step(1)).nth(i)
-    await expect.element(chip, { message: name }).toHaveAttribute('title', name)
-    await expect.element(chip, { message: name }).toHaveAccessibleName(name)
+    await expect.element(chip, { message: name }).toHaveAttribute('title', m.fix_chip_label({ hit: name }))
+    await expect.element(chip, { message: name }).toHaveAccessibleName(m.fix_chip_label({ hit: name }))
     await expect
       .element(
         step(1)

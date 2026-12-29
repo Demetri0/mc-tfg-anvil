@@ -1,6 +1,7 @@
 /** Forging plans and every domain value their renderers need. */
 import type { ChainView } from '../chain-view'
 import type { Dataset } from '../schema'
+import { hitGroups } from '../plan-groups'
 import { computeTarget } from '../../core/target'
 import { parseRule, ruleMetByTail, type RuleType, type RuleOrder } from '../../core/rules'
 import { solve, formatPlan } from '../../core/solver'
@@ -45,18 +46,13 @@ export function planChain(
           const target = computeTarget(seed, s.id)
           const rules = s.rules.map(parseRule).filter((r) => r !== null)
           const hits = solve(target, rules, 0, [], order)
-          const groups: { step: StepId; value: number; icon?: number; start: number; n: number }[] = []
+          const groups = hitGroups(d, hits ?? [])
           const workAfter = [0]
-          for (const [i, step] of (hits ?? []).entries()) {
-            const last = groups.at(-1)
-            if (last?.step === step) last.n++
-            else groups.push({ step, value: stepValue(step), icon: d.steps[step]?.icon, start: i, n: 1 })
-            workAfter.push(workAfter.at(-1)! + stepValue(step))
-          }
+          for (const step of hits ?? []) workAfter.push(workAfter.at(-1)! + stepValue(step))
           plan = Object.freeze({
             target,
             hits: hits ? Object.freeze(hits) : null,
-            groups: Object.freeze(groups.map((group) => Object.freeze(group))),
+            groups,
             workAfter: Object.freeze(workAfter),
             legend: Object.freeze(
               [...new Set(hits ?? [])].map((step) =>

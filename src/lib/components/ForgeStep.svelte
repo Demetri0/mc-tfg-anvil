@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { tick } from 'svelte'
+  import { WORK_LIMIT, type ForgingRow, type FixPanelView, type Correction } from '../data/view/recovery'
+  import FixPanel from './FixPanel.svelte'
   import { stepName } from '../i18n/labels'
   import type { StepView } from '../data/chain-view'
   import { currentLocale } from '../i18n/locale'
@@ -11,18 +14,51 @@
   let {
     step,
     plan,
-    done,
+    row,
+    fix,
+    undone,
+    ontap,
+    oncorrect,
+    onpress,
     onmark,
+    onundo,
+    onstartover,
+    onclose,
   }: {
     step: StepView
-    /** the shortest hit plan for the target, solved by the card; null when no order meets the rules */
     plan: ForgingPlan
-    done: number
-    onmark: (n: number) => void
+    row: ForgingRow
+    fix: { view: FixPanelView; origin: ForgingRow; opening: object; choice: Correction | null } | null
+    undone: boolean
+    ontap: (at: number) => void
+    oncorrect: (c: Correction) => void
+    onpress: (k: number) => void
+    onmark: () => void
+    onundo: () => void
+    onstartover: () => void
+    onclose: () => void
   } = $props()
-  const target = $derived(plan.target)
-  const current = $derived(plan.workAfter[done] ?? 0)
-  const complete = $derived(!!plan.hits && done === plan.hits.length)
+  const target = $derived(row.target)
+  const current = $derived(Math.max(0, Math.min(WORK_LIMIT, row.work)))
+  const complete = $derived(row.status === 'done')
+  let chips = $state<{ focus: (at: number) => void }>()
+  function close(mark = false) {
+    const at = fix?.view.group.start ?? 0
+    if (mark) onmark()
+    else onclose()
+    void tick().then(() => chips?.focus(at))
+  }
+  const status = $derived.by(() => {
+    if (row.status === 'done') return m.fix_finished()
+    if (undone) return m.fix_undone()
+    if (row.change.kind !== 'fix') return ''
+    const delta = row.change.delta
+    return delta > 0
+      ? m.fix_longer({ count: delta })
+      : delta < 0
+        ? m.fix_shorter({ count: -delta })
+        : m.fix_same()
+  })
   let details = $state(false)
 </script>
 
@@ -45,11 +81,77 @@
   </button>
 </div>
 <AnvilRuler {current} {target} {complete} />
-{#if plan.hits}<PlanChips groups={plan.groups} {done} {onmark} />{:else}<p class="err">{m.no_plan()}</p>{/if}
+{#if row.hits}<PlanChips
+    bind:this={chips}
+    groups={row.groups}
+    done={row.done}
+    next={row.next}
+    {ontap}
+    broken={row.status === 'destroyed'}
+  />{:else}<p class="err">{m.no_plan()}</p>{/if}
+{#if row.status === 'destroyed'}
+  <div class="status destroyed" role="alert">
+    <span>{row.broken === 'below' ? m.fix_broken_below() : m.fix_broken_above()}</span>
+    <button type="button" onclick={onundo}>{m.fix_undo()}</button>
+    <button type="button" onclick={onstartover}>{m.fix_start_over()}</button>
+  </div>
+{:else}
+  {#if !fix && row.status === 'forging'}<p class="recovery-hint">{m.fix_hint()}</p>{/if}
+  {#if status || row.canUndo}
+    <div class="status" role="status" aria-live="polite">
+      <span>{status}</span>
+      {#if row.canUndo}<button type="button" onclick={onundo}>{m.fix_undo()}</button>{/if}
+      {#if row.canUndo || row.status === 'done'}<button type="button" onclick={onstartover}>
+          {step.times > 1 ? m.fix_next_piece() : m.fix_start_over()}
+        </button>{/if}
+    </div>
+  {/if}
+  {#if fix}{#key fix.opening}<FixPanel
+        view={fix.view}
+        choice={fix.choice}
+        {oncorrect}
+        {onpress}
+        onmark={() => close(true)}
+        onclose={() => close()}
+      />{/key}{/if}
+{/if}
 {#if details}<StepDetails {step} {plan} />{/if}
 {#if step.plateHint}<p class="hint" data-testid="plate-hint">{m.chain_plate_hint()}</p>{/if}
 
 <style>
+  .recovery-hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .status span {
+    flex: 1 1 140px;
+  }
+  .status button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .destroyed {
+    color: var(--neg);
+    padding: 8px;
+    border: 1px solid var(--neg);
+    border-radius: 8px;
+    background: var(--neg-bg);
+  }
+
   .hint {
     margin: 8px 0 0;
     padding: 6px 10px;

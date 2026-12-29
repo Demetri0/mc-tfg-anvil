@@ -12,7 +12,7 @@
  * the rules (and for the run and the switch), and a piece already on the goal with the rules met needs no more hits.
  */
 import { ruleMetByTail, type Rule } from './rules'
-import { STEPS, WORK_LIMIT, stepValue, type StepId } from './steps'
+import { STEPS, WORK_LIMIT, stepValue, pressOutcome, type StepId } from './steps'
 
 /** `runs`: fewest switches, long runs of equal hits; `pairs`: at most two equal hits in a row where possible */
 export const HIT_ORDERS = ['runs', 'pairs'] as const
@@ -26,12 +26,12 @@ function better(x: Cost, y: Cost | undefined): boolean {
   for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i]! < y[i]!
   return false
 }
-/** FATAL[fresh][w]: buttons that break the piece at once from work w; on a fresh piece the game refuses a minus */
+/** FATAL[fresh][w]: unsafe buttons at work w, including refused minuses on a fresh piece.
+ * The fresh cost is the same for every candidate, so it cannot change the chosen plan. */
 const FATAL = [false, true].map((fresh) =>
   Array.from(
     { length: WORK_LIMIT + 1 },
-    (_, w) =>
-      STEPS.filter((x) => !(fresh && x.value < 0) && (w + x.value < 0 || w + x.value > WORK_LIMIT)).length,
+    (_, w) => STEPS.filter((x) => pressOutcome(w, fresh, x.id) !== 'ok').length,
   ),
 )
 
