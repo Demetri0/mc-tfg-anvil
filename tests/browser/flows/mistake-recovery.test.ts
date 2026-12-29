@@ -182,7 +182,7 @@ test('the forging keeps the same live region through correction and reset', asyn
   await chips(chainCard()).first().click()
   await page.getByRole('button', { name: m.fix_less(), exact: false }).click()
   await expect.poll(() => status.element()).toBe(original)
-  await expect.element(status).not.toHaveTextContent('')
+  await expect.element(status.getByText(m.fix_same(), { exact: true })).toBeVisible()
   await page.getByRole('button', { name: m.fix_start_over() }).click()
   await expect.poll(() => status.element()).toBe(original)
   await expect.element(chips(chainCard()).first()).toHaveFocus()
@@ -206,6 +206,7 @@ test.each(['undo', 'restart'] as const)(
   },
 )
 
+// Regression: undoing a set value announced a correction instead of the value.
 test('lost count applies unknown history and undo restores the original plan', async () => {
   await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
   const open = page.getByRole('button', { name: m.work_open() })
@@ -219,6 +220,9 @@ test('lost count applies unknown history and undo restores the original plan', a
   await expect.element(chips(chainCard()).first()).toHaveFocus()
   await page.getByRole('button', { name: m.fix_undo() }).click()
   await expect.element(chainCard().getByRole('meter')).toHaveAttribute('aria-valuenow', '0')
+  await expect
+    .element(chainCard().getByRole('status').getByText(m.work_undone(), { exact: true }))
+    .toBeVisible()
   await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).not.toBeInTheDocument()
   await expect.element(chips(chainCard()).first()).toHaveFocus()
 })
@@ -251,4 +255,17 @@ test('a single hit offers the unknown-button entry into the work editor', async 
   await expect.element(page.getByRole('slider', { name: m.work_value() })).toHaveFocus()
   await page.getByRole('button', { name: m.work_cancel() }).click()
   await expect.element(chips(chainCard()).last()).toHaveFocus()
+})
+
+// Regression: Lost count kept the same panel's correction as an extra Undo step.
+test('undoing a value set from an applied panel restores the row before that panel', async () => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  await chips(chainCard()).first().click()
+  await page.getByRole('button', { name: m.fix_less(), exact: false }).click()
+  await panel().getByRole('button', { name: m.work_open() }).click()
+  await userEvent.keyboard('{ArrowRight}')
+  await page.getByRole('button', { name: m.work_apply() }).click()
+  await page.getByRole('button', { name: m.fix_undo() }).click()
+  await expect.element(chainCard().getByRole('meter')).toHaveAttribute('aria-valuenow', '0')
+  await expect.element(page.getByRole('button', { name: m.fix_undo() })).not.toBeInTheDocument()
 })

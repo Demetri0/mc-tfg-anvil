@@ -61,7 +61,7 @@ under `core/` and `data/` (including `data/view/`); G15 walks the view surface r
 - **A new shown preference:** a `setting()` in `ViewState` (`state/view.svelte.ts`) under its own
   `mc-tfg-anvil:*` key in `prefs.ts`, read through `useStores().view`. Main/All metals, Favourites grouping,
   theme and the work bar's look refresh on other tabs' storage events, as does Recent. Hit order is read at start
-  and stays local, because changing it clears hit marks (B10); another tab must never reset a plan in progress.
+  and stays local, because changing it clears hit marks and corrections (B10); another tab must never reset a plan in progress.
 - **A new link parameter:** parsed and built in `share.ts`, applied by `applyLink`, written back by `linkOf`
   (`state/links.ts`); a round trip in `tests/unit/lib/share.test.ts` and `tests/unit/state/links.test.ts`. It is
   runtime state, never `StoredState` or a pref.

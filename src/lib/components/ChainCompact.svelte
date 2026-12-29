@@ -30,14 +30,17 @@
       </div>
       {#if step.kind === 'forge'}
         {const plan = $derived(rows[step.id])}
-        {#if plan?.hits}<PlanChips
-            groups={plan.groups}
-            done={plan.done}
-            next={plan.next}
-            broken={plan.status === 'destroyed'}
-            compact
-            ontap={(at) => ontap(step.id, at)}
-          />{:else}<span>{m.no_plan()}</span>{/if}
+        <div class="plan">
+          {#if plan?.set}<span class="restart" role="img" aria-label={m.work_unknown_before()}>⟲</span>{/if}
+          {#if plan?.hits}<PlanChips
+              groups={plan.groups}
+              done={plan.done}
+              next={plan.next}
+              broken={plan.status === 'destroyed'}
+              compact
+              ontap={(at) => ontap(step.id, at)}
+            />{:else}<span>{m.no_plan()}</span>{/if}
+        </div>
       {:else}
         <div class="inputs" role="group" aria-label={m.chain_weld_step()}>
           {#each step.inputs as input, i (i)}
@@ -80,6 +83,16 @@
     border-left: 3px solid var(--pos);
     padding-left: 3px;
     font: 700 20px/1 var(--mono);
+  }
+  .plan {
+    display: flex;
+    align-items: start;
+    gap: 4px;
+    min-width: 0;
+  }
+  .restart {
+    color: var(--accent);
+    font: 700 15px/44px var(--mono);
   }
   .inputs {
     display: flex;

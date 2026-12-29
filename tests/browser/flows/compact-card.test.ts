@@ -109,3 +109,12 @@ test('marks set in the card appear on the matching compact chips', async () => {
   await page.getByRole('button', { name: m.fix_mark() }).click()
   await expect.poll(() => isMarked(chips(chainCard()).last())).toBe(true)
 })
+
+// Regression: the compact plan omitted the unknown-history mark after setting work.
+test('the compact plan marks a forging with a set origin', async () => {
+  await open()
+  await page.getByRole('button', { name: m.work_open() }).click()
+  await page.getByRole('button', { name: m.work_apply() }).click()
+  scrollToEnd()
+  await expect.element(bar().getByRole('img', { name: m.work_unknown_before() })).toBeVisible()
+})

@@ -315,3 +315,13 @@ test('work guesses follow marks and the work before a selected group', () => {
   const row = rowOf(START, p)
   expect(workGuess(row, 2)).toBe(32)
 })
+
+// Regression: Lost count stacked the panel's disowned correction beneath the set value.
+test('setting work can replace the open panel correction', () => {
+  const prior = applyWork(START, 20)
+  const corrected = applyCorrection(prior, rowOf(prior), 0, { kind: 'more' }, false)
+  const set = applyWork(corrected, 57, true)
+  expect(gameVerdict(rowOf(set).hits!, 48, [], 57)).toBeNull()
+  expect(undoCorrection(set)).toEqual(prior)
+  expect(applyWork(corrected, 151, true)).toBe(corrected)
+})

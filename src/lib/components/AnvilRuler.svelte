@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * A forging's work bar, laid out like the game's anvil ruler: the red target arrow and the green work arrow, which
-   * follows the marked hits, so the player can match it against the game. The menu picks the look (view.rulerLook);
+   * follows marks and corrections, so the player can match it against the game. The menu picks the look (view.rulerLook);
    * every look draws its arrows with data-testid "ruler-target" and "ruler-current".
    */
   import { WORK_LIMIT } from '../data/view/card'

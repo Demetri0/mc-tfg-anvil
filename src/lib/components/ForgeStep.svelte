@@ -36,7 +36,7 @@
     work: number | null
     onwork: (value: number) => void
     onopenwork: () => void
-    undone: boolean
+    undone: 'set' | 'fix' | null
     ontap: (at: number) => void
     oncorrect: (c: Correction) => void
     onpress: (k: number) => void
@@ -80,7 +80,7 @@
   }
   const status = $derived.by(() => {
     if (row.status === 'done') return m.fix_finished()
-    if (undone) return m.fix_undone()
+    if (undone) return undone === 'set' ? m.work_undone() : m.fix_undone()
     if (row.change.kind === 'set')
       return row.onTarget ? m.work_meet() : m.work_applied({ count: row.change.hits })
     if (row.change.kind !== 'fix') return ''

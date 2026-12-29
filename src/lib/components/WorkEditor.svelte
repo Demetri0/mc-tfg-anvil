@@ -74,7 +74,7 @@
   <p>{m.work_rules_note()}</p>
   <div class="footer">
     <button type="button" onclick={oncancel}>{m.work_cancel()}</button>
-    <button type="button" onclick={() => onapply(value)}>{m.work_apply()}</button>
+    <button class="primary" type="button" onclick={() => onapply(value)}>{m.work_apply()}</button>
   </div>
 </div>
 
@@ -104,12 +104,37 @@
   }
   input {
     position: absolute;
-    inset: 0 11px;
-    width: calc(100% - 22px);
+    /* Standard columns run from half a column inside each 11px bar inset.
+       Add half the 16px thumb outside that span so its centre follows the arrow. */
+    --track-inset: calc(11px + (100% - 22px) / 302 - 8px);
+    inset: 0 var(--track-inset);
+    width: calc(100% - 2 * var(--track-inset));
+    appearance: none;
+    padding: 0;
+    border: 0;
     height: 100%;
     margin: 0;
     opacity: 0;
     cursor: ew-resize;
+  }
+  .bar:has(:global([data-look='simple'])) input {
+    --track-inset: -2px;
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 0;
+  }
+  input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+  }
+  .primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
   }
   .bar:focus-within {
     outline: 2px solid var(--accent);

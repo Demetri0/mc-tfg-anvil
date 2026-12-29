@@ -251,6 +251,7 @@
       }
     }
   ],
+  "work_undone": "Value undone.",
   "work_open": "Lost count",
   "work_title": "Where is the green arrow in the game?",
   "work_help": "Copy it: drag along the bar, fine-tune with the buttons. Red is the target.",

@@ -187,9 +187,11 @@ export function markUpTo(rec: Recovery, row: ForgingRow, at: number, applied = f
   return { stack: rec.stack, marks: group.start + group.n }
 }
 
-export function applyWork(rec: Recovery, work: number): Recovery {
+export function applyWork(rec: Recovery, work: number, replace = false): Recovery {
   const piece = setWork(work)
-  return piece ? { stack: [rec.stack[0], ...rec.stack.slice(1), piece], marks: 0 } : rec
+  return piece
+    ? { stack: [rec.stack[0], ...rec.stack.slice(1, replace ? -1 : undefined), piece], marks: 0 }
+    : rec
 }
 export function workGuess(row: ForgingRow, at?: number): number {
   const work =

@@ -68,14 +68,14 @@
         choice: Correction | null
         opening: object
       }
-    | { kind: 'work'; step: string; value: number }
+    | { kind: 'work'; step: string; value: number; replace: boolean }
   let panel = $derived.by(() => {
     void planKey
     return null as Panel | null
   })
   let notice = $derived.by(() => {
     void planKey
-    return null as string | null
+    return null as { step: string; kind: 'set' | 'fix' } | null
   })
   const sections = new SvelteMap<string, HTMLElement>()
   function bindStep(id: string): Attachment<HTMLElement> {
@@ -131,9 +131,10 @@
     notice = null
   }
   function undo(id: string) {
+    const kind = forgingRows[id]?.change.kind === 'set' ? 'set' : 'fix'
     recovery = { ...recovery, [id]: undoCorrection(recovery[id] ?? START) }
     panel = null
-    notice = id
+    notice = { step: id, kind }
   }
   function restart(id: string) {
     recovery = { ...recovery, [id]: START }
@@ -293,15 +294,23 @@
             onopenwork={() => {
               const at = panel?.kind === 'fix' && panel.step === step.id ? panel.at : undefined
               const row = panel?.kind === 'fix' && panel.step === step.id ? panel.row : forgingRows[step.id]!
-              panel = { kind: 'work', step: step.id, value: workGuess(row, at) }
+              const replace = panel?.kind === 'fix' && panel.step === step.id && panel.applied
+              panel = { kind: 'work', step: step.id, value: workGuess(row, at), replace }
               notice = null
             }}
             onwork={(value) => {
-              recovery = { ...recovery, [step.id]: applyWork(recovery[step.id] ?? START, value) }
+              recovery = {
+                ...recovery,
+                [step.id]: applyWork(
+                  recovery[step.id] ?? START,
+                  value,
+                  panel?.kind === 'work' && panel.replace,
+                ),
+              }
               panel = null
               notice = null
             }}
-            undone={notice === step.id}
+            undone={notice?.step === step.id ? notice.kind : null}
             ontap={(at) => tap(step.id, at)}
             oncorrect={correct}
             onpress={press}

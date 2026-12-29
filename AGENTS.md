@@ -64,7 +64,7 @@ src/lib/version.ts   the release from package.json (Vite `define`) and the chang
 src/lib/share.ts     the address format (pure): recipe, metal page, Other page, Favourites, seed, quantity and producer
                      variants; src/lib/state/links.ts maps it to the state
 src/lib/components/  Svelte components: SeedForm is shared by Welcome and the menu; ChainCard owns the full chain and progress; ForgeStep, WeldStep,
-                     StepDetails and PlanChips render steps; WorkEditor sets a lost-count origin with a native slider; ChainCompact renders sticky rows with tappable chips;
+                     StepDetails and PlanChips render steps; FixPanel corrects a hit or run; WorkEditor sets a lost-count origin with a native slider; ChainCompact renders sticky rows with tappable chips;
                      PackSwitch picks the pack version (menu); GithubStars is the star button (github-buttons);
                      AnvilRuler is a forging's work bar, laid out like the game's ruler, in the look the menu
                      picks (ruler/: RulerStandard, RulerSimple)
@@ -155,7 +155,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
 
 - **View preferences and Recent have one owner:** `ViewState`. Main/All metals, Favourites grouping, theme and the
   work bar's look follow other tabs live, as does Recent (including an open search panel). Hit order is read at
-  start and stays local to the tab: changing it clears hit marks, so another tab must never reset a plan in progress.
+  start and stays local to the tab: changing it clears hit marks and corrections, so another tab must never reset a plan in progress.
 - **Tabs share the seed library and favourites.** The chosen recipe, metal, active seed and pack version stay per tab, so another tab or a shared link opened elsewhere never resets a plan in progress. Every change re-reads the stored document and merges it before saving (`mergeIncoming` in `storage.ts`), so a tab that missed another tab's change (one restored from the back/forward cache re-reads on `pageshow`) never drops its seeds or favourites; a tab whose saves fail keeps working from memory and stops re-reading.
 - **Favourites** store concrete recipe or weld goal ids in `StoredState.favourites` (version 2). They are global, shared between tabs; ids missing from the current dataset are kept but hidden. Toggle a favourite only in the chain card header.
 - **Several pack versions are bundled** (`BUNDLED_PACK_VERSIONS`, newest first). The newest loads unless the user picks
@@ -211,7 +211,6 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   2026-12-26); the choice lives under `mc-tfg-anvil:order`, outside `StoredState`. `solve` also plans from the middle
   of forging: from the work now, counting the hits already made for the rules.
 - **The chain card shows every step** in working order, including welds, with a separate target and hit plan for each forging. The quantity stepper updates runs, materials and spares. Intermediate variants change the route; a goal sibling opens a new goal. `n` is the goal output quantity (1…999, omitted at 1); `via` is a comma-separated list of non-default producer ids. Both live only in runtime state and the address, never storage. Hit marks and corrections stay in tab memory and clear when seed, goal, pack, custom rules, quantity, variants or the hit order change. The existing PlanChips chips are used in the card and compact view; a chip tap opens the correction panel; marks are set from it (owner’s decision, 2026-12-29, replacing 2026-12-08).
-
 - **Mistake recovery:** a chip identifies where the piece left the plan, without requiring prior marks. One extra press, one fewer in a run, or a different pad button replans immediately; Undo restores the previous correction. Corrections remain in tab memory only. The compact chip opens the same panel and scrolls to its forging. Next piece explicitly clears a repeated forging. Lost count opens a larger ruler with a native range and −1/+1 buttons; the number is shown as an owner trial (WorkEditor.showNumber hides it). Applying forgets earlier hits, starts from the set value with an empty history and shows a restart mark. Undo restores the previous piece. Like corrections, it stays in tab memory and follows every G7 reset.
 
 ## CI
