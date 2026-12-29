@@ -1,5 +1,6 @@
 /** Tab-local knowledge of the current workpiece, adapted for forging components. */
 import {
+  setWork,
   courseOf,
   correct,
   FRESH,
@@ -184,4 +185,16 @@ export function markUpTo(rec: Recovery, row: ForgingRow, at: number, applied = f
   const group = row.groups.find((g) => g.start === at)
   if (!group) throw new RangeError('Invalid mark group')
   return { stack: rec.stack, marks: group.start + group.n }
+}
+
+export function applyWork(rec: Recovery, work: number): Recovery {
+  const piece = setWork(work)
+  return piece ? { stack: [rec.stack[0], ...rec.stack.slice(1), piece], marks: 0 } : rec
+}
+export function workGuess(row: ForgingRow, at?: number): number {
+  const work =
+    at === undefined
+      ? row.work
+      : row.from + (row.hits ?? []).slice(0, at).reduce((sum, hit) => sum + stepValue(hit), 0)
+  return Math.max(0, Math.min(WORK_LIMIT, work))
 }

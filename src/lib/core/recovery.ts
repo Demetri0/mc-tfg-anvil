@@ -101,3 +101,10 @@ export function courseOf(
     onTarget: work === target && rest !== null && rest.length > 0,
   }
 }
+
+/** Forget unknown hits and plan from a legal work value. */
+export function setWork(work: number): Piece | null {
+  return Number.isInteger(work) && work >= 0 && work <= WORK_LIMIT
+    ? { from: work, set: true, known: [] }
+    : null
+}

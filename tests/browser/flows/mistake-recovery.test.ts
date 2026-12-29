@@ -205,3 +205,50 @@ test.each(['undo', 'restart'] as const)(
     await expect.element(chips(plate()).first()).toHaveFocus()
   },
 )
+
+test('lost count applies unknown history and undo restores the original plan', async () => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  const open = page.getByRole('button', { name: m.work_open() })
+  await open.click()
+  const slider = page.getByRole('slider', { name: m.work_value() })
+  await expect.element(slider).toHaveFocus()
+  await userEvent.keyboard('{ArrowRight}')
+  await page.getByRole('button', { name: m.work_apply() }).click()
+  await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).toBeVisible()
+  await expect.element(chainCard().getByRole('meter')).toHaveAttribute('aria-valuenow', '1')
+  await expect.element(chips(chainCard()).first()).toHaveFocus()
+  await page.getByRole('button', { name: m.fix_undo() }).click()
+  await expect.element(chainCard().getByRole('meter')).toHaveAttribute('aria-valuenow', '0')
+  await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).not.toBeInTheDocument()
+  await expect.element(chips(chainCard()).first()).toHaveFocus()
+})
+
+test('cancelling the editor returns focus to its rest entry without changing work', async () => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  const open = page.getByRole('button', { name: m.work_open() })
+  await open.click()
+  await userEvent.keyboard('{ArrowRight}{Escape}')
+  await expect.element(open).toHaveFocus()
+  await expect.element(chainCard().getByRole('meter')).toHaveAttribute('aria-valuenow', '0')
+})
+
+test('lost count from a run guesses the work before the group and replaces the panel', async () => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  await chips(chainCard()).first().click()
+  await panel().getByRole('button', { name: m.work_open() }).click()
+  await expect.element(page.getByRole('slider')).toHaveValue('0')
+  await expect.element(panel()).not.toBeInTheDocument()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(chips(chainCard()).first()).toHaveFocus()
+})
+
+test('a single hit offers the unknown-button entry into the work editor', async () => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  await chips(chainCard()).last().click()
+  await panel()
+    .getByRole('button', { name: containing(m.fix_unknown()) })
+    .click()
+  await expect.element(page.getByRole('slider', { name: m.work_value() })).toHaveFocus()
+  await page.getByRole('button', { name: m.work_cancel() }).click()
+  await expect.element(chips(chainCard()).last()).toHaveFocus()
+})

@@ -5,6 +5,8 @@
   import { onDestroy } from 'svelte'
   import {
     START,
+    applyWork,
+    workGuess,
     forgingRow,
     fixPanel,
     applyCorrection,
@@ -55,15 +57,18 @@
     void planKey
     return {} as Record<string, Recovery>
   })
-  type Panel = {
-    step: string
-    at: number
-    press: number
-    applied: boolean
-    row: ForgingRow
-    choice: Correction | null
-    opening: object
-  }
+  type Panel =
+    | {
+        kind: 'fix'
+        step: string
+        at: number
+        press: number
+        applied: boolean
+        row: ForgingRow
+        choice: Correction | null
+        opening: object
+      }
+    | { kind: 'work'; step: string; value: number }
   let panel = $derived.by(() => {
     void planKey
     return null as Panel | null
@@ -88,12 +93,12 @@
     if (!group) return
     const marks = (recovery[id] ?? START).marks
     const press = marks > at && marks < at + group.n ? marks - at + 1 : 1
-    panel = { step: id, at, press, applied: false, row, choice: null, opening: {} }
+    panel = { kind: 'fix', step: id, at, press, applied: false, row, choice: null, opening: {} }
     notice = null
     if (jump) sections.get(id)?.scrollIntoView({ block: 'start' })
   }
   function correct(c: Correction) {
-    if (!panel) return
+    if (!panel || panel.kind !== 'fix') return
     const p = panel
     const rec = applyCorrection(recovery[p.step] ?? START, p.row, p.at, c, p.applied)
     recovery = { ...recovery, [p.step]: rec }
@@ -104,7 +109,7 @@
     else panel = { ...p, applied: true, choice: c }
   }
   function press(k: number) {
-    if (!panel) return
+    if (!panel || panel.kind !== 'fix') return
     panel = { ...panel, press: k }
     if (panel.choice?.kind === 'instead') {
       const step = panel.choice.step
@@ -119,7 +124,7 @@
     }
   }
   function mark() {
-    if (!panel) return
+    if (!panel || panel.kind !== 'fix') return
     const p = panel
     recovery = { ...recovery, [p.step]: markUpTo(recovery[p.step] ?? START, p.row, p.at, p.applied) }
     panel = null
@@ -276,7 +281,7 @@
             {step}
             plan={solved[step.id]!}
             row={forgingRows[step.id]!}
-            fix={panel?.step === step.id
+            fix={panel?.kind === 'fix' && panel.step === step.id
               ? {
                   view: fixPanel(dataset, panel.row, panel.at, panel.press),
                   origin: panel.row,
@@ -284,6 +289,18 @@
                   choice: panel.choice,
                 }
               : null}
+            work={panel?.kind === 'work' && panel.step === step.id ? panel.value : null}
+            onopenwork={() => {
+              const at = panel?.kind === 'fix' && panel.step === step.id ? panel.at : undefined
+              const row = panel?.kind === 'fix' && panel.step === step.id ? panel.row : forgingRows[step.id]!
+              panel = { kind: 'work', step: step.id, value: workGuess(row, at) }
+              notice = null
+            }}
+            onwork={(value) => {
+              recovery = { ...recovery, [step.id]: applyWork(recovery[step.id] ?? START, value) }
+              panel = null
+              notice = null
+            }}
             undone={notice === step.id}
             ontap={(at) => tap(step.id, at)}
             oncorrect={correct}

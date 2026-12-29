@@ -199,12 +199,15 @@ test('the recipe id is shown but has no copy button', async () => {
   await renderApp({ hash: pickaxe })
   await targetButton(66).click()
   await expect.element(page.getByText('tfc:anvil/copper_pickaxe_head', { exact: true })).toBeVisible()
-  // Exclude the target toggle and hit-plan buttons; every remaining step button belongs to the open details.
+  // Exclude the target toggle, recovery entry and hit-plan buttons; every remaining step button belongs to the open details.
   const step = page.getByTestId('chain-step')
   await expect
     .poll(() =>
       names(step.getByRole('button')).filter(
-        (name) => name !== m.chain_target_details({ target: 66 }) && !names(chips(step)).includes(name),
+        (name) =>
+          name !== m.chain_target_details({ target: 66 }) &&
+          name !== m.work_open() &&
+          !names(chips(step)).includes(name),
       ),
     )
     .toEqual([m.copy_hits()])

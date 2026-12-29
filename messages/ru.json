@@ -261,5 +261,30 @@
         "countPlural=*": "Новый план: на {count} удара меньше."
       }
     }
-  ]
+  ],
+  "work_open": "Сбился со счёта",
+  "work_title": "Где зелёная стрелка в игре?",
+  "work_help": "Поставьте её так же, как в игре: перетащите по шкале, точнее — кнопками. Красная — цель.",
+  "work_value": "Работа в игре",
+  "work_valuetext": "{value}, цель {target}",
+  "work_less": "На один меньше",
+  "work_more": "На один больше",
+  "work_rules_note": "Последние удары не нужны: новый план сам выполнит правила.",
+  "work_cancel": "Отмена",
+  "work_apply": "План отсюда",
+  "work_applied": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "План от указанного места: {count} удар.",
+        "countPlural=few": "План от указанного места: {count} удара.",
+        "countPlural=*": "План от указанного места: {count} ударов."
+      }
+    }
+  ],
+  "work_meet": "Стрелки совпали; эти удары выполнят правила.",
+  "work_unknown_before": "Удары до этого места неизвестны",
+  "fix_unknown": "Не знаю, что нажал",
+  "fix_unknown_note": "укажу, где стрелка"
 }

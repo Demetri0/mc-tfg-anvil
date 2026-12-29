@@ -11,12 +11,14 @@
     oncorrect,
     onpress,
     onmark,
+    onopenwork,
     onclose,
   }: {
     view: FixPanelView
     choice?: Correction | null
     oncorrect: (correction: Correction) => void
     onpress: (press: number) => void
+    onopenwork: () => void
     onmark: () => void
     onclose: () => void
   } = $props()
@@ -75,6 +77,8 @@
         onclick={() => oncorrect({ kind: 'less' })}
       >
         {m.fix_less()}<small>{sg(view.group.value)} ×{view.less.n}</small>
+      </button>{:else}<button type="button" class="option" onclick={onopenwork}>
+        {m.fix_unknown()}<small>{m.fix_unknown_note()}</small>
       </button>{/if}
   </div>
   {#if view.group.n > 1}
@@ -117,6 +121,7 @@
     {/each}
   </div>
   <div class="footer">
+    {#if view.group.n > 1}<button type="button" onclick={onopenwork}>{m.work_open()}</button>{/if}
     <button type="button" onclick={onmark}>{m.fix_mark()}</button>
     <button type="button" class="close" onclick={onclose}>{m.fix_close()}</button>
   </div>

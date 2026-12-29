@@ -64,7 +64,7 @@ src/lib/version.ts   the release from package.json (Vite `define`) and the chang
 src/lib/share.ts     the address format (pure): recipe, metal page, Other page, Favourites, seed, quantity and producer
                      variants; src/lib/state/links.ts maps it to the state
 src/lib/components/  Svelte components: SeedForm is shared by Welcome and the menu; ChainCard owns the full chain and progress; ForgeStep, WeldStep,
-                     StepDetails and PlanChips render steps; ChainCompact renders sticky rows with tappable chips;
+                     StepDetails and PlanChips render steps; WorkEditor sets a lost-count origin with a native slider; ChainCompact renders sticky rows with tappable chips;
                      PackSwitch picks the pack version (menu); GithubStars is the star button (github-buttons);
                      AnvilRuler is a forging's work bar, laid out like the game's ruler, in the look the menu
                      picks (ruler/: RulerStandard, RulerSimple)
@@ -212,7 +212,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   of forging: from the work now, counting the hits already made for the rules.
 - **The chain card shows every step** in working order, including welds, with a separate target and hit plan for each forging. The quantity stepper updates runs, materials and spares. Intermediate variants change the route; a goal sibling opens a new goal. `n` is the goal output quantity (1…999, omitted at 1); `via` is a comma-separated list of non-default producer ids. Both live only in runtime state and the address, never storage. Hit marks and corrections stay in tab memory and clear when seed, goal, pack, custom rules, quantity, variants or the hit order change. The existing PlanChips chips are used in the card and compact view; a chip tap opens the correction panel; marks are set from it (owner’s decision, 2026-12-29, replacing 2026-12-08).
 
-- **Mistake recovery:** a chip identifies where the piece left the plan, without requiring prior marks. One extra press, one fewer in a run, or a different pad button replans immediately; Undo restores the previous correction. Corrections remain in tab memory only. The compact chip opens the same panel and scrolls to its forging. Next piece explicitly clears a repeated forging. Lost count is planned for the next task.
+- **Mistake recovery:** a chip identifies where the piece left the plan, without requiring prior marks. One extra press, one fewer in a run, or a different pad button replans immediately; Undo restores the previous correction. Corrections remain in tab memory only. The compact chip opens the same panel and scrolls to its forging. Next piece explicitly clears a repeated forging. Lost count opens a larger ruler with a native range and −1/+1 buttons; the number is shown as an owner trial (WorkEditor.showNumber hides it). Applying forgets earlier hits, starts from the set value with an empty history and shows a restart mark. Undo restores the previous piece. Like corrections, it stays in tab memory and follows every G7 reset.
 
 ## CI
 

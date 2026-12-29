@@ -3,6 +3,8 @@ import type { StepId } from '../../../../src/lib/core/steps'
 import type { Piece } from '../../../../src/lib/core/recovery'
 import {
   START,
+  applyWork,
+  workGuess,
   forgingRow,
   fixPanel,
   applyCorrection,
@@ -286,4 +288,30 @@ test.each([
   const marked = markUpTo(corrected, original, 0, true)
   expect(rowOf(marked, p).work).toBe(work)
   expect(marked).toBe(corrected)
+})
+
+test('setting work clears marks and stacks exact undoable knowledge', () => {
+  const marked = markUpTo(START, rowOf(), 0)
+  const rec = applyWork(marked, 57)
+  const row = rowOf(rec)
+  expect(row).toMatchObject({
+    from: 57,
+    set: true,
+    work: 57,
+    done: 0,
+    canUndo: true,
+    change: { kind: 'set', hits: row.hits!.length },
+  })
+  expect(gameVerdict(row.hits!, 48, [], 57)).toBeNull()
+  expect(undoCorrection(rec)).toBe(START)
+  expect(applyWork(rec, 151)).toBe(rec)
+  expect(workGuess(row)).toBe(57)
+  expect(workGuess(row, 0)).toBe(57)
+})
+test('work guesses follow marks and the work before a selected group', () => {
+  expect(workGuess(rowOf())).toBe(0)
+  expect(workGuess(rowOf(markUpTo(START, rowOf(), 0)))).toBe(48)
+  const p = base(45, ['shrink', 'shrink', 'upset'])
+  const row = rowOf(START, p)
+  expect(workGuess(row, 2)).toBe(32)
 })

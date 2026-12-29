@@ -250,5 +250,29 @@
         "countPlural=*": "New plan: {count} hits fewer."
       }
     }
-  ]
+  ],
+  "work_open": "Lost count",
+  "work_title": "Where is the green arrow in the game?",
+  "work_help": "Copy it: drag along the bar, fine-tune with the buttons. Red is the target.",
+  "work_value": "Work in the game",
+  "work_valuetext": "{value}, target {target}",
+  "work_less": "One less",
+  "work_more": "One more",
+  "work_rules_note": "The last hits don't matter: the new plan meets the rules on its own.",
+  "work_cancel": "Cancel",
+  "work_apply": "Plan from here",
+  "work_applied": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Plan from the point you set: {count} hit.",
+        "countPlural=*": "Plan from the point you set: {count} hits."
+      }
+    }
+  ],
+  "work_meet": "The arrows meet; these hits close the rules.",
+  "work_unknown_before": "The hits before this are unknown",
+  "fix_unknown": "Don't know what I pressed",
+  "fix_unknown_note": "I'll set where the arrow is"
 }

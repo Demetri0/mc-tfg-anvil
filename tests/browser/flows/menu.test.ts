@@ -175,6 +175,9 @@ test('a successful pack switch clears the hit marks', async () => {
     hash: '#/r/tfc:anvil/copper_pickaxe_head?seed=1',
     network: { dataset: () => minimalDataset() },
   })
+  await page.getByRole('button', { name: m.work_open() }).click()
+  await page.getByRole('button', { name: m.work_apply() }).click()
+  await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).toBeVisible()
   await chips(chainCard()).nth(1).click()
   await page.getByRole('button', { name: m.fix_mark() }).click()
   await chips(chainCard()).first().click()
@@ -189,4 +192,5 @@ test('a successful pack switch clears the hit marks', async () => {
   await expect.element(chainCard()).toBeVisible()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(false)
   await expect.element(page.getByRole('button', { name: m.fix_undo() })).not.toBeInTheDocument()
+  await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).not.toBeInTheDocument()
 })

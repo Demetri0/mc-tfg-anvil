@@ -160,3 +160,5 @@ Name, for the change: the layer of each new piece; each invariant it touches and
 (the rule id or the test file above, or the test you added); and, the relevant M/F id from the migration spec when useful. Never restore a baseline entry.
 
 Chip taps open the correction panel; optional marks are set from it (owner decision 2026-12-29, replacing 2026-12-08). Recovery is local to ChainCard. The core recovery module stays pure; the recovery view alone derives chip groups and pad captions. N1–N4 and PAD are covered by core/view recovery tests and the solver golden fixtures.
+
+Lost count uses pure `setWork` in core and `applyWork`/`workGuess` in the recovery view. WorkEditor owns only its draft slider value; ChainCard owns the applied origin and unknown history. No address or storage field is added. G7 resets the editor and set origins with corrections; G15 pins the new view exports. The number is an owner trial, hidden by one `showNumber` prop.

@@ -9,6 +9,9 @@ const SHIELD = '#/r/tfc:anvil/wrought_iron_shield?seed=12345'
 const PICKAXE = '#/r/tfc:anvil/copper_pickaxe_head?seed=1'
 
 async function addCorrection() {
+  await page.getByRole('button', { name: m.work_open() }).first().click()
+  await page.getByRole('button', { name: m.work_apply() }).click()
+  await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).toBeVisible()
   await chips(chainCard()).first().click()
   await page.getByRole('button', { name: m.fix_more(), exact: false }).click()
   await chips(chainCard()).last().click()
@@ -33,6 +36,7 @@ test('opening another goal starts the marks over', async () => {
     .toBeVisible()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(false)
   await expect.element(page.getByRole('button', { name: m.fix_undo() })).not.toBeInTheDocument()
+  await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).not.toBeInTheDocument()
 })
 
 test('finishing the plan releases the wake lock', async () => {
@@ -104,6 +108,7 @@ test('switching the seed starts the marks over', async () => {
     })
     .toBe(true)
   await expect.element(page.getByRole('button', { name: m.fix_undo() })).not.toBeInTheDocument()
+  await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).not.toBeInTheDocument()
 })
 
 test('marking an earlier group moves marks back', async () => {
@@ -135,6 +140,7 @@ test('choosing a variant clears marks', async () => {
     })
     .toBe(true)
   await expect.element(page.getByRole('button', { name: m.fix_undo() })).not.toBeInTheDocument()
+  await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).not.toBeInTheDocument()
 })
 
 test('changing quantity clears marks', async () => {
@@ -151,6 +157,7 @@ test('changing quantity clears marks', async () => {
     })
     .toBe(true)
   await expect.element(page.getByRole('button', { name: m.fix_undo() })).not.toBeInTheDocument()
+  await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).not.toBeInTheDocument()
 })
 
 test('the wake lock is not released between hits', async () => {
@@ -205,6 +212,7 @@ test('changing hit order clears every marked chip', async () => {
     })
     .toBe(true)
   await expect.element(page.getByRole('button', { name: m.fix_undo() })).not.toBeInTheDocument()
+  await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).not.toBeInTheDocument()
 })
 
 // Regression: pressing the selected producer discarded the current hit marks.
@@ -243,5 +251,6 @@ test('editing custom rules clears corrections and marks', async () => {
   await addCorrection()
   location.hash = '#/r/test:custom?seed=1&rules=bend_last'
   await expect.element(page.getByRole('button', { name: m.fix_undo() })).not.toBeInTheDocument()
+  await expect.element(page.getByRole('img', { name: m.work_unknown_before() })).not.toBeInTheDocument()
   await expect.poll(() => chips(chainCard()).all().some(isMarked)).toBe(false)
 })

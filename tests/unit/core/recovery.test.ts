@@ -1,5 +1,13 @@
 import { readFileSync } from 'node:fs'
-import { correct, courseOf, FRESH, workOf, type Correction, type Piece } from '../../../src/lib/core/recovery'
+import {
+  correct,
+  courseOf,
+  setWork,
+  FRESH,
+  workOf,
+  type Correction,
+  type Piece,
+} from '../../../src/lib/core/recovery'
 import { parseRule } from '../../../src/lib/core/rules'
 import { solve } from '../../../src/lib/core/solver'
 import { STEP_IDS, type StepId } from '../../../src/lib/core/steps'
@@ -182,4 +190,29 @@ test.each(samples)('the game accepts each corrected course for $id', (recipe) =>
       expected,
     )
   }
+})
+
+test.each([0, 150, 57])('sets valid work %i with unknown history', (value) => {
+  expect(setWork(value)).toEqual({ from: value, set: true, known: [] })
+})
+test.each([-1, 151, 57.5, NaN, Infinity])('rejects invalid work %s', (value) => {
+  expect(setWork(value)).toBeNull()
+})
+test.each(samples)('plans independently of unknown history for $id', (recipe) => {
+  const target = computeTarget(1n, recipe.id)
+  const meetingHistory = courseOf(null, setWork(0)!, target, rules(recipe.rules), 'runs').hits!.slice(-3)
+  for (const value of [0, 57, target, 150]) {
+    const p = setWork(value)!
+    const course = courseOf(null, p, target, rules(recipe.rules), 'runs')
+    expect(course.hits).not.toBeNull()
+    for (const history of [[], meetingHistory, planSteps('-15 +16 -6')])
+      expect(gameVerdict(course.hits!, target, recipe.rules, value, history)).toBeNull()
+  }
+})
+
+test('a mistake after setting work keeps its origin and uses only the newly known hits', () => {
+  const p = correct(setWork(32)!, planSteps('+16 -3'), 0, 1, { kind: 'instead', press: 1, step: 'bend' })
+  expect(p).toEqual({ from: 32, set: true, known: [hit('bend', true)] })
+  const course = courseOf(null, p, 48, rules(['hit_last']), 'runs')
+  expect(gameVerdict(course.hits!.slice(course.known), 48, ['hit_last'], 39, ['bend'])).toBeNull()
 })

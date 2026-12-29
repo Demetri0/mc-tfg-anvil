@@ -27,7 +27,13 @@ const view: FixPanelView = {
     ],
   ],
 }
-const callbacks = () => ({ oncorrect: vi.fn(), onpress: vi.fn(), onmark: vi.fn(), onclose: vi.fn() })
+const callbacks = () => ({
+  oncorrect: vi.fn(),
+  onpress: vi.fn(),
+  onmark: vi.fn(),
+  onopenwork: vi.fn(),
+  onclose: vi.fn(),
+})
 
 test('the pad follows the game button order', async () => {
   await renderWith(FixPanel, { view, ...callbacks() })

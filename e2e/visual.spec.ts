@@ -180,6 +180,21 @@ const RECOVERY_STATES: [string, (page: Page) => Promise<void>][] = [
   ['rest', async () => {}],
   ['panel', openRecovery],
   [
+    'work-editor',
+    async (page) => {
+      await page.getByRole('button', { name: msg('work_open', {}, 'ru') }).click()
+      await page.getByRole('slider').press('ArrowRight')
+    },
+  ],
+  [
+    'work-applied',
+    async (page) => {
+      await page.getByRole('button', { name: msg('work_open', {}, 'ru') }).click()
+      await page.getByRole('slider').press('End')
+      await page.getByRole('button', { name: msg('work_apply', {}, 'ru') }).click()
+    },
+  ],
+  [
     'corrected',
     async (page) => {
       await openRecovery(page)

@@ -546,11 +546,13 @@ test('the data/view modules export a fixed surface (G15)', async () => {
         "START",
         "WORK_LIMIT",
         "applyCorrection",
+        "applyWork",
         "fixPanel",
         "forgingRow",
         "markUpTo",
         "pressOutcome",
         "undoCorrection",
+        "workGuess",
       ],
       "search.ts": [
         "searchIndex",
