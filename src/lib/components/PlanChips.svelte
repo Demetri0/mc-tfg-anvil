@@ -18,6 +18,8 @@
     compact?: boolean
   } = $props()
 
+  const next = $derived(groups.find((g) => done < g.start + g.n)?.start)
+
   const sg = (v: number) => (v > 0 ? '+' : '−') + Math.abs(v)
 
   function tap(start: number, n: number) {
@@ -30,7 +32,7 @@
   {#each groups as g, k (g.start)}
     {#if k}<span class="sep" aria-hidden="true">›</span>{/if}
     <button
-      class={['chip', { neg: g.value < 0, done: done >= g.start + g.n }]}
+      class={['chip', { neg: g.value < 0, done: done >= g.start + g.n, next: g.start === next }]}
       type="button"
       data-testid="chip"
       aria-pressed={done >= g.start + g.n ? 'true' : done > g.start ? 'mixed' : 'false'}
@@ -38,6 +40,7 @@
       aria-label="{stepLabel[g.step]()} {sg(g.value)}{g.n > 1 ? ` ×${g.n}` : ''}"
       onclick={() => tap(g.start, g.n)}
     >
+      {#if done >= g.start + g.n}<span class="check" aria-hidden="true">✓</span>{/if}
       <Icon index={g.icon} size={compact ? 20 : 26} />
       <span class="v">{sg(g.value)}</span>
       {#if g.n > 1}<span class="x">×{g.n}</span>{/if}
@@ -63,7 +66,7 @@
     overscroll-behavior-x: contain;
     scrollbar-width: none;
     gap: 4px;
-    padding-bottom: 2px;
+    padding: 2px;
   }
   .seq.compact .chip {
     flex: none;
@@ -105,7 +108,22 @@
     color: var(--neg);
   }
   .chip.done {
-    opacity: 0.38;
+    background: var(--panel);
+    color: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  /* Off-plan hits get a source when corrections are introduced in R2. */
+  .chip:global(.off) {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+    outline: 1.5px dashed var(--accent);
+    outline-offset: -1.5px;
+  }
+  .chip.next {
+    box-shadow: 0 0 0 2px var(--fg);
+  }
+  .check {
+    font: 700 13px var(--mono);
+    margin-right: -4px;
   }
   .v {
     font: 700 22px/1 var(--mono);
