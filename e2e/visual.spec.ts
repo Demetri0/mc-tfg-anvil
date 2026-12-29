@@ -124,12 +124,14 @@ const ROWS: Row[] = (
       png: 'ruler-standard',
       viewport: PHONE,
       url: './#/r/tfc:anvil/copper_pickaxe_head?seed=1',
-      act: (page) =>
-        page
+      act: async (page) => {
+        await page
           .getByRole('group', { name: msg('chain_hit_plan') })
           .getByRole('button')
           .first()
-          .click(),
+          .click()
+        await page.getByRole('button', { name: msg('fix_mark') }).click()
+      },
       capture: (page) => page.getByRole('meter'),
     },
     {
@@ -137,12 +139,14 @@ const ROWS: Row[] = (
       viewport: PHONE,
       url: './#/r/tfc:anvil/copper_pickaxe_head?seed=1',
       ruler: 'simple',
-      act: (page) =>
-        page
+      act: async (page) => {
+        await page
           .getByRole('group', { name: msg('chain_hit_plan') })
           .getByRole('button')
           .first()
-          .click(),
+          .click()
+        await page.getByRole('button', { name: msg('fix_mark') }).click()
+      },
       capture: (page) => page.getByRole('meter'),
     },
   ] satisfies Row[]
@@ -163,3 +167,71 @@ for (const theme of ['light', 'dark'] as const) {
     }
   })
 }
+
+// Recovery's approved prototype is reviewed on a phone and desktop in Russian dark theme.
+const recoveryChips = (page: Page) =>
+  page
+    .getByTestId('chain-step')
+    .first()
+    .getByRole('group', { name: msg('chain_hit_plan', {}, 'ru') })
+    .getByRole('button')
+const openRecovery = (page: Page) => recoveryChips(page).first().click()
+const RECOVERY_STATES: [string, (page: Page) => Promise<void>][] = [
+  ['rest', async () => {}],
+  ['panel', openRecovery],
+  [
+    'work-editor',
+    async (page) => {
+      await page.getByRole('button', { name: msg('work_open', {}, 'ru') }).click()
+      await page.getByRole('slider').press('ArrowRight')
+    },
+  ],
+  [
+    'work-applied',
+    async (page) => {
+      await page.getByRole('button', { name: msg('work_open', {}, 'ru') }).click()
+      await page.getByRole('slider').press('End')
+      await page.getByRole('button', { name: msg('work_apply', {}, 'ru') }).click()
+    },
+  ],
+  [
+    'corrected',
+    async (page) => {
+      await openRecovery(page)
+      await page.getByRole('button', { name: new RegExp(msg('fix_more', {}, 'ru')) }).click()
+      await page.getByRole('button', { name: msg('fix_close', {}, 'ru') }).click()
+    },
+  ],
+  [
+    'destroyed',
+    async (page) => {
+      await openRecovery(page)
+      await page.getByRole('region').getByRole('button', { name: /\+2/ }).click()
+      await page.getByRole('button', { name: msg('fix_close', {}, 'ru') }).click()
+      await recoveryChips(page).nth(1).click()
+      await page.getByRole('region').getByRole('button', { name: /−15/ }).click()
+      await expect(page.getByRole('alert')).toBeVisible()
+    },
+  ],
+]
+
+test.describe('recovery', () => {
+  test.use({ appLocale: 'ru', colorScheme: 'dark' })
+  for (const [screen, viewport] of [
+    ['phone', PHONE],
+    ['desktop', DESKTOP],
+  ] as const) {
+    for (const [state, act] of RECOVERY_STATES) {
+      test(`${state} ${screen}`, async ({ page }) => {
+        await page.setViewportSize(viewport)
+        await asReturningUser(page)
+        await page.goto('./#/r/tfc:anvil/copper_pickaxe_head?seed=1')
+        await act(page)
+        await expect(page.getByTestId('chain-step').first()).toHaveScreenshot(
+          `recovery-${state}-${screen}-ru-dark.png`,
+          { mask: [page.getByTestId('github-stars')] },
+        )
+      })
+    }
+  }
+})

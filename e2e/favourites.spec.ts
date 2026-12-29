@@ -18,7 +18,8 @@ test('a starred recipe survives a reload and opens from search and the Favourite
   const search = page.getByLabel(msg('search_label'))
   await expect(search).toHaveValue('')
   await search.focus()
-  await expect(page.getByRole('status')).toHaveText(msg('fav_title'))
+  // Regression: the persistent forging live region also has the status role.
+  await expect(page.getByRole('status').filter({ hasText: msg('fav_title') })).toHaveText(msg('fav_title'))
   const favourite = page.getByRole('option').filter({ has: page.getByText(pickaxeName, { exact: true }) })
   await expect(favourite).toBeVisible()
   // every row of the favourites-only list is a favourite: no per-row mark there (designer's spec)

@@ -1,6 +1,8 @@
 <script lang="ts">
-  /** The hit plan as chips; repeats collapse to ×N. Tapping marks the next hit; tapping a finished chip undoes it. */
-  import type { ForgingPlan } from '../data/view/card'
+  import { SvelteMap } from 'svelte/reactivity'
+  /** Repeated hits share a chip; a tap reports where the plan went wrong. */
+  import type { Attachment } from 'svelte/attachments'
+  import type { ChipGroup } from '../data/view/recovery'
   import { stepLabel } from '../i18n/labels'
   import { m } from '../paraglide/messages.js'
   import Icon from './Icon.svelte'
@@ -8,36 +10,67 @@
   let {
     groups,
     done,
-    onmark,
+    next = null,
+    ontap,
     compact = false,
+    broken = false,
   }: {
-    groups: ForgingPlan['groups']
+    groups: readonly ChipGroup[]
     done: number
-    onmark: (done: number) => void
-    /** one scrollable row of smaller chips (the sticky compact card) */
+    next?: number | null
+    ontap: (at: number, n: number) => void
     compact?: boolean
+    broken?: boolean
   } = $props()
-
-  const sg = (v: number) => (v > 0 ? '+' : '−') + Math.abs(v)
-
-  function tap(start: number, n: number) {
-    const end = start + n
-    onmark(done >= end ? start : Math.max(done, start) + 1)
+  const buttons = new SvelteMap<number, HTMLButtonElement>()
+  function bindChip(at: number): Attachment<HTMLButtonElement> {
+    return (button) => {
+      buttons.set(at, button)
+      return () => {
+        buttons.delete(at)
+      }
+    }
   }
+  export function focus(at: number) {
+    const group = groups.find((g) => at >= g.start && at < g.start + g.n) ?? groups[0]
+    if (group) buttons.get(group.start)?.focus({ preventScroll: true })
+  }
+  const sg = (v: number) => (v > 0 ? '+' : '−') + Math.abs(v)
+  const isBroken = (g: ChipGroup) => broken && g === groups.at(-1)
+  const isDone = (g: ChipGroup) => !isBroken(g) && done >= g.start + g.n
+  const label = (g: ChipGroup) =>
+    [
+      m.fix_chip_label({ hit: `${stepLabel[g.step]()} ${sg(g.value)}${g.n > 1 ? ` ×${g.n}` : ''}` }),
+      ...(isBroken(g) ? [m.chip_destroyed()] : isDone(g) ? [m.chip_done()] : []),
+      ...(g.off ? [m.chip_off()] : []),
+    ].join(', ')
 </script>
 
 <div class={['seq', { compact }]} role="group" aria-label={m.chain_hit_plan()}>
   {#each groups as g, k (g.start)}
     {#if k}<span class="sep" aria-hidden="true">›</span>{/if}
     <button
-      class={['chip', { neg: g.value < 0, done: done >= g.start + g.n }]}
+      class={[
+        'chip',
+        {
+          neg: g.value < 0,
+          done: isDone(g),
+          off: g.off,
+          next: g.start === next,
+          broken: broken && k === groups.length - 1,
+        },
+      ]}
       type="button"
       data-testid="chip"
-      aria-pressed={done >= g.start + g.n ? 'true' : done > g.start ? 'mixed' : 'false'}
-      title="{stepLabel[g.step]()} {sg(g.value)}{g.n > 1 ? ` ×${g.n}` : ''}"
-      aria-label="{stepLabel[g.step]()} {sg(g.value)}{g.n > 1 ? ` ×${g.n}` : ''}"
-      onclick={() => tap(g.start, g.n)}
+      {@attach bindChip(g.start)}
+      disabled={broken}
+      aria-current={g.start === next ? 'step' : undefined}
+      aria-pressed={isBroken(g) ? 'false' : isDone(g) ? 'true' : done > g.start ? 'mixed' : 'false'}
+      title={label(g)}
+      aria-label={label(g)}
+      onclick={() => ontap(g.start, g.n)}
     >
+      {#if isDone(g)}<span class="check" aria-hidden="true">✓</span>{/if}
       <Icon index={g.icon} size={compact ? 20 : 26} />
       <span class="v">{sg(g.value)}</span>
       {#if g.n > 1}<span class="x">×{g.n}</span>{/if}
@@ -63,7 +96,7 @@
     overscroll-behavior-x: contain;
     scrollbar-width: none;
     gap: 4px;
-    padding-bottom: 2px;
+    padding: 2px;
   }
   .seq.compact .chip {
     flex: none;
@@ -105,7 +138,29 @@
     color: var(--neg);
   }
   .chip.done {
-    opacity: 0.38;
+    background: var(--panel);
+    color: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .chip.off {
+    box-shadow: inset 0 0 0 1px var(--line);
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+  }
+  .chip.done :global(.ico) {
+    filter: grayscale(1);
+  }
+  .chip.broken {
+    background: var(--neg-bg);
+    color: var(--neg);
+    box-shadow: inset 0 0 0 2px var(--neg);
+  }
+  .chip.next {
+    box-shadow: 0 0 0 2px var(--fg);
+  }
+  .check {
+    font: 700 13px var(--mono);
+    margin-right: -4px;
   }
   .v {
     font: 700 22px/1 var(--mono);

@@ -1,6 +1,6 @@
 import { parseRule, ruleMetByTail, type Rule } from '../../../src/lib/core/rules'
 import { formatPlan, simulate, solve } from '../../../src/lib/core/solver'
-import { STEPS, WORK_LIMIT, type StepId } from '../../../src/lib/core/steps'
+import { PAD, pressOutcome, STEPS, WORK_LIMIT, type StepId } from '../../../src/lib/core/steps'
 import { GAME_STEPS, LIMIT, gameVerdict } from '../../fixtures/game-rules'
 
 const rules = (raw: readonly string[]): Rule[] => raw.map((r) => parseRule(r)!)
@@ -145,3 +145,27 @@ describe('hit order: safe first, then runs or pairs', () => {
     expect(solve(79, [], 50, ['upset', 'upset'], 'runs')).toEqual(['upset', 'shrink'])
   })
 })
+
+test('the pad follows the game screen row by row', () => {
+  expect(PAD).toEqual([
+    ['hit_light', 'hit_medium', 'punch', 'bend'],
+    ['hit_hard', 'draw', 'upset', 'shrink'],
+  ])
+})
+
+test.each([0, 2, 3, 6, 7, 9, 13, 15, 134, 137, 143, 148, 150])(
+  'button outcomes match the game at work %i',
+  (work) => {
+    for (const fresh of [false, true])
+      for (const { id } of STEPS) {
+        const history: StepId[] = fresh ? [] : ['shrink']
+        const verdict = gameVerdict([id], -1, [], work, history)
+        const expected = verdict?.startsWith('refused')
+          ? 'refused'
+          : verdict?.startsWith('destroyed')
+            ? 'breaks'
+            : 'ok'
+        expect(pressOutcome(work, fresh && work === 0, id), `${work}/${fresh}/${id}`).toBe(expected)
+      }
+  },
+)

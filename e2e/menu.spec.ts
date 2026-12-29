@@ -16,6 +16,6 @@ test('closing after a non-focusing seed tap returns focus to Menu @phone', async
   const menu = page.getByRole('dialog', { name: msg('nav_menu') })
   await expect(menu).toBeVisible()
   await menu.getByRole('button', { name: msg('close'), exact: true }).tap()
-  await expect(menu).not.toBeVisible()
+  await expect(menu).toBeHidden()
   await expect(page.getByRole('button', { name: msg('nav_menu'), exact: true })).toBeFocused()
 })

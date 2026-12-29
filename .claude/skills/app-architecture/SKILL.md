@@ -61,7 +61,7 @@ under `core/` and `data/` (including `data/view/`); G15 walks the view surface r
 - **A new shown preference:** a `setting()` in `ViewState` (`state/view.svelte.ts`) under its own
   `mc-tfg-anvil:*` key in `prefs.ts`, read through `useStores().view`. Main/All metals, Favourites grouping,
   theme and the work bar's look refresh on other tabs' storage events, as does Recent. Hit order is read at start
-  and stays local, because changing it clears hit marks (B10); another tab must never reset a plan in progress.
+  and stays local, because changing it clears hit marks and corrections (B10); another tab must never reset a plan in progress.
 - **A new link parameter:** parsed and built in `share.ts`, applied by `applyLink`, written back by `linkOf`
   (`state/links.ts`); a round trip in `tests/unit/lib/share.test.ts` and `tests/unit/state/links.test.ts`. It is
   runtime state, never `StoredState` or a pref.
@@ -90,7 +90,7 @@ Read the place through `nav.page`, `nav.selection`, `nav.card` and `nav.customDr
 | UI text is never a game name (AGENTS rule 2)                                              | `arch/no-ui-as-game-name` (`{ en: m.x() }`, including computed locale keys); no `paraglide` edge from `core`, `data`, `view`, `state`, `prefs`                                                                                                                                                                                                                                                  |
 | One tokeniser: words are split and normalised by `core/search.ts`                         | `arch/one-tokeniser` in `data/`, components, routes (`.split(<regex>)`, `.split(' ')`, `.match(<regex>)`, `.matchAll(<regex>)`)                                                                                                                                                                                                                                                                 |
 | Chain options belong to their goal                                                        | `Nav` stores the chain with its goal key; `tests/unit/state/nav.test.ts`, flow `chain-card.test.ts`                                                                                                                                                                                                                                                                                             |
-| A plan input resets the hit marks                                                         | `nav.cardKey` and ChainCard's marks key (quantity, via, hit order); flow `hit-progress.test.ts`, one test per input. A new plan input joins both keys and gets its test there                                                                                                                                                                                                                   |
+| A plan input resets the hit marks and corrections                                         | `nav.cardKey` and ChainCard's recovery key (quantity, via, hit order); flow `hit-progress.test.ts`, one test per input. A new plan input joins both keys and gets its test there                                                                                                                                                                                                                |
 | A loaded dataset is immutable and validated                                               | `validateDataset` deep-freezes; `tests/unit/data/schema.test.ts`                                                                                                                                                                                                                                                                                                                                |
 | The stored document is shared by tabs; a format change is a new `version` + `migrate()`   | `tests/unit/state/storage.test.ts`, `tests/browser/state/app-state.test.ts` (AGENTS rule 7)                                                                                                                                                                                                                                                                                                     |
 | `index.html`'s pre-paint script reads the same key as `theme.ts`                          | `architecture.test.ts`                                                                                                                                                                                                                                                                                                                                                                          |
@@ -146,7 +146,7 @@ The migration removed all 128 original findings. `eslint-suppressions.json` must
 
 - Never add a suppression or baseline entry, re-baseline with `--suppress-all`, or disable or weaken an `arch/*`
   rule. Fix the design that the guard rejects.
-- Components render `data/view/custom.ts` and `pack.ts` results; shared `SeedForm` uses `appState.checkSeed`.
+- Components render `data/view/custom.ts`, `pack.ts` and `recovery.ts` results; shared `SeedForm` uses `appState.checkSeed`.
   Seed identities are resolved through `appState.seedByValue`, source defaults through `registry.savedSourceId`.
 - `arch/modal-owner` permits `createModalState()` only in `stores.svelte.ts`.
 - Each App owns a modal counter in `Stores.modal`. Drawers call `modal.enter()` on mount and leave on cleanup;
@@ -158,3 +158,7 @@ The migration removed all 128 original findings. `eslint-suppressions.json` must
 
 Name, for the change: the layer of each new piece; each invariant it touches and the guard or test that covers it
 (the rule id or the test file above, or the test you added); and, the relevant M/F id from the migration spec when useful. Never restore a baseline entry.
+
+Chip taps open the correction panel; optional marks are set from it (owner decision 2026-12-29, replacing 2026-12-08). Recovery is local to ChainCard. The core recovery module stays pure; the recovery view alone derives chip groups and pad captions. N1–N4 and PAD are covered by core/view recovery tests and the solver golden fixtures.
+
+Lost count uses pure `setWork` in core and `applyWork`/`workGuess` in the recovery view. WorkEditor owns only its draft slider value; ChainCard owns the applied origin and unknown history. No address or storage field is added. G7 resets the editor and set origins with corrections; G15 pins the new view exports. The number is an owner trial, hidden by one `showNumber` prop.

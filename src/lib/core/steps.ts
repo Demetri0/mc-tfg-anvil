@@ -27,3 +27,18 @@ export const STEPS: readonly { id: StepId; value: number }[] = [
 export const WORK_LIMIT = 150
 
 export const stepValue = (id: StepId): number => STEPS.find((s) => s.id === id)!.value
+
+/** The anvil screen's buttons, row by row, as TFG lays them out (owner-confirmed 2026-12-29). */
+export const PAD: readonly (readonly StepId[])[] = [
+  ['hit_light', 'hit_medium', 'punch', 'bend'],
+  ['hit_hard', 'draw', 'upset', 'shrink'],
+]
+
+export type PressOutcome = 'ok' | 'refused' | 'breaks'
+
+/** A fresh piece refuses a minus; leaving the work limits destroys every other piece. */
+export function pressOutcome(work: number, fresh: boolean, step: StepId): PressOutcome {
+  const value = stepValue(step)
+  if (fresh && work === 0 && value < 0) return 'refused'
+  return work + value < 0 || work + value > WORK_LIMIT ? 'breaks' : 'ok'
+}
