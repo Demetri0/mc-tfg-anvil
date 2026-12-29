@@ -48,7 +48,7 @@ Effort: S small, M medium, L large.
    press visible in the game's three icons in 96% of cases; 4.46 button changes).
 
 ### Correcting a mistake in the tool
-3. Fix on the chip (S–M): **done** — [recovery design](../superpowers/specs/2026-12-29-mistake-recovery-design.md), R2. tapping a hit offers "pressed as planned", "pressed once more", "pressed this instead"
+3. Fix on the chip (S–M): **done** — [recovery design](../superpowers/specs/2026-12-29-mistake-recovery-design.md), R2. Tapping a hit offers "pressed as planned", "pressed once more", "pressed this instead"
    (a 2×4 pad laid out as in the game); the plan is recomputed at once.
 4. "I made a mistake" (M): point at the last right chip and enter what was pressed after it; "×N ±1" shortcuts.
 5. A log of real hits (S–M, on top of 1): the chips become a log with undo; the plan follows every press.

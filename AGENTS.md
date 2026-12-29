@@ -41,6 +41,7 @@ src/lib/data/        DataSource interface, async source registry (registry.ts: B
                      Zod dataset schema, bundled source,
                      select.ts: decoders (pageOf, parseSelection, selKey, placePatch, goalOfAddress, cardState) and browse lists;
                      entries.ts: picker, search and favourite entries, makingGoals;
+                     plan-groups.ts groups adjacent hits for plan and recovery rows;
                      chain-view.ts turns the core chain into named steps, materials and variant choices (and via rules), which view/card.ts (`cardView`) assembles into the card;
                      goals.ts: the goal indexes (goalById, familyByKey, metalByKey), WeakMaps of the frozen dataset
 src/lib/data/view/   the only data functions components may call; a fixed, snapshot-tested list. names.ts (nameIn,
@@ -199,7 +200,7 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   the id, no card shows, and the address is applied again when the pack version changes. A seed in the address that the library has becomes the active one (`AppState.openSeed`); any other is temporary, never added to the library unless the user presses "Save to library" in the menu.
 - **Each forging shows the game's work bar** (`AnvilRuler`): labels every 20, ticks every 10 and 5, the bar striped
   unit by unit as in the game (each value one unit-wide column), the red target arrow above and the green work arrow
-  below, which follows the marked hits, so the player can match it against the game. Its greys follow the site's
+  below, which follows marks and corrections, so the player can match it against the game. Its greys follow the site's
   theme; the arrows keep the game's colours. The menu offers a Simple look (plain lines) instead; the choice
   lives under `mc-tfg-anvil:ruler`, outside `StoredState`, and reaches every bar through `useStores().view`. Ideas for recovering from a wrong hit, of which this is the first step,
   are in `docs/ideas/2026-12-25-anvil-mistake-recovery.md`.

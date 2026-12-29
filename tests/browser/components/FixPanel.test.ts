@@ -32,7 +32,7 @@ const callbacks = () => ({ oncorrect: vi.fn(), onpress: vi.fn(), onmark: vi.fn()
 test('the pad follows the game button order', async () => {
   await renderWith(FixPanel, { view, ...callbacks() })
   await expect
-    .poll(() => names(page.getByRole('group', { name: m.fix_panel() }).getByRole('button')))
+    .poll(() => names(page.getByRole('group', { name: m.fix_pad() }).getByRole('button')))
     .toEqual([
       `${stepLabel.hit_light()} −3, ${m.fix_key_refused()}`,
       `${stepLabel.hit_medium()} −6, ${m.fix_key_refused()}`,

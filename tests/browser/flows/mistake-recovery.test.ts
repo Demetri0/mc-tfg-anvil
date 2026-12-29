@@ -62,6 +62,7 @@ test('a second mistake undoes to the first correction', async () => {
   await expect.poll(() => names(chips(plate()))).toEqual(first)
 })
 
+// Regression: Next piece removed the focused button without restoring focus.
 test('next piece clears the previous pieces correction', async () => {
   await renderApp({ dataset: chainDataset(), hash: `${SHIELD}&n=2` })
   await chips(plate()).first().click()
@@ -69,6 +70,7 @@ test('next piece clears the previous pieces correction', async () => {
   await page.getByRole('button', { name: m.fix_next_piece() }).click()
   await expect.element(plate().getByRole('meter')).toHaveAttribute('aria-valuenow', '0')
   await expect.poll(() => chips(plate()).all().some(isMarked)).toBe(false)
+  await expect.element(chips(plate()).first()).toHaveFocus()
 })
 
 test('a different button at press two replans from that press', async () => {
@@ -88,6 +90,7 @@ test('a different button at press two replans from that press', async () => {
   await expect.element(plate().getByRole('meter')).toHaveAttribute('aria-valuenow', '23')
 })
 
+// Regression: destroying a piece and recovering from the alert lost keyboard focus.
 test('a destroying key reports the broken piece', async () => {
   await renderApp({ dataset: chainDataset(), hash: SHIELD })
   await chips(plate()).first().click()
@@ -99,7 +102,9 @@ test('a destroying key reports the broken piece', async () => {
     .element(plate().getByRole('alert').getByText(m.fix_broken_below(), { exact: true }))
     .toBeVisible()
   await expect.element(panel()).not.toBeInTheDocument()
+  await expect.element(plate().getByRole('alert').getByRole('button', { name: m.fix_undo() })).toHaveFocus()
   await page.getByRole('button', { name: m.fix_undo() }).click()
+  await expect.element(chips(plate()).first()).toHaveFocus()
   await expect.element(plate().getByRole('meter')).toHaveAttribute('aria-valuenow', '2')
   await chips(plate()).nth(1).click()
   await panel().getByRole('button', { name: /−15/ }).click()
@@ -107,6 +112,7 @@ test('a destroying key reports the broken piece', async () => {
   await page.getByRole('button', { name: m.fix_start_over() }).click()
   await expect.element(plate().getByRole('meter')).toHaveAttribute('aria-valuenow', '0')
   await expect.element(plate().getByRole('alert')).not.toBeInTheDocument()
+  await expect.element(chips(plate()).first()).toHaveFocus()
 })
 
 // Regression: moving a minus correction to the first press threw when the game would refuse it.
@@ -132,3 +138,70 @@ test('a custom forging keeps its own final hit when corrected', async () => {
     .element(chips(chainCard()).last())
     .toHaveAccessibleName(m.fix_chip_label({ hit: `${stepLabel.punch()} +2` }))
 })
+
+// Regression: Mark in the same panel advanced the arrow over unmade hits.
+test.each([
+  { kind: 'instead', work: '2', button: () => panel().getByRole('button', { name: /\+2/ }) },
+  { kind: 'less', work: '64', button: () => page.getByRole('button', { name: m.fix_less(), exact: false }) },
+])('mark after $kind keeps the corrected row', async ({ button, work }) => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  await chips(chainCard()).first().click()
+  await button().click()
+  await page.getByRole('button', { name: m.fix_mark() }).click()
+  await expect.element(chainCard().getByRole('meter')).toHaveAttribute('aria-valuenow', work)
+  await expect.element(chips(chainCard()).nth(1)).toHaveAttribute('aria-current', 'step')
+})
+
+// Regression: Escape in search or the menu also closed the correction panel.
+test('Escape outside the panel preserves the correction panel', async () => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  await chips(chainCard()).first().click()
+  const field = page.getByRole('combobox', { name: m.search_label() })
+  await field.click()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(panel()).toBeVisible()
+  await expect.element(field).toHaveFocus()
+  await page.getByRole('button', { name: m.nav_menu() }).click()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(panel()).toBeVisible()
+  await expect.element(page.getByRole('button', { name: m.nav_menu() })).toHaveFocus()
+})
+
+// Regression: the first status announcement inserted the live region together with its text.
+test('the forging keeps the same live region through correction and reset', async () => {
+  await renderApp({ dataset: minimalDataset(), hash: PICKAXE })
+  const status = chainCard().getByRole('status')
+  await expect.element(status).toBeInTheDocument()
+  let original: Element | undefined
+  await expect
+    .poll(() => {
+      original = status.element()
+      return original
+    })
+    .toBeDefined()
+  await chips(chainCard()).first().click()
+  await page.getByRole('button', { name: m.fix_less(), exact: false }).click()
+  await expect.poll(() => status.element()).toBe(original)
+  await expect.element(status).not.toHaveTextContent('')
+  await page.getByRole('button', { name: m.fix_start_over() }).click()
+  await expect.poll(() => status.element()).toBe(original)
+  await expect.element(chips(chainCard()).first()).toHaveFocus()
+})
+
+// Regression: Undo and Start over in the alert removed the focused button.
+test.each(['undo', 'restart'] as const)(
+  'alert %s returns focus to the first forging chip',
+  async (action) => {
+    await renderApp({ dataset: chainDataset(), hash: SHIELD })
+    await chips(plate()).first().click()
+    await panel().getByRole('button', { name: /\+2/ }).click()
+    await page.getByRole('button', { name: m.fix_close() }).click()
+    await chips(plate()).nth(1).click()
+    await panel().getByRole('button', { name: /−15/ }).click()
+    await plate()
+      .getByRole('alert')
+      .getByRole('button', { name: action === 'undo' ? m.fix_undo() : m.fix_start_over() })
+      .click()
+    await expect.element(chips(plate()).first()).toHaveFocus()
+  },
+)

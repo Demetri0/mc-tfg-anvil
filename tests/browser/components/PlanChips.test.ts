@@ -54,3 +54,15 @@ test('the next group is announced as the current step', async () => {
   await expect.element(upset()).toHaveAttribute('aria-current', 'step')
   await expect.element(light()).not.toHaveAttribute('aria-current')
 })
+
+// Regression: the destroying chip was announced as done.
+test('the destroying chip announces destruction without marking it done', async () => {
+  await renderWith(PlanChips, { groups, done: 4, broken: true, ontap: vi.fn() })
+  await expect
+    .element(light())
+    .toHaveAccessibleName(
+      `${m.fix_chip_label({ hit: `${stepLabel.hit_light()} −3` })}, ${m.chip_destroyed()}, ${m.chip_off()}`,
+    )
+  await expect.element(light()).toHaveAttribute('aria-pressed', 'false')
+  await expect.element(light()).toBeDisabled()
+})

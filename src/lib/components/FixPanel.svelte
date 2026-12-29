@@ -37,15 +37,21 @@
           : ''
 </script>
 
-<svelte:window
-  onkeydown={(event) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation()
-      onclose()
+<div
+  class="panel"
+  role="region"
+  aria-labelledby={headingId}
+  {@attach (element) => {
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation()
+        onclose()
+      }
     }
+    element.addEventListener('keydown', keydown)
+    return () => element.removeEventListener('keydown', keydown)
   }}
-/>
-<div class="panel" role="region" aria-labelledby={headingId}>
+>
   <h3 id={headingId} tabindex="-1" bind:this={heading}>{m.fix_title({ hit })}</h3>
   <p class="before">{m.fix_before()}</p>
   <div class="quick">
@@ -86,7 +92,7 @@
     </div>
   {/if}
   <p class="instead">{m.fix_instead({ k: view.press, hit: sg(view.group.value) })}</p>
-  <div class="pad" role="group" aria-label={m.fix_panel()}>
+  <div class="pad" role="group" aria-label={m.fix_pad()}>
     {#each view.keys as row, r (r)}
       {#each row as key, i (key.step)}
         {#if i === 2}<span aria-hidden="true"></span>{/if}

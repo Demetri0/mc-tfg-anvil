@@ -178,7 +178,9 @@ export function undoCorrection(rec: Recovery): Recovery {
   if (rec.stack.length <= 2) return START
   return { stack: [rec.stack[0], ...rec.stack.slice(1, -1)], marks: 0 }
 }
-export function markUpTo(rec: Recovery, row: ForgingRow, at: number): Recovery {
+export function markUpTo(rec: Recovery, row: ForgingRow, at: number, applied = false): Recovery {
+  // An applied correction already records every known hit; the opening row is now stale.
+  if (applied) return rec
   const group = row.groups.find((g) => g.start === at)
   if (!group) throw new RangeError('Invalid mark group')
   return { stack: rec.stack, marks: group.start + group.n }

@@ -263,3 +263,27 @@ test.each([
   expect(row.change).toEqual({ kind: 'fix', delta })
   expect(gameVerdict(row.hits!.slice(known.length), 16, [], row.work, known)).toBeNull()
 })
+
+// Regression: marking in the corrected panel marked the original run's unmade hits.
+test.each([
+  { correction: { kind: 'instead', press: 1, step: 'punch' } as Correction, work: 2 },
+  { correction: { kind: 'less' } as Correction, work: 64 },
+])('marking an applied $correction.kind keeps the corrected work', ({ correction, work }) => {
+  const p = base(97, [
+    'shrink',
+    'shrink',
+    'shrink',
+    'shrink',
+    'shrink',
+    'upset',
+    'upset',
+    'hit_light',
+    'hit_light',
+    'hit_light',
+  ])
+  const original = rowOf(START, p)
+  const corrected = applyCorrection(START, original, 0, correction, false)
+  const marked = markUpTo(corrected, original, 0, true)
+  expect(rowOf(marked, p).work).toBe(work)
+  expect(marked).toBe(corrected)
+})

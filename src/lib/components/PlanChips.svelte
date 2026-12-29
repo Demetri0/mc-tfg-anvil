@@ -36,10 +36,12 @@
     if (group) buttons.get(group.start)?.focus({ preventScroll: true })
   }
   const sg = (v: number) => (v > 0 ? '+' : '−') + Math.abs(v)
+  const isBroken = (g: ChipGroup) => broken && g === groups.at(-1)
+  const isDone = (g: ChipGroup) => !isBroken(g) && done >= g.start + g.n
   const label = (g: ChipGroup) =>
     [
       m.fix_chip_label({ hit: `${stepLabel[g.step]()} ${sg(g.value)}${g.n > 1 ? ` ×${g.n}` : ''}` }),
-      ...(done >= g.start + g.n ? [m.chip_done()] : []),
+      ...(isBroken(g) ? [m.chip_destroyed()] : isDone(g) ? [m.chip_done()] : []),
       ...(g.off ? [m.chip_off()] : []),
     ].join(', ')
 </script>
@@ -52,7 +54,7 @@
         'chip',
         {
           neg: g.value < 0,
-          done: done >= g.start + g.n,
+          done: isDone(g),
           off: g.off,
           next: g.start === next,
           broken: broken && k === groups.length - 1,
@@ -63,12 +65,12 @@
       {@attach bindChip(g.start)}
       disabled={broken}
       aria-current={g.start === next ? 'step' : undefined}
-      aria-pressed={done >= g.start + g.n ? 'true' : done > g.start ? 'mixed' : 'false'}
+      aria-pressed={isBroken(g) ? 'false' : isDone(g) ? 'true' : done > g.start ? 'mixed' : 'false'}
       title={label(g)}
       aria-label={label(g)}
       onclick={() => ontap(g.start, g.n)}
     >
-      {#if done >= g.start + g.n}<span class="check" aria-hidden="true">✓</span>{/if}
+      {#if isDone(g)}<span class="check" aria-hidden="true">✓</span>{/if}
       <Icon index={g.icon} size={compact ? 20 : 26} />
       <span class="v">{sg(g.value)}</span>
       {#if g.n > 1}<span class="x">×{g.n}</span>{/if}
@@ -141,9 +143,9 @@
     box-shadow: inset 0 0 0 1px var(--line);
   }
   .chip.off {
-    box-shadow: inset 0 0 0 1.5px var(--accent);
-    outline: 1.5px dashed var(--accent);
-    outline-offset: -1.5px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
   }
   .chip.done :global(.ico) {
     filter: grayscale(1);

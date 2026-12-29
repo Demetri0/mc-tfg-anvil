@@ -11,18 +11,14 @@ const PICKAXE = '#/r/tfc:anvil/copper_pickaxe_head?seed=1'
 async function addCorrection() {
   await chips(chainCard()).first().click()
   await page.getByRole('button', { name: m.fix_more(), exact: false }).click()
-  await page.getByRole('button', { name: m.fix_close() }).click()
-  await expect.element(page.getByRole('button', { name: m.fix_undo() })).toBeVisible()
   await chips(chainCard()).last().click()
   await page.getByRole('button', { name: m.fix_mark() }).click()
+  await expect.element(page.getByRole('button', { name: m.fix_undo() })).toBeVisible()
   await expect.poll(() => isMarked(chips(chainCard()).last())).toBe(true)
 }
 
 test('opening another goal starts the marks over', async () => {
   await renderApp({ dataset: chainDataset(), hash: SHIELD })
-  // the plate's plan is Shrink +16 ×6, Punch +2, Light Hit −3 ×3: marking through Punch marks hits 1–7, so Shrink is done
-  await chips(chainCard()).nth(1).click()
-  await page.getByRole('button', { name: m.fix_mark() }).click()
   await addCorrection()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   await page.getByRole('combobox', { name: m.search_label() }).fill('bolt')
@@ -95,8 +91,6 @@ test('switching the seed starts the marks over', async () => {
       { input: '1', name: 'Mine' },
     ],
   })
-  await chips(chainCard()).nth(1).click()
-  await page.getByRole('button', { name: m.fix_mark() }).click()
   await addCorrection()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   await page.getByRole('button', { name: m.nav_menu() }).click()
@@ -122,14 +116,13 @@ test('marking an earlier group moves marks back', async () => {
   await expect.poll(() => isMarked(chips(chainCard()).nth(1))).toBe(false)
 })
 
+// Regression: redundant correction setup exhausted the browser cap before choosing a variant.
 test('choosing a variant clears marks', async () => {
   const d = chainBuilder(chainDataset())
     .item('test:goal', { en: 'Goal', metal: 'wrought_iron' })
     .recipe('test:goal', { input: 'tfc:metal/bolt/wrought_iron', output: 'test:goal', metal: 'wrought_iron' })
     .build()
   await renderApp({ dataset: d, hash: '#/r/test:goal?seed=12345' })
-  await chips(chainCard()).nth(1).click()
-  await page.getByRole('button', { name: m.fix_mark() }).click()
   await addCorrection()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   await page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: false }).click()
@@ -146,8 +139,6 @@ test('choosing a variant clears marks', async () => {
 
 test('changing quantity clears marks', async () => {
   await renderApp({ dataset: chainDataset(), hash: SHIELD })
-  await chips(chainCard()).nth(1).click()
-  await page.getByRole('button', { name: m.fix_mark() }).click()
   await addCorrection()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   await page.getByRole('button', { name: m.chain_quantity_more() }).click()
@@ -202,8 +193,6 @@ test("marking a step changes only that step's marks", async () => {
 
 test('changing hit order clears every marked chip', async () => {
   await renderApp({ dataset: chainDataset(), hash: SHIELD })
-  await chips(chainCard()).nth(1).click()
-  await page.getByRole('button', { name: m.fix_mark() }).click()
   await addCorrection()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   await page.getByRole('button', { name: m.nav_menu() }).click()
@@ -225,8 +214,6 @@ test('pressing the chosen producer keeps the marks', async () => {
     .recipe('test:goal', { input: 'tfc:metal/bolt/wrought_iron', output: 'test:goal', metal: 'wrought_iron' })
     .build()
   await renderApp({ dataset: d, hash: '#/r/test:goal?seed=12345' })
-  await chips(chainCard()).nth(1).click()
-  await page.getByRole('button', { name: m.fix_mark() }).click()
   await addCorrection()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   await page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: true }).click()
@@ -240,8 +227,6 @@ test('pressing the chosen producer keeps the marks', async () => {
 // Regression: changing only the browsed page in the address discarded the hit marks.
 test('an address change with the same plan keeps the marks', async () => {
   await renderApp({ dataset: chainDataset(), hash: SHIELD })
-  await chips(chainCard()).nth(1).click()
-  await page.getByRole('button', { name: m.fix_mark() }).click()
   await addCorrection()
   await expect.poll(() => isMarked(chips(chainCard()).first())).toBe(true)
   location.hash = `${SHIELD}&at=fav`

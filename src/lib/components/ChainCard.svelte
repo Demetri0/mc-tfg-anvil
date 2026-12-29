@@ -121,7 +121,7 @@
   function mark() {
     if (!panel) return
     const p = panel
-    recovery = { ...recovery, [p.step]: markUpTo(recovery[p.step] ?? START, p.row, p.at) }
+    recovery = { ...recovery, [p.step]: markUpTo(recovery[p.step] ?? START, p.row, p.at, p.applied) }
     panel = null
     notice = null
   }

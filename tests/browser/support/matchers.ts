@@ -35,7 +35,40 @@ export function compactItems(rows: Target): Element[] {
   })
 }
 
+function rgb(color: string): number[] {
+  return color
+    .match(/[\d.]+/g)!
+    .slice(0, 3)
+    .map(Number)
+}
+
+function luminance(color: number[]): number {
+  return color.reduce((sum, channel, i) => {
+    const c = channel / 255
+    return sum + (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][i]!
+  }, 0)
+}
+
+function contrast(chip: Element): number {
+  const style = getComputedStyle(chip)
+  const backdrop = rgb(getComputedStyle(document.body).backgroundColor)
+  const opacity = Number(style.opacity)
+  const composite = (color: string) => rgb(color).map((c, i) => c * opacity + backdrop[i]! * (1 - opacity))
+  const foreground = luminance(composite(style.color))
+  const background = luminance(composite(style.backgroundColor))
+  return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
+}
+
 expect.extend({
+  toHaveTextContrast(received: Target, minimum: number) {
+    const ratios = requireElements(received, 'toHaveTextContrast').map(contrast)
+    const pass = ratios.every((ratio) => ratio >= minimum)
+    return {
+      pass,
+      message: () =>
+        `expected contrast ratios ${ratios.join(', ')} ${pass ? 'not ' : ''}to be at least ${minimum}`,
+    }
+  },
   toHaveEdgeAt(
     received: Target,
     edge: 'top' | 'right' | 'bottom' | 'left',
@@ -190,6 +223,7 @@ declare module 'vitest' {
   // the type parameters must repeat Vitest's own declaration exactly
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface Matchers<R extends void | Promise<void> = void | Promise<void>, T = unknown> {
+    toHaveTextContrast(minimum: number): R
     toHaveEdgeAt(edge: 'top' | 'right' | 'bottom' | 'left', position: number, tolerance: number): R
     toHaveSameSize(other: Target | Size[], tolerance: number): R
     toHaveContentFit(tolerance?: number): R

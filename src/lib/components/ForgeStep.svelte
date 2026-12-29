@@ -42,6 +42,14 @@
   const current = $derived(Math.max(0, Math.min(WORK_LIMIT, row.work)))
   const complete = $derived(row.status === 'done')
   let chips = $state<{ focus: (at: number) => void }>()
+  let alertUndo = $state<HTMLButtonElement>()
+  $effect(() => {
+    if (row.status === 'destroyed') void tick().then(() => alertUndo?.focus())
+  })
+  function restore(action: () => void) {
+    action()
+    void tick().then(() => chips?.focus(0))
+  }
   function close(mark = false) {
     const at = fix?.view.group.start ?? 0
     if (mark) onmark()
@@ -89,23 +97,26 @@
     {ontap}
     broken={row.status === 'destroyed'}
   />{:else}<p class="err">{m.no_plan()}</p>{/if}
+<div class="status" role="status" aria-live="polite">
+  <span>{row.status === 'destroyed' ? '' : status}</span>
+  {#if row.canUndo && row.status !== 'destroyed'}<button type="button" onclick={() => restore(onundo)}>
+      {m.fix_undo()}
+    </button>{/if}
+  {#if row.status !== 'destroyed' && (row.canUndo || row.status === 'done')}<button
+      type="button"
+      onclick={() => restore(onstartover)}
+    >
+      {step.times > 1 ? m.fix_next_piece() : m.fix_start_over()}
+    </button>{/if}
+</div>
 {#if row.status === 'destroyed'}
   <div class="status destroyed" role="alert">
     <span>{row.broken === 'below' ? m.fix_broken_below() : m.fix_broken_above()}</span>
-    <button type="button" onclick={onundo}>{m.fix_undo()}</button>
-    <button type="button" onclick={onstartover}>{m.fix_start_over()}</button>
+    <button bind:this={alertUndo} type="button" onclick={() => restore(onundo)}>{m.fix_undo()}</button>
+    <button type="button" onclick={() => restore(onstartover)}>{m.fix_start_over()}</button>
   </div>
 {:else}
   {#if !fix && row.status === 'forging'}<p class="recovery-hint">{m.fix_hint()}</p>{/if}
-  {#if status || row.canUndo}
-    <div class="status" role="status" aria-live="polite">
-      <span>{status}</span>
-      {#if row.canUndo}<button type="button" onclick={onundo}>{m.fix_undo()}</button>{/if}
-      {#if row.canUndo || row.status === 'done'}<button type="button" onclick={onstartover}>
-          {step.times > 1 ? m.fix_next_piece() : m.fix_start_over()}
-        </button>{/if}
-    </div>
-  {/if}
   {#if fix}{#key fix.opening}<FixPanel
         view={fix.view}
         choice={fix.choice}
