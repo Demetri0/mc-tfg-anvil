@@ -164,9 +164,9 @@
       ],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "сырьё: {input} · {forgings} ковка · по {perRun}",
-        "countPlural=few": "сырьё: {input} · {forgings} ковки · по {perRun}",
-        "countPlural=*": "сырьё: {input} · {forgings} ковок · по {perRun}"
+        "countPlural=one": "из {input} · {forgings} ковка · по {perRun}",
+        "countPlural=few": "из {input} · {forgings} ковки · по {perRun}",
+        "countPlural=*": "из {input} · {forgings} ковок · по {perRun}"
       }
     }
   ],
