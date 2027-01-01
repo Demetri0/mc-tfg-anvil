@@ -2,6 +2,7 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { playwright } from '@vitest/browser-playwright'
 import { readFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { defineConfig } from 'vitest/config'
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
@@ -80,6 +81,8 @@ export default defineConfig({
           environment: 'node',
           include: ['tests/unit/**/*.test.ts'],
           testTimeout: 2000 * capScale,
+          // its own worker count needs its own group: the unit run first, then the browser run
+          sequence: { groupOrder: 0 },
         },
       },
       {
@@ -88,6 +91,12 @@ export default defineConfig({
         test: {
           name: 'browser',
           testTimeout: 10_000 * capScale,
+          // Each worker is a tab, and every tab of a browser is driven through one Playwright connection, so
+          // each click waits its turn. The default (half the cores: 12 tabs per browser on 24 cores) made
+          // a nine-click Firefox flow, under 1 s alone, take 9–10 s; 6 tabs keep it under 4 s for 13 s more in all.
+          // A 4-core CI runner stays at its default of 2.
+          maxWorkers: Math.min(6, Math.max(1, Math.floor(availableParallelism() / 2))),
+          sequence: { groupOrder: 1 },
           setupFiles: ['tests/browser/setup.ts'],
           include: ['tests/browser/**/*.test.ts'],
           browser: {
