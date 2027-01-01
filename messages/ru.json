@@ -164,9 +164,20 @@
       ],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "из {input} · {forgings} ковка · по {perRun}",
-        "countPlural=few": "из {input} · {forgings} ковки · по {perRun}",
-        "countPlural=*": "из {input} · {forgings} ковок · по {perRun}"
+        "countPlural=one": "сырьё: {input} · {forgings} ковка · по {perRun}",
+        "countPlural=few": "сырьё: {input} · {forgings} ковки · по {perRun}",
+        "countPlural=*": "сырьё: {input} · {forgings} ковок · по {perRun}"
+      }
+    }
+  ],
+  "chain_variant_runs": [
+    {
+      "declarations": ["input forgings", "input perRun", "local countPlural = forgings: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{forgings} ковка · по {perRun}",
+        "countPlural=few": "{forgings} ковки · по {perRun}",
+        "countPlural=*": "{forgings} ковок · по {perRun}"
       }
     }
   ],

@@ -163,6 +163,16 @@
       }
     }
   ],
+  "chain_variant_runs": [
+    {
+      "declarations": ["input forgings", "input perRun", "local countPlural = forgings: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{forgings} forging · per {perRun}",
+        "countPlural=*": "{forgings} forgings · per {perRun}"
+      }
+    }
+  ],
   "search_weld": "Weld: {a} + {b}",
   "chain_work": "Work {current} of target {target}",
   "chain_target_details": "Target {target}, step details",
