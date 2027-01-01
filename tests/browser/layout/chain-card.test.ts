@@ -3,7 +3,7 @@ import { m } from '../../../src/lib/paraglide/messages.js'
 import { page } from 'vitest/browser'
 import { chainBuilder, chainDataset } from '../../fixtures/datasets'
 import { renderApp } from '../support/render'
-import { chainCard, containing, pageRoot, touchTargets } from '../support/queries'
+import { chainCard, pageRoot, touchTargets } from '../support/queries'
 
 beforeEach(() => page.viewport(360, 740))
 
@@ -42,16 +42,13 @@ test.each(['tfc:anvil/wrought_iron_shield', 'tfc:welding/wrought_iron_chestplate
 )
 
 test('goal variants keep equal geometry when the selection changes', async () => {
-  const dataset = chainDataset()
-  // the goal variants are titled by their inputs
-  const ingot = containing(dataset.items['gtceu:wrought_iron_ingot']!.name.en)
-  await renderApp({ dataset, hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=12345' })
+  await renderApp({ dataset: chainDataset(), hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=12345' })
   const variants = page.getByRole('group', { name: m.chain_variants() })
   await expect.element(variants).toBeVisible()
   await expect.poll(() => touchTargets(variants)).toBeTouchSized()
   let before: ReturnType<typeof sizesOf> = []
   await expect.poll(() => (before = sizesOf(variants.getByRole('button')))).toHaveLength(2)
-  await variants.getByRole('button', { name: ingot }).click()
+  await variants.getByRole('button', { name: /from Wrought Iron Ingot/ }).click()
   await expect.poll(() => touchTargets(variants)).toBeTouchSized()
   // Firefox rounds the same box to 58.39999 or 58.40001 between layouts
   await expect.poll(() => variants.getByRole('button')).toHaveSameSize(before, 0.01)

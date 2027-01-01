@@ -333,13 +333,11 @@
                 onclick={() => onopen(option.id, quantity)}
               >
                 {card.variantsByInput ? joined(option.inputs) : nameIn(option.name, currentLocale())}<small>
-                  {card.variantsByInput
-                    ? m.chain_variant_runs({ forgings: option.forgings, perRun: option.perRun })
-                    : m.chain_variant({
-                        input: joined(option.inputs),
-                        forgings: option.forgings,
-                        perRun: option.perRun,
-                      })}
+                  {m.chain_variant({
+                    input: joined(option.inputs),
+                    forgings: option.forgings,
+                    perRun: option.perRun,
+                  })}
                 </small>
               </button>{/each}
           </div>

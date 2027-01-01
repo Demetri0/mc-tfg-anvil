@@ -170,17 +170,6 @@
       }
     }
   ],
-  "chain_variant_runs": [
-    {
-      "declarations": ["input forgings", "input perRun", "local countPlural = forgings: plural"],
-      "selectors": ["countPlural"],
-      "match": {
-        "countPlural=one": "{forgings} ковка · по {perRun}",
-        "countPlural=few": "{forgings} ковки · по {perRun}",
-        "countPlural=*": "{forgings} ковок · по {perRun}"
-      }
-    }
-  ],
   "search_weld": "Сварка: {a} + {b}",
   "chain_work": "Работа {current}, цель {target}",
   "chain_target_details": "Цель {target}, подробности шага",

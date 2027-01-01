@@ -6,7 +6,7 @@ import { renderApp, reopenApp, countHistoryEntries } from '../support/render'
 import { onTestFinished } from 'vitest'
 import { targetIn } from '../../fixtures/targets'
 import targets from '../../fixtures/targets/seed_-7347267541319917241.txt?raw'
-import { startingWith, containing, names, chips, chainCard } from '../support/queries'
+import { startingWith, names, chips, chainCard } from '../support/queries'
 import { anvilLabel, stepLabel } from '../../../src/lib/i18n/labels'
 
 test('the chain card is named by the item it makes', async () => {
@@ -33,18 +33,6 @@ test('variants are a group named Variants with one pressed', async () => {
   await renderApp({ dataset: chainDataset(), hash: '#/r/tfc:anvil/wrought_iron_bolt_from_ingot?seed=12345' })
   const variants = page.getByRole('group', { name: m.chain_variants() })
   await expect.poll(() => variants.getByRole('button', { pressed: true }).elements().length).toBe(1)
-})
-
-// Regression: a variant titled by its input repeated it below ("Слиток / из Слиток · 1 ковка · по 4")
-test('a variant titled by its input names it once, then its runs', async () => {
-  const dataset = chainDataset()
-  const ingot = dataset.items['gtceu:wrought_iron_ingot']!.name.en
-  await renderApp({ dataset, hash: '#/r/tfc:anvil/wrought_iron_bolt_from_ingot?seed=12345' })
-  const pressed = page.getByRole('group', { name: m.chain_variants() }).getByRole('button', { pressed: true })
-  const runs = m.chain_variant_runs({ forgings: 1, perRun: 8 })
-  // the title and the line under it, whitespace aside: the input once, then the runs
-  const bare = (s: string | null | undefined) => s?.replace(/\s+/g, '')
-  await expect.poll(() => bare(pressed.element().textContent)).toBe(bare(ingot + runs))
 })
 
 const SEED = '-7347267541319917241'
@@ -372,10 +360,7 @@ test("a chip's name is the same hit the details legend lists", async () => {
 })
 
 test("goal variants keep the data's order and exactly one is pressed", async () => {
-  const dataset = chainDataset()
-  // the goal variants are titled by their inputs
-  const ingot = containing(dataset.items['gtceu:wrought_iron_ingot']!.name.en)
-  await renderApp({ dataset, hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=12345' })
+  await renderApp({ dataset: chainDataset(), hash: '#/r/tfc:anvil/wrought_iron_bolt_from_rod?seed=12345' })
   const variants = page.getByRole('group', { name: m.chain_variants() })
   let before: string[] = []
   await expect
@@ -385,10 +370,12 @@ test("goal variants keep the data's order and exactly one is pressed", async () 
     })
     .toBe(2)
   await expect.poll(() => variants.getByRole('button', { pressed: true }).elements().length).toBe(1)
-  await variants.getByRole('button', { name: ingot }).click()
+  await variants.getByRole('button', { name: /from Wrought Iron Ingot/ }).click()
   await expect.poll(() => names(variants.getByRole('button'))).toEqual(before)
   await expect.poll(() => variants.getByRole('button', { pressed: true }).elements().length).toBe(1)
-  await expect.element(variants.getByRole('button', { name: ingot })).toHaveAttribute('aria-pressed', 'true')
+  await expect
+    .element(variants.getByRole('button', { name: /from Wrought Iron Ingot/ }))
+    .toHaveAttribute('aria-pressed', 'true')
 })
 
 test('a weld row shows the anvil tier it needs, named for screen readers', async () => {

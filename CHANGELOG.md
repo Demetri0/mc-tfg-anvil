@@ -13,7 +13,6 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
   they now read as the same ingot does as a recipe input ("Серый чугун (Слиток)", "Медный слиток").
 - The metal menu called cast iron "Iron" ("Железо"), while every one of its items says cast iron; it is now
   "Cast Iron" ("Серый чугун"). Searching "iron" or "железо" still opens its page.
-- A variant button titled by its input no longer repeats it underneath ("Ingot / from Ingot").
 
 ## [0.11.0] - 2026-12-29
 
