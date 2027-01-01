@@ -5,6 +5,15 @@ What changed for people using the calculator, release by release. The format fol
 [Semantic Versioning](https://semver.org/) in its `0.x` form: a new feature raises the minor number, a fix
 the patch number. Releases before 0.6.0 were tagged afterwards, at the end of each stage of work.
 
+## [0.11.1] - 2027-01-01
+
+### Fixed
+
+- Five ingots (brass, cast iron, copper, gold, zinc) had English names in Russian under "Needed" and in welds;
+  they now read as the same ingot does as a recipe input ("Серый чугун (Слиток)", "Медный слиток").
+- The metal menu called cast iron "Iron" ("Железо"), while every one of its items says cast iron; it is now
+  "Cast Iron" ("Серый чугун"). Searching "iron" or "железо" still opens its page.
+
 ## [0.11.0] - 2026-12-29
 
 ### Added
@@ -288,6 +297,7 @@ the patch number. Releases before 0.6.0 were tagged afterwards, at the end of ea
 - A named seed library, recipe search in English and Russian, shareable links, light and dark themes.
 - A mobile-first layout that keeps the phone screen on while a plan is in progress.
 
+[0.11.1]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.7...v0.11.0
 [0.10.7]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.6...v0.10.7
 [0.10.6]: https://github.com/Demetri0/mc-tfg-anvil/compare/v0.10.5...v0.10.6

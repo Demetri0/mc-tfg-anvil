@@ -122,7 +122,8 @@ export interface SearchEntry {
 
 /**
  * Other names the game gives a metal, from its items' names without their kind: "Купроникель (Слиток)" →
- * "Купроникель" (the metal is "Мельхиор"), "Cast Iron Rod" → "Cast Iron", "Серый чугун (Стержень)" → "Серый чугун".
+ * "Купроникель" (the metal is "Мельхиор"), "Cast Iron Rod" → "Cast Iron", "Серый чугун (Стержень)" → "Серый чугун";
+ * and the metal's synonyms from the dataset.
  */
 const aliasCache = new WeakMap<Dataset, Map<string, string[]>>()
 /** A name in every UI locale, in LOCALES order; '' where the locale has none. */
@@ -160,7 +161,13 @@ function metalAliasesRaw(d: Dataset): Map<string, string[]> {
     }
   }
   // a name two items share is the metal's, one item's is that item's own ("Кусочек золота")
-  return new Map([...seen].map(([k, m]) => [k, [...m].filter(([, c]) => c >= 2).map(([a]) => a)]))
+  const found = new Map([...seen].map(([k, m]) => [k, [...m].filter(([, c]) => c >= 2).map(([a]) => a)]))
+  // a metal's synonyms are names the game no longer gives it ("Железо" for cast iron)
+  for (const x of d.metals) {
+    const more = (x.synonyms ?? []).map((s) => words(s).join(' '))
+    if (more.length) found.set(x.key, [...new Set([...(found.get(x.key) ?? []), ...more])])
+  }
+  return found
 }
 
 /** Every item once, for search: a family lists its metals as options; a standalone recipe is its own item. */

@@ -329,11 +329,14 @@ def game_family_name(pairs):
 
 
 def add_synonyms(data, synonyms):
-    """synonyms = {family key: [search word, ...]}: words a family is known by besides its game name; a key the
-    dataset lacks (a family of another pack version) is skipped."""
+    """synonyms = {family key | 'metal:<metal key>': [search word, ...]}: words a family or a metal is known by
+    besides its game name; a key the dataset lacks (one of another pack version) is skipped."""
     for f in data['families']:
         if synonyms.get(f['key']):
             f['synonyms'] = list(synonyms[f['key']])
+    for m in data.get('metals', []):
+        if synonyms.get(f'metal:{m["key"]}'):
+            m['synonyms'] = list(synonyms[f'metal:{m["key"]}'])
     return data
 
 
@@ -372,6 +375,19 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
             mr = metal_ru(gt[0])
             if fmt and mr:
                 return fmt.replace('%s', capital(mr))
+        tfc = re.match(r'^tfc:metal/([a-z_]+)/([a-z0-9_]+)$', item)
+        if name is None and locale == 'ru' and tfc and tfc.group(1) in KINDS:
+            # TFG hides some TFC metal items, so the game has no Russian name for them. Name them as their forge
+            # tag is named (after the item the game shows for it, as a recipe input is), else the way the game
+            # names material items, "Медь (Слиток)"
+            for plural in (p for p, k in TAG_KINDS.items() if k == tfc.group(1)):
+                shown = next((i for i in (tags or {}).get(f'forge:{plural}/{tfc.group(2)}', []) if i != item), None)
+                ru = shown and not shown.startswith('tfc:metal/') and item_name(shown, 'ru')
+                if ru:
+                    return ru
+            mr, kru = metal_ru(tfc.group(2)), ov['ru'].get(f'kind:{tfc.group(1)}')
+            if mr and kru:
+                return f'{capital(mr)} ({capital(kru)})'
         return name
 
     def input_name(j):

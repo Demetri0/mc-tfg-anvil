@@ -225,6 +225,21 @@ class ExtractTests(unittest.TestCase):
                             '0.13.19', 'x', gt_parse=lambda item: ('boron_carbide', 'ingot') if 'boron' in item else None)
         self.assertEqual(d['recipes'][0]['input']['name']['ru'], 'Карбид бора (Слиток)')
 
+    def test_tfc_metal_item_without_russian_lang_is_named_like_its_tag(self):
+        # Regression: "Нужно 1 Cast Iron Ingot": TFG hides five TFC ingots, so the game has no Russian name for
+        # them; the item list fell back to English while the recipe input (named from its tag) was Russian.
+        recipes = {'tfc:anvil/copper_x': {'type': 'tfc:anvil', 'input': {'item': 'tfc:metal/ingot/copper'},
+                                          'result': {'item': 'afc:tree_tap'}, 'tier': 1, 'rules': []}}
+        d = X.build_dataset(recipes, X.Names(EN, RU, MATERIALS), MATERIALS, lambda item: None, {'ru': KIND_RU},
+                            '0.13.19', 'x')
+        self.assertEqual(d['items']['tfc:metal/ingot/copper']['name'].get('ru'), 'Медь (Слиток)')
+        self.assertEqual(d['recipes'][0]['input']['name'].get('ru'), 'Медь (Слиток)')
+        # with the forge tag, both take the name of the item the game shows for it, as the recipe input does
+        tags = {'forge:ingots/copper': ['minecraft:copper_ingot', 'tfc:metal/ingot/copper']}
+        d = X.build_dataset(recipes, X.Names(EN, {**RU, 'item.minecraft.copper_ingot': 'Медный слиток'}, MATERIALS),
+                            MATERIALS, lambda item: None, {'ru': KIND_RU}, '0.13.19', 'x', tags=tags)
+        self.assertEqual(d['items']['tfc:metal/ingot/copper']['name'].get('ru'), 'Медный слиток')
+
     def test_anvils_by_tier_have_a_name_and_icon(self):
         names = X.Names({**EN, 'block.tfc.metal.anvil.copper': 'Copper Anvil'}, {**RU, 'block.tfc.metal.anvil.copper': 'Медная наковальня'},
                         MATERIALS)
@@ -532,3 +547,12 @@ class Synonyms(unittest.TestCase):
         X.add_synonyms(d, {'lamp': ['Лампа', 'Фонарь'], 'gone': ['Нет']})
         self.assertEqual(d['families'][0]['synonyms'], ['Лампа', 'Фонарь'])
         self.assertNotIn('synonyms', d['families'][1])
+
+    def test_a_metal_gets_its_synonyms_under_a_metal_key(self):
+        # the game renamed iron to cast iron; players still search for it as "железо"
+        d = {'families': [{'key': 'iron', 'name': {'en': 'Iron'}}],
+             'metals': [{'key': 'iron', 'name': {'en': 'Cast Iron'}}, {'key': 'copper', 'name': {'en': 'Copper'}}]}
+        X.add_synonyms(d, {'metal:iron': ['Железо', 'Iron'], 'metal:gone': ['Нет']})
+        self.assertEqual(d['metals'][0]['synonyms'], ['Железо', 'Iron'])
+        self.assertNotIn('synonyms', d['metals'][1])
+        self.assertNotIn('synonyms', d['families'][0])

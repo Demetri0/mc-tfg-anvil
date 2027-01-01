@@ -7184,7 +7184,8 @@
    },
    "metal": "brass",
    "name": {
-    "en": "Brass Ingot"
+    "en": "Brass Ingot",
+    "ru": "Латунь (Слиток)"
    }
   },
   "tfc:metal/ingot/cast_iron": {
@@ -7195,7 +7196,8 @@
     "ru": "Слиток"
    },
    "name": {
-    "en": "Cast Iron Ingot"
+    "en": "Cast Iron Ingot",
+    "ru": "Серый чугун (Слиток)"
    }
   },
   "tfc:metal/ingot/copper": {
@@ -7207,7 +7209,8 @@
    },
    "metal": "copper",
    "name": {
-    "en": "Copper Ingot"
+    "en": "Copper Ingot",
+    "ru": "Медный слиток"
    }
   },
   "tfc:metal/ingot/gold": {
@@ -7219,7 +7222,8 @@
    },
    "metal": "gold",
    "name": {
-    "en": "Gold Ingot"
+    "en": "Gold Ingot",
+    "ru": "Золотой слиток"
    }
   },
   "tfc:metal/ingot/high_carbon_black_steel": {
@@ -7343,7 +7347,8 @@
    },
    "metal": "zinc",
    "name": {
-    "en": "Zinc Ingot"
+    "en": "Zinc Ingot",
+    "ru": "Цинк (Слиток)"
    }
   },
   "tfc:metal/javelin_head/bismuth_bronze": {
@@ -8998,9 +9003,13 @@
    "key": "iron",
    "main": true,
    "name": {
-    "en": "Iron",
-    "ru": "Железо"
+    "en": "Cast Iron",
+    "ru": "Серый чугун"
    },
+   "synonyms": [
+    "Железо",
+    "Iron"
+   ],
    "tier": 3
   },
   {
@@ -38102,7 +38111,8 @@
       "ru": "Слиток"
      },
      "name": {
-      "en": "Brass Ingot"
+      "en": "Brass Ingot",
+      "ru": "Латунь (Слиток)"
      }
     },
     {
@@ -38113,7 +38123,8 @@
       "ru": "Слиток"
      },
      "name": {
-      "en": "Brass Ingot"
+      "en": "Brass Ingot",
+      "ru": "Латунь (Слиток)"
      }
     }
    ],
@@ -38908,7 +38919,8 @@
       "ru": "Слиток"
      },
      "name": {
-      "en": "Copper Ingot"
+      "en": "Copper Ingot",
+      "ru": "Медный слиток"
      }
     },
     {
@@ -38919,7 +38931,8 @@
       "ru": "Слиток"
      },
      "name": {
-      "en": "Copper Ingot"
+      "en": "Copper Ingot",
+      "ru": "Медный слиток"
      }
     }
    ],
@@ -39394,7 +39407,8 @@
       "ru": "Слиток"
      },
      "name": {
-      "en": "Gold Ingot"
+      "en": "Gold Ingot",
+      "ru": "Золотой слиток"
      }
     },
     {
@@ -39405,7 +39419,8 @@
       "ru": "Слиток"
      },
      "name": {
-      "en": "Gold Ingot"
+      "en": "Gold Ingot",
+      "ru": "Золотой слиток"
      }
     }
    ],
@@ -39686,7 +39701,8 @@
       "ru": "Слиток"
      },
      "name": {
-      "en": "Cast Iron Ingot"
+      "en": "Cast Iron Ingot",
+      "ru": "Серый чугун (Слиток)"
      }
     },
     {
@@ -39697,7 +39713,8 @@
       "ru": "Слиток"
      },
      "name": {
-      "en": "Cast Iron Ingot"
+      "en": "Cast Iron Ingot",
+      "ru": "Серый чугун (Слиток)"
      }
     }
    ],
@@ -42845,7 +42862,8 @@
       "ru": "Слиток"
      },
      "name": {
-      "en": "Zinc Ingot"
+      "en": "Zinc Ingot",
+      "ru": "Цинк (Слиток)"
      }
     },
     {
@@ -42856,7 +42874,8 @@
       "ru": "Слиток"
      },
      "name": {
-      "en": "Zinc Ingot"
+      "en": "Zinc Ingot",
+      "ru": "Цинк (Слиток)"
      }
     }
    ],

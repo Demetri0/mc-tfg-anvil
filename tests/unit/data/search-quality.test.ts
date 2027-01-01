@@ -135,7 +135,9 @@ describe('the wrong keyboard layout', () => {
 describe('a query that names a metal', () => {
   test.each([
     ['медь', ['copper']],
+    // Regression: the menu called cast iron "Железо (Iron)"; renamed as in the game, it keeps its old names
     ['железо', ['iron']],
+    ['iron', ['iron']],
     ['кованое железо', ['wrought_iron']],
     ['wrought iron', ['wrought_iron']],
     ['медный топор', []],
