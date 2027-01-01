@@ -372,6 +372,19 @@ def build_dataset(recipes, names, materials, icon_fn, overrides, pack_version, g
             mr = metal_ru(gt[0])
             if fmt and mr:
                 return fmt.replace('%s', capital(mr))
+        tfc = re.match(r'^tfc:metal/([a-z_]+)/([a-z0-9_]+)$', item)
+        if name is None and locale == 'ru' and tfc and tfc.group(1) in KINDS:
+            # TFG hides some TFC metal items, so the game has no Russian name for them. Name them as their forge
+            # tag is named (after the item the game shows for it, as a recipe input is), else the way the game
+            # names material items, "Медь (Слиток)"
+            for plural in (p for p, k in TAG_KINDS.items() if k == tfc.group(1)):
+                shown = next((i for i in (tags or {}).get(f'forge:{plural}/{tfc.group(2)}', []) if i != item), None)
+                ru = shown and not shown.startswith('tfc:metal/') and item_name(shown, 'ru')
+                if ru:
+                    return ru
+            mr, kru = metal_ru(tfc.group(2)), ov['ru'].get(f'kind:{tfc.group(1)}')
+            if mr and kru:
+                return f'{capital(mr)} ({capital(kru)})'
         return name
 
     def input_name(j):
