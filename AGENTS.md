@@ -143,7 +143,9 @@ Project skills in `.claude/skills/`, for the work that keeps coming back:
   suffix that tells apart families the game names alike ("Решётка (Create)").
 - **Add a search synonym:** a word players use that no game name holds ("лампа" for "Недоделанный фонарь"): add it
   under the family key in `tools/datagen/overrides/synonyms.json` and regenerate. The dataset carries it as the
-  family's `synonyms`; search treats it as one of the family's names, the UI never shows it.
+  family's `synonyms`; search treats it as one of the family's names, the UI never shows it. A metal's synonym
+  goes under `metal:<metal key>` and becomes one of its names for search and the metal page ("Железо" and "Iron"
+  for cast iron, which the game renamed).
 - **Fix a name:** add `"family:<family key>"`, `"recipe:<recipe id>"`, `"metal:<metal key>"` or `"item:<item id>"` (any item, anvils included) with the name to `tools/datagen/overrides/names.<locale>.json` and regenerate. Family keys are in `dataset.json`.
 - **Release:** every change to `main` deploys, so every merge is a release with a version, a `CHANGELOG.md`
   section and an annotated `v<version>` tag. `main` takes changes only through a pull request whose required checks

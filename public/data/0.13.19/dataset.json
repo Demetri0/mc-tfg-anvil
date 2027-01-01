@@ -8804,9 +8804,13 @@
    "key": "iron",
    "main": true,
    "name": {
-    "en": "Iron",
-    "ru": "Железо"
+    "en": "Cast Iron",
+    "ru": "Серый чугун"
    },
+   "synonyms": [
+    "Железо",
+    "Iron"
+   ],
    "tier": 3
   },
   {

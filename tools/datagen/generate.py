@@ -76,7 +76,7 @@ def load_progression():
 
 
 def load_synonyms():
-    """Search words per family key (overrides/synonyms.json)."""
+    """Search words per family key or 'metal:<key>' (overrides/synonyms.json)."""
     p = os.path.join(HERE, 'overrides', 'synonyms.json')
     return read_json(p) if os.path.exists(p) else {}
 

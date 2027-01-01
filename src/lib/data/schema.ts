@@ -70,6 +70,8 @@ const MetalSchema = z.object({
   icon: IconIndex.optional(),
   /** one of the pack's main progression metals (the metal menu's "Main" mode) */
   main: z.literal(true).optional(),
+  /** search words the metal is known by besides its name ("Железо" for cast iron); never shown */
+  synonyms: z.array(z.string().min(1)).optional(),
 })
 
 const FamilySchema = z.object({

@@ -547,3 +547,12 @@ class Synonyms(unittest.TestCase):
         X.add_synonyms(d, {'lamp': ['Лампа', 'Фонарь'], 'gone': ['Нет']})
         self.assertEqual(d['families'][0]['synonyms'], ['Лампа', 'Фонарь'])
         self.assertNotIn('synonyms', d['families'][1])
+
+    def test_a_metal_gets_its_synonyms_under_a_metal_key(self):
+        # the game renamed iron to cast iron; players still search for it as "железо"
+        d = {'families': [{'key': 'iron', 'name': {'en': 'Iron'}}],
+             'metals': [{'key': 'iron', 'name': {'en': 'Cast Iron'}}, {'key': 'copper', 'name': {'en': 'Copper'}}]}
+        X.add_synonyms(d, {'metal:iron': ['Железо', 'Iron'], 'metal:gone': ['Нет']})
+        self.assertEqual(d['metals'][0]['synonyms'], ['Железо', 'Iron'])
+        self.assertNotIn('synonyms', d['metals'][1])
+        self.assertNotIn('synonyms', d['families'][0])

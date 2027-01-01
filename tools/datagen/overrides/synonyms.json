@@ -35,5 +35,6 @@
   "tfchotornot_anvil_tong_part_m": ["Клещи", "Половинка клещей"],
   "waterflasks_anvil_unfinished_m_flask": ["Фляга", "Заготовка фляги"],
   "tfc_welding_m_gear": ["Шестерёнка"],
-  "tfc_welding_m_longrod": ["Длинный стержень"]
+  "tfc_welding_m_longrod": ["Длинный стержень"],
+  "metal:iron": ["Железо", "Iron"]
 }

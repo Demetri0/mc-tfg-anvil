@@ -329,11 +329,14 @@ def game_family_name(pairs):
 
 
 def add_synonyms(data, synonyms):
-    """synonyms = {family key: [search word, ...]}: words a family is known by besides its game name; a key the
-    dataset lacks (a family of another pack version) is skipped."""
+    """synonyms = {family key | 'metal:<metal key>': [search word, ...]}: words a family or a metal is known by
+    besides its game name; a key the dataset lacks (one of another pack version) is skipped."""
     for f in data['families']:
         if synonyms.get(f['key']):
             f['synonyms'] = list(synonyms[f['key']])
+    for m in data.get('metals', []):
+        if synonyms.get(f'metal:{m["key"]}'):
+            m['synonyms'] = list(synonyms[f'metal:{m["key"]}'])
     return data
 
 
